@@ -9,6 +9,7 @@ from time import perf_counter
 from jsonschema import Draft202012Validator, FormatChecker
 
 from .conditions import PreparedCondition, PublicTask
+from .extraction import extract_submission, strict_json_loads
 from .mock import Provider, ProviderError, ProviderTimeout, ToolBudgetExhausted
 from .schedule import logical_run_id
 
@@ -27,19 +28,6 @@ SUBMISSION_VALIDATOR = Draft202012Validator(
 
 def _timestamp() -> str:
     return datetime.now(timezone.utc).isoformat()
-
-
-def _reject_constant(value: str) -> None:
-    raise ValueError(f"Non-JSON constant: {value}")
-
-
-def _unique_object(pairs: list[tuple[str, object]]) -> dict:
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(f"Duplicate JSON key: {key}")
-        result[key] = value
-    return result
 
 
 def valid_submission(value: object) -> bool:
@@ -75,11 +63,14 @@ def run_condition_attempt(
 ) -> dict:
     if (prepared.condition == "A") != (trace_snapshot is not None):
         raise ValueError("A requires a tool trace source; B and C do not use tools")
+    if prepared.submission_policy not in ("strict-json", "adr-0005"):
+        raise ValueError("Unknown submission policy")
     task = prepared.task
     started_at = _timestamp()
     started = perf_counter()
     raw = None
     parsed = None
+    extraction = None
     response = None
     error = None
     try:
@@ -101,9 +92,10 @@ def run_condition_attempt(
             error = "Provider stopped at the output token limit"
         else:
             try:
-                candidate = json.loads(
-                    raw, parse_constant=_reject_constant, object_pairs_hook=_unique_object
-                )
+                if prepared.submission_policy == "adr-0005":
+                    candidate, extraction = extract_submission(raw)
+                else:
+                    candidate = strict_json_loads(raw)
                 if not valid_submission(candidate):
                     raise ValueError("Submission does not match the draft response schema")
             except ValueError as exc:
@@ -141,5 +133,7 @@ def run_condition_attempt(
         },
         "error": error,
     }
+    if prepared.submission_policy == "adr-0005":
+        row["extraction"] = extraction
     RAW_VALIDATOR.validate(row)
     return row

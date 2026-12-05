@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .attempt_store import AttemptStore, write_immutable
-from .conditions import build_condition_b, build_condition_c
+from .conditions import SubmissionPolicy, build_condition_b, build_condition_c
 from .inputs import load_oracle_facts, load_public_task, load_visible_records
 from .offline import run_mock_batch
 from .schedule import draft_manifest, schedule_runs
@@ -17,7 +17,7 @@ def _json_bytes(value: object) -> bytes:
     return (json.dumps(value, sort_keys=True, allow_nan=False) + "\n").encode("utf-8")
 
 
-def prepare_batch_inputs(plan: dict, root: Path) -> dict:
+def prepare_batch_inputs(plan: dict, root: Path, *, policy: SubmissionPolicy = "strict-json") -> dict:
     split = plan["split"]
     prepared = {}
     views = {}
@@ -42,7 +42,7 @@ def prepare_batch_inputs(plan: dict, root: Path) -> dict:
             }
         for condition, view in views[environment_id].items():
             builder = build_condition_b if condition == "B" else build_condition_c
-            prepared[task_id, condition] = builder(task, view)
+            prepared[task_id, condition] = builder(task, view, policy=policy)
     return prepared
 
 

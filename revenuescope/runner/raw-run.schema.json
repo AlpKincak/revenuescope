@@ -27,6 +27,7 @@
     "finished_at": {"type": "string", "format": "date-time"},
     "submission_raw": {"type": ["string", "null"]},
     "submission_parsed": {"anyOf": [{"$ref": "#/$defs/submission"}, {"type": "null"}]},
+    "extraction": {"enum": ["bare", "fenced", null]},
     "tool_trace": {
       "type": "array",
       "items": {

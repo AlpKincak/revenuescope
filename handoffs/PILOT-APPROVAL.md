@@ -51,8 +51,8 @@ and will not reissue a request with an unresolved reservation. After both
 live smoke rows have been graded, the same command with
 `--continue-with-scores <smoke-scores.jsonl>` validates the two score identities,
 reuses the existing attempts, and runs the other 16 cells under the same
-manifest and cost ceiling. This path has been exercised only with a simulated
-provider; no live runs have been started.
+manifest and cost ceiling. The direct continuation path has been exercised
+only with a simulated provider. The live smoke used the managed route below.
 
 The smoke artifact exposes provider finish reason and latency. The launcher
 blocks continuation on truncation, timeout, or any finish reason other than
@@ -69,9 +69,7 @@ Harbor cells for the pinned Helix t02 B/C task. They carry only model-visible
 inputs, use the team-managed Modal secret by name, and write one raw attempt
 and the manifest per cell. The transport-only verifier does not grade the
 benchmark. The bundle passed `valk dataset check`, and 197 combined tests
-passed, including simulated managed transport. Launch still requires verified
-billing coverage for the custom inference endpoint and sandbox within the
-approved cap.
+passed, including simulated managed transport.
 
 The local `managed_collect` command checks both downloaded result manifests
 against the pre-run manifest, validates the raw row identities, and writes
@@ -82,6 +80,34 @@ search calls. The probe uses the public objective and its own returned records,
 leaves room for submission under the proposed 12-call limit, and reads no keys.
 This is a retrieval witness, not a model score. The combined test suite passed
 198 tests with both checks.
+
+### Live smoke outcome
+
+The workspace owner confirmed $250 in `lmc378` sponsored credits. With the
+approved $1 pilot cap, we ran just Helix t02 B/C on Valkyrie using Modal and
+`deepseek-ai/DeepSeek-V4.1-Flash`, dataset `helix-t02-smoke-d9da2a6@1`,
+run `8c592991-d37c-47d5-b5c7-79f30beb1a24`. Both requests returned finish
+reason `stop`. B took 6,621 ms and C took 4,161 ms. Both were recorded as
+`invalid_output`. No truncation or timeout was observed and neither was
+retried. The Harbor verifier's neutral reward is not a benchmark score.
+
+The immutable raw pair and manifest are under
+`results/local/valk-helix-t02-smoke-v2/handoff/`. They were emailed to Luc
+with Layla copied for grading and replay. The full pilot remains paused.
+
+Both original completions consist of a single Markdown JSON fence. The text
+inside each fence passes the submission shape schema in a diagnostic check,
+but the complete response is not a JSON object under the approved strict
+transport. No fence was removed from a scored response, no scope was inferred
+from the unwrapped diagnostic, and no response was rerun. Luc's grader
+`6937432` consumed both original rows on `d9da2a6`, classified both as
+`invalid_output` model attempts, and produced byte-identical replay files
+`replay-scores.jsonl` and `replay-check.jsonl`.
+
+The follow-up decision is whether to keep strict JSON as part of the pilot
+protocol or approve an explicitly separate structured-output calibration.
+The original smoke remains in either case. Neither raising token limits nor
+raising the timeout is indicated by these two `stop` responses.
 
 ## Grader coordination
 

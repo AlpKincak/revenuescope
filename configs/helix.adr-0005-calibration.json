@@ -1,0 +1,20 @@
+{
+  "split": "pilot",
+  "task_ids": ["pilot_helix_001_t02"],
+  "model_ids": ["deepseek-ai/DeepSeek-V4.1-Flash"],
+  "limits": {
+    "max_output_tokens": 2048,
+    "max_tool_calls": 0,
+    "timeout_seconds": 60,
+    "budget_usd_cents": 5
+  },
+  "execution": {
+    "temperature": 0,
+    "schedule_seed": 20261205,
+    "provider_seed": null,
+    "max_provider_retries": 0,
+    "condition_a_max_tool_calls": 12,
+    "smoke_task_id": "pilot_helix_001_t02"
+  },
+  "artifact_path": "results/local/pilot/helix-adr-0005-calibration.jsonl"
+}

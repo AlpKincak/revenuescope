@@ -35,6 +35,7 @@ class ChatCompletionsProvider:
         model_id: str,
         max_output_tokens: int,
         timeout_seconds: int,
+        json_object: bool = False,
     ):
         url = urlsplit(base_url)
         if (
@@ -46,22 +47,28 @@ class ChatCompletionsProvider:
             raise ValueError("A model ID and valid authentication token are required")
         if any(type(value) is not int or value <= 0 for value in (max_output_tokens, timeout_seconds)):
             raise ValueError("Provider request limits must be positive integers")
+        if type(json_object) is not bool:
+            raise ValueError("JSON object mode must be explicitly enabled or disabled")
         self._endpoint = base_url.rstrip("/") + "/chat/completions"
         self._api_key = api_key
         self._model_id = model_id
         self._max_output_tokens = max_output_tokens
         self._timeout_seconds = timeout_seconds
+        self._json_object = json_object
         self._open = build_opener(_NoRedirect()).open
 
     def run(self, prompt: str) -> ProviderResponse:
+        payload = {
+            "model": self._model_id,
+            "messages": [{"role": "user", "content": prompt}],
+            "max_tokens": self._max_output_tokens,
+            "temperature": 0,
+        }
+        if self._json_object:
+            payload["response_format"] = {"type": "json_object"}
         request = Request(
             self._endpoint,
-            data=json.dumps({
-                "model": self._model_id,
-                "messages": [{"role": "user", "content": prompt}],
-                "max_tokens": self._max_output_tokens,
-                "temperature": 0,
-            }, allow_nan=False).encode("utf-8"),
+            data=json.dumps(payload, allow_nan=False).encode("utf-8"),
             headers={"Content-Type": "application/json", "Authorization": "Bearer " + self._api_key},
             method="POST",
         )

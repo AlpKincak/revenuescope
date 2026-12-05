@@ -66,6 +66,17 @@ def test_all_conditions_use_the_adr_0003_submission_date_convention():
         assert expected in prepared.prompt
 
 
+def test_only_adr_0005_prompts_share_the_new_instruction():
+    new = (
+        build_condition_a(TASK, policy="adr-0005"),
+        build_condition_b(TASK, RAW_RECORDS, policy="adr-0005"),
+        build_condition_c(TASK, ORACLE_FACTS, policy="adr-0005"),
+    )
+    instruction = "Return only the JSON object, with no Markdown fences."
+    assert all(instruction in run.prompt and run.submission_policy == "adr-0005" for run in new)
+    assert instruction not in build_condition_b(TASK, RAW_RECORDS).prompt
+
+
 @pytest.mark.parametrize("payload", [
     {**ORACLE_FACTS, "included_canonical_ids": ["D001"]},
     {**ORACLE_FACTS, "financial_records": [

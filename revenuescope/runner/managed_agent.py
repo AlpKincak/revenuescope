@@ -15,10 +15,24 @@ def run_cell(cell: dict, *, model_id: str, api_key: str, output: Path) -> None:
     manifest = cell["manifest"]
     if model_id not in manifest["model_ids"] or len(manifest["model_ids"]) != 1:
         raise ValueError("The selected model must match the approved smoke manifest")
+    mode = manifest.get("mode")
+    response_format = manifest.get("response_format")
+    calibrated = mode in ("valkyrie-adr0005-calibration", "valkyrie-adr0005-pilot")
+    json_object = calibrated and response_format == {"type": "json_object"}
+    if (
+        (not calibrated and mode != "valkyrie-live-smoke")
+        or (response_format is not None and not json_object)
+        or (calibrated and (
+            manifest.get("submission_policy") != "adr-0005"
+            or manifest.get("excluded_from_results") is not (mode == "valkyrie-adr0005-calibration")
+        ))
+    ):
+        raise ValueError("Unknown managed response format for this run mode")
     provider = ChatCompletionsProvider(
         base_url=cell["base_url"], api_key=api_key, model_id=model_id,
         max_output_tokens=manifest["limits"]["max_output_tokens"],
         timeout_seconds=manifest["limits"]["timeout_seconds"],
+        json_object=json_object,
     )
     output.mkdir(parents=True, exist_ok=True)
     with (output / "claim").open("x", encoding="utf-8") as claim:
@@ -26,7 +40,9 @@ def run_cell(cell: dict, *, model_id: str, api_key: str, output: Path) -> None:
         claim.flush()
         os.fsync(claim.fileno())
     task = PublicTask(**cell["task"])
-    prepared = PreparedCondition(cell["condition"], task, cell["prompt"])
+    prepared = PreparedCondition(
+        cell["condition"], task, cell["prompt"], "adr-0005" if calibrated else "strict-json",
+    )
     row = run_condition_attempt(
         provider, prepared, batch_id=manifest["batch_id"], model_id=model_id,
     )

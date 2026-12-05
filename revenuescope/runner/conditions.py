@@ -23,6 +23,8 @@ ADR_0003_DATE_INSTRUCTION = (
     "give dates only for specific ownership start/end dates."
 )
 _CONTEXT_LABELS = {"B": "Raw application records", "C": "Resolved business facts"}
+SubmissionPolicy = Literal["strict-json", "adr-0005"]
+ADR_0005_PROMPT_INSTRUCTION = "Return only the JSON object, with no Markdown fences."
 _RESPONSE_INSTRUCTIONS = (
     "Return one JSON object with included_record_ids, total_usd_cents (integer cents), "
     "evidence_record_ids, and task_relevant_relationships. Use only IDs visible in "
@@ -45,29 +47,38 @@ class PreparedCondition:
     condition: Literal["A", "B", "C"]
     task: PublicTask
     prompt: str
+    submission_policy: SubmissionPolicy = "strict-json"
 
 
-def _render_prompt(objective: str, condition: str, data: str) -> str:
-    return f"{_RESPONSE_INSTRUCTIONS}\n\nObjective:\n{objective}\n\n{_CONTEXT_LABELS[condition]}:\n{data}"
+def _response_instructions(policy: SubmissionPolicy) -> str:
+    if policy == "adr-0005":
+        return f"{_RESPONSE_INSTRUCTIONS} {ADR_0005_PROMPT_INSTRUCTION}"
+    if policy != "strict-json":
+        raise ValueError("Unknown submission policy")
+    return _RESPONSE_INSTRUCTIONS
 
 
-def prompt_template_hash(condition: str) -> str:
-    template = _render_prompt("{objective}", condition, "{context_json}")
+def _render_prompt(objective: str, condition: str, data: str, policy: SubmissionPolicy) -> str:
+    return f"{_response_instructions(policy)}\n\nObjective:\n{objective}\n\n{_CONTEXT_LABELS[condition]}:\n{data}"
+
+
+def prompt_template_hash(condition: str, *, policy: SubmissionPolicy = "strict-json") -> str:
+    template = _render_prompt("{objective}", condition, "{context_json}", policy)
     return hashlib.sha256(template.encode("utf-8")).hexdigest()
 
 
-def build_condition_a(task: PublicTask) -> PreparedCondition:
+def build_condition_a(task: PublicTask, *, policy: SubmissionPolicy = "strict-json") -> PreparedCondition:
     instructions = (
         "Use search_crm, search_slack, search_finance, and get_record to gather evidence. "
         "Send the final JSON object to submit_answer."
     )
     return PreparedCondition(
-        "A", task, f"{_RESPONSE_INSTRUCTIONS}\n{instructions}\n\nObjective:\n{task.objective}"
+        "A", task, f"{_response_instructions(policy)}\n{instructions}\n\nObjective:\n{task.objective}", policy
     )
 
 
 def build_condition_b(
-    task: PublicTask, visible_records: Iterable[Mapping[str, object]]
+    task: PublicTask, visible_records: Iterable[Mapping[str, object]], *, policy: SubmissionPolicy = "strict-json"
 ) -> PreparedCondition:
     """Supply rendered application records without an active search interface."""
     ordered = [
@@ -75,11 +86,11 @@ def build_condition_b(
         for app, records in group_visible_records(visible_records).items()
     ]
     data = json.dumps(ordered, sort_keys=True, ensure_ascii=False, allow_nan=False)
-    return PreparedCondition("B", task, _render_prompt(task.objective, "B", data))
+    return PreparedCondition("B", task, _render_prompt(task.objective, "B", data, policy), policy)
 
 
 def build_condition_c(
-    task: PublicTask, oracle_facts: Mapping[str, object]
+    task: PublicTask, oracle_facts: Mapping[str, object], *, policy: SubmissionPolicy = "strict-json"
 ) -> PreparedCondition:
     """Supply the exported factual view with observable oracle source IDs."""
     if oracle_facts.keys() != _ORACLE_FIELDS.keys() | _ORACLE_METADATA:
@@ -114,4 +125,4 @@ def build_condition_c(
             if any(type(value) not in (str, int, type(None)) for value in facts.values()):
                 raise ValueError(f"Oracle facts must be scalar values: {group}")
     data = json.dumps(oracle_facts, sort_keys=True, ensure_ascii=False, allow_nan=False)
-    return PreparedCondition("C", task, _render_prompt(task.objective, "C", data))
+    return PreparedCondition("C", task, _render_prompt(task.objective, "C", data, policy), policy)

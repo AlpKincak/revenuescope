@@ -97,6 +97,36 @@ def test_truncated_answer_retains_raw_text_but_cannot_be_accepted(monkeypatch):
     assert row["usage"]["finish_reason"] == "length"
 
 
+def test_fenced_json_is_preserved_and_rejected_under_strict_transport(monkeypatch):
+    provider = _provider()
+    answer = ('```json\n{"included_record_ids":[],"total_usd_cents":0,'
+              '"evidence_record_ids":[],"task_relevant_relationships":[]}\n```')
+    payload = {"choices": [{"message": {"content": answer}, "finish_reason": "stop"}]}
+    monkeypatch.setattr(provider, "_open", lambda request, timeout: io.BytesIO(
+        json.dumps(payload).encode("utf-8")
+    ))
+    row = run_condition_attempt(provider, PREPARED, batch_id="lab", model_id="provider/model")
+    assert row["status"] == "invalid_output"
+    assert row["submission_raw"] == answer
+    assert row["submission_parsed"] is None
+    assert row["usage"]["finish_reason"] == "stop"
+
+
+def test_json_mode_is_opt_in_and_does_not_fall_back(monkeypatch):
+    provider = _provider(json_object=True)
+    requests = []
+
+    def transport(request, *, timeout):
+        requests.append(json.loads(request.data))
+        raise HTTPError(request.full_url, 400, "Unsupported", None, io.BytesIO())
+
+    monkeypatch.setattr(provider, "_open", transport)
+    row = run_condition_attempt(provider, PREPARED, batch_id="test", model_id="provider/model")
+    assert len(requests) == 1 and requests[0]["response_format"] == {"type": "json_object"}
+    assert row["status"] == "provider_error"
+    assert row["submission_parsed"] is None
+
+
 @pytest.mark.parametrize("base_url", [
     "http://provider.example/v1",
     "https://user:password@provider.example/v1",
