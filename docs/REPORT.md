@@ -91,12 +91,44 @@ model. This is a pilot observation, not an estimate.
 calibration run and the pilot run under the same settings → PROCEED to held-out (B/C; condition A not verified in time,
 so it was not run).
 
-### 6.2 Held-out (24 tasks × B/C; prompt v2) — PENDING
-Generated from the grader CSV with `python3 -m revenuescope.data.report_table <environment-metrics.csv>`. Headline:
-record set exactly right, strict exact scope, total, right-total-wrong-records, gross error, transitions, and (valid
-under v2) relationship and evidence metrics.
+### 6.2 Held-out (24 tasks × B/C, one run each; prompt v2; Valkyrie run 544bb746; dataset v0.1.1)
+| metric | B (all raw records) | C (facts-only oracle) |
+|---|---:|---:|
+| **record set exactly right** (= strict exact scope under prompt v2) | **12/24** | **11/24** |
+| total correct (scorable runs) | 12/23 | 11/24 |
+| right total, wrong records | 0 | 0 |
+| mean gross scope error | $49,375 | $66,458 |
+| mean normalized scope error | 9.7% | 15.5% |
+| changed-record transition accuracy | 60.0% | 66.0% |
+| required relationship recall | 84.7% | 90.3% |
+| factual relationship precision | 96.5% | 100.0% |
+| evidence valid | 23/23 | 24/24 |
+| invalid outputs | 1 (Marlin t01: hit the output-token limit) | 0 |
 
-## 7. One real failure, explained (pilot, Helix t02, condition C)
+| family | B | C |
+|---|---:|---:|
+| commercial (who signs vs who deploys, resellers) | 5/9 | 5/9 |
+| **temporal** (acquisitions, transfers, boundary dates) | **3/9** | **1/9** |
+| contracts (replacement vs incremental, drafts) | 4/6 | 5/6 |
+
+Right in both conditions: 9/24 tasks. Wrong in both: 10/24.
+
+**Findings (one model, one run per cell; read as descriptive):**
+1. **Not saturated.** The model gets the exact record set right on about half the held-out tasks, and 10 of 24 tasks are wrong in both conditions.
+2. **Handing over every true fact does not fix it.** In C the model's relationship claims are 100% factually precise and cover 90% of the required relationships, yet it picks the wrong record set in 13 of 24 tasks (B: 12 of 24). The failure is in applying the question to known facts, not in finding them.
+3. **Timing is hardest.** Temporal tasks: 3/9 (B) and 1/9 (C). Typical errors: counting a clinic after it was transferred out of the division (Cobalt), counting QuarryTech deals outside the window when Granite owned it, and mis-dating the Fennel acquisition against contract signatures (Ridgeway).
+4. **Who signs vs who deploys:** e.g. counting a non-owned franchisee because a group procurement company signs for it (Kestrel), or an outside customer because a group distributor resells to it (Harbor). Look-alike names still appear (Fennel & Co Brokerage, Kestrel Air Charter), less often than in the pilot.
+5. **The pilot's large B-vs-C gap did not replicate.** Pilot 7/9 vs 2/9 used prompt v1; held-out 12/24 vs 11/24 used v2, which adds the relation vocabulary and the oracle citation format in every condition. The two batches are not directly comparable.
+6. **No live run hit the equal-total trap** (right total, wrong records = 0). The trap exists structurally in 27/33 tasks, so totals-only grading *could* be fooled, but these runs did not show it.
+
+## 7. Real failures, explained
+### Held-out: Kestrel t02 (B and C)
+**Question:** Kestrel group *end-customer* open pipeline: deals **deployed at** a Kestrel group company, whoever signs.
+**Correct:** 4 deals = **$215,000**. **Model:** also counted **Brightwater Inns** ($40,000), a franchisee Kestrel does
+**not** own, because Kestrel Procurement (a group company) signs for it. B: $255,000. C, given every true fact: $280,000
+(it also added Brightwater's own $25,000 deal). The question says "deployed at", and the model counted who *signed*.
+
+### Pilot: Helix t02, condition C
 **Question:** Helix Holdings group *direct-sales* open pipeline: the end customer **and** the contracting party must both
 be Helix group companies; exclude deals through outside distributors.
 **Correct:** D001 + D003 = **$190,000** (D003 counts because Brightpath is wholly owned even though the CRM shows no parent).
@@ -133,5 +165,5 @@ Dataset: tag `dataset-candidate-v0.1.1` (data/manifest.json `dataset_hash`).
 2. "Agents get graded on totals. Here's a wrong answer that totals exactly $120,000, the distributor's own deal plus a look-alike company. On our data that trap exists in 27 of 33 tasks. So we grade the exact record set." *(show the trap)*
 3. "RevenueScope: 33 tasks in 11 fictional companies, each asked three contrasting questions over messy CRM, Slack and finance records. Three conditions separate *finding* facts from *applying* the question; condition C hands the model every true fact and still checks whether it picks the right records."
 4. "We checked our own answer keys hard: a formal solver, two blind agent reviews (33/33 and 18/18) that also caught 8 wording issues and two kinds of answer-key annotation defect, all fixed before any model run, and a pinned, versioned dataset."
-5. "In our pilot, with the raw records the model got the record set exactly right in 7 of 9 tasks. Handed a clean sheet of every true fact, it got only 2 of 9, and in 6 runs it counted a company that merely *sounds* like the customer, such as 'Helix Health Partners'. The facts never said Helix owns it; the name did the damage. That's the error RevenueScope exists to catch." *(Swap in held-out numbers when they land; never round up.)*
+5. "On 24 held-out tasks, DeepSeek V4.1 Flash picked exactly the right records only half the time: 12 of 24 with raw records, 11 of 24 even when we handed it every true fact. With those facts its relationship claims were 100% accurate, and it still chose the wrong records in 13 tasks. Example: asked for deals *deployed at* Kestrel companies, it counted a franchisee Kestrel doesn't own, because Kestrel's procurement arm signs for it. Timing is hardest: 1 of 9 temporal tasks with the facts in hand."
 6. "Limits: synthetic, small, no practitioner review yet. Next: practitioner validation and more model families."

@@ -6,6 +6,7 @@ when one messy company world (CRM, Slack and finance exports) is asked three con
 
 - **33 scored tasks in 11 fictional worlds** (3 pilot + 8 held-out) plus a dev fixture, in three families: commercial (who signs vs who deploys, resellers), temporal (acquisitions, divestitures, boundary dates) and contracts (replacement vs incremental amendments).
 - **Three conditions:** A search tools, B all records, C a facts-only relationship oracle (no answers).
+- **Headline result:** DeepSeek V4.1 Flash picks the exact record set on **12/24** held-out tasks with raw records and **11/24** when handed every true fact (temporal tasks: 3/9 and 1/9). See [the report](docs/REPORT.md#6-model-results).
 - **Exact-scope grading:** on our data, 27 of 33 tasks contain a *wrong* record set with exactly the correct total, so totals-only grading would pass it.
 - **Answer keys you can check:** a deterministic solver reproduces every hand-written key; one blind agent review matched all 33 and a second matched the 18 it checked, before any model run (no human verification yet; see the report). The dataset is pinned and versioned (tag `dataset-candidate-v0.1.1`).
 
@@ -23,7 +24,7 @@ regenerates the results tables and charts in `reproduce-output/`. Live model run
 ## Quickstart, step by step (no credentials needed)
 ```bash
 uv sync --locked
-REVENUESCOPE_DATA_ROOT=$PWD REVENUESCOPE_EXPORT_ROOT=$PWD uv run --locked python -m pytest -q   # data + grader + runner + integration tests (223, none skipped)
+REVENUESCOPE_DATA_ROOT=$PWD REVENUESCOPE_EXPORT_ROOT=$PWD uv run --locked python -m pytest -q   # data + grader + runner + integration tests (224, none skipped)
 python3 -m revenuescope.data.validate                             # validate every world
 python3 -m revenuescope.data.equal_dollar                         # equal-total wrong scopes (27/33)
 uv run --locked python -m revenuescope.runner --mock > /tmp/mock.jsonl

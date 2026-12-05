@@ -35,7 +35,7 @@ python3 -m revenuescope.data.audit_runs RAW.jsonl
 
 ## 1:25–1:45 Results
 Screen: `scope-and-strict.png` + report_table output.
-> "Across N runs: exact scope X of Y in condition A/B, X of Y with the oracle." *(Read the real numbers. Never round up.)*
+> "On 24 held-out tasks it picked exactly the right records 12 times with raw records, and 11 times even when we handed it every true fact. Timing is hardest: 1 of 9 with the facts in hand."
 
 ## 1:45–2:00 Why trust it, and limits
 Screen: REPORT §4 table.

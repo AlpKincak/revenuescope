@@ -2,14 +2,14 @@
 
 ## Form fields
 - **Project name:** RevenueScope
-- **One-line summary:** Measures whether AI agents pick the *exact* financial records a revenue question requires, not just a plausible total, across messy CRM, Slack and finance data. Models fail by counting look-alike companies and misreading ownership timing.
+- **One-line summary:** Measures whether AI agents pick the *exact* financial records a revenue question requires, not just a plausible total, across messy CRM, Slack and finance data. A strong open model gets the exact record set right on only about half of held-out tasks, even when handed every true fact; it fails mostly on ownership timing and who-signs-vs-who-deploys.
 - **Tracks:** *(choose: the finance / business-operations track, plus any general track)*
 - **GitHub repository:** *(public URL)*
 - **Demo video:** *(link)*
 - **Models evaluated:** deepseek-ai/DeepSeek-V4.1-Flash
 - **Number of tasks:** 33 scored (9 pilot + 24 held-out), plus 3 development tasks
 - **Grader:** Deterministic code grader, no LLM judge. Submitted record IDs are mapped through a fixed alias table (no fuzzy repair) and must equal the correct record set exactly; the total must match to the cent. Typed relationship claims and evidence citations are checked against the world's facts. Re-grading is byte-identical.
-- **Valkyrie org and run ID:** team16 / 9a204ac2-3f2d-42f2-b7cd-805f418d8204 (pilot); *(held-out run ID)*
+- **Valkyrie org and run ID:** team16 / 544bb746-4924-47da-b3b5-0ea7a3b83aae (held-out); pilot 9a204ac2-3f2d-42f2-b7cd-805f418d8204
 
 ---
 
@@ -44,7 +44,7 @@ Code only, no model judge. Written by a teammate independently of the data, and 
 - **Exact scope:** submitted IDs are mapped through the alias table (several source IDs can name one deal; duplicates are de-duplicated, never fuzzily repaired) and must equal the correct record set. Strict exact scope also requires every cited ID to be valid.
 - **Total:** must equal the key to the cent. We also report gross scope error: dollars missed plus dollars wrongly included, over the eligible universe.
 - **Relationships and evidence:** typed claims (owns, reseller_for, end_customer_of, …) are checked under written date and transitivity rules (ADR-0003/0004). Evidence must cite real source records.
-- **Trust:** 223 tests (data, grader, runner, integration). Two independent operators graded the pilot with byte-identical results. `bash scripts/reproduce.sh` reruns validation and tests, and re-grades every committed batch byte-identically, in one command with no credentials. Invalid model outputs and infrastructure failures are kept separate.
+- **Trust:** 224 tests (data, grader, runner, integration). Two independent operators graded the pilot with byte-identical results. `bash scripts/reproduce.sh` reruns validation and tests, and re-grades every committed batch byte-identically, in one command with no credentials. Invalid model outputs and infrastructure failures are kept separate.
 
 ## Results
 DeepSeek V4.1 Flash on Modal via Valkyrie; temperature 0, no retries, identical limits across conditions.
@@ -58,6 +58,31 @@ DeepSeek V4.1 Flash on Modal via Valkyrie; temperature 0, no retries, identical 
 
 Given a clean list of every true fact, the model counted a **look-alike company** (Helix Health Partners, Orionis Software, Quantum Freightworks) in **6 of 9** runs. With the raw records it never did. The raw records say these companies are unrelated; the fact sheet just lacks an ownership link, and the model does not treat a missing link as "not owned". Both conditions mis-timed an acquisition and a divestiture on the Orion world.
 
-**Held-out (24 tasks × B/C):** *(fill in from the held-out batch)*
+**Held-out (24 tasks × B/C; Valkyrie run 544bb746):**
+| metric | B (all raw records) | C (facts-only oracle) |
+|---|---:|---:|
+| **record set exactly right** (= strict exact scope under prompt v2) | **12/24** | **11/24** |
+| total correct (scorable runs) | 12/23 | 11/24 |
+| right total, wrong records | 0 | 0 |
+| mean gross scope error | $49,375 | $66,458 |
+| mean normalized scope error | 9.7% | 15.5% |
+| changed-record transition accuracy | 60.0% | 66.0% |
+| required relationship recall | 84.7% | 90.3% |
+| factual relationship precision | 96.5% | 100.0% |
+| evidence valid | 23/23 | 24/24 |
+| invalid outputs | 1 (Marlin t01: hit the output-token limit) | 0 |
+
+| family | B | C |
+|---|---:|---:|
+| commercial (who signs vs who deploys, resellers) | 5/9 | 5/9 |
+| **temporal** (acquisitions, transfers, boundary dates) | **3/9** | **1/9** |
+| contracts (replacement vs incremental, drafts) | 4/6 | 5/6 |
+
+Right in both conditions: 9/24 tasks. Wrong in both: 10/24.
+
+- **Not saturated:** the exact record set is right on about half the tasks; 10 of 24 are wrong in both conditions.
+- **Facts are not the bottleneck:** in C the model's relationship claims are 100% factually precise with 90% recall of required relationships, yet 13 of 24 record sets are wrong. It knows who owns whom and still misapplies the question.
+- **Timing is hardest** (temporal 3/9 and 1/9). Example (Kestrel t02): asked for deals *deployed at* Kestrel companies, the model counted a franchisee Kestrel doesn't own because Kestrel's procurement arm signs for it: $255,000–$280,000 instead of $215,000.
+- The pilot's B-vs-C gap (7/9 vs 2/9) used an earlier prompt and did not replicate on held-out. No live run had the right total with wrong records; the trap is structural (27/33 tasks) but did not occur here.
 
 **Limitations:** one model family; small, synthetic data; one run per cell; condition A (search) not run; the pilot prompt omitted the relation vocabulary and the oracle citation format (fixed for held-out); no practitioner or human validation.
