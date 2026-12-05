@@ -26,7 +26,7 @@ fails in C, it found the facts but misapplied the question.
 
 ## Why existing evals miss it
 Revenue and CRM agent benchmarks (RevenueBench by Snorkel AI/Rox; Salesforce's CRMArena) already test entity
-disambiguation, account ownership and CRM queries, and we overlap with them (`docs/RELATED_WORK.md`). Three things they
+disambiguation, account ownership and CRM queries, and we overlap with them ([related-work audit](https://github.com/AlpKincak/revenuescope/blob/main/docs/RELATED_WORK.md)). Three things they
 do not isolate:
 1. **Objective-conditioned scope.** The same records, asked three questions, have three different correct memberships. We score whether records move in and out correctly across objectives, not one answer per world.
 2. **Totals hide wrong answers.** In **27 of our 33 tasks**, at least one *wrong* record set sums to exactly the correct total, so outcome-only grading would pass it. We grade the exact record set.
@@ -86,3 +86,5 @@ Right in both conditions: 9/24 tasks. Wrong in both: 10/24.
 - The pilot's B-vs-C gap (7/9 vs 2/9) used an earlier prompt and did not replicate on held-out. No live run had the right total with wrong records; the trap is structural (27/33 tasks) but did not occur here.
 
 **Limitations:** one model family; small, synthetic data; one run per cell; condition A (search) not run; the pilot prompt omitted the relation vocabulary and the oracle citation format (fixed for held-out); no practitioner or human validation.
+
+**Repo (one-command rerun):** https://github.com/AlpKincak/revenuescope · **Full report:** https://github.com/AlpKincak/revenuescope/blob/main/docs/REPORT.md
