@@ -7,7 +7,7 @@ when one messy company world (CRM, Slack and finance exports) is asked three con
 - **33 scored tasks in 11 fictional worlds** (3 pilot + 8 held-out) plus a dev fixture, in three families: commercial (who signs vs who deploys, resellers), temporal (acquisitions, divestitures, boundary dates) and contracts (replacement vs incremental amendments).
 - **Three conditions:** A search tools, B all records, C a facts-only relationship oracle (no answers).
 - **Exact-scope grading:** on our data, 27 of 33 tasks contain a *wrong* record set with exactly the correct total, so totals-only grading would pass it.
-- **Answer keys you can check:** a deterministic solver reproduces every hand-written key; one blind agent review matched all 33 and a second matched the 18 it checked, before any model run (human verification still limited; see the report). The dataset is pinned and versioned (tag `dataset-candidate-v0.1.1`).
+- **Answer keys you can check:** a deterministic solver reproduces every hand-written key; one blind agent review matched all 33 and a second matched the 18 it checked, before any model run (no human verification yet; see the report). The dataset is pinned and versioned (tag `dataset-candidate-v0.1.1`).
 
 **Read next:** [Report and results](docs/REPORT.md) · [Dataset card](docs/DATASET.md) · [Contract](docs/CONTRACT.md) · [Decisions (ADRs)](docs/DECISIONS.md) · [Related work](docs/RELATED_WORK.md) · [Demo script](docs/DEMO_SCRIPT.md)
 

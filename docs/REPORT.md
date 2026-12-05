@@ -48,7 +48,7 @@ look-alike company) also sums to **exactly $120,000**. A grader that checks only
 | Blind model review, Alp's Codex agent (answers committed before keys were opened) | **33/33** sets and totals |
 | Blind model review, Luc's Codex agent | **18/18** (Atlas + pilot 12/12; Marlin + Harbor 6/6) |
 | Defects those reviews found | 8 wording issues (Kestrel ×2, Tidewater, Ridgeway ×3, Harbor ×2); relationship requirements that asked for untested facts (18 groups narrowed); 5 oracle evidence sets that were not actually sufficient (generator fixed, now re-solved from the subset itself). **All fixed before any model run; no answer changed.** |
-| Human verification | **PENDING** (Alp's blind solve of Granite; team member, not fully independent) |
+| Human verification | **None.** No human independently solved the tasks; key checks are the formal solver plus the two AI-agent reviews above |
 | Practitioner (revenue-ops) review | **None available**: disclosed in §8 |
 | Leakage guards | Validator rejects canonical IDs in model-visible text; model-facing loaders never read `private/`; the grader never imports the solver |
 | Oracle integrity | Oracle values must equal the canonical world exactly (Layla's finding; tampering test) |
@@ -90,8 +90,8 @@ business rule it broke. Prefer a held-out run in condition C (facts given, objec
 
 ## 8. Limitations (stated plainly)
 - **Small and synthetic:** 33 scored tasks in 11 invented worlds written by one team. Confidence intervals are wide; differences of a few tasks are not meaningful.
-- **No practitioner review.** Realism is supported by two AI-agent reviews (realism ratings mostly 3–4/5) and one team-member human solve, not by revenue-operations experts. We claim the benchmark measures the errors we built in, not that it matches real company data.
-- **Human verification is thin:** at most one human solve, and that person is on the data team.
+- **No practitioner review.** Realism is supported only by two AI-agent reviews (realism ratings mostly 3–4/5), not by revenue-operations experts or any human reviewer. We claim the benchmark measures the errors we built in, not that it matches real company data.
+- **No human verification:** no person independently solved the tasks against the keys. Key correctness rests on the formal solver and two independent AI-agent reviews.
 - **Grading operator:** Luc wrote the grader independently of the data. After he left (~16:05) it was *operated* by an AI agent under the data steward's direction, with scoring code frozen at his commit (6937432). Grading and data authorship were therefore not run by independent people for the final batches.
 - **One model family** (DeepSeek V4.1 Flash) unless more are added; results may not transfer to other models.
 - **Possible ceiling:** a frontier coding agent solved all 33 tasks given full records and unlimited deliberation (≈ condition B for a strong model). If B or C saturates, we report that as a ceiling result. Tasks were not made harder in response.
