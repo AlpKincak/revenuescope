@@ -32,3 +32,20 @@ Local raw JSONL and manifests are in
 `results/local/adr0005-heldout-kimi31-b/handoff/`. The score files and
 extraction audits are in the corresponding batch directories. Actual
 Modal spend was unverified.
+
+## Separate 8,192-token diagnostic
+
+Each model received the identical Helix t02 B pilot prompt v2 once at
+8,192 output tokens, with the same 60-second timeout and zero retries.
+This diagnostic is excluded from the 24-task held-out comparison.
+
+| Model | Result | Output tokens | Valkyrie run ID |
+| --- | --- | ---: | --- |
+| DeepSeek V4.1 Flash | Valid JSON, exact scope and total pass | 731 | `5deb948b-3a8f-4f71-94fc-3d683821c3f4` |
+| GLM-5.4 | Valid JSON and correct total. Canonical record set matched, but an invalid submitted ID prevented an exact-scope pass. | 4,951 | `6553ae18-eb7d-44e5-864b-a05f0ee7716a` |
+| Kimi K3.1 Pro | Reached the output cap without a usable submission | 8,192 | `ade5102e-7966-487f-9a38-c767b622cfd5` |
+
+GLM's usable response exceeded 2,048 tokens on this pilot task. This
+single-task check does not estimate higher-budget held-out accuracy.
+Raw artifacts and separate diagnostic scores are under
+`results/local/8192-token-diagnostic-ready/`.
