@@ -49,3 +49,22 @@ GLM's usable response exceeded 2,048 tokens on this pilot task. This
 single-task check does not estimate higher-budget held-out accuracy.
 Raw artifacts and separate diagnostic scores are under
 `results/local/8192-token-diagnostic-ready/`.
+
+## Follow-up 16,384-token diagnostic
+
+The same three models repeated the identical Helix t02 B prompt at 16,384
+output tokens. The 60-second timeout and zero retries stayed fixed. All
+three returned schema-valid JSON and reported the correct total. Their
+normalized financial record sets matched the key. The frozen grader
+flagged the same invalid submitted ID, `finance:rsl_01`, for GLM and Kimi,
+so only DeepSeek passed exact scope.
+
+| Model | Output tokens | Provider latency | Exact scope | Valkyrie run ID |
+| --- | ---: | ---: | --- | --- |
+| DeepSeek V4.1 Flash | 698 | 2.0 s | Pass | `ac78deb2-5600-43a7-b12d-84bf10036680` |
+| GLM-5.4 | 5,966 | 10.1 s | Fail | `608e0214-b749-4f71-97f5-6f8024179dc0` |
+| Kimi K3.1 Pro | 11,775 | 58.1 s | Fail | `2f824027-4427-4bea-bb26-71a010a7c18b` |
+
+Kimi produced a usable response above its earlier 8,192-token cap. This
+single pilot task is excluded from held-out results. Artifacts and scores
+are under `results/local/16384-token-diagnostic-ready/`.
