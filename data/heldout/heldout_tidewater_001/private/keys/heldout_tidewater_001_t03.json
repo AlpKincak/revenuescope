@@ -30,12 +30,10 @@
       "oracle:rec_d006",
       "oracle:rec_d007",
       "oracle:rec_d008",
+      "oracle:rel_e001_owns_e002",
       "oracle:rel_e001_owns_e003",
-      "oracle:rel_e003_end_customer_of_d002",
-      "oracle:rel_e004_contracting_party_of_d002",
-      "oracle:rel_e004_reseller_for_e003",
-      "oracle:rel_e005_contracting_party_of_d003",
-      "oracle:rel_e006_end_customer_of_d003"
+      "oracle:rel_e002_owns_e006",
+      "oracle:rel_e004_reseller_for_e003"
     ]
   ],
   "rationale": "Only the Calder North Sea deal. Marlow is not an authorised reseller, so its Solar Ops deal is neither direct nor indirect (direct + indirect = 22.5M != 27.5M total).",

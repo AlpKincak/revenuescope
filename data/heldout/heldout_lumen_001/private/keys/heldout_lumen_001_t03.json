@@ -34,7 +34,8 @@
       "oracle:rec_d008",
       "oracle:rec_d009",
       "oracle:rec_d010",
-      "oracle:rel_d006_covered_by_e004"
+      "oracle:rel_d002_supersedes_d001",
+      "oracle:rel_e001_owns_e002"
     ]
   ],
   "rationale": "Under MSA-L2 only the successor order form is in effect on 2026-10-01; the prior one ended that day (exclusive). Counting both would double count the online subscription.",

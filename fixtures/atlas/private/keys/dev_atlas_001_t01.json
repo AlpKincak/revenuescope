@@ -23,6 +23,13 @@
       "target_id": "E003",
       "valid_from": null,
       "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E004",
+      "target_id": "D002",
+      "valid_from": null,
+      "valid_to": null
     }
   ],
   "oracle_sufficient_evidence_sets": [
@@ -32,9 +39,7 @@
       "oracle:rec_d003",
       "oracle:rec_d004",
       "oracle:rel_e001_owns_e002",
-      "oracle:rel_e001_owns_e003",
-      "oracle:rel_e003_end_customer_of_d002",
-      "oracle:rel_e004_contracting_party_of_d002"
+      "oracle:rel_e001_owns_e003"
     ]
   ],
   "rationale": "D001 (Atlas US) and D002 (Atlas Europe via Meridian) have Atlas Group end customers. D003 is Meridian's own purchase; D004 is Atlas Consulting, unrelated despite its name.",
@@ -78,17 +83,10 @@
             "target_id": "D002",
             "valid_from": null,
             "valid_to": null
-          },
-          {
-            "relation_type": "contracting_party_of",
-            "source_id": "E004",
-            "target_id": "D002",
-            "valid_from": null,
-            "valid_to": null
           }
         ]
       ],
-      "description": "Atlas Europe is end customer and Meridian contracting party of the Meridian EMEA deal",
+      "description": "Atlas Europe is end customer and Meridian contracting party of the Meridian EMEA deal [ADR-0004: facts not tested by this objective moved to optional]",
       "requirement_id": "R3"
     }
   ],

@@ -23,7 +23,15 @@
     "D003",
     "D006"
   ],
-  "optional_relationships": [],
+  "optional_relationships": [
+    {
+      "relation_type": "covered_by",
+      "source_id": "D006",
+      "target_id": "E004",
+      "valid_from": null,
+      "valid_to": null
+    }
+  ],
   "oracle_sufficient_evidence_sets": [
     [
       "oracle:rec_d001",
@@ -37,8 +45,7 @@
       "oracle:rec_d009",
       "oracle:rec_d010",
       "oracle:rel_d002_supersedes_d001",
-      "oracle:rel_e001_owns_e002",
-      "oracle:rel_e002_end_customer_of_d006"
+      "oracle:rel_e001_owns_e002"
     ]
   ],
   "rationale": "Amendment 2 (34.0M) takes effect on the reporting date and replaces the 30.0M stores order form; Amendment 1 adds 4.0M; Amendment 3 is a draft. The 2024-26 online order form ends on 2026-10-01 (exclusive) and the 13.5M successor starts that day. Lumina is unrelated.",
@@ -83,18 +90,9 @@
             "valid_from": null,
             "valid_to": null
           }
-        ],
-        [
-          {
-            "relation_type": "covered_by",
-            "source_id": "D006",
-            "target_id": "E004",
-            "valid_from": null,
-            "valid_to": null
-          }
         ]
       ],
-      "description": "Successor online order form belongs to Lumen Online under MSA-L2",
+      "description": "Successor online order form belongs to Lumen Online under MSA-L2 [ADR-0004: facts not tested by this objective moved to optional]",
       "requirement_id": "R3"
     }
   ],

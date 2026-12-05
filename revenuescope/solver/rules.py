@@ -241,3 +241,81 @@ def assertion_is_true(world: World, assertion: dict[str, Any], reporting_date: s
 def membership_vector(ids: Iterable[str], universe: Iterable[str]) -> dict[str, bool]:
     chosen = set(ids)
     return {rid: rid in chosen for rid in sorted(universe)}
+
+
+# --- ADR-0004: relevance of required relationships and oracle sufficiency (Codex REVIEW-01 F1/F2) ---
+
+def rule_usage(rule_spec: dict[str, Any]) -> dict[str, set[str]]:
+    """Which roles, channel kinds and other operators a rule_spec's predicate reads."""
+    acc: dict[str, set[str]] = {"roles": set(), "channel": set(), "ops": set()}
+
+    def walk(expr: dict[str, Any]) -> None:
+        (op, arg), = expr.items()
+        if op in ("all", "any"):
+            for e in arg:
+                walk(e)
+        elif op == "not":
+            walk(arg)
+        elif op == "in_scope":
+            acc["roles"].add(arg["role"])
+        elif op == "channel":
+            acc["channel"].add(arg["kind"])
+        else:
+            acc["ops"].add(op)
+
+    if rule_spec.get("predicate"):
+        walk(rule_spec["predicate"])
+    return acc
+
+
+def rule_reads_edges(rule_spec: dict[str, Any]) -> set[str]:
+    """Relationship types the reference solver reads for this rule (record fields aside)."""
+    u = rule_usage(rule_spec)
+    types = set()
+    if u["roles"] or u["channel"]:
+        types.add("owns")
+    if "indirect" in u["channel"]:
+        types.add("reseller_for")
+    if "superseded_on" in u["ops"]:
+        types.add("supersedes")
+    return types
+
+
+def assertion_is_relevant(world: World, rule_spec: dict[str, Any], eligible: list[str], assertion: dict[str, Any]) -> bool:
+    """ADR-0004: may this assertion be REQUIRED for a task with this rule?
+
+    end_customer_of: the rule tests the end-customer role (or indirect channel, which reads it).
+    contracting_party_of: the rule tests the contracting-party role or any channel.
+    reseller_for: indirect channel. supersedes: superseded_on. covered_by: agreement_in.
+    owns (s -> t): the rule tests group membership, and t is (an owner of) an entity that holds a
+    tested role on some eligible record. Anything else may only be optional.
+    """
+    u = rule_usage(rule_spec)
+    rtype = assertion["relation_type"]
+    if rtype == "end_customer_of":
+        return "end_customer" in u["roles"] or "indirect" in u["channel"]
+    if rtype == "contracting_party_of":
+        return "contracting_party" in u["roles"] or bool(u["channel"])
+    if rtype == "reseller_for":
+        return "indirect" in u["channel"]
+    if rtype == "supersedes":
+        return "superseded_on" in u["ops"]
+    if rtype == "covered_by":
+        return "agreement_in" in u["ops"]
+    if rtype != "owns" or not (u["roles"] or u["channel"]):
+        return False
+    role_entities = set()
+    for rid in eligible:
+        rec = world.records[rid]
+        if "end_customer" in u["roles"]:
+            role_entities.add(rec["end_customer_id"])
+        if "contracting_party" in u["roles"] or u["channel"]:
+            role_entities.add(rec["contracting_party_id"])
+    covered, frontier = {assertion["target_id"]}, [assertion["target_id"]]
+    while frontier:  # target plus everything it ever owns
+        parent = frontier.pop()
+        for e in world.edges("owns"):
+            if e["source_id"] == parent and e["target_id"] not in covered:
+                covered.add(e["target_id"])
+                frontier.append(e["target_id"])
+    return bool(covered & role_entities)

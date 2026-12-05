@@ -29,11 +29,8 @@
       "oracle:rec_d005",
       "oracle:rec_d006",
       "oracle:rec_d007",
-      "oracle:rel_e001_contracting_party_of_d002",
-      "oracle:rel_e001_owns_e002",
-      "oracle:rel_e002_end_customer_of_d002",
-      "oracle:rel_e002_end_customer_of_d004",
-      "oracle:rel_e003_contracting_party_of_d004"
+      "oracle:rel_d004_supersedes_d003",
+      "oracle:rel_e001_owns_e002"
     ]
   ],
   "rationale": "The Clinics West rollout amendment is direct paper (billed to the parent). The Pacific VAR order exits.",

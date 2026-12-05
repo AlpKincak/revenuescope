@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from revenuescope.data import io
-from revenuescope.solver.rules import World, assertion_is_true, solve
+from revenuescope.solver.rules import World, assertion_is_relevant, assertion_is_true, solve
 
 RELATION_TYPES = {
     # relation_type: (source kind, target kind)
@@ -262,6 +262,9 @@ def validate_env(env_dir: Path) -> list[str]:
                 for a in alt:
                     if not assertion_is_true(world, a, task["reporting_date"]):
                         errors.append(f"{tid} {group['requirement_id']}: required assertion is not a world fact: {a}")
+                    if not assertion_is_relevant(world, key["rule_spec"], key.get("eligible_record_ids", []), a):
+                        errors.append(f"{tid} {group['requirement_id']}: required assertion not tested by the objective "
+                                      f"(ADR-0004; make it optional): {a}")
         for a in key.get("optional_relationships", []):
             if not assertion_is_true(world, a, task["reporting_date"]):
                 errors.append(f"{tid}: optional assertion is not a world fact: {a}")
@@ -275,6 +278,20 @@ def validate_env(env_dir: Path) -> list[str]:
             for sid in ev_set:
                 if sid not in oracle_ids:
                     errors.append(f"{tid}: oracle evidence id {sid} unknown")
+            # ADR-0004: "sufficient" means the answer is re-derivable from these facts alone.
+            chosen = set(ev_set)
+            reduced = {"entities": world_doc["entities"],
+                       "financial_records": [{k: v for k, v in f.items() if k != "oracle_fact_id"}
+                                             for f in oracle["financial_records"] if f["oracle_fact_id"] in chosen],
+                       "relationships": [{k: v for k, v in f.items() if k != "oracle_fact_id"}
+                                         for f in oracle["relationships"] if f["oracle_fact_id"] in chosen]}
+            try:
+                again = solve(reduced, task["reporting_date"], key["rule_spec"])
+                ok = again.included_canonical_ids == inc
+            except Exception:  # noqa: BLE001 - a missing fact may break the solver; that is insufficiency
+                ok = False
+            if not ok:
+                errors.append(f"{tid}: oracle evidence set is not sufficient to re-derive the answer")
         eligible = key.get("eligible_record_ids", [])
         if any(i not in eligible for i in inc):
             errors.append(f"{tid}: included ids must be within eligible_record_ids")

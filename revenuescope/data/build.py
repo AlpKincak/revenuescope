@@ -23,7 +23,7 @@ from typing import Any
 
 from revenuescope.data import io
 from revenuescope.data.validate import validate_env
-from revenuescope.solver.rules import World, assertion_is_true, solve
+from revenuescope.solver.rules import World, assertion_is_relevant, assertion_is_true, rule_reads_edges, solve
 
 SPEC_DIR = io.REPO_ROOT / "authoring" / "specs"
 DATASET_VERSION = "0.1.0"
@@ -116,26 +116,44 @@ def build_oracle(world_doc: dict[str, Any], id_map_doc: dict[str, Any]) -> dict[
     }
 
 
-def _oracle_evidence(world_doc: dict[str, Any], oracle: dict[str, Any], eligible: list[str], groups: list[dict[str, Any]]) -> list[list[str]]:
-    """One sufficient oracle evidence set: all eligible record facts plus the
-    stored edges of the first fully-stored alternative of each required group."""
-    rel_index = {}
-    for fact in oracle["relationships"]:
-        rel_index.setdefault((fact["source_id"], fact["relation_type"], fact["target_id"]), []).append(fact)
+def _oracle_evidence(oracle: dict[str, Any], eligible: list[str], rule_spec: dict[str, Any]) -> list[list[str]]:
+    """ADR-0004: one sufficient oracle evidence set = every eligible record fact plus every stored edge
+    of a type the rule reads (owns / reseller_for / supersedes). The validator re-solves from it alone."""
     ids = {f"oracle:rec_{r.lower()}" for r in eligible}
-    for group in groups:
-        for alt in group["alternatives"]:
-            matched = []
-            for a in alt:
-                facts = rel_index.get((a["source_id"], a["relation_type"], a["target_id"]), [])
-                facts = [f for f in facts if a["valid_from"] in (None, f["valid_from"]) and a["valid_to"] in (None, f["valid_to"])]
-                if not facts:
-                    break
-                matched.append(facts[0]["oracle_fact_id"])
-            else:
-                ids.update(matched)
-                break
+    reads = rule_reads_edges(rule_spec)
+    ids.update(f["oracle_fact_id"] for f in oracle["relationships"] if f["relation_type"] in reads)
     return [sorted(ids)]
+
+
+def _apply_relevance(world: World, rule_spec: dict[str, Any], eligible: list[str], groups: list[dict[str, Any]],
+                     optional: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """ADR-0004 (Codex REVIEW-01 F1): required alternatives keep only assertions the objective tests;
+    the rest move to optional. An alternative left empty was an untested route and is removed; a group
+    with no alternatives left is not a requirement of this objective and is dropped."""
+    moved, out, seen = [], [], set()
+    for g in groups:
+        alts = []
+        for alt in g["alternatives"]:
+            keep = [a for a in alt if assertion_is_relevant(world, rule_spec, eligible, a)]
+            moved += [a for a in alt if a not in keep]
+            if keep and keep not in alts:
+                alts.append(keep)
+        if not alts:
+            continue
+        sig = io.dumps(sorted(io.dumps(alt) for alt in alts))
+        if sig in seen:
+            continue
+        seen.add(sig)
+        changed = alts != g["alternatives"]
+        out.append({**g, "alternatives": alts,
+                    "description": g["description"] + (" [ADR-0004: facts not tested by this objective moved to optional]"
+                                                       if changed else "")})
+    opt, opt_seen = [], set()
+    for a in optional + moved:
+        if io.dumps(a) not in opt_seen:
+            opt_seen.add(io.dumps(a))
+            opt.append(a)
+    return out, opt
 
 
 def build_env(spec: ModuleType) -> Path:
@@ -186,12 +204,13 @@ def build_env(spec: ModuleType) -> Path:
             if not assertion_is_true(world, a, t["reporting_date"]):
                 raise SystemExit(f"{task_id}: annotated relationship is not a world fact: {a}")
         eligible = sorted(r for r, rec in world.records.items() if rec["record_type"] in allowed)
+        groups, optional = _apply_relevance(world, t["rule_spec"], eligible, groups, optional)
         key = {
             "schema_version": io.SCHEMA_VERSION, "environment_id": env_id, "task_id": task_id,
             "included_canonical_ids": expected, "total_usd_cents": total,
             "required_relationship_groups": groups, "optional_relationships": optional,
             "sufficient_evidence_sets": [sorted(s) for s in t["sufficient_evidence_sets"]],
-            "oracle_sufficient_evidence_sets": _oracle_evidence(world_doc, oracle, eligible, groups),
+            "oracle_sufficient_evidence_sets": _oracle_evidence(oracle, eligible, t["rule_spec"]),
             "eligible_record_ids": eligible,
             "eligible_universe_usd_cents": sum(world.records[r]["value_usd_cents"] for r in eligible),
             "rationale": t["rationale"].strip(),

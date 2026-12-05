@@ -5,9 +5,9 @@
   "files": {
     "oracle/oracle_facts.json": "25eac358019591f371ee2e8567dfe42c04177dd753c1dc9bdf8c077f5bd223e9",
     "private/id_map.json": "55413ac03504b9a7ce2d51f5082a1a4bd8bcdf0398cd7d96d2da8ab78fec778f",
-    "private/keys/heldout_kestrel_001_t01.json": "cfc0497a99bafad76d18a9fbd81da10e0356114eac289cf66e0ca0ee7a9bcdad",
-    "private/keys/heldout_kestrel_001_t02.json": "43472b8b20e7fdee3f89703ef47a686c999d0d0fa72c40c96fcc0cdb298a14d3",
-    "private/keys/heldout_kestrel_001_t03.json": "0152d4ade9bb2c3981cbc85210e6f500d888b553d4c1e17647716f7b7ecd456d",
+    "private/keys/heldout_kestrel_001_t01.json": "2e21ca91be66d46bf07c563c996b91a6ca00d042160f54bb506b8bf512cd655f",
+    "private/keys/heldout_kestrel_001_t02.json": "bf2a4ee4e7a7cb2a6f1652800cac88dd2e64755176aff134d520e23dc30e3d7f",
+    "private/keys/heldout_kestrel_001_t03.json": "c7d4e05736e690b59d4cafc2c8a9bc9921be47cb0ce117bb06414e19ebf08c7d",
     "private/world.json": "f4140cc595f8907e390be4b0e28c2baa0c4112dbce8e557ac03f7c2dee0bf70b",
     "visible/crm.jsonl": "fcf1d82e5308ffdb877e2ff807a14819f5b0482fd9bc7cb005cfbe3b37a1bb11",
     "visible/finance.jsonl": "19b0571ddd4f76f0574c8e06336ccce9593cb9e3fa6354d2c50e3066171c3130",

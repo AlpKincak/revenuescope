@@ -74,7 +74,7 @@ VISIBLE = [
     V("crm:acct_hvc", "account", "Harborview Capital", "2026-05-28T09:00:00Z", "Investment firm, London.",
       account_name="Harborview Capital", account_type="customer", parent_account=None, owner="Nina Clarke"),
     V("crm:opp_h01", "opportunity", "Harbor Foods Retail - Store Replenishment AI", "2026-05-04T14:00:00Z",
-      account="crm:acct_hfr", status="open", stage="Proposal", acv_usd_cents=8000000),
+      "Harbor Foods Retail signs and is billed directly; deployment at its own stores.", account="crm:acct_hfr", status="open", stage="Proposal", acv_usd_cents=8000000),
     V("crm:opp_h02", "opportunity", "Northwind - Kitchen Yield Analytics (resale)", "2026-06-18T10:00:00Z",
       "Partner deal for Harbor Kitchens; Northwind places the order.", account="crm:acct_nwd", status="open",
       stage="Negotiation", acv_usd_cents=4500000),
@@ -91,7 +91,7 @@ VISIBLE = [
     V("crm:opp_h07", "opportunity", "Harbor Kitchens - Food Safety Logs", "2026-02-09T10:00:00Z",
       account="crm:acct_hk", status="closed_lost", stage="Closed Lost", acv_usd_cents=1500000),
     V("crm:opp_h08", "opportunity", "Harbor Foods Group - Group Finance Planning", "2026-09-01T16:00:00Z",
-      account="crm:acct_hfg", status="open", stage="Proposal", acv_usd_cents=5000000),
+      "Harbor Foods Group plc signs and is billed directly; used by group finance.", account="crm:acct_hfg", status="open", stage="Proposal", acv_usd_cents=5000000),
     V("slack:msg_h1", "message", "#food-accounts", "2026-07-30T09:00:00Z",
       "Note on crm:opp_h04: Harbor Trading is Harbor Foods Group's own trading/distribution company. They're "
       "placing the pricing engine order for Harbor Foods Retail.", channel="#food-accounts", author="Tariq Aziz",
