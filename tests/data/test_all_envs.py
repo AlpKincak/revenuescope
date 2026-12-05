@@ -56,3 +56,17 @@ def test_adr0004_untested_required_fact_is_detected(tmp_path):
          "valid_from": None, "valid_to": None})
     p.write_text(json.dumps(key))
     assert any("not tested by the objective" in e for e in validate_env(env))
+
+
+def test_adr0004_owns_outside_anchor_branch_is_not_required(tmp_path):
+    """Codex REVIEW-01 (v0.1.1): Cobalt t03 asks about the Imaging branch; Labs->Northside is a sibling-branch fact."""
+    import json
+    from revenuescope.data.validate import validate_env
+    env = _copy_env(tmp_path, "data/heldout/heldout_cobalt_001")
+    p = env / "private" / "keys" / "heldout_cobalt_001_t03.json"
+    key = json.loads(p.read_text())
+    key["required_relationship_groups"].append({"requirement_id": "RX", "description": "re-added sibling-branch fact",
+        "alternatives": [[{"source_id": "E003", "relation_type": "owns", "target_id": "E004",
+                           "valid_from": "2026-05-01", "valid_to": None}]]})
+    p.write_text(json.dumps(key))
+    assert any("heldout_cobalt_001_t03 RX: required assertion not tested by the objective" in e for e in validate_env(env))

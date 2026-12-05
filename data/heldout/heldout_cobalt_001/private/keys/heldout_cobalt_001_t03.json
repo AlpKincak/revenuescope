@@ -20,7 +20,15 @@
   "included_canonical_ids": [
     "D002"
   ],
-  "optional_relationships": [],
+  "optional_relationships": [
+    {
+      "relation_type": "owns",
+      "source_id": "E003",
+      "target_id": "E004",
+      "valid_from": "2026-05-01",
+      "valid_to": null
+    }
+  ],
   "oracle_sufficient_evidence_sets": [
     [
       "oracle:rec_d001",
@@ -56,21 +64,6 @@
       ],
       "description": "Cobalt Imaging owned Northside until 2026-05-01 (exclusive)",
       "requirement_id": "R3"
-    },
-    {
-      "alternatives": [
-        [
-          {
-            "relation_type": "owns",
-            "source_id": "E003",
-            "target_id": "E004",
-            "valid_from": "2026-05-01",
-            "valid_to": null
-          }
-        ]
-      ],
-      "description": "Cobalt Labs owns Northside from 2026-05-01",
-      "requirement_id": "R4"
     }
   ],
   "rule_spec": {

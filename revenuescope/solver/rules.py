@@ -247,7 +247,7 @@ def membership_vector(ids: Iterable[str], universe: Iterable[str]) -> dict[str, 
 
 def rule_usage(rule_spec: dict[str, Any]) -> dict[str, set[str]]:
     """Which roles, channel kinds and other operators a rule_spec's predicate reads."""
-    acc: dict[str, set[str]] = {"roles": set(), "channel": set(), "ops": set()}
+    acc: dict[str, set[str]] = {"roles": set(), "channel": set(), "ops": set(), "anchors": set()}
 
     def walk(expr: dict[str, Any]) -> None:
         (op, arg), = expr.items()
@@ -258,8 +258,12 @@ def rule_usage(rule_spec: dict[str, Any]) -> dict[str, set[str]]:
             walk(arg)
         elif op == "in_scope":
             acc["roles"].add(arg["role"])
+            if arg.get("traverse_ownership", True):
+                acc["anchors"].add(arg["anchor"])
         elif op == "channel":
             acc["channel"].add(arg["kind"])
+            if arg.get("traverse_ownership", True):
+                acc["anchors"].add(arg["anchor"])
         else:
             acc["ops"].add(op)
 
@@ -287,7 +291,8 @@ def assertion_is_relevant(world: World, rule_spec: dict[str, Any], eligible: lis
     end_customer_of: the rule tests the end-customer role (or indirect channel, which reads it).
     contracting_party_of: the rule tests the contracting-party role or any channel.
     reseller_for: indirect channel. supersedes: superseded_on. covered_by: agreement_in.
-    owns (s -> t): the rule tests group membership, and t is (an owner of) an entity that holds a
+    owns (s -> t): the rule tests group membership, s is the anchor or inside the anchor's ownership
+    tree (on any date; v0.1.1, Codex Cobalt t03 R4), and t is (an owner of) an entity that holds a
     tested role on some eligible record. Anything else may only be optional.
     """
     u = rule_usage(rule_spec)
@@ -302,7 +307,16 @@ def assertion_is_relevant(world: World, rule_spec: dict[str, Any], eligible: lis
         return "superseded_on" in u["ops"]
     if rtype == "covered_by":
         return "agreement_in" in u["ops"]
-    if rtype != "owns" or not (u["roles"] or u["channel"]):
+    if rtype != "owns" or not u["anchors"]:
+        return False
+    tree, frontier = set(u["anchors"]), list(u["anchors"])
+    while frontier:  # anchors plus everything they ever own
+        parent = frontier.pop()
+        for e in world.edges("owns"):
+            if e["source_id"] == parent and e["target_id"] not in tree:
+                tree.add(e["target_id"])
+                frontier.append(e["target_id"])
+    if assertion["source_id"] not in tree:
         return False
     role_entities = set()
     for rid in eligible:
