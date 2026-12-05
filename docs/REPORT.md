@@ -92,6 +92,7 @@ business rule it broke. Prefer a held-out run in condition C (facts given, objec
 - **Small and synthetic:** 33 scored tasks in 11 invented worlds written by one team. Confidence intervals are wide; differences of a few tasks are not meaningful.
 - **No practitioner review.** Realism is supported by two AI-agent reviews (realism ratings mostly 3–4/5) and one team-member human solve, not by revenue-operations experts. We claim the benchmark measures the errors we built in, not that it matches real company data.
 - **Human verification is thin:** at most one human solve, and that person is on the data team.
+- **Grading operator:** Luc wrote the grader independently of the data. After he left (~16:05) it was *operated* by an AI agent under the data steward's direction, with scoring code frozen at his commit (6937432). Grading and data authorship were therefore not run by independent people for the final batches.
 - **One model family** (DeepSeek V4.1 Flash) unless more are added; results may not transfer to other models.
 - **Possible ceiling:** a frontier coding agent solved all 33 tasks given full records and unlimited deliberation (≈ condition B for a strong model). If B or C saturates, we report that as a ceiling result. Tasks were not made harder in response.
 - **Retrieval is measured only in condition A.** If A is not run, B and C cannot say anything about search.
