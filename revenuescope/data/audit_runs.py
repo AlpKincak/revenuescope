@@ -63,6 +63,7 @@ def audit(rows: list[dict]) -> str:
     views: dict[str, EnvView] = {}
     out = ["# Failure audit (Alp, DATA-04) — audit view, not the official score", ""]
     membership = defaultdict(dict)  # (env, model, condition, repeat) -> task -> set
+    tally = defaultdict(lambda: {"runs": 0, "valid": 0, "exact": 0, "trap": 0})
     for row in rows:
         env = row["environment_id"]
         view = views.setdefault(env, EnvView(envs[env]))
@@ -70,6 +71,8 @@ def audit(rows: list[dict]) -> str:
         gold = set(key["included_canonical_ids"])
         head = f"## {row['task_id']} | {row['model_id']} | condition {row['condition']} | status {row['status']}"
         sub = row.get("submission_parsed")
+        t = tally[(row["model_id"], env.split("_")[0], row["condition"])]
+        t["runs"] += 1
         if row["status"] != "completed" or not sub:
             out += [head, "", f"- No valid submission ({row.get('error')}).", ""]
             continue
@@ -79,8 +82,11 @@ def audit(rows: list[dict]) -> str:
         gross = sum(view.records[i]["value_usd_cents"] for i in missing + extra)
         total_ok = sub.get("total_usd_cents") == key["total_usd_cents"]
         verdict = "EXACT SCOPE" if not missing and not extra and not unknown else "WRONG SCOPE"
+        t["valid"] += 1
+        t["exact"] += verdict == "EXACT SCOPE"
         if verdict == "WRONG SCOPE" and total_ok:
             verdict += " — EQUAL-DOLLAR TRAP (total matches, records do not)"
+            t["trap"] += 1
         out += [head, "", f"- **{verdict}**; submitted total {_fmt_usd(sub.get('total_usd_cents'))} vs correct "
                 f"{_fmt_usd(key['total_usd_cents'])}; gross scope error {_fmt_usd(gross)} "
                 f"({gross / key['eligible_universe_usd_cents']:.0%} of eligible universe)"]
@@ -96,6 +102,12 @@ def audit(rows: list[dict]) -> str:
                 for r in rels))
         out += [f"- Key rationale: {key['rationale']}", ""]
 
+    summary = ["## Summary (cross-check only; official numbers come from Luc's grader)", "",
+               "| model | split | condition | runs | valid submissions | exact scope | right total, wrong records |",
+               "|---|---|---|---:|---:|---:|---:|"]
+    summary += [f"| {m} | {sp} | {c} | {v['runs']} | {v['valid']} | {v['exact']} | {v['trap']} |"
+                for (m, sp, c), v in sorted(tally.items())]
+    out[2:2] = summary + [""]
     out += ["# Objective-conditioned transitions (predicted vs correct membership)", ""]
     for (env, model, cond, rep), by_task in sorted(membership.items()):
         view = views[env]

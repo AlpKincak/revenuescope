@@ -63,13 +63,21 @@ look-alike company) also sums to **exactly $120,000**. A grader that checks only
 Model: `deepseek-ai/DeepSeek-V4.1-Flash` via Modal, temperature 0, identical limits across conditions (Layla's
 manifest). Decision rule and ceiling note recorded before any run (ADR-0001, ADR-0002).
 
-| split | condition | runs | exact scope | exact total | **right total, wrong records** | mean gross scope error | relationship requirements met |
-|---|---|---:|---:|---:|---:|---:|---:|
-| pilot | B | PENDING | | | | | |
-| pilot | C | PENDING | | | | | |
-| held-out | A | PENDING | | | | | |
-| held-out | B | PENDING | | | | | |
-| held-out | C | PENDING | | | | | |
+Table generated from Luc's grader output (no numbers typed by hand):
+`python3 -m revenuescope.data.report_table <environment-metrics.csv> --metrics exact_scope,...`
+Every cell shows n (runs with a value) next to observed runs, so invalid outputs stay visible. Charts:
+Luc's analysis `--plots` (scope and strict success, transitions, relationships, financial error, evidence).
+Headline "right total, wrong records" count: from Luc's metrics if exported, otherwise the audit cross-check
+summary at the top of `audit_runs` output (labeled unofficial).
+
+Smoke (calibration, not a result): Helix t02 B and C both stopped normally (6.6 s / 4.2 s) but wrapped JSON in
+Markdown fences → recorded `invalid_output` by the strict runner. Structured-output calibration (ADR-0005,
+proposed) is decided before any smoke content is graded; the two original rows stay in the log.
+
+| split | condition | observed runs | exact scope | … |
+|---|---|---:|---:|---|
+| pilot | B / C | PENDING | | |
+| held-out | A / B / C | PENDING | | |
 
 Per-family breakdown (commercial / temporal / contracts): PENDING.
 Objective-conditioned transitions (did the model move records in and out correctly across t01/t02/t03): PENDING,
