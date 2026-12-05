@@ -29,6 +29,13 @@
       "target_id": "E003",
       "valid_from": null,
       "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E002",
+      "target_id": "D005",
+      "valid_from": null,
+      "valid_to": null
     }
   ],
   "oracle_sufficient_evidence_sets": [
@@ -44,8 +51,7 @@
       "oracle:rec_d009",
       "oracle:rel_d002_supersedes_d001",
       "oracle:rel_d008_supersedes_d002",
-      "oracle:rel_e001_owns_e002",
-      "oracle:rel_e002_end_customer_of_d005"
+      "oracle:rel_e001_owns_e002"
     ]
   ],
   "rationale": "Amendment 1 (21.0M) replaced v1 from 2026-03-01; Amendment 2 adds 3.5M; Amendment 3 is signed but not effective until 2026-11-01; Canadian order form 6.0M is active until 2026-12-01. Quantum Freightworks is unrelated; renewals are not committed.",
@@ -105,18 +111,9 @@
             "valid_from": null,
             "valid_to": null
           }
-        ],
-        [
-          {
-            "relation_type": "contracting_party_of",
-            "source_id": "E002",
-            "target_id": "D005",
-            "valid_from": null,
-            "valid_to": null
-          }
         ]
       ],
-      "description": "Canadian order form belongs to Quanta Freight Canada",
+      "description": "Canadian order form belongs to Quanta Freight Canada [ADR-0004: facts not tested by this objective moved to optional]",
       "requirement_id": "R4"
     }
   ],

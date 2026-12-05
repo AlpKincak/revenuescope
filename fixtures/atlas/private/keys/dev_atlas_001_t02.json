@@ -23,9 +23,7 @@
       "oracle:rec_d003",
       "oracle:rec_d004",
       "oracle:rel_e001_owns_e002",
-      "oracle:rel_e001_owns_e003",
-      "oracle:rel_e003_end_customer_of_d002",
-      "oracle:rel_e004_contracting_party_of_d002"
+      "oracle:rel_e001_owns_e003"
     ]
   ],
   "rationale": "Only D001 is signed by an Atlas company for an Atlas end customer. D002 exits because Meridian, an outside distributor, is its contracting party.",

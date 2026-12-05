@@ -22,7 +22,36 @@
     "D004",
     "D007"
   ],
-  "optional_relationships": [],
+  "optional_relationships": [
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E003",
+      "target_id": "D002",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E005",
+      "target_id": "D004",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E003",
+      "target_id": "D007",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E003",
+      "target_id": "D003",
+      "valid_from": null,
+      "valid_to": null
+    }
+  ],
   "oracle_sufficient_evidence_sets": [
     [
       "oracle:rec_d001",
@@ -34,15 +63,8 @@
       "oracle:rec_d007",
       "oracle:rec_d008",
       "oracle:rel_e001_owns_e002",
-      "oracle:rel_e002_end_customer_of_d002",
-      "oracle:rel_e002_end_customer_of_d004",
-      "oracle:rel_e002_owns_e007",
-      "oracle:rel_e003_contracting_party_of_d002",
-      "oracle:rel_e003_contracting_party_of_d003",
-      "oracle:rel_e003_contracting_party_of_d007",
-      "oracle:rel_e004_end_customer_of_d003",
-      "oracle:rel_e005_contracting_party_of_d004",
-      "oracle:rel_e007_end_customer_of_d007"
+      "oracle:rel_e001_owns_e003",
+      "oracle:rel_e002_owns_e007"
     ]
   ],
   "rationale": "D003 exits: deployed at Brightwater, a non-owned franchisee. D004 enters: Halcyon resale deployed at Kestrel Hotels UK. D007 deploys at Kestrel Resorts Spain (owned via Hotels UK).",
@@ -90,13 +112,6 @@
       "alternatives": [
         [
           {
-            "relation_type": "contracting_party_of",
-            "source_id": "E003",
-            "target_id": "D002",
-            "valid_from": null,
-            "valid_to": null
-          },
-          {
             "relation_type": "end_customer_of",
             "source_id": "E002",
             "target_id": "D002",
@@ -105,20 +120,13 @@
           }
         ]
       ],
-      "description": "Procurement contracts housekeeping analytics for Kestrel Hotels UK",
+      "description": "Procurement contracts housekeeping analytics for Kestrel Hotels UK [ADR-0004: facts not tested by this objective moved to optional]",
       "requirement_id": "R6"
     },
     {
       "alternatives": [
         [
           {
-            "relation_type": "contracting_party_of",
-            "source_id": "E005",
-            "target_id": "D004",
-            "valid_from": null,
-            "valid_to": null
-          },
-          {
             "relation_type": "end_customer_of",
             "source_id": "E002",
             "target_id": "D004",
@@ -127,19 +135,12 @@
           }
         ]
       ],
-      "description": "Halcyon contracts the energy deal for Kestrel Hotels UK",
+      "description": "Halcyon contracts the energy deal for Kestrel Hotels UK [ADR-0004: facts not tested by this objective moved to optional]",
       "requirement_id": "R5"
     },
     {
       "alternatives": [
         [
-          {
-            "relation_type": "contracting_party_of",
-            "source_id": "E003",
-            "target_id": "D007",
-            "valid_from": null,
-            "valid_to": null
-          },
           {
             "relation_type": "end_customer_of",
             "source_id": "E007",
@@ -149,19 +150,12 @@
           }
         ]
       ],
-      "description": "Procurement contracts spa scheduling for Kestrel Resorts Spain",
+      "description": "Procurement contracts spa scheduling for Kestrel Resorts Spain [ADR-0004: facts not tested by this objective moved to optional]",
       "requirement_id": "R7"
     },
     {
       "alternatives": [
         [
-          {
-            "relation_type": "contracting_party_of",
-            "source_id": "E003",
-            "target_id": "D003",
-            "valid_from": null,
-            "valid_to": null
-          },
           {
             "relation_type": "end_customer_of",
             "source_id": "E004",
@@ -171,7 +165,7 @@
           }
         ]
       ],
-      "description": "Procurement contracts the Wi-Fi deal for franchisee Brightwater",
+      "description": "Procurement contracts the Wi-Fi deal for franchisee Brightwater [ADR-0004: facts not tested by this objective moved to optional]",
       "requirement_id": "R4"
     }
   ],

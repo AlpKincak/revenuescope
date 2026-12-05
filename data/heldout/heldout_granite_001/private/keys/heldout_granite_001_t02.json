@@ -34,7 +34,8 @@
       "oracle:rec_d008",
       "oracle:rel_e001_owns_e002",
       "oracle:rel_e001_owns_e003",
-      "oracle:rel_e003_owns_e004"
+      "oracle:rel_e003_owns_e004",
+      "oracle:rel_e005_owns_e004"
     ]
   ],
   "rationale": "Created 2026-03-15 (on completion): in. Labs simulation workbench created 2026-05-10 inside the ownership window: in. Pre-acquisition opportunities (02-20, 02-25) and the Labs deal created on the 2026-08-01 sale date: out.",

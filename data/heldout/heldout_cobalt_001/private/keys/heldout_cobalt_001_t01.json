@@ -43,8 +43,12 @@
       "oracle:rec_d007",
       "oracle:rec_d008",
       "oracle:rec_d009",
+      "oracle:rel_e001_owns_e002",
+      "oracle:rel_e001_owns_e003",
+      "oracle:rel_e002_owns_e004",
       "oracle:rel_e002_owns_e005",
-      "oracle:rel_e002_owns_e006"
+      "oracle:rel_e002_owns_e006",
+      "oracle:rel_e003_owns_e004"
     ]
   ],
   "rationale": "On 2026-10-01 the division is Cobalt Imaging, Bayview and Riverbend. Northside now belongs to Cobalt Labs (out); Cobalt Labs and Cobalt Medical Supply are out; the Bayview portal is closed-lost.",

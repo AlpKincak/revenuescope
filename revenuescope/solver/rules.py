@@ -189,19 +189,35 @@ def solve(world_doc: dict[str, Any], reporting_date: str, rule_spec: dict[str, A
     return SolverResult(selected, total)
 
 
-def assertion_is_true(world: World, assertion: dict[str, Any]) -> bool:
+def assertion_is_true(world: World, assertion: dict[str, Any], reporting_date: str | None = None) -> bool:
     """Whether a canonical typed assertion is a true fact of the world.
 
-    Policy (proposed, docs/CONTRACT.md 7.10): an ``owns`` assertion is true if
-    the source is a transitive owner of the target throughout the asserted
-    interval (checked at valid_from, or on every edge-validity day if the
-    assertion is unqualified). Other relation types must match a stored edge
-    with identical direction. Non-null qualifiers must equal the stored edge's
-    qualifiers exactly; null qualifiers are accepted as "unqualified".
+    Policy ADR-0003 (docs/CONTRACT.md 7.10), used when ``reporting_date`` is given:
+      * Undated assertion (valid_from and valid_to both null) = the claim that the
+        relationship holds ON THE TASK REPORTING DATE. ``owns`` may be transitive,
+        but every edge on the path must be valid on that date (overlap required).
+        Other types need a stored edge, same direction, valid on that date.
+      * Dated assertion (at least one endpoint non-null) = a claim about one stored
+        DIRECT edge: each non-null endpoint must equal the edge's endpoint exactly;
+        a null endpoint is a wildcard. Dated transitive ownership is not accepted.
+      * World/graph null endpoints mean unbounded; a submission can never claim
+        "unbounded" explicitly (null in a submission is always a wildcard).
+    Without ``reporting_date`` the legacy check (undated = true on some date) runs.
     """
     rtype = assertion["relation_type"]
     src, tgt = assertion["source_id"], assertion["target_id"]
     a_from, a_to = assertion.get("valid_from"), assertion.get("valid_to")
+    if reporting_date is not None:
+        if a_from is None and a_to is None:
+            if rtype == "owns":
+                return world.is_owner_on(src, tgt, reporting_date)
+            return any(e["source_id"] == src and e["target_id"] == tgt
+                       and valid_on(e["valid_from"], e["valid_to"], reporting_date)
+                       for e in world.edges(rtype))
+        return any(e["source_id"] == src and e["target_id"] == tgt
+                   and (a_from is None or a_from == e["valid_from"])
+                   and (a_to is None or a_to == e["valid_to"])
+                   for e in world.edges(rtype))
     if rtype == "owns":
         direct = [e for e in world.edges("owns") if e["source_id"] == src and e["target_id"] == tgt]
         for e in direct:
@@ -225,3 +241,81 @@ def assertion_is_true(world: World, assertion: dict[str, Any]) -> bool:
 def membership_vector(ids: Iterable[str], universe: Iterable[str]) -> dict[str, bool]:
     chosen = set(ids)
     return {rid: rid in chosen for rid in sorted(universe)}
+
+
+# --- ADR-0004: relevance of required relationships and oracle sufficiency (Codex REVIEW-01 F1/F2) ---
+
+def rule_usage(rule_spec: dict[str, Any]) -> dict[str, set[str]]:
+    """Which roles, channel kinds and other operators a rule_spec's predicate reads."""
+    acc: dict[str, set[str]] = {"roles": set(), "channel": set(), "ops": set()}
+
+    def walk(expr: dict[str, Any]) -> None:
+        (op, arg), = expr.items()
+        if op in ("all", "any"):
+            for e in arg:
+                walk(e)
+        elif op == "not":
+            walk(arg)
+        elif op == "in_scope":
+            acc["roles"].add(arg["role"])
+        elif op == "channel":
+            acc["channel"].add(arg["kind"])
+        else:
+            acc["ops"].add(op)
+
+    if rule_spec.get("predicate"):
+        walk(rule_spec["predicate"])
+    return acc
+
+
+def rule_reads_edges(rule_spec: dict[str, Any]) -> set[str]:
+    """Relationship types the reference solver reads for this rule (record fields aside)."""
+    u = rule_usage(rule_spec)
+    types = set()
+    if u["roles"] or u["channel"]:
+        types.add("owns")
+    if "indirect" in u["channel"]:
+        types.add("reseller_for")
+    if "superseded_on" in u["ops"]:
+        types.add("supersedes")
+    return types
+
+
+def assertion_is_relevant(world: World, rule_spec: dict[str, Any], eligible: list[str], assertion: dict[str, Any]) -> bool:
+    """ADR-0004: may this assertion be REQUIRED for a task with this rule?
+
+    end_customer_of: the rule tests the end-customer role (or indirect channel, which reads it).
+    contracting_party_of: the rule tests the contracting-party role or any channel.
+    reseller_for: indirect channel. supersedes: superseded_on. covered_by: agreement_in.
+    owns (s -> t): the rule tests group membership, and t is (an owner of) an entity that holds a
+    tested role on some eligible record. Anything else may only be optional.
+    """
+    u = rule_usage(rule_spec)
+    rtype = assertion["relation_type"]
+    if rtype == "end_customer_of":
+        return "end_customer" in u["roles"] or "indirect" in u["channel"]
+    if rtype == "contracting_party_of":
+        return "contracting_party" in u["roles"] or bool(u["channel"])
+    if rtype == "reseller_for":
+        return "indirect" in u["channel"]
+    if rtype == "supersedes":
+        return "superseded_on" in u["ops"]
+    if rtype == "covered_by":
+        return "agreement_in" in u["ops"]
+    if rtype != "owns" or not (u["roles"] or u["channel"]):
+        return False
+    role_entities = set()
+    for rid in eligible:
+        rec = world.records[rid]
+        if "end_customer" in u["roles"]:
+            role_entities.add(rec["end_customer_id"])
+        if "contracting_party" in u["roles"] or u["channel"]:
+            role_entities.add(rec["contracting_party_id"])
+    covered, frontier = {assertion["target_id"]}, [assertion["target_id"]]
+    while frontier:  # target plus everything it ever owns
+        parent = frontier.pop()
+        for e in world.edges("owns"):
+            if e["source_id"] == parent and e["target_id"] not in covered:
+                covered.add(e["target_id"])
+                frontier.append(e["target_id"])
+    return bool(covered & role_entities)

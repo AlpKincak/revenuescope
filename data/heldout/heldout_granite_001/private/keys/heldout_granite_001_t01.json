@@ -41,7 +41,9 @@
       "oracle:rec_d007",
       "oracle:rec_d008",
       "oracle:rel_e001_owns_e002",
-      "oracle:rel_e001_owns_e003"
+      "oracle:rel_e001_owns_e003",
+      "oracle:rel_e003_owns_e004",
+      "oracle:rel_e005_owns_e004"
     ]
   ],
   "rationale": "On 2026-10-01 the group is Granite, Granite Cement and QuarryTech Holdings; Labs was sold on 2026-08-01. Granite State Paving is unrelated; the emissions deal is closed-won.",

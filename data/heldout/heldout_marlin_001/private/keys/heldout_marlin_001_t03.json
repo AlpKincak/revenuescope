@@ -30,9 +30,8 @@
       "oracle:rec_d007",
       "oracle:rel_d004_supersedes_d003",
       "oracle:rel_e001_owns_e002",
-      "oracle:rel_e002_end_customer_of_d004",
-      "oracle:rel_e003_contracting_party_of_d004",
-      "oracle:rel_e003_reseller_for_e002"
+      "oracle:rel_e003_reseller_for_e002",
+      "oracle:rel_e003_reseller_for_e006"
     ]
   ],
   "rationale": "Only the restated Pacific VAR order for Clinics West. The Pacific VAR order for Marlinspike is for an unrelated company; the original order is superseded; the extra-seats amendment is cancelled.",

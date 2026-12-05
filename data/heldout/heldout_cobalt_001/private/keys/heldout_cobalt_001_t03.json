@@ -32,7 +32,11 @@
       "oracle:rec_d007",
       "oracle:rec_d008",
       "oracle:rec_d009",
+      "oracle:rel_e001_owns_e002",
+      "oracle:rel_e001_owns_e003",
       "oracle:rel_e002_owns_e004",
+      "oracle:rel_e002_owns_e005",
+      "oracle:rel_e002_owns_e006",
       "oracle:rel_e003_owns_e004"
     ]
   ],

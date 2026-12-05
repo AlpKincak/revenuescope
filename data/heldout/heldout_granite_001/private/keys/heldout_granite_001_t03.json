@@ -31,8 +31,10 @@
       "oracle:rec_d006",
       "oracle:rec_d007",
       "oracle:rec_d008",
+      "oracle:rel_e001_owns_e002",
       "oracle:rel_e001_owns_e003",
-      "oracle:rel_e003_owns_e004"
+      "oracle:rel_e003_owns_e004",
+      "oracle:rel_e005_owns_e004"
     ]
   ],
   "rationale": "Fleet telematics (created before the acquisition, owned now) and the Labs simulation workbench (owned at creation, sold since). Everything else is attributed the same way under both bases.",

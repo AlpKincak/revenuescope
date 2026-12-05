@@ -30,13 +30,11 @@
       "oracle:rec_d006",
       "oracle:rec_d007",
       "oracle:rec_d008",
+      "oracle:rel_e001_owns_e002",
       "oracle:rel_e001_owns_e003",
-      "oracle:rel_e002_end_customer_of_d004",
       "oracle:rel_e002_owns_e006",
-      "oracle:rel_e003_contracting_party_of_d004",
-      "oracle:rel_e005_contracting_party_of_d002",
-      "oracle:rel_e005_reseller_for_e006",
-      "oracle:rel_e006_end_customer_of_d002"
+      "oracle:rel_e003_reseller_for_e004",
+      "oracle:rel_e005_reseller_for_e006"
     ]
   ],
   "rationale": "Only Northwind's Kitchens deal. Harbor Trading deals are not indirect (group-owned contracting party), and its Seaside resale is not Harbor end-customer pipeline at all.",

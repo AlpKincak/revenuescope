@@ -153,7 +153,7 @@ _COMMON = ("Committed ACV = annual value of SIGNED order forms and SIGNED amendm
            "replaces the document it names from and including its own effective date; an incremental amendment "
            "adds to it. Drafts do not count. 'Ridgeway group' on a given date means Ridgeway Logistics Inc. and "
            "every company it owns directly or indirectly on that date; an acquired company (and its subsidiaries) "
-           "is owned from and including the completion date. A document's creation date is its signed_date. Attribute each "
+           "is owned from and including the completion date. A signed document's creation date is its signed_date. Attribute each "
            "document to its customer. Count each "
            "document once. Amounts in USD cents.")
 _RULE = {"record_types": ["contract_version", "amendment"], "status_in": ["signed"]}

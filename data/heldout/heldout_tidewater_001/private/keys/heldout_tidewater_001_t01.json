@@ -23,7 +23,29 @@
     "D004",
     "D007"
   ],
-  "optional_relationships": [],
+  "optional_relationships": [
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E004",
+      "target_id": "D002",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E005",
+      "target_id": "D003",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E001",
+      "target_id": "D007",
+      "valid_from": null,
+      "valid_to": null
+    }
+  ],
   "oracle_sufficient_evidence_sets": [
     [
       "oracle:rec_d001",
@@ -34,15 +56,9 @@
       "oracle:rec_d006",
       "oracle:rec_d007",
       "oracle:rec_d008",
-      "oracle:rel_e001_contracting_party_of_d007",
       "oracle:rel_e001_owns_e002",
       "oracle:rel_e001_owns_e003",
-      "oracle:rel_e002_owns_e006",
-      "oracle:rel_e003_end_customer_of_d002",
-      "oracle:rel_e003_end_customer_of_d007",
-      "oracle:rel_e004_contracting_party_of_d002",
-      "oracle:rel_e005_contracting_party_of_d003",
-      "oracle:rel_e006_end_customer_of_d003"
+      "oracle:rel_e002_owns_e006"
     ]
   ],
   "rationale": "Renewables, Offshore (via Calder and via the parent) and Solar Ops (direct and via Marlow) deals count. Tidewater Analytics is unrelated; Calder's internal BI deal is Calder's own; the Calder pilot is closed-lost.",
@@ -110,17 +126,10 @@
             "target_id": "D002",
             "valid_from": null,
             "valid_to": null
-          },
-          {
-            "relation_type": "contracting_party_of",
-            "source_id": "E004",
-            "target_id": "D002",
-            "valid_from": null,
-            "valid_to": null
           }
         ]
       ],
-      "description": "Offshore is end customer and Calder contracting party of the North Sea deal",
+      "description": "Offshore is end customer and Calder contracting party of the North Sea deal [ADR-0004: facts not tested by this objective moved to optional]",
       "requirement_id": "R4"
     },
     {
@@ -132,17 +141,10 @@
             "target_id": "D003",
             "valid_from": null,
             "valid_to": null
-          },
-          {
-            "relation_type": "contracting_party_of",
-            "source_id": "E005",
-            "target_id": "D003",
-            "valid_from": null,
-            "valid_to": null
           }
         ]
       ],
-      "description": "Solar Ops is end customer and Marlow contracting party of the site licences",
+      "description": "Solar Ops is end customer and Marlow contracting party of the site licences [ADR-0004: facts not tested by this objective moved to optional]",
       "requirement_id": "R5"
     },
     {
@@ -154,17 +156,10 @@
             "target_id": "D007",
             "valid_from": null,
             "valid_to": null
-          },
-          {
-            "relation_type": "contracting_party_of",
-            "source_id": "E001",
-            "target_id": "D007",
-            "valid_from": null,
-            "valid_to": null
           }
         ]
       ],
-      "description": "Offshore is end customer and Tidewater Energy contracting party of the safety deal",
+      "description": "Offshore is end customer and Tidewater Energy contracting party of the safety deal [ADR-0004: facts not tested by this objective moved to optional]",
       "requirement_id": "R6"
     }
   ],

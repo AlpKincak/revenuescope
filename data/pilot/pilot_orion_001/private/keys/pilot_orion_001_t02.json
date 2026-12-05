@@ -32,7 +32,8 @@
       "oracle:rec_d007",
       "oracle:rel_e001_owns_e002",
       "oracle:rel_e001_owns_e003",
-      "oracle:rel_e001_owns_e004"
+      "oracle:rel_e001_owns_e004",
+      "oracle:rel_e005_owns_e004"
     ]
   ],
   "rationale": "D002 (created 2026-03-05) predates the Vantage acquisition: out. D003 created on the completion date 2026-06-15: in (inclusive). D004 created 2026-01-20 while Orion owned Keel: in. D005 created on the sale completion date 2026-04-01: out.",

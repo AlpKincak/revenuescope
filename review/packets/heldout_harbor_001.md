@@ -60,7 +60,7 @@ Solve each task from the records below only (no answer key). For each task recor
   `{"account_name": "Northwind Distributors", "account_type": "partner", "owner": "Tariq Aziz", "parent_account": null}`
 - **crm:acct_ssg** [account] _Seaside Grocers_ (2026-06-25T09:00:00Z) — Independent grocer chain, Cornwall.  
   `{"account_name": "Seaside Grocers", "account_type": "customer", "owner": "Tariq Aziz", "parent_account": null}`
-- **crm:opp_h01** [opportunity] _Harbor Foods Retail - Store Replenishment AI_ (2026-05-04T14:00:00Z)  
+- **crm:opp_h01** [opportunity] _Harbor Foods Retail - Store Replenishment AI_ (2026-05-04T14:00:00Z) — Harbor Foods Retail signs and is billed directly; deployment at its own stores.  
   `{"account": "crm:acct_hfr", "acv_usd_cents": 8000000, "stage": "Proposal", "status": "open"}`
 - **crm:opp_h02** [opportunity] _Northwind - Kitchen Yield Analytics (resale)_ (2026-06-18T10:00:00Z) — Partner deal for Harbor Kitchens; Northwind places the order.  
   `{"account": "crm:acct_nwd", "acv_usd_cents": 4500000, "stage": "Negotiation", "status": "open"}`
@@ -74,7 +74,7 @@ Solve each task from the records below only (no answer key). For each task recor
   `{"account": "crm:acct_hvc", "acv_usd_cents": 7000000, "stage": "Discovery", "status": "open"}`
 - **crm:opp_h07** [opportunity] _Harbor Kitchens - Food Safety Logs_ (2026-02-09T10:00:00Z)  
   `{"account": "crm:acct_hk", "acv_usd_cents": 1500000, "stage": "Closed Lost", "status": "closed_lost"}`
-- **crm:opp_h08** [opportunity] _Harbor Foods Group - Group Finance Planning_ (2026-09-01T16:00:00Z)  
+- **crm:opp_h08** [opportunity] _Harbor Foods Group - Group Finance Planning_ (2026-09-01T16:00:00Z) — Harbor Foods Group plc signs and is billed directly; used by group finance.  
   `{"account": "crm:acct_hfg", "acv_usd_cents": 5000000, "stage": "Proposal", "status": "open"}`
 
 ## SLACK records

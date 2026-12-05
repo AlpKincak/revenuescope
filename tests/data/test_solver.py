@@ -74,3 +74,25 @@ def test_assertion_truth_policy():
     # wrong qualifier is false; exact qualifier is true
     assert not assertion_is_true(w, {"source_id": "E002", "relation_type": "owns", "target_id": "E003", "valid_from": "2026-06-14", "valid_to": None})
     assert assertion_is_true(w, {"source_id": "E002", "relation_type": "owns", "target_id": "E003", "valid_from": "2026-06-15", "valid_to": None})
+
+
+def test_adr0003_dated_semantics():
+    """ADR-0003: undated = holds on the reporting date; dated = exact direct edge; path overlap required."""
+    w = World(_world([], [("E001", "owns", "E002", "2026-03-15", None),
+                          ("E002", "owns", "E003", None, "2026-08-01"),
+                          ("E001", "owns", "E004", None, "2026-04-01")]))
+    a = lambda s, t, vf=None, vt=None: {"source_id": s, "relation_type": "owns", "target_id": t, "valid_from": vf, "valid_to": vt}
+    # undated, still owned on the reporting date -> true
+    assert assertion_is_true(w, a("E001", "E002"), "2026-10-01")
+    # undated, ownership ended before the reporting date -> false (was true under legacy policy)
+    assert not assertion_is_true(w, a("E001", "E004"), "2026-10-01")
+    assert assertion_is_true(w, a("E001", "E004"))  # legacy: true on some date
+    # transitive path: valid together only in [2026-03-15, 2026-08-01)
+    assert assertion_is_true(w, a("E001", "E003"), "2026-05-10")
+    assert not assertion_is_true(w, a("E001", "E003"), "2026-10-01")
+    # dated: exact endpoint match on a direct edge; null endpoint is a wildcard
+    assert assertion_is_true(w, a("E001", "E004", None, "2026-04-01"), "2026-10-01")
+    assert assertion_is_true(w, a("E001", "E002", "2026-03-15", None), "2026-10-01")
+    assert not assertion_is_true(w, a("E001", "E002", "2026-03-14", None), "2026-10-01")
+    # dated transitive ownership is not accepted
+    assert not assertion_is_true(w, a("E001", "E003", "2026-03-15", "2026-08-01"), "2026-05-10")

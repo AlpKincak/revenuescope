@@ -29,6 +29,13 @@
       "target_id": "E007",
       "valid_from": null,
       "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E004",
+      "target_id": "D003",
+      "valid_from": null,
+      "valid_to": null
     }
   ],
   "oracle_sufficient_evidence_sets": [
@@ -43,8 +50,7 @@
       "oracle:rec_d008",
       "oracle:rel_e001_owns_e002",
       "oracle:rel_e001_owns_e003",
-      "oracle:rel_e003_contracting_party_of_d003",
-      "oracle:rel_e004_end_customer_of_d003"
+      "oracle:rel_e002_owns_e007"
     ]
   ],
   "rationale": "Kestrel Hotels UK signs D001; Kestrel Procurement (owned) signs D002, D003 and D007. D004 is billed to Halcyon (outside), D006 to Brightwater (not owned), D005 is unrelated, D008 closed-lost.",
@@ -88,17 +94,10 @@
             "target_id": "D003",
             "valid_from": null,
             "valid_to": null
-          },
-          {
-            "relation_type": "end_customer_of",
-            "source_id": "E004",
-            "target_id": "D003",
-            "valid_from": null,
-            "valid_to": null
           }
         ]
       ],
-      "description": "Procurement contracts the Wi-Fi deal for franchisee Brightwater",
+      "description": "Procurement contracts the Wi-Fi deal for franchisee Brightwater [ADR-0004: facts not tested by this objective moved to optional]",
       "requirement_id": "R4"
     }
   ],

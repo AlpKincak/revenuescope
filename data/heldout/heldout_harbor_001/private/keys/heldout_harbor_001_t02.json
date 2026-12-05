@@ -34,10 +34,7 @@
       "oracle:rec_d008",
       "oracle:rel_e001_owns_e002",
       "oracle:rel_e001_owns_e003",
-      "oracle:rel_e002_end_customer_of_d004",
-      "oracle:rel_e003_contracting_party_of_d004",
-      "oracle:rel_e005_contracting_party_of_d002",
-      "oracle:rel_e006_end_customer_of_d002"
+      "oracle:rel_e002_owns_e006"
     ]
   ],
   "rationale": "The Harbor Trading pricing-engine deal stays in: Harbor Trading is group-owned, so it is direct even though Harbor Trading is a distributor. Northwind's Kitchens deal exits.",
