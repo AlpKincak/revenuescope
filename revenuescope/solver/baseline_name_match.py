@@ -25,7 +25,8 @@ from revenuescope.data import io
 BRAND = {
     "dev_atlas_001": "atlas", "pilot_helix_001": "helix", "pilot_orion_001": "orion",
     "pilot_quanta_001": "quanta", "heldout_cobalt_001": "cobalt", "heldout_kestrel_001": "kestrel",
-    "heldout_lumen_001": "lumen", "heldout_ridgeway_001": "ridgeway", "heldout_tidewater_001": "tidewater",
+    "heldout_lumen_001": "lumen", "heldout_ridgeway_001": "ridgeway", "heldout_tidewater_001": "tidewater", "heldout_marlin_001": "marlin",
+    "heldout_granite_001": "granite", "heldout_harbor_001": "harbor",
 }
 OUT = io.REPO_ROOT / "results" / "baselines" / "name_match"
 

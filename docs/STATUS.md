@@ -10,5 +10,6 @@ _Last updated: 2026-12-05_
 | GRD-00 independent fixture scores | Luc | ? | `fixtures/atlas/expected/` |
 | DATA-01 three pilot worlds | Alp | REVIEW | data/pilot/*: helix, orion, quanta (9 tasks); needs Luc hand-solve |
 | DATA-02 expert + related work | Alp (Codex) | IN_PROGRESS | branch `alp/data-02-docs` |
-| DATA-03 held-out worlds + solver | Alp | REVIEW | data/heldout/*: cobalt, kestrel, lumen, ridgeway, tidewater (15 tasks); review packets in review/packets/ |
+| DATA-03 held-out worlds + solver | Alp | REVIEW | data/heldout/*: cobalt, granite, harbor, kestrel, lumen, marlin, ridgeway, tidewater (24 tasks, target 8 reached); review packets in review/packets/ |
 | GATE-01 pilot decision | all | — | decision rule recorded in ADR-0001 |
+| Layla review of alp/data-03 | Layla | OK (relayed) | 25/25 combined suite; oracle value-check gap fixed in alp/data-03b |

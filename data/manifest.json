@@ -1,5 +1,5 @@
 {
-  "dataset_hash": "f4b20a4db1ea5ae9e6dcb702d0c4dd88ca0b313999d9e93b4a222a8e94fe67c2",
+  "dataset_hash": "fba25e074bc3460f7cd2d8ded614ede2c84cce169f4acfe25b10fe4aa2221923",
   "dataset_version": "0.1.0",
   "environments": [
     {
@@ -12,6 +12,30 @@
         "heldout_cobalt_001_t01",
         "heldout_cobalt_001_t02",
         "heldout_cobalt_001_t03"
+      ]
+    },
+    {
+      "environment_id": "heldout_granite_001",
+      "family": "temporal",
+      "manifest_sha256": "812d1934652bcfe9dcd5dcb3d279b61e44d3c7806a6c57a7e448083e82defb97",
+      "path": "data/heldout/heldout_granite_001",
+      "split": "heldout",
+      "task_ids": [
+        "heldout_granite_001_t01",
+        "heldout_granite_001_t02",
+        "heldout_granite_001_t03"
+      ]
+    },
+    {
+      "environment_id": "heldout_harbor_001",
+      "family": "commercial",
+      "manifest_sha256": "92dd69ff9b98ad008f7a9c3f07a81a85129d5546639addf7379e328af51ea4c2",
+      "path": "data/heldout/heldout_harbor_001",
+      "split": "heldout",
+      "task_ids": [
+        "heldout_harbor_001_t01",
+        "heldout_harbor_001_t02",
+        "heldout_harbor_001_t03"
       ]
     },
     {
@@ -36,6 +60,18 @@
         "heldout_lumen_001_t01",
         "heldout_lumen_001_t02",
         "heldout_lumen_001_t03"
+      ]
+    },
+    {
+      "environment_id": "heldout_marlin_001",
+      "family": "contracts",
+      "manifest_sha256": "4140119a07879774eb946bdea4be0cc2b87b4c5cced8d892c544c23fe56ba074",
+      "path": "data/heldout/heldout_marlin_001",
+      "split": "heldout",
+      "task_ids": [
+        "heldout_marlin_001_t01",
+        "heldout_marlin_001_t02",
+        "heldout_marlin_001_t03"
       ]
     },
     {
