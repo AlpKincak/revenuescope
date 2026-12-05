@@ -21,7 +21,7 @@ Screen: a packet / `visible/crm.jsonl` + one Slack line + one task objective.
 
 ## 0:40–0:55 A real run
 Screen: Valkyrie run page → one raw row (model, condition, submitted record IDs and total).
-> "Here's DeepSeek V4.1 Flash on a held-out task, run on Modal through Valkyrie. It returns the exact records it counted and a total."
+> "Here's DeepSeek V4.1 Flash, run on Modal through Valkyrie, given a clean sheet of every true fact about Helix. It returns the records it counted: three deals, $300,000. The right answer is two deals, $190,000. It added Helix Health Partners, a company that only sounds related." *(Pilot Helix t02, condition C; REPORT §7. Use a held-out example instead if a better one lands.)*
 
 ## 0:55–1:25 Grading catches what totals miss
 Screen: terminal, then `audit.md`.

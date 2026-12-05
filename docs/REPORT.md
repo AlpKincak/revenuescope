@@ -59,34 +59,52 @@ look-alike company) also sums to **exactly $120,000**. A grader that checks only
 - **Totals-only grading is unsafe on this data:** in **27/33 tasks** (6/9 pilot, 21/24 held-out), at least one *wrong* record set sums to exactly the correct total (`results/analysis/equal_dollar.md`).
 - **Name matching fails:** a predeclared baseline that groups records by brand-name keywords gets exact scope on **2/33** tasks. On one of those, the scope is right but the total is wrong because it double-counts a duplicate renewal.
 
-## 6. Model results — PENDING
-Model: `deepseek-ai/DeepSeek-V4.1-Flash` via Modal, temperature 0, identical limits across conditions (Layla's
-manifest). Decision rule and ceiling note recorded before any run (ADR-0001, ADR-0002).
+## 6. Model results
+Model: `deepseek-ai/DeepSeek-V4.1-Flash` via Modal/Valkyrie, temperature 0, no retries, identical limits across
+conditions. Decision rule and ceiling note were recorded before any run (ADR-0001, ADR-0002). Every number below comes
+from Luc's frozen grader (6937432). Two operators (Alp's agent and the Codex grading agent) graded independently and got
+byte-identical scores; replay passed `cmp`.
 
-Table generated from Luc's grader output (no numbers typed by hand):
-`python3 -m revenuescope.data.report_table <environment-metrics.csv> --metrics exact_scope,...`
-Every cell shows n (runs with a value) next to observed runs, so invalid outputs stay visible. Charts:
-Luc's analysis `--plots` (scope and strict success, transitions, relationships, financial error, evidence).
-Headline "right total, wrong records" count: from Luc's metrics if exported, otherwise the audit cross-check
-summary at the top of `audit_runs` output (labeled unofficial).
+### 6.1 Pilot (9 tasks × B/C, one run each; prompt v1; Valkyrie run 9a204ac2; dataset v0.1.0)
+| metric | B (all raw records) | C (facts-only oracle) |
+|---|---:|---:|
+| **record set exactly right** (nothing missing, nothing extra) | **7/9** | **2/9** |
+| exact scope, strict (frozen grader: also requires every cited ID to be valid) | 7/9 | 0/9 † |
+| total correct | 7/9 | 2/9 |
+| right total, wrong records | 0 | 0 |
+| mean gross scope error | $21,667 | $81,111 |
+| mean normalized scope error | 5.2% | 14.1% |
 
-Smoke (calibration, not a result): Helix t02 B and C both stopped normally (6.6 s / 4.2 s) but wrapped JSON in
-Markdown fences → recorded `invalid_output` by the strict runner. Structured-output calibration (ADR-0005,
-proposed) is decided before any smoke content is graded; the two original rows stay in the log.
+† Instruction gap found in calibration, before the pilot: prompt v1 did not tell condition C to cite `oracle:` fact IDs
+as evidence, and gave A/B no relation vocabulary. The 2 C runs with the right records failed strict exact scope only
+on rejected citations. Relationship (A/B) and evidence (C) metrics are **not interpretable** for the pilot. Held-out
+runs use prompt v2 (ADR-0005), which adds those two instructions identically in every condition.
 
-| split | condition | observed runs | exact scope | … |
-|---|---|---:|---:|---|
-| pilot | B / C | PENDING | | |
-| held-out | A / B / C | PENDING | | |
+**What went wrong (audit view).** In C, the model added a **look-alike company** in **6 of 9** runs: Helix Health
+Partners ×2, Orionis Software ×2, Quantum Freightworks ×2. Each only *sounds* like the group, and none is owned by it.
+In B it did this **0 times**. Both conditions made ownership-timing errors on Orion (Vantage Sensors, Keel Marine).
+A plausible reading: the raw records state that these companies are unrelated, while the fact sheet simply contains no
+ownership link, and the model does not treat a missing link as "not owned". **Caution:** 9 tasks, one run each, one
+model. This is a pilot observation, not an estimate.
 
-Per-family breakdown (commercial / temporal / contracts): PENDING.
-Objective-conditioned transitions (did the model move records in and out correctly across t01/t02/t03): PENDING,
-from `python3 -m revenuescope.data.audit_runs`.
+**Gate (ADR-0001 rule 2):** a reproducible C scope error. Helix t02 in C added Helix Health Partners in both the
+calibration run and the pilot run under the same settings → PROCEED to held-out (B/C; condition A not verified in time,
+so it was not run).
 
-## 7. One real failure, explained — PENDING
-Chosen from real runs with `python3 -m revenuescope.data.audit_runs <raw.jsonl> --out results/analysis/audit_<batch>.md`:
-the task, what the model included and missed (company names and dollars), whether its total still matched, and the
-business rule it broke. Prefer a held-out run in condition C (facts given, objective misapplied).
+### 6.2 Held-out (24 tasks × B/C; prompt v2) — PENDING
+Generated from the grader CSV with `python3 -m revenuescope.data.report_table <environment-metrics.csv>`. Headline:
+record set exactly right, strict exact scope, total, right-total-wrong-records, gross error, transitions, and (valid
+under v2) relationship and evidence metrics.
+
+## 7. One real failure, explained (pilot, Helix t02, condition C)
+**Question:** Helix Holdings group *direct-sales* open pipeline: the end customer **and** the contracting party must both
+be Helix group companies; exclude deals through outside distributors.
+**Correct:** D001 + D003 = **$190,000** (D003 counts because Brightpath is wholly owned even though the CRM shows no parent).
+**Model (given every true fact):** D001 + D003 + **D004 Helix Health Partners LLC ($110,000)** = **$300,000**, a 58%
+overstatement. Its submitted relationships named Helix Health Partners as D004's end customer and contracting party, and listed
+exactly the three real Helix ownership links, none of which reaches Helix Health Partners. It counted the company anyway, apparently
+because of the name. With raw records (B), the same model got this task exactly right. The identical error appeared in
+the earlier calibration run.
 
 ## 8. Limitations (stated plainly)
 - **Small and synthetic:** 33 scored tasks in 11 invented worlds written by one team. Confidence intervals are wide; differences of a few tasks are not meaningful.
@@ -95,7 +113,8 @@ business rule it broke. Prefer a held-out run in condition C (facts given, objec
 - **Grading operator:** Luc wrote the grader independently of the data. After he left (~16:05) it was *operated* by an AI agent under the data steward's direction, with scoring code frozen at his commit (6937432). Grading and data authorship were therefore not run by independent people for the final batches.
 - **One model family** (DeepSeek V4.1 Flash) unless more are added; results may not transfer to other models.
 - **Possible ceiling:** a frontier coding agent solved all 33 tasks given full records and unlimited deliberation (≈ condition B for a strong model). If B or C saturates, we report that as a ceiling result. Tasks were not made harder in response.
-- **Retrieval is measured only in condition A.** If A is not run, B and C cannot say anything about search.
+- **Condition A (search) was not run:** its search tools were not verified in time. B and C say nothing about retrieval.
+- **Pilot used prompt v1** with an instruction gap (no relation vocabulary in A/B; C not told to cite `oracle:` IDs). Pilot relationship and evidence metrics are not interpretable; held-out uses v2. Actual compute spend could not be verified from our session (sponsored Modal credit).
 - **Prior work overlaps** (RevenueBench, CRMArena: entity disambiguation, account ownership, CRM queries; see `docs/RELATED_WORK.md`). Our contribution is narrower: *the same world asked contrasting objectives*, a *matched facts-only oracle condition*, and *exact-scope grading* that catches right-total/wrong-records answers.
 
 ## 9. Reproduce
@@ -114,5 +133,5 @@ Dataset: tag `dataset-candidate-v0.1.1` (data/manifest.json `dataset_hash`).
 2. "Agents get graded on totals. Here's a wrong answer that totals exactly $120,000, the distributor's own deal plus a look-alike company. On our data that trap exists in 27 of 33 tasks. So we grade the exact record set." *(show the trap)*
 3. "RevenueScope: 33 tasks in 11 fictional companies, each asked three contrasting questions over messy CRM, Slack and finance records. Three conditions separate *finding* facts from *applying* the question; condition C hands the model every true fact and still checks whether it picks the right records."
 4. "We checked our own answer keys hard: a formal solver, two blind agent reviews (33/33 and 18/18) that also caught 8 wording issues and two kinds of answer-key annotation defect, all fixed before any model run, and a pinned, versioned dataset."
-5. *(results slide: §6 headline + §7 failure trace, or, if no live runs, "live runs were blocked by compute access; here is the pipeline end to end on mock runs")*
+5. "In our pilot, with the raw records the model got the record set exactly right in 7 of 9 tasks. Handed a clean sheet of every true fact, it got only 2 of 9, and in 6 runs it counted a company that merely *sounds* like the customer, such as 'Helix Health Partners'. The facts never said Helix owns it; the name did the damage. That's the error RevenueScope exists to catch." *(Swap in held-out numbers when they land; never round up.)*
 6. "Limits: synthetic, small, no practitioner review yet. Next: practitioner validation and more model families."
