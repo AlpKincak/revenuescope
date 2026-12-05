@@ -1,18 +1,41 @@
 # RevenueScope
 
-The local runner bootstrap emits draft Atlas JSONL records for a correct selection,
-an equal-total wrong selection, malformed output, and a simulated provider error.
-These fixtures are for transport and grader integration.
+**Which records belong to "the same customer" depends on the business question.** RevenueScope is a benchmark that
+tests whether AI agents select the *exact* financial records an objective requires, not just a plausible total,
+when one messy company world (CRM, Slack and finance exports) is asked three contrasting questions.
 
+- **33 scored tasks in 11 fictional worlds** (3 pilot + 8 held-out) plus a dev fixture, in three families: commercial (who signs vs who deploys, resellers), temporal (acquisitions, divestitures, boundary dates) and contracts (replacement vs incremental amendments).
+- **Three conditions:** A search tools, B all records, C a facts-only relationship oracle (no answers).
+- **Exact-scope grading:** on our data, 27 of 33 tasks contain a *wrong* record set with exactly the correct total, so totals-only grading would pass it.
+- **Answer keys you can check:** a deterministic solver reproduces every hand-written key; one blind agent review matched all 33 and a second matched the 18 it checked, before any model run (human verification still limited; see the report). The dataset is pinned and versioned (tag `dataset-candidate-v0.1.1`).
+
+**Read next:** [Report and results](docs/REPORT.md) · [Dataset card](docs/DATASET.md) · [Contract](docs/CONTRACT.md) · [Decisions (ADRs)](docs/DECISIONS.md) · [Related work](docs/RELATED_WORK.md) · [Demo script](docs/DEMO_SCRIPT.md)
+
+## Quickstart (no credentials needed)
 ```bash
 uv sync --locked
-uv run --locked python -m revenuescope.runner --mock
-uv run --locked python -m pytest -q
+REVENUESCOPE_DATA_ROOT=$PWD uv run --locked python -m pytest -q   # data + grader + runner tests
+python3 -m revenuescope.data.validate                             # validate every world
+python3 -m revenuescope.data.equal_dollar                         # equal-total wrong scopes (27/33)
+uv run --locked python -m revenuescope.runner --mock > /tmp/mock.jsonl
+uv run --locked python -m revenuescope.grading --runs /tmp/mock.jsonl --environment fixtures/atlas --output /tmp/scores.jsonl
+python3 -m revenuescope.data.audit_runs /tmp/mock.jsonl           # business-level failure traces
 ```
 
+## Layout and ownership
+| Path | What | Owner |
+|---|---|---|
+| `authoring/specs/`, `revenuescope/data/`, `revenuescope/solver/`, `data/`, `fixtures/atlas/` | worlds, keys, validator, reference solver, audit/report tools | Alp |
+| `revenuescope/runner/`, Valkyrie/Modal packaging | conditions A/B/C, model runs, raw rows | Layla |
+| `revenuescope/grading/`, `revenuescope/analysis/` | independent grader and analysis (frozen at 6937432) | Luc (operated by Alp's Codex agent after Luc left) |
+
+Model-facing code reads only `<env>/visible/` and `<env>/oracle/`; never `<env>/private/` (answer keys). See `AGENTS.md`.
+
+## Runner mock fixtures (Layla)
+The local runner bootstrap emits draft Atlas JSONL records for a correct selection, an equal-total wrong selection,
+malformed output, and a simulated provider error. These fixtures are for transport and grader integration.
 Use `--case` to select one mock response and `--batch-id` to label the batch.
-The draft raw-run schema lives in `revenuescope/runner/raw-run.schema.json`.
-Mock execution requires no service credentials.
+The draft raw-run schema lives in `revenuescope/runner/raw-run.schema.json`. Mock execution requires no service credentials.
 
 ## Modal + Valkyrie starter
 
@@ -77,4 +100,3 @@ The bundle contains no API keys. `modal.json` is excluded by `.gitignore` and ha
 - `.venv/bin/python scripts/smoke_modal_agent.py` runs a standalone coding check in a disposable Modal VM and writes results to `run-output/modal-smoke`.
 
 Sources: [Valkyrie agent packaging](https://docs.valkyrie.vals.ai/agents/package-an-agent), [dataset publishing](https://docs.valkyrie.vals.ai/benchmarks/datasets), [Modal Model APIs](https://modal.com/docs/guide/model-apis), and [Modal model pricing](https://modal.com/docs/guide/model-api-pricing).
-# hackathon-team16
