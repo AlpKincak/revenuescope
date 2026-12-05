@@ -30,11 +30,15 @@ def run_cell(cell: dict, *, model_id: str, api_key: str, output: Path) -> None:
         ))
     ):
         raise ValueError("Unknown managed response format for this run mode")
+    provider_options = {}
+    if manifest.get("gateway_route"):
+        provider_options["gateway_route"] = manifest["gateway_route"]
     provider = ChatCompletionsProvider(
         base_url=cell["base_url"], api_key=api_key, model_id=model_id,
         max_output_tokens=manifest["limits"]["max_output_tokens"],
         timeout_seconds=manifest["limits"]["timeout_seconds"],
         json_object=json_object,
+        **provider_options,
     )
     output.mkdir(parents=True, exist_ok=True)
     with (output / "claim").open("x", encoding="utf-8") as claim:

@@ -10,6 +10,7 @@ from .mock import ProviderError, ProviderResponse, ProviderTimeout
 
 
 _MAX_RESPONSE_BYTES = 4 * 1024 * 1024
+VERCEL_GATEWAY_URL = "https://ai-gateway.vercel.sh/v1"
 
 
 class _NoRedirect(HTTPRedirectHandler):
@@ -36,6 +37,7 @@ class ChatCompletionsProvider:
         max_output_tokens: int,
         timeout_seconds: int,
         json_object: bool = False,
+        gateway_route: str | None = None,
     ):
         url = urlsplit(base_url)
         if (
@@ -49,21 +51,33 @@ class ChatCompletionsProvider:
             raise ValueError("Provider request limits must be positive integers")
         if type(json_object) is not bool:
             raise ValueError("JSON object mode must be explicitly enabled or disabled")
+        if gateway_route is not None and (
+            base_url.rstrip("/") != VERCEL_GATEWAY_URL
+            or not isinstance(gateway_route, str) or not gateway_route
+            or model_id.partition("/")[0] != gateway_route
+        ):
+            raise ValueError("Use Vercel's Gateway URL and a matching provider route")
         self._endpoint = base_url.rstrip("/") + "/chat/completions"
         self._api_key = api_key
         self._model_id = model_id
         self._max_output_tokens = max_output_tokens
         self._timeout_seconds = timeout_seconds
         self._json_object = json_object
+        self._gateway_route = gateway_route
         self._open = build_opener(_NoRedirect()).open
 
     def run(self, prompt: str) -> ProviderResponse:
         payload = {
             "model": self._model_id,
             "messages": [{"role": "user", "content": prompt}],
-            "max_tokens": self._max_output_tokens,
-            "temperature": 0,
         }
+        if self._gateway_route is None:
+            payload.update(max_tokens=self._max_output_tokens, temperature=0)
+        else:
+            payload.update(
+                max_completion_tokens=self._max_output_tokens,
+                providerOptions={"gateway": {"only": [self._gateway_route]}},
+            )
         if self._json_object:
             payload["response_format"] = {"type": "json_object"}
         request = Request(
