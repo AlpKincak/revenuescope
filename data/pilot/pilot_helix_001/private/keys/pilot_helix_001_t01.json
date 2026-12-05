@@ -39,9 +39,8 @@
       "oracle:rec_d006",
       "oracle:rec_d007",
       "oracle:rel_e001_owns_e002",
-      "oracle:rel_e002_owns_e003",
-      "oracle:rel_e003_end_customer_of_d002",
-      "oracle:rel_e003_end_customer_of_d003"
+      "oracle:rel_e001_owns_e007",
+      "oracle:rel_e002_owns_e003"
     ]
   ],
   "rationale": "D001 Helix Diagnostics; D002 and D003 deploy at Helix Labs GmbH (owned via Helix Diagnostics). D004 Helix Health Partners is unrelated; D005/D006 are Northbridge's own and Corvane's deals; D007 is closed-lost.",

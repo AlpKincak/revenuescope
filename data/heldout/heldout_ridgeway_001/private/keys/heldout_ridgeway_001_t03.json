@@ -30,7 +30,10 @@
       "oracle:rec_d006",
       "oracle:rec_d007",
       "oracle:rec_d008",
-      "oracle:rel_e001_owns_e003"
+      "oracle:rel_d003_supersedes_d002",
+      "oracle:rel_e001_owns_e002",
+      "oracle:rel_e001_owns_e003",
+      "oracle:rel_e003_owns_e004"
     ]
   ],
   "rationale": "Only the route-planning add-on was signed before the acquisition and is still in effect. The original Fennel Freight order form was also signed pre-acquisition but was replaced on 2026-06-01.",

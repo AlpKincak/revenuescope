@@ -22,7 +22,29 @@
     "D004",
     "D008"
   ],
-  "optional_relationships": [],
+  "optional_relationships": [
+    {
+      "relation_type": "owns",
+      "source_id": "E001",
+      "target_id": "E003",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E003",
+      "target_id": "D004",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E005",
+      "target_id": "D002",
+      "valid_from": null,
+      "valid_to": null
+    }
+  ],
   "oracle_sufficient_evidence_sets": [
     [
       "oracle:rec_d001",
@@ -35,12 +57,7 @@
       "oracle:rec_d008",
       "oracle:rel_e001_owns_e002",
       "oracle:rel_e001_owns_e003",
-      "oracle:rel_e002_end_customer_of_d004",
-      "oracle:rel_e002_owns_e006",
-      "oracle:rel_e003_contracting_party_of_d004",
-      "oracle:rel_e004_end_customer_of_d003",
-      "oracle:rel_e005_contracting_party_of_d002",
-      "oracle:rel_e006_end_customer_of_d002"
+      "oracle:rel_e002_owns_e006"
     ]
   ],
   "rationale": "Retail (direct and via Harbor Trading), Harbor Kitchens via Northwind, and the group finance deal. The Harbor Trading resale to Seaside deploys outside the group; Northwind's internal deal and Harborview are excluded; the Kitchens food-safety deal is closed-lost.",
@@ -88,20 +105,6 @@
       "alternatives": [
         [
           {
-            "relation_type": "owns",
-            "source_id": "E001",
-            "target_id": "E003",
-            "valid_from": null,
-            "valid_to": null
-          },
-          {
-            "relation_type": "contracting_party_of",
-            "source_id": "E003",
-            "target_id": "D004",
-            "valid_from": null,
-            "valid_to": null
-          },
-          {
             "relation_type": "end_customer_of",
             "source_id": "E002",
             "target_id": "D004",
@@ -110,7 +113,7 @@
           }
         ]
       ],
-      "description": "Harbor Trading is a group company and contracts the pricing engine for Retail",
+      "description": "Harbor Trading is a group company and contracts the pricing engine for Retail [ADR-0004: facts not tested by this objective moved to optional]",
       "requirement_id": "R3"
     },
     {
@@ -137,17 +140,10 @@
             "target_id": "D002",
             "valid_from": null,
             "valid_to": null
-          },
-          {
-            "relation_type": "contracting_party_of",
-            "source_id": "E005",
-            "target_id": "D002",
-            "valid_from": null,
-            "valid_to": null
           }
         ]
       ],
-      "description": "Harbor Kitchens is end customer and Northwind contracting party of the yield deal",
+      "description": "Harbor Kitchens is end customer and Northwind contracting party of the yield deal [ADR-0004: facts not tested by this objective moved to optional]",
       "requirement_id": "R5"
     }
   ],

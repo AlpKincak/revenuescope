@@ -30,9 +30,9 @@
       "oracle:rec_d006",
       "oracle:rec_d007",
       "oracle:rec_d008",
+      "oracle:rel_e001_owns_e002",
       "oracle:rel_e001_owns_e003",
-      "oracle:rel_e003_contracting_party_of_d003",
-      "oracle:rel_e004_end_customer_of_d003"
+      "oracle:rel_e002_owns_e007"
     ]
   ],
   "rationale": "Only the Brightwater Wi-Fi deal is bought by a group company (Kestrel Procurement) for a non-group company. D007 deploys at an owned resort, so it is not on-behalf-of.",

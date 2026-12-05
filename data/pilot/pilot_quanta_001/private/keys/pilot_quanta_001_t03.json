@@ -33,10 +33,9 @@
       "oracle:rec_d007",
       "oracle:rec_d008",
       "oracle:rec_d009",
-      "oracle:rel_d002_covered_by_e003",
       "oracle:rel_d002_supersedes_d001",
-      "oracle:rel_d003_covered_by_e003",
-      "oracle:rel_d008_supersedes_d002"
+      "oracle:rel_d008_supersedes_d002",
+      "oracle:rel_e001_owns_e002"
     ]
   ],
   "rationale": "Same as t01 but the Canadian order form (MSA-2025-031) exits: Amendment 1 + Amendment 2.",

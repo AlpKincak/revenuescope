@@ -43,9 +43,12 @@
       "oracle:rec_d007",
       "oracle:rec_d008",
       "oracle:rec_d009",
+      "oracle:rel_e001_owns_e002",
+      "oracle:rel_e001_owns_e003",
       "oracle:rel_e002_owns_e004",
       "oracle:rel_e002_owns_e005",
-      "oracle:rel_e002_owns_e006"
+      "oracle:rel_e002_owns_e006",
+      "oracle:rel_e003_owns_e004"
     ]
   ],
   "rationale": "D002 (Northside, 2026-03-20) was created while Imaging owned Northside: in. D003 created on the 2026-05-01 transfer date: out. D004 (Riverbend, 2026-06-30) predates the 2026-07-01 acquisition: out. D005 created on the completion date: in.",

@@ -46,7 +46,9 @@
       "oracle:rec_d006",
       "oracle:rec_d007",
       "oracle:rel_e001_owns_e002",
-      "oracle:rel_e001_owns_e003"
+      "oracle:rel_e001_owns_e003",
+      "oracle:rel_e001_owns_e004",
+      "oracle:rel_e005_owns_e004"
     ]
   ],
   "rationale": "On 2026-10-01 Orion owns Robotics and Vantage, not Keel (sold 2026-04-01). D001, D002, D003 qualify; D004/D005 Keel excluded; D006 Orionis unrelated; D007 closed-won.",

@@ -21,7 +21,15 @@
     "D004",
     "D006"
   ],
-  "optional_relationships": [],
+  "optional_relationships": [
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E002",
+      "target_id": "D006",
+      "valid_from": null,
+      "valid_to": null
+    }
+  ],
   "oracle_sufficient_evidence_sets": [
     [
       "oracle:rec_d001",
@@ -33,8 +41,7 @@
       "oracle:rec_d007",
       "oracle:rec_d008",
       "oracle:rec_d009",
-      "oracle:rel_e001_owns_e002",
-      "oracle:rel_e002_end_customer_of_d006"
+      "oracle:rel_e001_owns_e002"
     ]
   ],
   "rationale": "US 2027 renewal 25.0M (crm:opp_q2027b is a duplicate of crm:opp_q2027) plus Canadian renewal 6.5M. Quantum Freightworks renewal excluded.",
@@ -64,18 +71,9 @@
             "valid_from": null,
             "valid_to": null
           }
-        ],
-        [
-          {
-            "relation_type": "contracting_party_of",
-            "source_id": "E002",
-            "target_id": "D006",
-            "valid_from": null,
-            "valid_to": null
-          }
         ]
       ],
-      "description": "Canadian renewal belongs to Quanta Freight Canada",
+      "description": "Canadian renewal belongs to Quanta Freight Canada [ADR-0004: facts not tested by this objective moved to optional]",
       "requirement_id": "R5"
     }
   ],
