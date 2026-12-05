@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://revenuescope.local/schemas/public_task.schema.json",
+  "title": "public_task",
+  "description": "Model-visible task specification; no answer fields (contract 7.4).",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "environment_id": {
+      "type": "string",
+      "pattern": "^(dev|pilot|heldout)_[a-z0-9]+_\\d{3}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^(dev|pilot|heldout)_[a-z0-9]+_\\d{3}_t\\d{2}$"
+    },
+    "pair_group_id": {
+      "type": "string",
+      "pattern": "^(dev|pilot|heldout)_[a-z0-9]+_\\d{3}$"
+    },
+    "family": {
+      "enum": [
+        "commercial",
+        "temporal",
+        "contracts"
+      ]
+    },
+    "difficulty": {
+      "enum": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 20
+    },
+    "metric": {
+      "enum": [
+        "open_pipeline_acv",
+        "committed_acv"
+      ]
+    },
+    "reporting_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "date_basis": {
+      "enum": [
+        "current_as_of",
+        "at_creation"
+      ]
+    },
+    "currency": {
+      "const": "USD"
+    },
+    "allowed_record_types": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "opportunity",
+          "contract_version",
+          "renewal",
+          "amendment"
+        ]
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "environment_id",
+    "task_id",
+    "pair_group_id",
+    "family",
+    "difficulty",
+    "objective",
+    "metric",
+    "reporting_date",
+    "date_basis",
+    "currency",
+    "allowed_record_types"
+  ],
+  "additionalProperties": false
+}

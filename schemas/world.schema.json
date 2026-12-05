@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://revenuescope.local/schemas/world.schema.json",
+  "title": "world",
+  "description": "PRIVATE canonical business world (contract 7.2).",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "environment_id": {
+      "type": "string",
+      "pattern": "^(dev|pilot|heldout)_[a-z0-9]+_\\d{3}$"
+    },
+    "split": {
+      "enum": [
+        "dev",
+        "pilot",
+        "heldout"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^E\\d{3}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "entity_type": {
+            "enum": [
+              "company",
+              "person",
+              "agreement"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "entity_type"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "financial_records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^D\\d{3}$"
+          },
+          "record_type": {
+            "enum": [
+              "opportunity",
+              "contract_version",
+              "renewal",
+              "amendment"
+            ]
+          },
+          "end_customer_id": {
+            "type": "string",
+            "pattern": "^E\\d{3}$"
+          },
+          "contracting_party_id": {
+            "type": "string",
+            "pattern": "^E\\d{3}$"
+          },
+          "value_usd_cents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "enum": [
+              "open",
+              "closed_won",
+              "closed_lost",
+              "signed",
+              "draft",
+              "cancelled"
+            ]
+          },
+          "created_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "agreement_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^E\\d{3}$"
+          },
+          "valid_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "valid_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "id",
+          "record_type",
+          "end_customer_id",
+          "contracting_party_id",
+          "value_usd_cents",
+          "status",
+          "created_date",
+          "agreement_id",
+          "valid_from",
+          "valid_to"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^[DE]\\d{3}$"
+          },
+          "relation_type": {
+            "enum": [
+              "owns",
+              "reseller_for",
+              "end_customer_of",
+              "contracting_party_of",
+              "assigned_to",
+              "covered_by",
+              "supersedes"
+            ]
+          },
+          "target_id": {
+            "type": "string",
+            "pattern": "^[DE]\\d{3}$"
+          },
+          "valid_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "valid_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "source_id",
+          "relation_type",
+          "target_id",
+          "valid_from",
+          "valid_to"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "environment_id",
+    "split",
+    "title",
+    "description",
+    "entities",
+    "financial_records",
+    "relationships"
+  ],
+  "additionalProperties": false
+}

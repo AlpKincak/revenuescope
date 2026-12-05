@@ -1,0 +1,16 @@
+{
+  "allowed_record_types": [
+    "opportunity"
+  ],
+  "currency": "USD",
+  "date_basis": "current_as_of",
+  "difficulty": 1,
+  "environment_id": "dev_atlas_001",
+  "family": "commercial",
+  "metric": "open_pipeline_acv",
+  "objective": "Report Atlas Group's end-customer open pipeline: include every open opportunity whose end customer (the company deploying the product) is an Atlas Group company, whether sold directly or through a distributor. Exclude opportunities whose end customer is outside Atlas Group. Use the open sales pipeline as of 2026-10-01 (reporting date). Metric: annual contract value (ACV) of open opportunities, in USD cents; ACV is pipeline value, not recognized revenue. Count each underlying opportunity once even if it appears in several systems. Atlas Group means Atlas Group and every company it owns on the reporting date.",
+  "pair_group_id": "dev_atlas_001",
+  "reporting_date": "2026-10-01",
+  "schema_version": "1.0.0",
+  "task_id": "dev_atlas_001_t01"
+}

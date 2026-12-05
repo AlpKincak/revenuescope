@@ -1,0 +1,19 @@
+{
+  "dataset_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "dataset_version": "0.1.0",
+  "environments": [
+    {
+      "environment_id": "dev_atlas_001",
+      "family": "commercial",
+      "manifest_sha256": "64aafe6f36db96e5c066dd43584bbd0c6b719ded3872a88bd72a6363a52c826d",
+      "path": "fixtures/atlas",
+      "split": "dev",
+      "task_ids": [
+        "dev_atlas_001_t01",
+        "dev_atlas_001_t02",
+        "dev_atlas_001_t03"
+      ]
+    }
+  ],
+  "schema_version": "1.0.0"
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://revenuescope.local/schemas/visible_record.schema.json",
+  "title": "visible_record",
+  "description": "Model-visible app source record, one JSONL line (contract 7.3).",
+  "type": "object",
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "pattern": "^(crm|slack|finance):[a-z0-9_]+$"
+    },
+    "app": {
+      "enum": [
+        "crm",
+        "slack",
+        "finance"
+      ]
+    },
+    "record_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    },
+    "fields": {
+      "type": "object"
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    }
+  },
+  "required": [
+    "record_id",
+    "app",
+    "record_type",
+    "title",
+    "text",
+    "fields",
+    "created_at"
+  ],
+  "additionalProperties": false
+}

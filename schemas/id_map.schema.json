@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://revenuescope.local/schemas/id_map.schema.json",
+  "title": "id_map",
+  "description": "PRIVATE observable local ID -> canonical ID map (contract 7.3).",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "environment_id": {
+      "type": "string",
+      "pattern": "^(dev|pilot|heldout)_[a-z0-9]+_\\d{3}$"
+    },
+    "mappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "local_id": {
+            "type": "string",
+            "pattern": "^(crm|slack|finance):[a-z0-9_]+$"
+          },
+          "canonical_id": {
+            "type": "string",
+            "pattern": "^[DE]\\d{3}$"
+          },
+          "kind": {
+            "enum": [
+              "entity",
+              "financial_record"
+            ]
+          }
+        },
+        "required": [
+          "local_id",
+          "canonical_id",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "environment_id",
+    "mappings"
+  ],
+  "additionalProperties": false
+}

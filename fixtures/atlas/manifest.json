@@ -1,0 +1,26 @@
+{
+  "dataset_version": "0.1.0",
+  "environment_id": "dev_atlas_001",
+  "family": "commercial",
+  "files": {
+    "oracle/oracle_facts.json": "16a5afd009598f93fa3c6e9f0c59d13e40961cd4a3eda3502af0f880ceb4018d",
+    "private/id_map.json": "9da9dcd5b5a108e28ee1b066410e56a9ee857d8fa75ef358d142e3f1abf2c373",
+    "private/keys/dev_atlas_001_t01.json": "04e6d2ba09d14e29471fb84b1db44d42ab7f45fa1735a7ee9b962b172c74e3be",
+    "private/keys/dev_atlas_001_t02.json": "cca61411045ca703b315bb75ef8103b075a5465c46cb39abb2a3caf98fa2c947",
+    "private/keys/dev_atlas_001_t03.json": "4ae9d80dcf8fdbf7b1f5d365e5326355eedafe140e4e59ca62bc107f36395f57",
+    "private/world.json": "1ab29c5affb9f1349d33759a5c69d3ea0103891f555813c9086dc046d6add189",
+    "visible/crm.jsonl": "a22d2ad7cfa93afc93201bbf19a170913261adddb392d8022754afa90de91324",
+    "visible/finance.jsonl": "495cdb471729e0f2500d23bd9a70e07175f6aa2f130442d23f4f432f08445189",
+    "visible/slack.jsonl": "d51db5618857c2fc735342aacb0998ecca050618a13d7e3ec3e7065714830c81",
+    "visible/tasks/dev_atlas_001_t01.json": "574e4e21da10caed8fa9f54e1320a42ae6cf60d6f42347b915d810fd97e6e4c2",
+    "visible/tasks/dev_atlas_001_t02.json": "b6e8cafaac84885bf1b5b8a1d0015640aaa82a96e53b8b80ba123feed7493ee2",
+    "visible/tasks/dev_atlas_001_t03.json": "1f6a4cae7710e98f2733ee030c35fdf06d7d223b71e33eea4c38f47137e27107"
+  },
+  "schema_version": "1.0.0",
+  "split": "dev",
+  "task_ids": [
+    "dev_atlas_001_t01",
+    "dev_atlas_001_t02",
+    "dev_atlas_001_t03"
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://revenuescope.local/schemas/oracle_facts.schema.json",
+  "title": "oracle_facts",
+  "description": "Condition C factual view: canonical identities, typed relationships, dates, values, statuses, distractors. Never task selections or totals (contract 7.7).",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "environment_id": {
+      "type": "string",
+      "pattern": "^(dev|pilot|heldout)_[a-z0-9]+_\\d{3}$"
+    },
+    "completeness_note": {
+      "type": "string"
+    },
+    "relation_vocabulary": {
+      "type": "object"
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^E\\d{3}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "entity_type": {
+            "enum": [
+              "company",
+              "person",
+              "agreement"
+            ]
+          },
+          "oracle_fact_id": {
+            "type": "string",
+            "pattern": "^oracle:"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "entity_type",
+          "oracle_fact_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "financial_records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^D\\d{3}$"
+          },
+          "record_type": {
+            "enum": [
+              "opportunity",
+              "contract_version",
+              "renewal",
+              "amendment"
+            ]
+          },
+          "end_customer_id": {
+            "type": "string",
+            "pattern": "^E\\d{3}$"
+          },
+          "contracting_party_id": {
+            "type": "string",
+            "pattern": "^E\\d{3}$"
+          },
+          "value_usd_cents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "enum": [
+              "open",
+              "closed_won",
+              "closed_lost",
+              "signed",
+              "draft",
+              "cancelled"
+            ]
+          },
+          "created_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "agreement_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^E\\d{3}$"
+          },
+          "valid_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "valid_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "oracle_fact_id": {
+            "type": "string",
+            "pattern": "^oracle:"
+          }
+        },
+        "required": [
+          "id",
+          "record_type",
+          "end_customer_id",
+          "contracting_party_id",
+          "value_usd_cents",
+          "status",
+          "created_date",
+          "agreement_id",
+          "valid_from",
+          "valid_to",
+          "oracle_fact_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^[DE]\\d{3}$"
+          },
+          "relation_type": {
+            "enum": [
+              "owns",
+              "reseller_for",
+              "end_customer_of",
+              "contracting_party_of",
+              "assigned_to",
+              "covered_by",
+              "supersedes"
+            ]
+          },
+          "target_id": {
+            "type": "string",
+            "pattern": "^[DE]\\d{3}$"
+          },
+          "valid_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "valid_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "oracle_fact_id": {
+            "type": "string",
+            "pattern": "^oracle:"
+          }
+        },
+        "required": [
+          "source_id",
+          "relation_type",
+          "target_id",
+          "valid_from",
+          "valid_to",
+          "oracle_fact_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "identity_mappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "local_id": {
+            "type": "string",
+            "pattern": "^(crm|slack|finance):[a-z0-9_]+$"
+          },
+          "canonical_id": {
+            "type": "string",
+            "pattern": "^[DE]\\d{3}$"
+          },
+          "kind": {
+            "enum": [
+              "entity",
+              "financial_record"
+            ]
+          }
+        },
+        "required": [
+          "local_id",
+          "canonical_id",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "environment_id",
+    "completeness_note",
+    "relation_vocabulary",
+    "entities",
+    "financial_records",
+    "relationships",
+    "identity_mappings"
+  ],
+  "additionalProperties": false
+}

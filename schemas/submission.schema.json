@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://revenuescope.local/schemas/submission.schema.json",
+  "title": "submission",
+  "description": "Model submission (contract 7.6). Shape only: ID validity (observable/allowlisted, canonical only when visible) is a grader semantic check.",
+  "type": "object",
+  "properties": {
+    "included_record_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "total_usd_cents": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "evidence_record_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "task_relevant_relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relation_type": {
+            "enum": [
+              "owns",
+              "reseller_for",
+              "end_customer_of",
+              "contracting_party_of",
+              "assigned_to",
+              "covered_by",
+              "supersedes"
+            ]
+          },
+          "target_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "valid_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "valid_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "supporting_record_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "source_id",
+          "relation_type",
+          "target_id",
+          "valid_from",
+          "valid_to",
+          "supporting_record_ids"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "included_record_ids",
+    "total_usd_cents",
+    "evidence_record_ids",
+    "task_relevant_relationships"
+  ],
+  "additionalProperties": false
+}

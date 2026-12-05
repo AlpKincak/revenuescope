@@ -1,0 +1,163 @@
+{
+  "description": "Atlas Group owns Atlas US and Atlas Europe; Meridian distributes to Atlas Europe; Atlas Consulting is unrelated despite the similar name.",
+  "entities": [
+    {
+      "entity_type": "company",
+      "id": "E001",
+      "name": "Atlas Group"
+    },
+    {
+      "entity_type": "company",
+      "id": "E002",
+      "name": "Atlas US Inc."
+    },
+    {
+      "entity_type": "company",
+      "id": "E003",
+      "name": "Atlas Europe Ltd."
+    },
+    {
+      "entity_type": "company",
+      "id": "E004",
+      "name": "Meridian Distribution"
+    },
+    {
+      "entity_type": "company",
+      "id": "E005",
+      "name": "Atlas Consulting LLC"
+    }
+  ],
+  "environment_id": "dev_atlas_001",
+  "financial_records": [
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E002",
+      "created_date": "2026-07-14",
+      "end_customer_id": "E002",
+      "id": "D001",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 12000000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E004",
+      "created_date": "2026-08-03",
+      "end_customer_id": "E003",
+      "id": "D002",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 8000000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E004",
+      "created_date": "2026-08-19",
+      "end_customer_id": "E004",
+      "id": "D003",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 5000000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E005",
+      "created_date": "2026-09-02",
+      "end_customer_id": "E005",
+      "id": "D004",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 7000000
+    }
+  ],
+  "relationships": [
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E002",
+      "target_id": "D001",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E004",
+      "target_id": "D002",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E004",
+      "target_id": "D003",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E005",
+      "target_id": "D004",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E002",
+      "target_id": "D001",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E003",
+      "target_id": "D002",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E004",
+      "target_id": "D003",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E005",
+      "target_id": "D004",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E001",
+      "target_id": "E002",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E001",
+      "target_id": "E003",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "reseller_for",
+      "source_id": "E004",
+      "target_id": "E003",
+      "valid_from": null,
+      "valid_to": null
+    }
+  ],
+  "schema_version": "1.0.0",
+  "split": "dev",
+  "title": "Atlas Group (shared development fixture)"
+}
