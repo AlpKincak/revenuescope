@@ -17,29 +17,56 @@
     "environment_id": {"$ref": "#/$defs/id"},
     "task_id": {"$ref": "#/$defs/id"},
     "pair_group_id": {"$ref": "#/$defs/id"},
-    "condition": {"const": "B"},
+    "condition": {"enum": ["A", "B", "C"]},
     "model_id": {"$ref": "#/$defs/id"},
     "repeat_index": {"$ref": "#/$defs/count"},
-    "status": {"enum": ["completed", "invalid_output", "provider_error"]},
+    "status": {
+      "enum": ["completed", "invalid_output", "provider_error", "timeout", "budget_exhausted", "harness_error"]
+    },
     "started_at": {"type": "string", "format": "date-time"},
     "finished_at": {"type": "string", "format": "date-time"},
     "submission_raw": {"type": ["string", "null"]},
     "submission_parsed": {"anyOf": [{"$ref": "#/$defs/submission"}, {"type": "null"}]},
-    "tool_trace": {"type": "array", "maxItems": 0},
+    "tool_trace": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["index", "tool_name", "arguments", "result_record_ids", "result_digest", "error"],
+        "properties": {
+          "index": {"$ref": "#/$defs/count"},
+          "tool_name": {"$ref": "#/$defs/id"},
+          "arguments": {"type": "object"},
+          "result_record_ids": {"$ref": "#/$defs/ids"},
+          "result_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "error": {"type": ["string", "null"]}
+        }
+      }
+    },
     "usage": {
       "type": "object",
       "additionalProperties": false,
       "required": ["input_tokens", "output_tokens", "tool_calls", "elapsed_ms", "cost_usd"],
       "properties": {
-        "input_tokens": {"type": "null"},
-        "output_tokens": {"type": "null"},
-        "tool_calls": {"const": 0},
-        "elapsed_ms": {"type": "null"},
-        "cost_usd": {"const": 0}
+        "input_tokens": {"anyOf": [{"$ref": "#/$defs/count"}, {"type": "null"}]},
+        "output_tokens": {"anyOf": [{"$ref": "#/$defs/count"}, {"type": "null"}]},
+        "tool_calls": {"$ref": "#/$defs/count"},
+        "elapsed_ms": {"anyOf": [{"$ref": "#/$defs/count"}, {"type": "null"}]},
+        "cost_usd": {"type": ["number", "null"], "minimum": 0},
+        "finish_reason": {"type": ["string", "null"]}
       }
     },
     "error": {"type": ["string", "null"]}
   },
+  "allOf": [{
+    "if": {"properties": {"condition": {"enum": ["B", "C"]}}},
+    "then": {
+      "properties": {
+        "tool_trace": {"maxItems": 0},
+        "usage": {"properties": {"tool_calls": {"const": 0}}}
+      }
+    }
+  }],
   "$defs": {
     "id": {"type": "string", "minLength": 1},
     "count": {"type": "integer", "minimum": 0},

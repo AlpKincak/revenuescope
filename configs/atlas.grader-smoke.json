@@ -1,0 +1,12 @@
+{
+  "split": "dev",
+  "task_ids": ["dev_atlas_001_t02"],
+  "model_ids": ["mock:atlas-direct"],
+  "limits": {
+    "max_output_tokens": 2048,
+    "max_tool_calls": 0,
+    "timeout_seconds": 60,
+    "budget_usd_cents": 0
+  },
+  "artifact_path": "results/local/atlas/grader-smoke.jsonl"
+}
