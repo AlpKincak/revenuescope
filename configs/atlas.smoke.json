@@ -1,0 +1,12 @@
+{
+  "split": "dev",
+  "task_ids": ["dev_atlas_001_t01", "dev_atlas_001_t02", "dev_atlas_001_t03"],
+  "model_ids": ["mock:fixture"],
+  "limits": {
+    "max_output_tokens": 2048,
+    "max_tool_calls": 0,
+    "timeout_seconds": 60,
+    "budget_usd_cents": 0
+  },
+  "artifact_path": "results/local/atlas/smoke.jsonl"
+}

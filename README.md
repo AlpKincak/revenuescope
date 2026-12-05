@@ -37,6 +37,30 @@ malformed output, and a simulated provider error. These fixtures are for transpo
 Use `--case` to select one mock response and `--batch-id` to label the batch.
 The draft raw-run schema lives in `revenuescope/runner/raw-run.schema.json`. Mock execution requires no service credentials.
 
+Preview the B/C pilot matrix with the example configuration:
+
+```bash
+uv run --locked python -m revenuescope.runner \
+  --config configs/pilot.example.json --split pilot --conditions B,C --dry-run
+```
+
+The preview validates the plan and prints the selected IDs, run count, limits,
+and proposed output path. The example uses placeholder IDs and a zero budget.
+Dry-run mode neither calls a provider nor creates the output file.
+
+With Alp's data package and Atlas fixture in the checkout, run a resumable
+offline B/C batch:
+
+```bash
+uv run --locked python -m revenuescope.runner --mock-batch \
+  --dataset-root . --config configs/atlas.smoke.json --split dev \
+  --conditions B,C --batch-id atlas-smoke
+```
+
+This writes six mock raw rows at the config's artifact path and records the
+input fingerprint in a separate batch manifest. Repeating the command resumes
+the same batch. The empty submissions exercise transport and are not scores.
+
 ## Modal + Valkyrie starter
 
 Configured for Valkyrie organization `team16`, Modal workspace `lmc378`, and environment `main`.

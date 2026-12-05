@@ -1,0 +1,12 @@
+{
+  "split": "pilot",
+  "task_ids": ["pilot_example_t01", "pilot_example_t02", "pilot_example_t03"],
+  "model_ids": ["example/model-a", "example/model-b"],
+  "limits": {
+    "max_output_tokens": 2048,
+    "max_tool_calls": 0,
+    "timeout_seconds": 60,
+    "budget_usd_cents": 0
+  },
+  "artifact_path": "results/local/pilot/example.jsonl"
+}
