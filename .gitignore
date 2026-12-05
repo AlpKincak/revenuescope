@@ -5,3 +5,7 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 modal.json
+*.egg-info/
+.env.*
+!.env.example
+/results/local/

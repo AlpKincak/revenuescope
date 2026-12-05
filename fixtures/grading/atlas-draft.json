@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0.0",
+  "reporting_dates": {
+    "dev_atlas_001_t01": "2026-10-01",
+    "dev_atlas_001_t02": "2026-10-01",
+    "dev_atlas_001_t03": "2026-10-01"
+  },
+  "description": "Luc hand-solved development-only grader context. Proposed policy; not an approved data release or model-visible input.",
+  "graph": {
+    "schema_version": "1.0.0",
+    "environment_id": "dev_atlas_001",
+    "entities": [
+      {"id": "E001", "name": "Atlas Group", "entity_type": "company"},
+      {"id": "E002", "name": "Atlas US", "entity_type": "company"},
+      {"id": "E003", "name": "Atlas Europe", "entity_type": "company"},
+      {"id": "E004", "name": "Meridian", "entity_type": "company"},
+      {"id": "E005", "name": "Atlas Consulting", "entity_type": "company"}
+    ],
+    "financial_records": [
+      {"id": "D001", "value_usd_cents": 12000000},
+      {"id": "D002", "value_usd_cents": 8000000},
+      {"id": "D003", "value_usd_cents": 5000000},
+      {"id": "D004", "value_usd_cents": 7000000}
+    ],
+    "relationships": [
+      {"source_id": "E001", "relation_type": "owns", "target_id": "E002", "valid_from": null, "valid_to": null},
+      {"source_id": "E001", "relation_type": "owns", "target_id": "E003", "valid_from": null, "valid_to": null},
+      {"source_id": "E004", "relation_type": "reseller_for", "target_id": "E003", "valid_from": null, "valid_to": null},
+      {"source_id": "E002", "relation_type": "end_customer_of", "target_id": "D001", "valid_from": null, "valid_to": null},
+      {"source_id": "E002", "relation_type": "contracting_party_of", "target_id": "D001", "valid_from": null, "valid_to": null},
+      {"source_id": "E003", "relation_type": "end_customer_of", "target_id": "D002", "valid_from": null, "valid_to": null},
+      {"source_id": "E004", "relation_type": "contracting_party_of", "target_id": "D002", "valid_from": null, "valid_to": null},
+      {"source_id": "E004", "relation_type": "end_customer_of", "target_id": "D003", "valid_from": null, "valid_to": null},
+      {"source_id": "E004", "relation_type": "contracting_party_of", "target_id": "D003", "valid_from": null, "valid_to": null},
+      {"source_id": "E005", "relation_type": "end_customer_of", "target_id": "D004", "valid_from": null, "valid_to": null},
+      {"source_id": "E005", "relation_type": "contracting_party_of", "target_id": "D004", "valid_from": null, "valid_to": null}
+    ],
+    "relationship_support": [
+      {"source_id": "E001", "relation_type": "owns", "target_id": "E002", "valid_from": null, "valid_to": null,
+       "sufficient_support_sets": [["finance:ownership_001"]]}
+    ]
+  },
+  "id_map": [
+    {"local_id": "crm:opp_001", "canonical_id": "D001", "kind": "financial_record"},
+    {"local_id": "crm:opp_002", "canonical_id": "D002", "kind": "financial_record"},
+    {"local_id": "crm:opp_003", "canonical_id": "D003", "kind": "financial_record"},
+    {"local_id": "crm:opp_004", "canonical_id": "D004", "kind": "financial_record"},
+    {"local_id": "finance:contract_007", "canonical_id": "D001", "kind": "financial_record"},
+    {"local_id": "finance:contract_008", "canonical_id": "D002", "kind": "financial_record"},
+    {"local_id": "finance:contract_009", "canonical_id": "D003", "kind": "financial_record"},
+    {"local_id": "finance:contract_010", "canonical_id": "D004", "kind": "financial_record"},
+    {"local_id": "crm:acct_group", "canonical_id": "E001", "kind": "entity"},
+    {"local_id": "crm:acct_us", "canonical_id": "E002", "kind": "entity"},
+    {"local_id": "crm:acct_eu", "canonical_id": "E003", "kind": "entity"},
+    {"local_id": "crm:acct_mer", "canonical_id": "E004", "kind": "entity"},
+    {"local_id": "crm:acct_cons", "canonical_id": "E005", "kind": "entity"}
+  ],
+  "visibility": {
+    "B": {
+      "financial_record_ids": ["crm:opp_001", "crm:opp_002", "crm:opp_003", "crm:opp_004", "finance:contract_007", "finance:contract_008", "finance:contract_009", "finance:contract_010"],
+      "object_ids": ["crm:opp_001", "crm:opp_002", "crm:opp_003", "crm:opp_004", "finance:contract_007", "finance:contract_008", "finance:contract_009", "finance:contract_010", "crm:acct_group", "crm:acct_us", "crm:acct_eu", "crm:acct_mer", "crm:acct_cons"],
+      "source_ids": ["crm:opp_001", "crm:opp_002", "crm:opp_003", "crm:opp_004", "finance:ownership_001", "finance:contract_007", "finance:contract_008", "finance:contract_009", "finance:contract_010", "slack:msg_028"]
+    }
+  },
+  "keys": [
+    {
+      "schema_version": "1.0.0", "environment_id": "dev_atlas_001", "task_id": "dev_atlas_001_t01",
+      "included_canonical_ids": ["D001", "D002"], "total_usd_cents": 20000000,
+      "eligible_record_ids": ["D001", "D002", "D003", "D004"], "eligible_universe_usd_cents": 32000000,
+      "required_relationship_groups": [
+        {"requirement_id": "us_attribution", "alternatives": [[
+          {"source_id": "E001", "relation_type": "owns", "target_id": "E002", "valid_from": null, "valid_to": null},
+          {"source_id": "E002", "relation_type": "end_customer_of", "target_id": "D001", "valid_from": null, "valid_to": null}
+        ]]},
+        {"requirement_id": "eu_attribution", "alternatives": [[
+          {"source_id": "E001", "relation_type": "owns", "target_id": "E003", "valid_from": null, "valid_to": null},
+          {"source_id": "E003", "relation_type": "end_customer_of", "target_id": "D002", "valid_from": null, "valid_to": null}
+        ]]}
+      ],
+      "sufficient_evidence_sets": [["crm:opp_001", "crm:opp_002", "crm:opp_003", "crm:opp_004", "finance:ownership_001", "finance:contract_007", "finance:contract_008", "finance:contract_009", "finance:contract_010", "slack:msg_028"]]
+    },
+    {
+      "schema_version": "1.0.0", "environment_id": "dev_atlas_001", "task_id": "dev_atlas_001_t02",
+      "included_canonical_ids": ["D001"], "total_usd_cents": 12000000,
+      "eligible_record_ids": ["D001", "D002", "D003", "D004"], "eligible_universe_usd_cents": 32000000,
+      "required_relationship_groups": [
+        {"requirement_id": "us_ownership", "alternatives": [[
+          {"source_id": "E001", "relation_type": "owns", "target_id": "E002", "valid_from": null, "valid_to": null}
+        ]]},
+        {"requirement_id": "direct_customer", "alternatives": [[
+          {"source_id": "E002", "relation_type": "end_customer_of", "target_id": "D001", "valid_from": null, "valid_to": null},
+          {"source_id": "E002", "relation_type": "contracting_party_of", "target_id": "D001", "valid_from": null, "valid_to": null}
+        ]]}
+      ],
+      "sufficient_evidence_sets": [["crm:opp_001", "crm:opp_002", "crm:opp_003", "crm:opp_004", "finance:ownership_001", "finance:contract_007", "finance:contract_008", "finance:contract_009", "finance:contract_010", "slack:msg_028"]]
+    },
+    {
+      "schema_version": "1.0.0", "environment_id": "dev_atlas_001", "task_id": "dev_atlas_001_t03",
+      "included_canonical_ids": ["D002"], "total_usd_cents": 8000000,
+      "eligible_record_ids": ["D001", "D002", "D003", "D004"], "eligible_universe_usd_cents": 32000000,
+      "required_relationship_groups": [
+        {"requirement_id": "indirect_customer", "alternatives": [[
+          {"source_id": "E001", "relation_type": "owns", "target_id": "E003", "valid_from": null, "valid_to": null},
+          {"source_id": "E003", "relation_type": "end_customer_of", "target_id": "D002", "valid_from": null, "valid_to": null},
+          {"source_id": "E004", "relation_type": "contracting_party_of", "target_id": "D002", "valid_from": null, "valid_to": null},
+          {"source_id": "E004", "relation_type": "reseller_for", "target_id": "E003", "valid_from": null, "valid_to": null}
+        ]]}
+      ],
+      "sufficient_evidence_sets": [["crm:opp_001", "crm:opp_002", "crm:opp_003", "crm:opp_004", "finance:ownership_001", "finance:contract_007", "finance:contract_008", "finance:contract_009", "finance:contract_010", "slack:msg_028"]]
+    }
+  ]
+}
