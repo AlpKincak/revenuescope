@@ -15,5 +15,6 @@ _Last updated: 2026-12-05_
 | Luc Codex blind solve | Luc (Codex) | DONE | Atlas+pilot 12/12, Marlin+Harbor 6/6; human verification still open |
 | FREEZE dataset candidate | all | v0.1.0 ACCEPTED (d9da2a6); v0.1.1 key-only incident fix | ADR-0002: Alp ✅ Luc ✅ Layla ✅ |
 | Grader re-run on ADR-0004 keys | Luc | DONE | 121 + 27 tests pass at d9da2a6 |
+| Luc handover (GRD) | Alp (Codex operates) | DONE ~16:05 | grader frozen at 6937432; 149/149 verified with v0.1.1 |
 | GATE-01 pilot decision | all | — | decision rule recorded in ADR-0001 |
 | Layla review of alp/data-03 | Layla | OK (relayed) | 25/25 combined suite; oracle value-check gap fixed in alp/data-03b |
