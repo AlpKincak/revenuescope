@@ -47,7 +47,7 @@ look-alike company) also sums to **exactly $120,000**. A grader that checks only
 | Reference solver reproduces the hand-written answer | 36/36 tasks |
 | Blind model review, Alp's Codex agent (answers committed before keys were opened) | **33/33** sets and totals |
 | Blind model review, Luc's Codex agent | **18/18** (Atlas + pilot 12/12; Marlin + Harbor 6/6) |
-| Defects those reviews found | 9 wording issues (Kestrel, Tidewater, Ridgeway, Harbor); relationship requirements that asked for untested facts (18 groups narrowed); 5 oracle evidence sets that were not actually sufficient (generator fixed, now re-solved from the subset itself). **All fixed before any model run; no answer changed.** |
+| Defects those reviews found | 8 wording issues (Kestrel ×2, Tidewater, Ridgeway ×3, Harbor ×2); relationship requirements that asked for untested facts (18 groups narrowed); 5 oracle evidence sets that were not actually sufficient (generator fixed, now re-solved from the subset itself). **All fixed before any model run; no answer changed.** |
 | Human verification | **PENDING** (Alp's blind solve of Granite; team member, not fully independent) |
 | Practitioner (revenue-ops) review | **None available**: disclosed in §8 |
 | Leakage guards | Validator rejects canonical IDs in model-visible text; model-facing loaders never read `private/`; the grader never imports the solver |
@@ -104,6 +104,6 @@ Dataset: tag `dataset-candidate-v0.1.1` (data/manifest.json `dataset_hash`).
 1. "Ask 'how much pipeline does Atlas have?' The answer depends on what you mean: deployed at Atlas, sold directly to Atlas, or sold through a reseller. Same records, three different correct answers." *(show §2 table)*
 2. "Agents get graded on totals. Here's a wrong answer that totals exactly $120,000, the distributor's own deal plus a look-alike company. On our data that trap exists in 27 of 33 tasks. So we grade the exact record set." *(show the trap)*
 3. "RevenueScope: 33 tasks in 11 fictional companies, each asked three contrasting questions over messy CRM, Slack and finance records. Three conditions separate *finding* facts from *applying* the question; condition C hands the model every true fact and still checks whether it picks the right records."
-4. "We checked our own answer keys hard: a formal solver, two blind agent reviews (33/33 and 18/18) that also found and fixed 20+ annotation and wording defects before any model run, and a pinned, versioned dataset."
+4. "We checked our own answer keys hard: a formal solver, two blind agent reviews (33/33 and 18/18) that also caught 8 wording issues and two kinds of answer-key annotation defect, all fixed before any model run, and a pinned, versioned dataset."
 5. *(results slide: §6 headline + §7 failure trace, or, if no live runs, "live runs were blocked by compute access; here is the pipeline end to end on mock runs")*
 6. "Limits: synthetic, small, no practitioner review yet. Next: practitioner validation and more model families."
