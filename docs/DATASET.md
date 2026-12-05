@@ -1,0 +1,37 @@
+# RevenueScope dataset card — v0.1.0 (candidate, NOT frozen)
+
+Fictional data only. All companies, people and documents are invented. Built from hand-authored specs in
+`authoring/specs/` (PRIVATE: contains hand answers) by `python3 -m revenuescope.data.build`. The build fails unless
+the reference solver (`revenuescope/solver/rules.py`), evaluating each task's `rule_spec` over the canonical
+facts, reproduces the independently hand-written answer exactly.
+
+## Splits
+| split | environment | family | tasks | traps / relational complexity |
+|---|---|---|---|---|
+| dev | `dev_atlas_001` (`fixtures/atlas/`) | commercial | 3 | playbook §8 integration fixture; never in results |
+| pilot | `pilot_helix_001` | commercial | 3 | 2-hop ownership; group shared-service centre signs for a subsidiary (no CRM parent); outside distributor; similar name (Helix Health Partners); distributor's own and third-party deals; closed-lost |
+| pilot | `pilot_orion_001` | temporal | 3 | acquisition (2026-06-15) and divestiture (2026-04-01) with records created exactly on both boundaries; current vs at-creation vs acquired pipeline; similar name (Orionis) |
+| pilot | `pilot_quanta_001` | contracts | 3 | replacement vs incremental amendments; signed-but-future replacement amendment; duplicate CRM renewal; subsidiary agreement; similar name (Quantum Freightworks) |
+| heldout | `heldout_cobalt_001` | temporal | 3 | division-level target; intra-group transfer out (2026-05-01) and acquisition in (2026-07-01) with boundary records; transferred-out pipeline |
+| heldout | `heldout_kestrel_001` | commercial | 3 | contracting-party vs end-customer attribution; procurement subsidiary buying for a NON-owned franchisee; distributor; 2-hop resort; similar name |
+| heldout | `heldout_lumen_001` | contracts | 3 | replacement amendment effective ON the reporting date; order form expiring ON the reporting date + successor; draft amendment; closed-won renewal; similar name |
+| heldout | `heldout_ridgeway_001` | temporal | 3 | acquisition applied to committed contracts; add-on signed pre-acquisition; boundary signature on completion date; 2-hop subsidiary; replacement amendment |
+| heldout | `heldout_tidewater_001` | commercial | 3 | parent signs for subsidiary (direct); authorised distributor (indirect); non-reseller EPC contractor (neither) so direct + indirect != total; 2-hop; similar name |
+
+Totals: 3 pilot worlds / 9 tasks; 5 held-out worlds / 15 tasks (the roadmap minimum; target 8). Every pair group
+changes membership across its three objectives (validator-enforced).
+
+## Per-task artifacts
+Public task (objective, metric, reporting date, date basis, allowed record types), private key (canonical set,
+total cents, required relationship groups with alternatives, optional relationships, sufficient evidence sets in
+the visible namespace and the oracle namespace, eligible universe, rationale, rule_spec, hand-check status).
+
+## Validation performed (actual)
+- `python3 -m revenuescope.data.build` → OK for all 9 environments (solver == hand answer for all 27 tasks).
+- `uv run --no-project --with pytest --with jsonschema python -m pytest -q tests/data` → 20 passed (schema shape, unique IDs, no dangling references, record fields = graph edges, integer cents, date formats, acyclic ownership, id_map completeness, no canonical IDs in visible files/tasks, oracle contains all facts and no answers, required assertions are world facts, manifest hashes).
+
+## NOT yet done (honest status)
+- Independent answer agreement (Luc hand-solve from `review/packets/`) — pending.
+- Practitioner review (DATA-02) — pending; disclose if unavailable.
+- Search discoverability under the tool budget (Layla RUN-02) — pending.
+- Freeze (FREEZE-01) — not frozen; dataset_version 0.1.0 is a candidate.
