@@ -1,5 +1,5 @@
 {
-  "dataset_hash": "fba25e074bc3460f7cd2d8ded614ede2c84cce169f4acfe25b10fe4aa2221923",
+  "dataset_hash": "fdcf49d26491c9751d7d932b2f27962a6974d6bb18dc9dbfbcbcfc44cb81fa2e",
   "dataset_version": "0.1.0",
   "environments": [
     {
@@ -41,7 +41,7 @@
     {
       "environment_id": "heldout_kestrel_001",
       "family": "commercial",
-      "manifest_sha256": "8e4e227cfd5f837e98228bc7452fb7b4805b5ff2f9f9315fc5278afefcac489f",
+      "manifest_sha256": "7aab122ce6def2fe0361585b7cc2cb2d91ce5b4483267aa1edb897c1d591c217",
       "path": "data/heldout/heldout_kestrel_001",
       "split": "heldout",
       "task_ids": [
@@ -77,7 +77,7 @@
     {
       "environment_id": "heldout_ridgeway_001",
       "family": "temporal",
-      "manifest_sha256": "79e2b7c04d9a2c905ce5ac53ae65e04d27d113f363bd0b277c3a8fe4ffcc67af",
+      "manifest_sha256": "445f4db82a16b3519009085da02877892388e5407684ebcb3fb11b3bc7499e12",
       "path": "data/heldout/heldout_ridgeway_001",
       "split": "heldout",
       "task_ids": [
@@ -89,7 +89,7 @@
     {
       "environment_id": "heldout_tidewater_001",
       "family": "commercial",
-      "manifest_sha256": "9cc8cdc25d9b45beef22b9af68d03d45764b9366008587fc7407558d7a10d0bf",
+      "manifest_sha256": "aa630e01edbff7b514cab6a6fdf0c880f859b32036712c6a75c1624af1e20d45",
       "path": "data/heldout/heldout_tidewater_001",
       "split": "heldout",
       "task_ids": [

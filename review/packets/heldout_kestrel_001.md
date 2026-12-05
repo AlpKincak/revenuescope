@@ -60,7 +60,7 @@ Solve each task from the records below only (no answer key). For each task recor
   `{"account_name": "Kestrel Procurement", "account_type": "customer", "owner": "Amara Osei", "parent_account": null}`
 - **crm:acct_krs** [account] _Kestrel Resorts Spain_ (2026-02-02T09:00:00Z) — Resort operator, Marbella.  
   `{"account_name": "Kestrel Resorts Spain", "account_type": "customer", "owner": "Amara Osei", "parent_account": null}`
-- **crm:opp_k01** [opportunity] _Kestrel Hotels UK - Revenue Management Suite_ (2026-04-14T13:00:00Z)  
+- **crm:opp_k01** [opportunity] _Kestrel Hotels UK - Revenue Management Suite_ (2026-04-14T13:00:00Z) — Kestrel Hotels UK will sign and be billed directly; deployment across its UK hotels.  
   `{"account": "crm:acct_khu", "acv_usd_cents": 7000000, "stage": "Proposal", "status": "open"}`
 - **crm:opp_k02** [opportunity] _Kestrel Procurement - Housekeeping Analytics (UK hotels)_ (2026-05-20T10:30:00Z) — Ordered by Kestrel Procurement for the UK hotel estate.  
   `{"account": "crm:acct_kps", "acv_usd_cents": 5500000, "stage": "Negotiation", "status": "open"}`
@@ -70,7 +70,7 @@ Solve each task from the records below only (no answer key). For each task recor
   `{"account": "crm:acct_hal", "acv_usd_cents": 6000000, "stage": "Proposal", "status": "open"}`
 - **crm:opp_k05** [opportunity] _Kestrel Air Charter - Fleet Utilisation BI_ (2026-05-02T09:20:00Z)  
   `{"account": "crm:acct_kac", "acv_usd_cents": 9000000, "stage": "Discovery", "status": "open"}`
-- **crm:opp_k06** [opportunity] _Brightwater Inns - Booking Engine Analytics_ (2026-08-18T14:00:00Z) — Signed and paid by Brightwater directly.  
+- **crm:opp_k06** [opportunity] _Brightwater Inns - Booking Engine Analytics_ (2026-08-18T14:00:00Z) — Brightwater will sign and pay for this one directly.  
   `{"account": "crm:acct_bwi", "acv_usd_cents": 2500000, "stage": "Discovery", "status": "open"}`
 - **crm:opp_k07** [opportunity] _Kestrel Procurement - Spa Scheduling (Spain)_ (2026-09-03T10:00:00Z) — Ordered by Kestrel Procurement for the Marbella resort.  
   `{"account": "crm:acct_kps", "acv_usd_cents": 3000000, "stage": "Proposal", "status": "open"}`

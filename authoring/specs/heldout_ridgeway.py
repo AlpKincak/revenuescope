@@ -99,7 +99,8 @@ VISIBLE = [
     V("finance:le_r5", "legal_entity", "Fennel & Co Brokerage LLC", "2026-01-13T09:00:00Z",
       legal_name="Fennel & Co Brokerage LLC", crm_account="crm:acct_fcb"),
     V("finance:own_r1", "ownership_register", "Ridgeway Logistics - subsidiaries at 2026-01-01", "2026-01-02T09:00:00Z",
-      "Ridgeway Logistics Inc. (finance:le_r1) owns 100% of Ridgeway Warehousing LLC (finance:le_r2).",
+      "Ridgeway Logistics Inc. (finance:le_r1) owns 100% of Ridgeway Warehousing LLC (finance:le_r2) and has done so "
+      "continuously since Ridgeway Warehousing was incorporated in 2019.",
       parent="finance:le_r1", subsidiaries=["finance:le_r2"], references=["finance:le_r1", "finance:le_r2"]),
     V("finance:own_r2", "ownership_register", "Fennel Freight Inc. - subsidiaries", "2025-10-21T10:00:00Z",
       "Fennel Freight Inc. (finance:le_r3) owns 100% of Fennel Cold Chain LLC (finance:le_r4).",
@@ -152,7 +153,8 @@ _COMMON = ("Committed ACV = annual value of SIGNED order forms and SIGNED amendm
            "replaces the document it names from and including its own effective date; an incremental amendment "
            "adds to it. Drafts do not count. 'Ridgeway group' on a given date means Ridgeway Logistics Inc. and "
            "every company it owns directly or indirectly on that date; an acquired company (and its subsidiaries) "
-           "is owned from and including the completion date. Attribute each document to its customer. Count each "
+           "is owned from and including the completion date. A document's creation date is its signed_date. Attribute each "
+           "document to its customer. Count each "
            "document once. Amounts in USD cents.")
 _RULE = {"record_types": ["contract_version", "amendment"], "status_in": ["signed"]}
 _ACTIVE = [{"active_on": "reporting_date"}, {"not": {"superseded_on": "reporting_date"}}]

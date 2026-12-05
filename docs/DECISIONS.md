@@ -6,3 +6,4 @@ Full records live in `decisions/`.
 | ADR | Title | Status | Proposer |
 |---|---|---|---|
 | [ADR-0001](../decisions/ADR-0001.md) | Bootstrap: roles, paths, contract v1.0.0, pilot decision rule | PROPOSED | Alp |
+| [ADR-0002](../decisions/ADR-0002.md) | Dataset candidate pin v0.1.0 (15:45) | PROPOSED | Alp |

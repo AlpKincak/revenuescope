@@ -88,7 +88,7 @@ VISIBLE = [
     V("crm:opp_t06", "opportunity", "Calder - Internal Warehouse BI", "2026-08-25T13:00:00Z",
       "Calder's own warehouse team.", account="crm:acct_cal", status="open", stage="Discovery", acv_usd_cents=2000000),
     V("crm:opp_t07", "opportunity", "Tidewater Energy - Offshore Safety Analytics", "2026-09-05T16:20:00Z",
-      "Contract signed centrally by group procurement; deployment at the offshore unit.", account="crm:acct_tec",
+      "Contract to be signed centrally by group procurement (Tidewater Energy); deployment at the offshore unit.", account="crm:acct_tec",
       status="open", stage="Proposal", acv_usd_cents=4000000),
     V("crm:opp_t08", "opportunity", "Calder - Offshore Vibration Pilot (resale)", "2026-02-11T09:00:00Z",
       "Lost; customer deferred budget.", account="crm:acct_cal", status="closed_lost", stage="Closed Lost",
