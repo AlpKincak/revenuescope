@@ -1,0 +1,26 @@
+{
+  "dataset_version": "0.1.0",
+  "environment_id": "heldout_kestrel_001",
+  "family": "commercial",
+  "files": {
+    "oracle/oracle_facts.json": "25eac358019591f371ee2e8567dfe42c04177dd753c1dc9bdf8c077f5bd223e9",
+    "private/id_map.json": "55413ac03504b9a7ce2d51f5082a1a4bd8bcdf0398cd7d96d2da8ab78fec778f",
+    "private/keys/heldout_kestrel_001_t01.json": "cfc0497a99bafad76d18a9fbd81da10e0356114eac289cf66e0ca0ee7a9bcdad",
+    "private/keys/heldout_kestrel_001_t02.json": "43472b8b20e7fdee3f89703ef47a686c999d0d0fa72c40c96fcc0cdb298a14d3",
+    "private/keys/heldout_kestrel_001_t03.json": "0152d4ade9bb2c3981cbc85210e6f500d888b553d4c1e17647716f7b7ecd456d",
+    "private/world.json": "f4140cc595f8907e390be4b0e28c2baa0c4112dbce8e557ac03f7c2dee0bf70b",
+    "visible/crm.jsonl": "c38b5a32669c730ab6889748c90d2fe801a042653d82ce2b2a8c36a57b24fd30",
+    "visible/finance.jsonl": "19b0571ddd4f76f0574c8e06336ccce9593cb9e3fa6354d2c50e3066171c3130",
+    "visible/slack.jsonl": "1cf3a4175444e8b54bfab0f0f61e186e333224f0be3dd599f06801bb74cb489d",
+    "visible/tasks/heldout_kestrel_001_t01.json": "cf2d19522256451c1d7d21d19ef51b005cb011546067f9a1c141ad06c0967cc0",
+    "visible/tasks/heldout_kestrel_001_t02.json": "6d4affcecc083e94791c115e7b950d414d8d2dc8fbd01cea091a1c9011970257",
+    "visible/tasks/heldout_kestrel_001_t03.json": "bcf7925b670774544357cc958c6e2d47579ee2c396ba7580f3eca91f01e569bb"
+  },
+  "schema_version": "1.0.0",
+  "split": "heldout",
+  "task_ids": [
+    "heldout_kestrel_001_t01",
+    "heldout_kestrel_001_t02",
+    "heldout_kestrel_001_t03"
+  ]
+}

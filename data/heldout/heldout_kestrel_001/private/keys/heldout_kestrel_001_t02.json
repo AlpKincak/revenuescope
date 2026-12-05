@@ -1,0 +1,213 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007",
+    "D008"
+  ],
+  "eligible_universe_usd_cents": 38800000,
+  "environment_id": "heldout_kestrel_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D001",
+    "D002",
+    "D004",
+    "D007"
+  ],
+  "optional_relationships": [],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rec_d008",
+      "oracle:rel_e001_owns_e002",
+      "oracle:rel_e002_end_customer_of_d002",
+      "oracle:rel_e002_end_customer_of_d004",
+      "oracle:rel_e002_owns_e007",
+      "oracle:rel_e003_contracting_party_of_d002",
+      "oracle:rel_e003_contracting_party_of_d003",
+      "oracle:rel_e003_contracting_party_of_d007",
+      "oracle:rel_e004_end_customer_of_d003",
+      "oracle:rel_e005_contracting_party_of_d004",
+      "oracle:rel_e007_end_customer_of_d007"
+    ]
+  ],
+  "rationale": "D003 exits: deployed at Brightwater, a non-owned franchisee. D004 enters: Halcyon resale deployed at Kestrel Hotels UK. D007 deploys at Kestrel Resorts Spain (owned via Hotels UK).",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E002",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Kestrel owns Kestrel Hotels UK",
+      "requirement_id": "R2"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E002",
+            "target_id": "E007",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E007",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Kestrel Resorts Spain is in the group (via Hotels UK)",
+      "requirement_id": "R3"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "contracting_party_of",
+            "source_id": "E003",
+            "target_id": "D002",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "relation_type": "end_customer_of",
+            "source_id": "E002",
+            "target_id": "D002",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Procurement contracts housekeeping analytics for Kestrel Hotels UK",
+      "requirement_id": "R6"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "contracting_party_of",
+            "source_id": "E005",
+            "target_id": "D004",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "relation_type": "end_customer_of",
+            "source_id": "E002",
+            "target_id": "D004",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Halcyon contracts the energy deal for Kestrel Hotels UK",
+      "requirement_id": "R5"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "contracting_party_of",
+            "source_id": "E003",
+            "target_id": "D007",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "relation_type": "end_customer_of",
+            "source_id": "E007",
+            "target_id": "D007",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Procurement contracts spa scheduling for Kestrel Resorts Spain",
+      "requirement_id": "R7"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "contracting_party_of",
+            "source_id": "E003",
+            "target_id": "D003",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "relation_type": "end_customer_of",
+            "source_id": "E004",
+            "target_id": "D003",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Procurement contracts the Wi-Fi deal for franchisee Brightwater",
+      "requirement_id": "R4"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "in_scope": {
+        "anchor": "E001",
+        "as_of": "reporting_date",
+        "role": "end_customer"
+      }
+    },
+    "record_types": [
+      "opportunity"
+    ],
+    "status_in": [
+      "open"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "crm:opp_k01",
+      "crm:opp_k02",
+      "crm:opp_k03",
+      "crm:opp_k04",
+      "crm:opp_k05",
+      "crm:opp_k06",
+      "crm:opp_k07",
+      "crm:opp_k08",
+      "finance:own_k1",
+      "finance:po_k02",
+      "finance:po_k03",
+      "finance:po_k04",
+      "finance:po_k07"
+    ]
+  ],
+  "task_id": "heldout_kestrel_001_t02",
+  "total_usd_cents": 21500000
+}

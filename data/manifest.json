@@ -1,5 +1,5 @@
 {
-  "dataset_hash": "e62cfbb8e3be747fa56817003ed0194626dcdd227fc91072d2ef7cc8bb368173",
+  "dataset_hash": "f4b20a4db1ea5ae9e6dcb702d0c4dd88ca0b313999d9e93b4a222a8e94fe67c2",
   "dataset_version": "0.1.0",
   "environments": [
     {
@@ -15,6 +15,18 @@
       ]
     },
     {
+      "environment_id": "heldout_kestrel_001",
+      "family": "commercial",
+      "manifest_sha256": "8e4e227cfd5f837e98228bc7452fb7b4805b5ff2f9f9315fc5278afefcac489f",
+      "path": "data/heldout/heldout_kestrel_001",
+      "split": "heldout",
+      "task_ids": [
+        "heldout_kestrel_001_t01",
+        "heldout_kestrel_001_t02",
+        "heldout_kestrel_001_t03"
+      ]
+    },
+    {
       "environment_id": "heldout_lumen_001",
       "family": "contracts",
       "manifest_sha256": "3d6667f4af6aa49d1eded0025006215f17cc1399064d8d9e683fdb92f87186d2",
@@ -24,6 +36,18 @@
         "heldout_lumen_001_t01",
         "heldout_lumen_001_t02",
         "heldout_lumen_001_t03"
+      ]
+    },
+    {
+      "environment_id": "heldout_ridgeway_001",
+      "family": "temporal",
+      "manifest_sha256": "79e2b7c04d9a2c905ce5ac53ae65e04d27d113f363bd0b277c3a8fe4ffcc67af",
+      "path": "data/heldout/heldout_ridgeway_001",
+      "split": "heldout",
+      "task_ids": [
+        "heldout_ridgeway_001_t01",
+        "heldout_ridgeway_001_t02",
+        "heldout_ridgeway_001_t03"
       ]
     },
     {

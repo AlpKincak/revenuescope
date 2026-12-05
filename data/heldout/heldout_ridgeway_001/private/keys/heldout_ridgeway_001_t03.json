@@ -1,0 +1,109 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007",
+    "D008"
+  ],
+  "eligible_universe_usd_cents": 51500000,
+  "environment_id": "heldout_ridgeway_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D004"
+  ],
+  "optional_relationships": [],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rec_d008",
+      "oracle:rel_e001_owns_e003"
+    ]
+  ],
+  "rationale": "Only the route-planning add-on was signed before the acquisition and is still in effect. The original Fennel Freight order form was also signed pre-acquisition but was replaced on 2026-06-01.",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E003",
+            "valid_from": "2026-05-01",
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Ridgeway owns Fennel Freight from 2026-05-01 (inclusive)",
+      "requirement_id": "R2"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "all": [
+        {
+          "in_scope": {
+            "anchor": "E001",
+            "as_of": "reporting_date",
+            "role": "end_customer"
+          }
+        },
+        {
+          "not": {
+            "in_scope": {
+              "anchor": "E001",
+              "as_of": "created_date",
+              "role": "end_customer"
+            }
+          }
+        },
+        {
+          "active_on": "reporting_date"
+        },
+        {
+          "not": {
+            "superseded_on": "reporting_date"
+          }
+        }
+      ]
+    },
+    "record_types": [
+      "contract_version",
+      "amendment"
+    ],
+    "status_in": [
+      "signed"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "finance:fd_fb_v1",
+      "finance:fd_fcc_v1",
+      "finance:fd_fcc_v2",
+      "finance:fd_ff_a1",
+      "finance:fd_ff_a2",
+      "finance:fd_ff_v1",
+      "finance:fd_rw_a1",
+      "finance:fd_rw_v1",
+      "finance:own_r1",
+      "finance:own_r2",
+      "finance:txn_r1"
+    ]
+  ],
+  "task_id": "heldout_ridgeway_001_t03",
+  "total_usd_cents": 2500000
+}

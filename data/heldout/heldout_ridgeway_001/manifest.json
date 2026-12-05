@@ -1,0 +1,26 @@
+{
+  "dataset_version": "0.1.0",
+  "environment_id": "heldout_ridgeway_001",
+  "family": "temporal",
+  "files": {
+    "oracle/oracle_facts.json": "9b60bef8b43cd748c0ba033c21d286153ba3b5c45db54509a5f34f1458e9b38e",
+    "private/id_map.json": "fa37ef63b450a3e7c6fd705932511d562bb6b14b7dbd327b36f1b477128429e5",
+    "private/keys/heldout_ridgeway_001_t01.json": "74253f803de40b10bbd0bd5806c8d27ba95bd2c5b3fc9871fc8f6442c7b0f1cc",
+    "private/keys/heldout_ridgeway_001_t02.json": "f781a96daa6ef463c1a53bb4b456a0b005e0fcb94dbeeaa479f8a04642d47565",
+    "private/keys/heldout_ridgeway_001_t03.json": "85a231bac2c3f51f17a97be0afb7fac5a00c3c80b8a28b298cbdb10b02932b1e",
+    "private/world.json": "fb7a752844f648fc17d5af07ac88a3ff7a44d9b9a6d58aabb0b845b83b909ab5",
+    "visible/crm.jsonl": "31d747a5ec46d6bd348fdd11b86be1d5d9c0f868ea3d0f2687d0a5e4899fb36e",
+    "visible/finance.jsonl": "d52a964ecd03dc80145d0ceb39e58875b63fddf2fb8f560bc338720bc0eeec23",
+    "visible/slack.jsonl": "67acb6cc41e327d04aefa987b20da1d6a8b819eb4dc7cc1e394d522c23f15b15",
+    "visible/tasks/heldout_ridgeway_001_t01.json": "b036ee19603401dbb74caa24e71cc1ec6dcbd2eb579155e4efa03d9f044ae8db",
+    "visible/tasks/heldout_ridgeway_001_t02.json": "17d51eb8ef48c165a822f7e3abedcaadba00ea5538b89d55f184ba3929eb1015",
+    "visible/tasks/heldout_ridgeway_001_t03.json": "008ac736dabd55b474c8f97e8f213dcf6aad24648858a67a2eb4b63b9088d5cc"
+  },
+  "schema_version": "1.0.0",
+  "split": "heldout",
+  "task_ids": [
+    "heldout_ridgeway_001_t01",
+    "heldout_ridgeway_001_t02",
+    "heldout_ridgeway_001_t03"
+  ]
+}

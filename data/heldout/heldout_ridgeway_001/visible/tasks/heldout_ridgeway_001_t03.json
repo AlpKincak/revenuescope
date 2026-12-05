@@ -1,0 +1,17 @@
+{
+  "allowed_record_types": [
+    "contract_version",
+    "amendment"
+  ],
+  "currency": "USD",
+  "date_basis": "current_as_of",
+  "difficulty": 4,
+  "environment_id": "heldout_ridgeway_001",
+  "family": "temporal",
+  "metric": "committed_acv",
+  "objective": "Report Ridgeway's ACQUIRED committed ACV as of 2026-10-01: documents in effect on the reporting date whose customer is a Ridgeway group company on the reporting date BUT was not a Ridgeway group company on the document's signed_date. Committed ACV = annual value of SIGNED order forms and SIGNED amendments in effect on the reporting date 2026-10-01 (effective_from on or before the date, effective_to after it). A replacement amendment replaces the document it names from and including its own effective date; an incremental amendment adds to it. Drafts do not count. 'Ridgeway group' on a given date means Ridgeway Logistics Inc. and every company it owns directly or indirectly on that date; an acquired company (and its subsidiaries) is owned from and including the completion date. Attribute each document to its customer. Count each document once. Amounts in USD cents.",
+  "pair_group_id": "heldout_ridgeway_001",
+  "reporting_date": "2026-10-01",
+  "schema_version": "1.0.0",
+  "task_id": "heldout_ridgeway_001_t03"
+}

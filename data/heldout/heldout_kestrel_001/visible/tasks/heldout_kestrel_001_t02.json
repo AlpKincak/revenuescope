@@ -1,0 +1,16 @@
+{
+  "allowed_record_types": [
+    "opportunity"
+  ],
+  "currency": "USD",
+  "date_basis": "current_as_of",
+  "difficulty": 4,
+  "environment_id": "heldout_kestrel_001",
+  "family": "commercial",
+  "metric": "open_pipeline_acv",
+  "objective": "Report Kestrel group END-CUSTOMER open pipeline: every open opportunity deployed at a Kestrel group company, whoever the contracting party is (the company itself, Kestrel Procurement, or an outside distributor). Reporting date 2026-10-01. Include only opportunities with status open on the reporting date. Metric: ACV of open pipeline in USD cents. Count each underlying opportunity once. 'Kestrel group' means Kestrel Hospitality Group plc and every company it owns directly or indirectly on the reporting date; franchisees are group companies only if owned. The contracting party is the company that signs and is billed; the end customer is the company where the product is deployed.",
+  "pair_group_id": "heldout_kestrel_001",
+  "reporting_date": "2026-10-01",
+  "schema_version": "1.0.0",
+  "task_id": "heldout_kestrel_001_t02"
+}

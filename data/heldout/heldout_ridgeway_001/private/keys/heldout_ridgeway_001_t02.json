@@ -1,0 +1,159 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007",
+    "D008"
+  ],
+  "eligible_universe_usd_cents": 51500000,
+  "environment_id": "heldout_ridgeway_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D001",
+    "D003",
+    "D005"
+  ],
+  "optional_relationships": [],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rec_d008",
+      "oracle:rel_d003_supersedes_d002",
+      "oracle:rel_e001_owns_e002",
+      "oracle:rel_e001_owns_e003",
+      "oracle:rel_e003_owns_e004"
+    ]
+  ],
+  "rationale": "Amendment 1 (signed 2026-04-10) predates the 2026-05-01 completion: out. The cold chain order form signed on 2026-05-01 is in (inclusive, owned via Fennel Freight). Amendment 2 signed 2026-05-20: in.",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E002",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Ridgeway owns Ridgeway Warehousing",
+      "requirement_id": "R1"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E003",
+            "valid_from": "2026-05-01",
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Ridgeway owns Fennel Freight from 2026-05-01 (inclusive)",
+      "requirement_id": "R2"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E003",
+            "target_id": "E004",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E004",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Fennel Cold Chain is in the group via Fennel Freight",
+      "requirement_id": "R3"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "supersedes",
+            "source_id": "D003",
+            "target_id": "D002",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Amendment 2 supersedes the Fennel Freight order form",
+      "requirement_id": "R4"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "all": [
+        {
+          "in_scope": {
+            "anchor": "E001",
+            "as_of": "created_date",
+            "role": "end_customer"
+          }
+        },
+        {
+          "active_on": "reporting_date"
+        },
+        {
+          "not": {
+            "superseded_on": "reporting_date"
+          }
+        }
+      ]
+    },
+    "record_types": [
+      "contract_version",
+      "amendment"
+    ],
+    "status_in": [
+      "signed"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "finance:fd_fb_v1",
+      "finance:fd_fcc_v1",
+      "finance:fd_fcc_v2",
+      "finance:fd_ff_a1",
+      "finance:fd_ff_a2",
+      "finance:fd_ff_v1",
+      "finance:fd_rw_a1",
+      "finance:fd_rw_v1",
+      "finance:own_r1",
+      "finance:own_r2",
+      "finance:txn_r1"
+    ]
+  ],
+  "task_id": "heldout_ridgeway_001_t02",
+  "total_usd_cents": 27000000
+}
