@@ -26,7 +26,7 @@ from revenuescope.data.validate import validate_env
 from revenuescope.solver.rules import World, assertion_is_relevant, assertion_is_true, rule_reads_edges, solve
 
 SPEC_DIR = io.REPO_ROOT / "authoring" / "specs"
-DATASET_VERSION = "0.1.0"
+DATASET_VERSION = "0.1.1"
 
 
 def load_spec(name: str) -> ModuleType:

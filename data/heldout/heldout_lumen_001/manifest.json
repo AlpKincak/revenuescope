@@ -1,5 +1,5 @@
 {
-  "dataset_version": "0.1.0",
+  "dataset_version": "0.1.1",
   "environment_id": "heldout_lumen_001",
   "family": "contracts",
   "files": {

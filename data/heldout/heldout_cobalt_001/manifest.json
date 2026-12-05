@@ -1,5 +1,5 @@
 {
-  "dataset_version": "0.1.0",
+  "dataset_version": "0.1.1",
   "environment_id": "heldout_cobalt_001",
   "family": "temporal",
   "files": {
@@ -7,7 +7,7 @@
     "private/id_map.json": "d45c9018a01af1009dac4f5a4e1ae3dec78d0697ef9bd5ac85b99fae43327c83",
     "private/keys/heldout_cobalt_001_t01.json": "c113a0963381066558bfeab213089213e6501c8389aa5ceab2bffb09e06481c0",
     "private/keys/heldout_cobalt_001_t02.json": "8929a005b5d40345f37fb505e39e4811ac5741e73984992c54cc8cd80906ef07",
-    "private/keys/heldout_cobalt_001_t03.json": "3df770c7c104e95125210cf585b04c960939641190988754b619ce167fce2678",
+    "private/keys/heldout_cobalt_001_t03.json": "192210052372eb4e41148317f1b93f7a52d244f7353eed70b8715610cea40537",
     "private/world.json": "400ffc268f02e6b86e19d38727232a4d674cd85da82df4ccea10fb02fcdf18a6",
     "visible/crm.jsonl": "5ba1abdd30c209ea365d4866e7d7f3e9086b25579ff7adb93cb6c901fe6f53b6",
     "visible/finance.jsonl": "f5b89ef713b31bfc898a61e28d664a17f49856fbb2bf91dc44c07950fca479ae",

@@ -1,11 +1,11 @@
 {
-  "dataset_hash": "67a1f217992784ec91561b7f8af1ac206c35fbf92604226ae498849f8eec0283",
-  "dataset_version": "0.1.0",
+  "dataset_hash": "b7fd8eae89d371d7724fc2ee33362bbf7fcdf553935e571c8007244bb8fdca01",
+  "dataset_version": "0.1.1",
   "environments": [
     {
       "environment_id": "heldout_cobalt_001",
       "family": "temporal",
-      "manifest_sha256": "4453dfeb4e25e3a209678e66140add483d4ed3ebe44fe18b8f37ccd9fb2a13de",
+      "manifest_sha256": "3d0965d603fab5fd40d95640e3f41577e83dd6b58663076cecd3af902115b285",
       "path": "data/heldout/heldout_cobalt_001",
       "split": "heldout",
       "task_ids": [
@@ -17,7 +17,7 @@
     {
       "environment_id": "heldout_granite_001",
       "family": "temporal",
-      "manifest_sha256": "c96f22121a8c70c3de7be3b37bf2563dc404c92d646659f310ff876e6c2c0e7e",
+      "manifest_sha256": "9fa84070b4f1bb0439f863df4f8090ef5d9d5cedc687f793f39808a9d9721b64",
       "path": "data/heldout/heldout_granite_001",
       "split": "heldout",
       "task_ids": [
@@ -29,7 +29,7 @@
     {
       "environment_id": "heldout_harbor_001",
       "family": "commercial",
-      "manifest_sha256": "da7bd23bb83ad0be6c3dfeb1cd8e2e34c791b79d62352f0ed6c92a8852cd3315",
+      "manifest_sha256": "7004ab873aa2c93fac629c986449a78b074a25c4f784d645f11c70c50786464d",
       "path": "data/heldout/heldout_harbor_001",
       "split": "heldout",
       "task_ids": [
@@ -41,7 +41,7 @@
     {
       "environment_id": "heldout_kestrel_001",
       "family": "commercial",
-      "manifest_sha256": "6bf4028f3315f43f65979667d9cb441badcbc2a81a3686b3fb0e24edb165826b",
+      "manifest_sha256": "4514e16d5251bf81c354aacb929c27616fae449b5922903bcd5532b66a64fe23",
       "path": "data/heldout/heldout_kestrel_001",
       "split": "heldout",
       "task_ids": [
@@ -53,7 +53,7 @@
     {
       "environment_id": "heldout_lumen_001",
       "family": "contracts",
-      "manifest_sha256": "a4a61b3f8f67f37d23d4c41b95ac6ef8d1c34d989a59e82dcd40814080cf0935",
+      "manifest_sha256": "7e3490b2a1d46d3f6c535d83eb770eb04916dc1be6b5c01d0cd219ca3fbc7d29",
       "path": "data/heldout/heldout_lumen_001",
       "split": "heldout",
       "task_ids": [
@@ -65,7 +65,7 @@
     {
       "environment_id": "heldout_marlin_001",
       "family": "contracts",
-      "manifest_sha256": "160cb1324c31d753ad74bdda826e82cbfdac129fc7d51670adcfe32d1a376eae",
+      "manifest_sha256": "0ad21d48df1bfa11268ec8f667b4154974ec2d5a06a237ca40693dc543d4b4b7",
       "path": "data/heldout/heldout_marlin_001",
       "split": "heldout",
       "task_ids": [
@@ -77,7 +77,7 @@
     {
       "environment_id": "heldout_ridgeway_001",
       "family": "temporal",
-      "manifest_sha256": "37197b67aec79cf93a8cb3146a0a92b4c3b18c499d7586bda78740296432dfd8",
+      "manifest_sha256": "5f68f69bcc96f8ff0861ba66e4eeca5a1a4ffd0985a5414cd9bf16efbf719dc3",
       "path": "data/heldout/heldout_ridgeway_001",
       "split": "heldout",
       "task_ids": [
@@ -89,7 +89,7 @@
     {
       "environment_id": "heldout_tidewater_001",
       "family": "commercial",
-      "manifest_sha256": "30c38c98a878d82a1bd4d1125371e96da938f0411256ac34a179fda12569b674",
+      "manifest_sha256": "0aa37ea1ec4b08256c323f71ac67bc415e448a8beb244db40c218f6fbfc08315",
       "path": "data/heldout/heldout_tidewater_001",
       "split": "heldout",
       "task_ids": [
@@ -101,7 +101,7 @@
     {
       "environment_id": "pilot_helix_001",
       "family": "commercial",
-      "manifest_sha256": "df6c22a729fbeafdf177872eec59e1d940c09aa63af26c5b29b41c32dc7824cd",
+      "manifest_sha256": "7385bc8cc5c4158df11230c486e76df6aef7bfe0d020e18fbbe6c2dc81c29ef5",
       "path": "data/pilot/pilot_helix_001",
       "split": "pilot",
       "task_ids": [
@@ -113,7 +113,7 @@
     {
       "environment_id": "pilot_orion_001",
       "family": "temporal",
-      "manifest_sha256": "4b6b45061ae49d3cfcb4c9fe4e38a3977a5f0aceac77b00c1c7a545d5c68c295",
+      "manifest_sha256": "ba2fc958a200c8ac5424c9cf629d3000e6438e5caa2ef75c9b0f95e6cdc9e19c",
       "path": "data/pilot/pilot_orion_001",
       "split": "pilot",
       "task_ids": [
@@ -125,7 +125,7 @@
     {
       "environment_id": "pilot_quanta_001",
       "family": "contracts",
-      "manifest_sha256": "8c01255028c669302bdcd17eaf870041de0254effb83ae115cc129a0df30498a",
+      "manifest_sha256": "10ce556ee0df3ec7d80e555ac6b19bf132a14c2f49145677f6355c0148763db0",
       "path": "data/pilot/pilot_quanta_001",
       "split": "pilot",
       "task_ids": [
@@ -137,7 +137,7 @@
     {
       "environment_id": "dev_atlas_001",
       "family": "commercial",
-      "manifest_sha256": "e23599b1c0dafe2f31f5e4fff6c549e4a84a9fb6ff857ec45c9ad8d4fc2e4d13",
+      "manifest_sha256": "5f8b59ba5912435a6abc62a5c2150b95eef3e4cbbdf9afdea835c311593535de",
       "path": "fixtures/atlas",
       "split": "dev",
       "task_ids": [
