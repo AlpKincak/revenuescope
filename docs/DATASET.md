@@ -1,4 +1,4 @@
-# RevenueScope dataset card — v0.1.0 (candidate, NOT frozen)
+# RevenueScope dataset card — v0.1.1 (pinned candidate: tag dataset-candidate-v0.1.1, ADR-0002)
 
 Fictional data only. All companies, people and documents are invented. Built from hand-authored specs in
 `authoring/specs/` (PRIVATE: contains hand answers) by `python3 -m revenuescope.data.build`. The build fails unless
