@@ -17,7 +17,9 @@ def run_cell(cell: dict, *, model_id: str, api_key: str, output: Path) -> None:
         raise ValueError("The selected model must match the approved smoke manifest")
     mode = manifest.get("mode")
     response_format = manifest.get("response_format")
-    calibrated = mode in ("valkyrie-adr0005-calibration", "valkyrie-adr0005-pilot")
+    calibrated = mode in (
+        "valkyrie-adr0005-calibration", "valkyrie-adr0005-pilot", "valkyrie-adr0005-heldout",
+    )
     json_object = calibrated and response_format == {"type": "json_object"}
     if (
         (not calibrated and mode != "valkyrie-live-smoke")

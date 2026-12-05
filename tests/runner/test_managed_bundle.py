@@ -5,8 +5,9 @@ from pathlib import Path
 import pytest
 
 from revenuescope.runner import managed_agent
+from revenuescope.runner.adr0005_grader_input import prepare_grader_input
 from revenuescope.runner.managed_bundle import build_bundle
-from revenuescope.runner.managed_collect import collect_pair, collect_pilot
+from revenuescope.runner.managed_collect import collect_pair, collect_pilot, collect_reportable
 from revenuescope.runner.mock import ProviderResponse
 from revenuescope.runner.plan import preview_plan
 
@@ -167,7 +168,45 @@ def test_calibration_bundle_only_uses_helix_and_excludes_both_rows(tmp_path, mon
     assert full["missing_cells"] == []
     assert not (tmp_path / "require-all").exists()
     assert len((tmp_path / "partial/raw.jsonl").read_bytes().splitlines()) == 3
-    with pytest.raises(ValueError, match="reportable nine-task"):
+    with pytest.raises(ValueError, match="reportable 9-task"):
         collect_pilot(
             manifest=bundle / "manifest.json", downloaded=download, destination=tmp_path / "not-pilot",
         )
+
+    heldout_plan = preview_plan(path.with_name("heldout.adr0005-bc.json"), split="heldout", condition_list="B,C")
+    heldout = tmp_path / "heldout"
+    heldout_args = {
+        "root": root, "dataset_commit": pin, "batch_id": "test-heldout",
+        "request_ceiling_cents": 2, "heldout_after_calibration": tmp_path / "handoff",
+    }
+    heldout_manifest = build_bundle(heldout_plan, destination=heldout, **heldout_args)
+    assert heldout_manifest["conditions_omitted"] == ["A"]
+    assert heldout_manifest["calibration_dataset_commit"] == pin
+    assert heldout_manifest["response_format"] == result["response_format"]
+    missing_task = {**heldout_plan, "task_ids": heldout_plan["task_ids"][:-1]}
+    with pytest.raises(ValueError, match="all 24 tasks"):
+        build_bundle(missing_task, destination=tmp_path / "missing-task", **heldout_args)
+
+    heldout_cells = sorted(heldout.glob("dataset/*/environment/smoke-cell.json"))
+    assert len(heldout_cells) == 48
+    download = tmp_path / "heldout-download"
+    simulate(heldout_cells[0])
+    heldout_collect = {
+        "manifest": heldout / "manifest.json", "downloaded": download, "split": "heldout",
+    }
+    partial = collect_reportable(
+        **heldout_collect, destination=tmp_path / "heldout-partial", require_complete=False,
+    )
+    assert partial["expected_rows"] == 48 and len(partial["missing_cells"]) == 47
+    for cell_path in heldout_cells[1:]:
+        simulate(cell_path)
+    heldout_full = tmp_path / "heldout-full"
+    full = collect_reportable(**heldout_collect, destination=heldout_full, require_complete=True)
+    assert full["batch_complete"] and full["collected_rows"] == 48
+    raw = heldout_full / "raw.jsonl"
+    original = raw.read_bytes()
+    audit = prepare_grader_input(
+        raw=raw, manifest=heldout_full / "manifest.json", output=tmp_path / "heldout-grader",
+    )
+    assert not audit["excluded_from_results"]
+    assert len(audit["rows"]) == 48 and raw.read_bytes() == original

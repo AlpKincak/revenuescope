@@ -73,7 +73,10 @@ def preview_plan(config_path: Path, *, split: str, condition_list: str) -> dict:
     if execution is not None:
         if not isfinite(execution["temperature"]):
             raise ValueError("Execution temperature must be finite")
-        if execution["smoke_task_id"] not in config["task_ids"]:
+        smoke_task_id = execution["smoke_task_id"]
+        # Held-out runs may reuse a transport calibration from the pilot split.
+        from_pilot = split == "heldout" and smoke_task_id.startswith("pilot_")
+        if smoke_task_id not in config["task_ids"] and not from_pilot:
             raise ValueError("The smoke task must be one of the configured task IDs")
         for key in ("schedule_seed", "provider_seed", "max_provider_retries", "condition_a_max_tool_calls"):
             value = execution[key]

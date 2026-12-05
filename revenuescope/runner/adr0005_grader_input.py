@@ -30,7 +30,7 @@ def prepare_grader_input(*, raw: Path, manifest: Path, output: Path) -> dict:
     manifest_bytes = manifest.read_bytes()
     expected = _object(manifest_bytes)
     if expected.get("submission_policy") != "adr-0005" or expected.get("mode") not in (
-        "valkyrie-adr0005-calibration", "valkyrie-adr0005-pilot",
+        "valkyrie-adr0005-calibration", "valkyrie-adr0005-pilot", "valkyrie-adr0005-heldout",
     ):
         raise ValueError("The adapter only accepts ADR-0005 manifests, never the original strict smoke")
     batch_id = expected["batch_id"]

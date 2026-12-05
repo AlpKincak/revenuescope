@@ -2,7 +2,9 @@ import json
 
 import pytest
 
-from revenuescope.runner.conditions import PublicTask, build_condition_a, build_condition_b, build_condition_c
+from revenuescope.runner.conditions import (
+    PROMPT_V2_INSTRUCTIONS, PublicTask, build_condition_a, build_condition_b, build_condition_c,
+)
 from revenuescope.runner.mock import ProviderResponse
 from revenuescope.runner.records import run_condition_attempt
 
@@ -75,6 +77,19 @@ def test_only_adr_0005_prompts_share_the_new_instruction():
     instruction = "Return only the JSON object, with no Markdown fences."
     assert all(instruction in run.prompt and run.submission_policy == "adr-0005" for run in new)
     assert instruction not in build_condition_b(TASK, RAW_RECORDS).prompt
+
+
+def test_prompt_v2_adds_the_same_two_lines_without_rewriting_frozen_prompts():
+    for build, args in (
+        (build_condition_a, (TASK,)),
+        (build_condition_b, (TASK, RAW_RECORDS)),
+        (build_condition_c, (TASK, ORACLE_FACTS)),
+    ):
+        frozen = build(*args, policy="adr-0005")
+        revised = build(*args, policy="adr-0005", prompt_v2=True)
+        lines = revised.prompt.splitlines()
+        assert tuple(lines[1:3]) == PROMPT_V2_INSTRUCTIONS
+        assert "\n".join(lines[:1] + lines[3:]) == frozen.prompt
 
 
 @pytest.mark.parametrize("payload", [

@@ -17,7 +17,9 @@ def _json_bytes(value: object) -> bytes:
     return (json.dumps(value, sort_keys=True, allow_nan=False) + "\n").encode("utf-8")
 
 
-def prepare_batch_inputs(plan: dict, root: Path, *, policy: SubmissionPolicy = "strict-json") -> dict:
+def prepare_batch_inputs(
+    plan: dict, root: Path, *, policy: SubmissionPolicy = "strict-json", prompt_v2: bool = False,
+) -> dict:
     split = plan["split"]
     prepared = {}
     views = {}
@@ -42,7 +44,7 @@ def prepare_batch_inputs(plan: dict, root: Path, *, policy: SubmissionPolicy = "
             }
         for condition, view in views[environment_id].items():
             builder = build_condition_b if condition == "B" else build_condition_c
-            prepared[task_id, condition] = builder(task, view, policy=policy)
+            prepared[task_id, condition] = builder(task, view, policy=policy, prompt_v2=prompt_v2)
     return prepared
 
 
