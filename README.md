@@ -11,7 +11,16 @@ when one messy company world (CRM, Slack and finance exports) is asked three con
 
 **Read next:** [Report and results](docs/REPORT.md) · [Dataset card](docs/DATASET.md) · [Contract](docs/CONTRACT.md) · [Decisions (ADRs)](docs/DECISIONS.md) · [Related work](docs/RELATED_WORK.md) · [Demo script](docs/DEMO_SCRIPT.md)
 
-## Quickstart (no credentials needed)
+## Rerun our results with one command
+```bash
+bash scripts/reproduce.sh
+```
+No credentials, no model calls, about 10 seconds plus dependency install. It validates every world (the reference
+solver must equal each hand-written key), runs the full test suite, re-grades every committed live batch in
+`results/<batch>/raw/` with the frozen grader and checks the scores are **byte-identical** to the committed ones, then
+regenerates the results tables and charts in `reproduce-output/`. Live model runs: see "Modal + Valkyrie starter" below.
+
+## Quickstart, step by step (no credentials needed)
 ```bash
 uv sync --locked
 REVENUESCOPE_DATA_ROOT=$PWD REVENUESCOPE_EXPORT_ROOT=$PWD uv run --locked python -m pytest -q   # data + grader + runner + integration tests (223, none skipped)

@@ -9,3 +9,4 @@ modal.json
 .env.*
 !.env.example
 /results/local/
+reproduce-output/
