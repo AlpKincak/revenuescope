@@ -1,4 +1,4 @@
-from revenuescope.runner.retrieval_audit import SearchStep, audit_route
+from revenuescope.runner.retrieval_audit import SearchStep, audit_route, probe_public_coverage
 
 
 RECORDS = [
@@ -26,3 +26,15 @@ def test_retrieval_audit_reports_missing_evidence_when_budget_exhausts():
     assert not audit.complete and audit.tool_calls == 2
     assert audit.missing_by_alternative == (("finance:001",),)
     assert audit.tool_error == "tool_budget_exhausted"
+
+
+def test_probe_expands_only_from_already_returned_records():
+    records = [
+        {"app": "crm", "record_id": "crm:001", "title": "Atlas",
+         "fields": {"supplier": "Unicorn"}},
+        {"app": "finance", "record_id": "finance:001", "title": "Unicorn"},
+    ]
+    report = probe_public_coverage(records, "Atlas", max_search_calls=6)
+    assert report.complete and report.observed_ids == ("crm:001", "finance:001")
+    partial = probe_public_coverage(records, "Atlas", max_search_calls=3)
+    assert partial.missing_by_alternative == (("finance:001",),)

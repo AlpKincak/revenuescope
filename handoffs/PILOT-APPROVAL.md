@@ -1,13 +1,24 @@
 # Pilot approval packet
 
-Layla's runner-side re-verification for ADR-0002 is complete at
-`a34f7392496eaec36f53dd2b00a5c2e5106b2346`. The manifest reports
-`fdcf49d26491c9751d7d932b2f27962a6974d6bb18dc9dbfbcbcfc44cb81fa2e`.
-All 12 environments passed validation, and the pinned data, runner, and
-Luc's grader at `b3d160e` passed 183 tests together. Runner prompts used the
-shared visible and oracle loaders.
-The checked-out commit and manifest identify the candidate;
-the tag was not visible on the configured remote at verification time.
+Layla's runner-side re-verification for ADR-0002 is complete at the published
+`dataset-candidate-v0.1.0` tag, commit
+`d9da2a6ddf5a37134be490134a01e53abffeeab9`, with dataset hash
+`67a1f217992784ec91561b7f8af1ac206c35fbf92604226ae498849f8eec0283`.
+This supersedes the earlier `a34f739` candidate. All 12 environments passed
+validation. The tagged data, runner `9306c34`, and Luc's grader `6937432`
+passed 196 tests together. Helix t02's visible task, records, and oracle inputs
+are unchanged between the two dataset pins.
+
+- [x] ADR-0002, Layla: loaders re-verified at `d9da2a6` with ADR-0003 prompt alignment.
+
+## Layla sign-off on ADR-0003
+
+Approved from the runner side on 2026-12-05. The shared A/B/C prompt tells
+models to leave `valid_from` and `valid_to` null to assert that the relationship
+holds on the reporting date and to give dates only for specific ownership
+start or end dates. The prompt test checks this instruction in all three
+conditions. Luc's grader tests cover the reporting-date and direct-versus-
+transitive semantics on the pinned dataset.
 
 ## Proposed first pilot
 
@@ -51,15 +62,36 @@ pilot scores. Keep the calibration rows separately. Model and endpoint,
 prompt template hashes, and the exact ADR-0003 date instruction are recorded
 in the batch manifest.
 
+## Managed Valkyrie route
+
+`revenuescope.runner.managed_bundle` builds a local, unpublished pair of
+Harbor cells for the pinned Helix t02 B/C task. They carry only model-visible
+inputs, use the team-managed Modal secret by name, and write one raw attempt
+and the manifest per cell. The transport-only verifier does not grade the
+benchmark. The bundle passed `valk dataset check`, and 197 combined tests
+passed, including simulated managed transport. Launch still requires verified
+billing coverage for the custom inference endpoint and sandbox within the
+approved cap.
+
+The local `managed_collect` command checks both downloaded result manifests
+against the pre-run manifest, validates the raw row identities, and writes
+byte-preserved JSONL plus a latency and finish-reason receipt for Luc.
+`public_coverage` also verified that an objective-driven offline search
+retrieves every visible source record on all 36 pinned tasks in at most ten
+search calls. The probe uses the public objective and its own returned records,
+leaves room for submission under the proposed 12-call limit, and reads no keys.
+This is a retrieval witness, not a model score. The combined test suite passed
+198 tests with both checks.
+
 ## Grader coordination
 
 Luc reports direct RUN-00 ingestion and byte-identical replay of all four cases.
 The combined checkout also verifies that the grader reads the B/C raw Atlas
 JSONL directly, scores both records and amounts correctly, uses A's retrieval
 trace, and treats A tool-budget exhaustion as a failed model attempt.
-The formal qualifier policy still needs agreement. The runner prompt uses
-ADR-0003's proposed reporting-date wording, and these checks use scope-only
-grading. Confirm the shared definitions before final runs:
+The pinned combined suite includes Luc's ADR-0003 tests. The earlier transport
+checks used scope-only grading. Confirm the remaining shared run definitions
+before final runs:
 
 - A/B/C condition values, A's returned record IDs and result digests, and empty tool traces for B/C.
 - Provider transport timeouts are emitted as `provider_error` with the timeout
@@ -69,4 +101,5 @@ grading. Confirm the shared definitions before final runs:
   for a valid wrong-scope result uses a new `repeat_index: 1`. No malformed
   answer is eligible for either.
 - Stable run ID, attempt index, configuration/dataset hashes and retry allowance in the manifest.
-- Scope and amount for this pilot. Relationship metrics remain deferred until qualifier policy is approved.
+- Scope and amount are the primary checks for the smoke replay. Relationship
+  metrics can be reported separately with the ADR-0003-aware grader.
