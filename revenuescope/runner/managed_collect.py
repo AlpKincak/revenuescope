@@ -107,21 +107,33 @@ def collect_pair(
 def collect_pilot(
     *, manifest: Path, downloaded: Path, destination: Path, require_complete: bool = False
 ) -> dict:
-    """Collect only known pilot cells, optionally handing off a partial snapshot."""
+    return collect_reportable(
+        manifest=manifest, downloaded=downloaded, destination=destination,
+        require_complete=require_complete, split="pilot",
+    )
+
+
+def collect_reportable(
+    *, manifest: Path, downloaded: Path, destination: Path, require_complete: bool, split: str
+) -> dict:
+    """Collect verified pilot or held-out cells, optionally as a partial snapshot."""
+    task_count = {"pilot": 9, "heldout": 24}[split]
     manifest_bytes = manifest.read_bytes()
     expected = _decode_json(manifest_bytes)
     task_ids = expected.get("task_ids", [])
     if (
-        expected.get("mode") != "valkyrie-adr0005-pilot"
+        expected.get("mode") != f"valkyrie-adr0005-{split}"
         or expected.get("excluded_from_results") is not False
         or expected.get("submission_policy") != "adr-0005"
         or sorted(expected.get("conditions", [])) != ["B", "C"]
-        or not isinstance(task_ids, list) or len(task_ids) != 9
-        or any(not isinstance(task_id, str) or not re.fullmatch(r"pilot_[a-z0-9]+_\d{3}_t\d{2}", task_id)
-               for task_id in task_ids)
-        or len(set(task_ids)) != 9 or len(expected.get("model_ids", [])) != 1
+        or not isinstance(task_ids, list) or len(task_ids) != task_count
+        or any(
+            not isinstance(task_id, str) or not re.fullmatch(rf"{split}_[a-z0-9]+_[0-9]{{3}}_t[0-9]{{2}}", task_id)
+            for task_id in task_ids
+        )
+        or len(set(task_ids)) != task_count or len(expected.get("model_ids", [])) != 1
     ):
-        raise ValueError("Expected the reportable nine-task ADR-0005 pilot manifest")
+        raise ValueError(f"Expected the reportable {task_count}-task ADR-0005 {split} manifest")
 
     rows = []
     missing = []
@@ -140,14 +152,14 @@ def collect_pilot(
             observations.append({"task_id": task_id, **observation})
     observed_folders = {path.parent.parent.name for path in downloaded.glob("*/scope/raw.jsonl")}
     if observed_folders - expected_folders:
-        raise ValueError("Downloaded artifacts include cells outside this pilot manifest")
+        raise ValueError(f"Downloaded artifacts include cells outside this {split} manifest")
     if not rows:
-        raise ValueError("No verified pilot rows are available")
+        raise ValueError(f"No verified {split} rows are available")
     if missing and require_complete:
-        raise ValueError(f"Pilot artifacts are incomplete: {len(missing)} cells missing")
+        raise ValueError(f"{split.capitalize()} artifacts are incomplete: {len(missing)} cells missing")
     receipt = {
         "batch_id": expected["batch_id"],
-        "expected_rows": 18,
+        "expected_rows": 2 * task_count,
         "collected_rows": len(rows),
         "batch_complete": not missing,
         "missing_cells": missing,
@@ -162,20 +174,24 @@ def main() -> None:
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--b-artifacts", type=Path)
     parser.add_argument("--c-artifacts", type=Path)
-    parser.add_argument("--pilot-download", type=Path)
+    reportable = parser.add_mutually_exclusive_group()
+    reportable.add_argument("--pilot-download", type=Path)
+    reportable.add_argument("--heldout-download", type=Path)
     parser.add_argument("--require-complete", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if args.pilot_download:
+    downloaded = args.pilot_download or args.heldout_download
+    if downloaded is not None:
         if args.b_artifacts or args.c_artifacts:
-            parser.error("Use a pilot download or a B/C smoke pair, not both")
-        receipt = collect_pilot(
-            manifest=args.manifest, downloaded=args.pilot_download,
+            parser.error("Use a batch download or a B/C smoke pair")
+        receipt = collect_reportable(
+            manifest=args.manifest, downloaded=downloaded,
             destination=args.output, require_complete=args.require_complete,
+            split="heldout" if args.heldout_download else "pilot",
         )
     else:
         if args.b_artifacts is None or args.c_artifacts is None or args.require_complete:
-            parser.error("Use --pilot-download or specify both smoke artifact directories")
+            parser.error("Use --pilot-download, --heldout-download, or both smoke artifact directories")
         receipt = collect_pair(
             manifest=args.manifest, b_artifacts=args.b_artifacts,
             c_artifacts=args.c_artifacts, destination=args.output,
