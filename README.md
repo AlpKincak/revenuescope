@@ -14,7 +14,7 @@ when one messy company world (CRM, Slack and finance exports) is asked three con
 ## Quickstart (no credentials needed)
 ```bash
 uv sync --locked
-REVENUESCOPE_DATA_ROOT=$PWD uv run --locked python -m pytest -q   # data + grader + runner tests
+REVENUESCOPE_DATA_ROOT=$PWD REVENUESCOPE_EXPORT_ROOT=$PWD uv run --locked python -m pytest -q   # data + grader + runner + integration tests (223, none skipped)
 python3 -m revenuescope.data.validate                             # validate every world
 python3 -m revenuescope.data.equal_dollar                         # equal-total wrong scopes (27/33)
 uv run --locked python -m revenuescope.runner --mock > /tmp/mock.jsonl
