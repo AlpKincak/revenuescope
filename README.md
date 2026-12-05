@@ -1,0 +1,64 @@
+# Modal + Valkyrie starter
+
+Configured for Valkyrie organization `team16`, Modal workspace `lmc378`, and environment `main`.
+
+**Verified December 5, 2026:** Run `f36a3b26-45b9-4423-a26c-9aa6763a4b91` completed 1/1 tasks with a final score of 100%. The agent corrected `return a - b` to `return a + b`; the separate grader passed all five checks. The earlier model billing error has cleared. Results and agent outputs are saved under `run-output/`. This verifies the setup on a toy task; it is not an event benchmark score.
+
+- Published agent: `my-agent`, based on the official registry's mini-SWE-agent v2.4.6 (pinned upstream source is included in `my-agent/mini-swe-agent`).
+- Model: `deepseek-ai/DeepSeek-V4.1-Flash`.
+- OpenAI-compatible base URL: `https://lmc378--ep-deepseek-v4-1-flash-server.us-west.modal.direct/v1`.
+- Sandbox credentials: Valkyrie secret `modal-credentials` (Modal VM runtime).
+- Model credentials: Valkyrie secret `modal-model-key`, injected as `OPENAI_API_KEY`.
+- Default sandbox provider: Modal.
+
+## Run one task
+
+From this folder in WSL:
+
+```bash
+# Run the small setup-check dataset included here:
+bash run-eval.sh
+
+# Run one task from your team's actual published dataset:
+bash run-eval.sh BENCHMARK/DATASET
+```
+
+The script uses concurrency 1 and task range `0:1`. The agent defaults to 60 steps and a $1 estimated model-usage limit per task. Sandbox and build costs are separate; a model call can cross the estimated limit before the agent stops. Pricing is recorded in `my-agent/model-pricing.json` using Modal's published rates at setup time.
+
+For the tiny setup check, use smaller limits:
+
+```bash
+bash run-eval.sh setup-check/modal-starter@v1 -k step_limit 12 -k cost_limit 0.25
+```
+
+`setup-check/modal-starter` is a toy addition-fixing task with a separate grader. Its score only checks the setup; it does not measure SWE-bench or event performance. The hosted `--benchmark swebench` service was unreachable during setup. Use the actual published dataset name for event work.
+
+## Inspect a run
+
+```bash
+valk run show RUN_ID
+valk run errors RUN_ID
+valk run download RUN_ID --output ./run-output/RUN_ID
+```
+
+Compare the agent's patch/trajectory with the grader output before increasing the number of tasks.
+
+## Change the agent
+
+Edit `my-agent/modal-swebench.yaml` for model settings and `my-agent/contract.yaml` for run defaults. Publish updates with:
+
+```bash
+valk agent push ./my-agent
+```
+
+The bundle contains no API keys. `modal.json` is excluded by `.gitignore` and has mode 600. The local model proxy token is stored outside the project at `~/.config/modal/valkyrie-model-token.json` with mode 600. Never upload either credential file as an agent or dataset.
+
+## Setup helpers
+
+- `.venv/bin/python scripts/setup_modal.py` refreshes the Valkyrie secrets from local Modal credentials and checks a model request. It reuses the dedicated local proxy token.
+- `scripts/prepare_agent.py` created the standalone agent from the public registry checkout; it intentionally refuses to overwrite an existing agent.
+- `scripts/create_setup_dataset.py` created `setup-tasks`; it intentionally refuses to overwrite it.
+- `.venv/bin/python scripts/smoke_modal_agent.py` runs a standalone coding check in a disposable Modal VM and writes results to `run-output/modal-smoke`.
+
+Sources: [Valkyrie agent packaging](https://docs.valkyrie.vals.ai/agents/package-an-agent), [dataset publishing](https://docs.valkyrie.vals.ai/benchmarks/datasets), [Modal Model APIs](https://modal.com/docs/guide/model-apis), and [Modal model pricing](https://modal.com/docs/guide/model-api-pricing).
+# hackathon-team16
