@@ -1,0 +1,183 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007",
+    "D008"
+  ],
+  "eligible_universe_usd_cents": 39000000,
+  "environment_id": "heldout_tidewater_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D002"
+  ],
+  "optional_relationships": [],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rec_d008",
+      "oracle:rel_e001_owns_e003",
+      "oracle:rel_e003_end_customer_of_d002",
+      "oracle:rel_e004_contracting_party_of_d002",
+      "oracle:rel_e004_reseller_for_e003",
+      "oracle:rel_e005_contracting_party_of_d003",
+      "oracle:rel_e006_end_customer_of_d003"
+    ]
+  ],
+  "rationale": "Only the Calder North Sea deal. Marlow is not an authorised reseller, so its Solar Ops deal is neither direct nor indirect (direct + indirect = 22.5M != 27.5M total).",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E003",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Tidewater Energy owns Tidewater Offshore",
+      "requirement_id": "R3"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "end_customer_of",
+            "source_id": "E003",
+            "target_id": "D002",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "relation_type": "contracting_party_of",
+            "source_id": "E004",
+            "target_id": "D002",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Offshore is end customer and Calder contracting party of the North Sea deal",
+      "requirement_id": "R4"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "reseller_for",
+            "source_id": "E004",
+            "target_id": "E003",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Calder resells to Tidewater Offshore",
+      "requirement_id": "R7"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "end_customer_of",
+            "source_id": "E006",
+            "target_id": "D003",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "relation_type": "contracting_party_of",
+            "source_id": "E005",
+            "target_id": "D003",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Solar Ops is end customer and Marlow contracting party of the site licences",
+      "requirement_id": "R5"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "all": [
+        {
+          "in_scope": {
+            "anchor": "E001",
+            "as_of": "reporting_date",
+            "role": "end_customer"
+          }
+        },
+        {
+          "channel": {
+            "anchor": "E001",
+            "as_of": "reporting_date",
+            "kind": "indirect"
+          }
+        }
+      ]
+    },
+    "record_types": [
+      "opportunity"
+    ],
+    "status_in": [
+      "open"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "crm:opp_t01",
+      "crm:opp_t02",
+      "crm:opp_t03",
+      "crm:opp_t04",
+      "crm:opp_t05",
+      "crm:opp_t06",
+      "crm:opp_t07",
+      "crm:opp_t08",
+      "finance:bk_t02",
+      "finance:bk_t03",
+      "finance:bk_t04",
+      "finance:bk_t06",
+      "finance:bk_t07",
+      "finance:own_t1",
+      "finance:rsl_t1"
+    ],
+    [
+      "crm:opp_t01",
+      "crm:opp_t02",
+      "crm:opp_t03",
+      "crm:opp_t04",
+      "crm:opp_t05",
+      "crm:opp_t06",
+      "crm:opp_t07",
+      "crm:opp_t08",
+      "finance:bk_t04",
+      "finance:bk_t06",
+      "finance:own_t1",
+      "finance:rsl_t1",
+      "slack:msg_t1",
+      "slack:msg_t2",
+      "slack:msg_t4"
+    ]
+  ],
+  "task_id": "heldout_tidewater_001_t03",
+  "total_usd_cents": 6500000
+}

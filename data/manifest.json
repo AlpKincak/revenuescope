@@ -1,7 +1,43 @@
 {
-  "dataset_hash": "98f6ba28fc3cea29ed81a2d98ab7b7444edf98da6035e8b7761913b8e3549bb6",
+  "dataset_hash": "e62cfbb8e3be747fa56817003ed0194626dcdd227fc91072d2ef7cc8bb368173",
   "dataset_version": "0.1.0",
   "environments": [
+    {
+      "environment_id": "heldout_cobalt_001",
+      "family": "temporal",
+      "manifest_sha256": "262241194c1f5a3e995ebd8c3e5f3cd3cf30b78a52b0e2e2ed0894af8c0d88cb",
+      "path": "data/heldout/heldout_cobalt_001",
+      "split": "heldout",
+      "task_ids": [
+        "heldout_cobalt_001_t01",
+        "heldout_cobalt_001_t02",
+        "heldout_cobalt_001_t03"
+      ]
+    },
+    {
+      "environment_id": "heldout_lumen_001",
+      "family": "contracts",
+      "manifest_sha256": "3d6667f4af6aa49d1eded0025006215f17cc1399064d8d9e683fdb92f87186d2",
+      "path": "data/heldout/heldout_lumen_001",
+      "split": "heldout",
+      "task_ids": [
+        "heldout_lumen_001_t01",
+        "heldout_lumen_001_t02",
+        "heldout_lumen_001_t03"
+      ]
+    },
+    {
+      "environment_id": "heldout_tidewater_001",
+      "family": "commercial",
+      "manifest_sha256": "9cc8cdc25d9b45beef22b9af68d03d45764b9366008587fc7407558d7a10d0bf",
+      "path": "data/heldout/heldout_tidewater_001",
+      "split": "heldout",
+      "task_ids": [
+        "heldout_tidewater_001_t01",
+        "heldout_tidewater_001_t02",
+        "heldout_tidewater_001_t03"
+      ]
+    },
     {
       "environment_id": "pilot_helix_001",
       "family": "commercial",

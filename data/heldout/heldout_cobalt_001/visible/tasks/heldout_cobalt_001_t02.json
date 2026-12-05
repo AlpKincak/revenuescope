@@ -1,0 +1,16 @@
+{
+  "allowed_record_types": [
+    "opportunity"
+  ],
+  "currency": "USD",
+  "date_basis": "at_creation",
+  "difficulty": 4,
+  "environment_id": "heldout_cobalt_001",
+  "family": "temporal",
+  "metric": "open_pipeline_acv",
+  "objective": "Report the Cobalt Imaging division's open pipeline under OWNERSHIP AT CREATION: include an open opportunity if its account was in the Cobalt Imaging division on the opportunity's creation date. Reporting date 2026-10-01. Include only opportunities with status open on the reporting date. Metric: ACV of open pipeline in USD cents. 'Cobalt Imaging division' means Cobalt Imaging Holdings LLC itself plus every company it owns directly or indirectly on the relevant date; companies owned by other parts of Cobalt Health System are NOT in the division. Ownership changes take effect on the effective/completion date in the transaction record: the new owner owns the company from and including that date, and the previous owner no longer does from that date. Attribute by the opportunity's account.",
+  "pair_group_id": "heldout_cobalt_001",
+  "reporting_date": "2026-10-01",
+  "schema_version": "1.0.0",
+  "task_id": "heldout_cobalt_001_t02"
+}

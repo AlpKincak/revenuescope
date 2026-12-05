@@ -1,0 +1,101 @@
+{
+  "environment_id": "heldout_lumen_001",
+  "mappings": [
+    {
+      "canonical_id": "E002",
+      "kind": "entity",
+      "local_id": "crm:acct_lol"
+    },
+    {
+      "canonical_id": "E001",
+      "kind": "entity",
+      "local_id": "crm:acct_lrc"
+    },
+    {
+      "canonical_id": "E005",
+      "kind": "entity",
+      "local_id": "crm:acct_lrg"
+    },
+    {
+      "canonical_id": "D007",
+      "kind": "financial_record",
+      "local_id": "crm:opp_l101"
+    },
+    {
+      "canonical_id": "D008",
+      "kind": "financial_record",
+      "local_id": "crm:opp_l102"
+    },
+    {
+      "canonical_id": "D009",
+      "kind": "financial_record",
+      "local_id": "crm:opp_l103"
+    },
+    {
+      "canonical_id": "E003",
+      "kind": "entity",
+      "local_id": "finance:agr_l1"
+    },
+    {
+      "canonical_id": "E004",
+      "kind": "entity",
+      "local_id": "finance:agr_l2"
+    },
+    {
+      "canonical_id": "E006",
+      "kind": "entity",
+      "local_id": "finance:agr_lr7"
+    },
+    {
+      "canonical_id": "D003",
+      "kind": "financial_record",
+      "local_id": "finance:am_l1_1"
+    },
+    {
+      "canonical_id": "D002",
+      "kind": "financial_record",
+      "local_id": "finance:am_l1_2"
+    },
+    {
+      "canonical_id": "D004",
+      "kind": "financial_record",
+      "local_id": "finance:am_l1_3"
+    },
+    {
+      "canonical_id": "E002",
+      "kind": "entity",
+      "local_id": "finance:cust_lol"
+    },
+    {
+      "canonical_id": "E001",
+      "kind": "entity",
+      "local_id": "finance:cust_lrc"
+    },
+    {
+      "canonical_id": "E005",
+      "kind": "entity",
+      "local_id": "finance:cust_lrg"
+    },
+    {
+      "canonical_id": "D001",
+      "kind": "financial_record",
+      "local_id": "finance:of_l1_v1"
+    },
+    {
+      "canonical_id": "D005",
+      "kind": "financial_record",
+      "local_id": "finance:of_l2_v1"
+    },
+    {
+      "canonical_id": "D006",
+      "kind": "financial_record",
+      "local_id": "finance:of_l2_v2"
+    },
+    {
+      "canonical_id": "D010",
+      "kind": "financial_record",
+      "local_id": "finance:of_lr7_v1"
+    }
+  ],
+  "schema_version": "1.0.0"
+}

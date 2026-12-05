@@ -1,0 +1,101 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007",
+    "D008",
+    "D009",
+    "D010"
+  ],
+  "eligible_universe_usd_cents": 178000000,
+  "environment_id": "heldout_lumen_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D007"
+  ],
+  "optional_relationships": [
+    {
+      "relation_type": "owns",
+      "source_id": "E001",
+      "target_id": "E002",
+      "valid_from": null,
+      "valid_to": null
+    }
+  ],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rec_d008",
+      "oracle:rec_d009",
+      "oracle:rec_d010",
+      "oracle:rel_e001_end_customer_of_d007"
+    ]
+  ],
+  "rationale": "Only the FY28 stores renewal is open. The online renewal is closed-won; Lumina's renewal is for an unrelated company.",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "end_customer_of",
+            "source_id": "E001",
+            "target_id": "D007",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        [
+          {
+            "relation_type": "covered_by",
+            "source_id": "D007",
+            "target_id": "E003",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "The FY28 stores renewal belongs to Lumen Retail",
+      "requirement_id": "R4"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "in_scope": {
+        "anchor": "E001",
+        "as_of": "reporting_date",
+        "role": "end_customer"
+      }
+    },
+    "record_types": [
+      "renewal"
+    ],
+    "status_in": [
+      "open"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "crm:opp_l101",
+      "crm:opp_l102",
+      "crm:opp_l103",
+      "finance:own_lrc"
+    ]
+  ],
+  "task_id": "heldout_lumen_001_t02",
+  "total_usd_cents": 36000000
+}

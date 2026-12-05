@@ -1,0 +1,16 @@
+{
+  "allowed_record_types": [
+    "opportunity"
+  ],
+  "currency": "USD",
+  "date_basis": "current_as_of",
+  "difficulty": 3,
+  "environment_id": "heldout_tidewater_001",
+  "family": "commercial",
+  "metric": "open_pipeline_acv",
+  "objective": "Report the Tidewater group END-CUSTOMER open pipeline: every open opportunity whose end customer is a Tidewater group company, whoever the contracting party is (direct, indirect or otherwise). Reporting date 2026-10-01. Include only opportunities with status open on the reporting date. Metric: ACV of open pipeline in USD cents. Count each underlying opportunity once. 'Tidewater group' means Tidewater Energy Corp and every company it owns directly or indirectly on the reporting date. The end customer is the company where the product is deployed; the contracting party is the company billed. Direct sale: the contracting party is a Tidewater group company (the end customer itself or another group company). Indirect sale: the contracting party is an outside company that is an authorised reseller/distributor for that end customer. A deal billed to an outside company that is NOT an authorised reseller for the end customer is neither direct nor indirect.",
+  "pair_group_id": "heldout_tidewater_001",
+  "reporting_date": "2026-10-01",
+  "schema_version": "1.0.0",
+  "task_id": "heldout_tidewater_001_t01"
+}

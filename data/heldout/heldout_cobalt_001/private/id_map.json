@@ -1,0 +1,121 @@
+{
+  "environment_id": "heldout_cobalt_001",
+  "mappings": [
+    {
+      "canonical_id": "E006",
+      "kind": "entity",
+      "local_id": "crm:acct_bay"
+    },
+    {
+      "canonical_id": "E001",
+      "kind": "entity",
+      "local_id": "crm:acct_chs"
+    },
+    {
+      "canonical_id": "E002",
+      "kind": "entity",
+      "local_id": "crm:acct_cih"
+    },
+    {
+      "canonical_id": "E003",
+      "kind": "entity",
+      "local_id": "crm:acct_clb"
+    },
+    {
+      "canonical_id": "E007",
+      "kind": "entity",
+      "local_id": "crm:acct_cms"
+    },
+    {
+      "canonical_id": "E004",
+      "kind": "entity",
+      "local_id": "crm:acct_nic"
+    },
+    {
+      "canonical_id": "E005",
+      "kind": "entity",
+      "local_id": "crm:acct_rbr"
+    },
+    {
+      "canonical_id": "D001",
+      "kind": "financial_record",
+      "local_id": "crm:opp_c01"
+    },
+    {
+      "canonical_id": "D002",
+      "kind": "financial_record",
+      "local_id": "crm:opp_c02"
+    },
+    {
+      "canonical_id": "D003",
+      "kind": "financial_record",
+      "local_id": "crm:opp_c03"
+    },
+    {
+      "canonical_id": "D004",
+      "kind": "financial_record",
+      "local_id": "crm:opp_c04"
+    },
+    {
+      "canonical_id": "D005",
+      "kind": "financial_record",
+      "local_id": "crm:opp_c05"
+    },
+    {
+      "canonical_id": "D006",
+      "kind": "financial_record",
+      "local_id": "crm:opp_c06"
+    },
+    {
+      "canonical_id": "D007",
+      "kind": "financial_record",
+      "local_id": "crm:opp_c07"
+    },
+    {
+      "canonical_id": "D008",
+      "kind": "financial_record",
+      "local_id": "crm:opp_c08"
+    },
+    {
+      "canonical_id": "D009",
+      "kind": "financial_record",
+      "local_id": "crm:opp_c09"
+    },
+    {
+      "canonical_id": "E001",
+      "kind": "entity",
+      "local_id": "finance:le_c1"
+    },
+    {
+      "canonical_id": "E002",
+      "kind": "entity",
+      "local_id": "finance:le_c2"
+    },
+    {
+      "canonical_id": "E003",
+      "kind": "entity",
+      "local_id": "finance:le_c3"
+    },
+    {
+      "canonical_id": "E004",
+      "kind": "entity",
+      "local_id": "finance:le_c4"
+    },
+    {
+      "canonical_id": "E005",
+      "kind": "entity",
+      "local_id": "finance:le_c5"
+    },
+    {
+      "canonical_id": "E006",
+      "kind": "entity",
+      "local_id": "finance:le_c6"
+    },
+    {
+      "canonical_id": "E007",
+      "kind": "entity",
+      "local_id": "finance:le_c7"
+    }
+  ],
+  "schema_version": "1.0.0"
+}

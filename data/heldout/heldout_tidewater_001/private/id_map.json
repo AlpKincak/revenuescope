@@ -1,0 +1,146 @@
+{
+  "environment_id": "heldout_tidewater_001",
+  "mappings": [
+    {
+      "canonical_id": "E004",
+      "kind": "entity",
+      "local_id": "crm:acct_cal"
+    },
+    {
+      "canonical_id": "E005",
+      "kind": "entity",
+      "local_id": "crm:acct_mar"
+    },
+    {
+      "canonical_id": "E007",
+      "kind": "entity",
+      "local_id": "crm:acct_tan"
+    },
+    {
+      "canonical_id": "E001",
+      "kind": "entity",
+      "local_id": "crm:acct_tec"
+    },
+    {
+      "canonical_id": "E003",
+      "kind": "entity",
+      "local_id": "crm:acct_tof"
+    },
+    {
+      "canonical_id": "E002",
+      "kind": "entity",
+      "local_id": "crm:acct_trn"
+    },
+    {
+      "canonical_id": "E006",
+      "kind": "entity",
+      "local_id": "crm:acct_tso"
+    },
+    {
+      "canonical_id": "D001",
+      "kind": "financial_record",
+      "local_id": "crm:opp_t01"
+    },
+    {
+      "canonical_id": "D002",
+      "kind": "financial_record",
+      "local_id": "crm:opp_t02"
+    },
+    {
+      "canonical_id": "D003",
+      "kind": "financial_record",
+      "local_id": "crm:opp_t03"
+    },
+    {
+      "canonical_id": "D004",
+      "kind": "financial_record",
+      "local_id": "crm:opp_t04"
+    },
+    {
+      "canonical_id": "D005",
+      "kind": "financial_record",
+      "local_id": "crm:opp_t05"
+    },
+    {
+      "canonical_id": "D006",
+      "kind": "financial_record",
+      "local_id": "crm:opp_t06"
+    },
+    {
+      "canonical_id": "D007",
+      "kind": "financial_record",
+      "local_id": "crm:opp_t07"
+    },
+    {
+      "canonical_id": "D008",
+      "kind": "financial_record",
+      "local_id": "crm:opp_t08"
+    },
+    {
+      "canonical_id": "D001",
+      "kind": "financial_record",
+      "local_id": "finance:bk_t01"
+    },
+    {
+      "canonical_id": "D002",
+      "kind": "financial_record",
+      "local_id": "finance:bk_t02"
+    },
+    {
+      "canonical_id": "D003",
+      "kind": "financial_record",
+      "local_id": "finance:bk_t03"
+    },
+    {
+      "canonical_id": "D004",
+      "kind": "financial_record",
+      "local_id": "finance:bk_t04"
+    },
+    {
+      "canonical_id": "D006",
+      "kind": "financial_record",
+      "local_id": "finance:bk_t06"
+    },
+    {
+      "canonical_id": "D007",
+      "kind": "financial_record",
+      "local_id": "finance:bk_t07"
+    },
+    {
+      "canonical_id": "E001",
+      "kind": "entity",
+      "local_id": "finance:ent_t1"
+    },
+    {
+      "canonical_id": "E002",
+      "kind": "entity",
+      "local_id": "finance:ent_t2"
+    },
+    {
+      "canonical_id": "E003",
+      "kind": "entity",
+      "local_id": "finance:ent_t3"
+    },
+    {
+      "canonical_id": "E004",
+      "kind": "entity",
+      "local_id": "finance:ent_t4"
+    },
+    {
+      "canonical_id": "E005",
+      "kind": "entity",
+      "local_id": "finance:ent_t5"
+    },
+    {
+      "canonical_id": "E006",
+      "kind": "entity",
+      "local_id": "finance:ent_t6"
+    },
+    {
+      "canonical_id": "E007",
+      "kind": "entity",
+      "local_id": "finance:ent_t7"
+    }
+  ],
+  "schema_version": "1.0.0"
+}

@@ -1,0 +1,133 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007",
+    "D008",
+    "D009"
+  ],
+  "eligible_universe_usd_cents": 41500000,
+  "environment_id": "heldout_cobalt_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D001",
+    "D004",
+    "D005",
+    "D008"
+  ],
+  "optional_relationships": [
+    {
+      "relation_type": "owns",
+      "source_id": "E003",
+      "target_id": "E004",
+      "valid_from": "2026-05-01",
+      "valid_to": null
+    }
+  ],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rec_d008",
+      "oracle:rec_d009",
+      "oracle:rel_e002_owns_e005",
+      "oracle:rel_e002_owns_e006"
+    ]
+  ],
+  "rationale": "On 2026-10-01 the division is Cobalt Imaging, Bayview and Riverbend. Northside now belongs to Cobalt Labs (out); Cobalt Labs and Cobalt Medical Supply are out; the Bayview portal is closed-lost.",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E002",
+            "target_id": "E006",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Cobalt Imaging owns Bayview MRI",
+      "requirement_id": "R1"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E002",
+            "target_id": "E005",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Cobalt Imaging owns Riverbend on the reporting date",
+      "requirement_id": "R2"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "in_scope": {
+        "anchor": "E002",
+        "as_of": "reporting_date",
+        "role": "end_customer"
+      }
+    },
+    "record_types": [
+      "opportunity"
+    ],
+    "status_in": [
+      "open"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "crm:opp_c01",
+      "crm:opp_c02",
+      "crm:opp_c03",
+      "crm:opp_c04",
+      "crm:opp_c05",
+      "crm:opp_c06",
+      "crm:opp_c07",
+      "crm:opp_c08",
+      "crm:opp_c09",
+      "finance:reg_c2026",
+      "finance:txn_c31",
+      "finance:txn_c32"
+    ],
+    [
+      "crm:acct_bay",
+      "crm:acct_cih",
+      "crm:acct_clb",
+      "crm:acct_nic",
+      "crm:acct_rbr",
+      "crm:opp_c01",
+      "crm:opp_c02",
+      "crm:opp_c03",
+      "crm:opp_c04",
+      "crm:opp_c05",
+      "crm:opp_c06",
+      "crm:opp_c07",
+      "crm:opp_c08",
+      "crm:opp_c09"
+    ]
+  ],
+  "task_id": "heldout_cobalt_001_t01",
+  "total_usd_cents": 19000000
+}

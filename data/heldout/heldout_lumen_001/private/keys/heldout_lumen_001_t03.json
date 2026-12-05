@@ -1,0 +1,110 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007",
+    "D008",
+    "D009",
+    "D010"
+  ],
+  "eligible_universe_usd_cents": 178000000,
+  "environment_id": "heldout_lumen_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D006"
+  ],
+  "optional_relationships": [],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rec_d008",
+      "oracle:rec_d009",
+      "oracle:rec_d010",
+      "oracle:rel_d006_covered_by_e004"
+    ]
+  ],
+  "rationale": "Under MSA-L2 only the successor order form is in effect on 2026-10-01; the prior one ended that day (exclusive). Counting both would double count the online subscription.",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "covered_by",
+            "source_id": "D006",
+            "target_id": "E004",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Successor online order form is covered by MSA-L2",
+      "requirement_id": "R3"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "all": [
+        {
+          "all": [
+            {
+              "in_scope": {
+                "anchor": "E001",
+                "as_of": "reporting_date",
+                "role": "end_customer"
+              }
+            },
+            {
+              "active_on": "reporting_date"
+            },
+            {
+              "not": {
+                "superseded_on": "reporting_date"
+              }
+            }
+          ]
+        },
+        {
+          "agreement_in": [
+            "E004"
+          ]
+        }
+      ]
+    },
+    "record_types": [
+      "contract_version",
+      "amendment"
+    ],
+    "status_in": [
+      "signed"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "finance:agr_l2",
+      "finance:am_l1_1",
+      "finance:am_l1_2",
+      "finance:am_l1_3",
+      "finance:of_l1_v1",
+      "finance:of_l2_v1",
+      "finance:of_l2_v2",
+      "finance:of_lr7_v1"
+    ]
+  ],
+  "task_id": "heldout_lumen_001_t03",
+  "total_usd_cents": 13500000
+}

@@ -1,0 +1,18 @@
+{
+  "allowed_record_types": [
+    "contract_version",
+    "amendment",
+    "renewal"
+  ],
+  "currency": "USD",
+  "date_basis": "current_as_of",
+  "difficulty": 3,
+  "environment_id": "heldout_lumen_001",
+  "family": "contracts",
+  "metric": "committed_acv",
+  "objective": "Report committed ACV as of 2026-10-01 under agreement MSA-L2 Online only (Lumen Online's master subscription agreement); exclude documents under any other agreement. Committed ACV = annual value of SIGNED order forms and SIGNED amendments in effect on the reporting date 2026-10-01. A document is in effect when effective_from is on or before the reporting date and effective_to is after it (effective_to is exclusive). A replacement amendment replaces the document it names from and including its own effective date; an incremental amendment adds to it. Drafts and renewal opportunities are not committed ACV. 'Lumen group' means Lumen Retail Co. and every company it owns on the reporting date. Count each underlying record once. Amounts in USD cents.",
+  "pair_group_id": "heldout_lumen_001",
+  "reporting_date": "2026-10-01",
+  "schema_version": "1.0.0",
+  "task_id": "heldout_lumen_001_t03"
+}

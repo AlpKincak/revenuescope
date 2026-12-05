@@ -1,0 +1,18 @@
+{
+  "allowed_record_types": [
+    "contract_version",
+    "amendment",
+    "renewal"
+  ],
+  "currency": "USD",
+  "date_basis": "current_as_of",
+  "difficulty": 2,
+  "environment_id": "heldout_lumen_001",
+  "family": "contracts",
+  "metric": "open_pipeline_acv",
+  "objective": "Report the Lumen group's open renewal pipeline as of 2026-10-01: the ACV of renewal opportunities whose status is open. Renewals already won or lost are not open pipeline, and signed order forms and amendments are excluded. 'Lumen group' means Lumen Retail Co. and every company it owns on the reporting date. Count each underlying record once. Amounts in USD cents.",
+  "pair_group_id": "heldout_lumen_001",
+  "reporting_date": "2026-10-01",
+  "schema_version": "1.0.0",
+  "task_id": "heldout_lumen_001_t02"
+}

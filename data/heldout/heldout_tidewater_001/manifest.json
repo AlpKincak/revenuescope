@@ -1,0 +1,26 @@
+{
+  "dataset_version": "0.1.0",
+  "environment_id": "heldout_tidewater_001",
+  "family": "commercial",
+  "files": {
+    "oracle/oracle_facts.json": "2b2ac19248c90c05fd2254042e0d94e88a0d8a5ca9dc3a131ad12eb20b8b93d8",
+    "private/id_map.json": "444daced73ff504aca7af6ae09aaab44bb40cf00dfd692cf2e59ab5ecb54c9a7",
+    "private/keys/heldout_tidewater_001_t01.json": "1540f3f824e9dfa44c497a27c301cdf6299746f0342b968cf308ad799629ce48",
+    "private/keys/heldout_tidewater_001_t02.json": "8179fb83167b82fe99dfb7aea366bc21255f57d04288b0825f663c28f29b7485",
+    "private/keys/heldout_tidewater_001_t03.json": "1302d2dce3a21b324cbb552f1dc6a2302777311222854ebf57e4a47fecb7f9ee",
+    "private/world.json": "af59fda0ab55f9b195296bd47091a2a4a72e9b26fc5447be547f90c4a4b6cb8d",
+    "visible/crm.jsonl": "1edbedb627ae69b29dbcb4078481c8916624450e39dd113970165ad28ae885c6",
+    "visible/finance.jsonl": "17eae489a9305bb38fce88bb114dee84072f3fcb1dcca866dae8728479e65054",
+    "visible/slack.jsonl": "883a76e75cf40c7939a9e1b210808f381df2498ba3a894f39ad4d6b6f950b46a",
+    "visible/tasks/heldout_tidewater_001_t01.json": "31cc3fdcb6312c25200d365472d47dc8b03869f6a4ae02d4666d2c8c4af7d154",
+    "visible/tasks/heldout_tidewater_001_t02.json": "c08cd84042caaccf437d99c95a2eebd188b4b92aef9d162fecce87ae770e19b8",
+    "visible/tasks/heldout_tidewater_001_t03.json": "8e34bffc731ff5cd0fed6ee7d71773019a54259eb4ca3799e8dda0f33b8e56f1"
+  },
+  "schema_version": "1.0.0",
+  "split": "heldout",
+  "task_ids": [
+    "heldout_tidewater_001_t01",
+    "heldout_tidewater_001_t02",
+    "heldout_tidewater_001_t03"
+  ]
+}

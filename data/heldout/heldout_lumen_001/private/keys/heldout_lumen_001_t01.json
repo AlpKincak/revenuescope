@@ -1,0 +1,160 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007",
+    "D008",
+    "D009",
+    "D010"
+  ],
+  "eligible_universe_usd_cents": 178000000,
+  "environment_id": "heldout_lumen_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D002",
+    "D003",
+    "D006"
+  ],
+  "optional_relationships": [],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rec_d008",
+      "oracle:rec_d009",
+      "oracle:rec_d010",
+      "oracle:rel_d002_supersedes_d001",
+      "oracle:rel_e001_owns_e002",
+      "oracle:rel_e002_end_customer_of_d006"
+    ]
+  ],
+  "rationale": "Amendment 2 (34.0M) takes effect on the reporting date and replaces the 30.0M stores order form; Amendment 1 adds 4.0M; Amendment 3 is a draft. The 2024-26 online order form ends on 2026-10-01 (exclusive) and the 13.5M successor starts that day. Lumina is unrelated.",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E002",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Lumen Retail owns Lumen Online",
+      "requirement_id": "R1"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "supersedes",
+            "source_id": "D002",
+            "target_id": "D001",
+            "valid_from": "2026-10-01",
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Amendment 2 supersedes the stores order form from 2026-10-01",
+      "requirement_id": "R2"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "end_customer_of",
+            "source_id": "E002",
+            "target_id": "D006",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        [
+          {
+            "relation_type": "covered_by",
+            "source_id": "D006",
+            "target_id": "E004",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Successor online order form belongs to Lumen Online under MSA-L2",
+      "requirement_id": "R3"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "all": [
+        {
+          "in_scope": {
+            "anchor": "E001",
+            "as_of": "reporting_date",
+            "role": "end_customer"
+          }
+        },
+        {
+          "active_on": "reporting_date"
+        },
+        {
+          "not": {
+            "superseded_on": "reporting_date"
+          }
+        }
+      ]
+    },
+    "record_types": [
+      "contract_version",
+      "amendment"
+    ],
+    "status_in": [
+      "signed"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "crm:opp_l101",
+      "crm:opp_l102",
+      "crm:opp_l103",
+      "finance:am_l1_1",
+      "finance:am_l1_2",
+      "finance:am_l1_3",
+      "finance:of_l1_v1",
+      "finance:of_l2_v1",
+      "finance:of_l2_v2",
+      "finance:of_lr7_v1",
+      "finance:own_lrc"
+    ],
+    [
+      "crm:opp_l101",
+      "crm:opp_l102",
+      "crm:opp_l103",
+      "finance:am_l1_1",
+      "finance:am_l1_2",
+      "finance:am_l1_3",
+      "finance:of_l1_v1",
+      "finance:of_l2_v1",
+      "finance:of_l2_v2",
+      "finance:of_lr7_v1",
+      "slack:msg_l3"
+    ]
+  ],
+  "task_id": "heldout_lumen_001_t01",
+  "total_usd_cents": 51500000
+}
