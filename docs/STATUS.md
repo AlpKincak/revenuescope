@@ -13,6 +13,7 @@ _Last updated: 2026-12-05_
 | DATA-03 held-out worlds + solver | Alp | REVIEW | data/heldout/*: cobalt, granite, harbor, kestrel, lumen, marlin, ridgeway, tidewater (24 tasks, target 8 reached); review packets in review/packets/ |
 | REVIEW-01 Codex blind solve | Alp (Codex) | DONE | 33/33 match keys; wording F3/F4 + 4 batch-1 fixes applied; key annotations F1/F2 → ADR-0004 |
 | Luc Codex blind solve | Luc (Codex) | DONE | Atlas+pilot 12/12, Marlin+Harbor 6/6; human verification still open |
-| FREEZE dataset candidate | all | PROPOSED | ADR-0002, pin 15:45 |
+| FREEZE dataset candidate | all | PINNED d9da2a6 (tag pushed) | ADR-0002: Alp ✅ Luc ✅ Layla ☐ |
+| Grader re-run on ADR-0004 keys | Luc | DONE | 121 + 27 tests pass at d9da2a6 |
 | GATE-01 pilot decision | all | — | decision rule recorded in ADR-0001 |
 | Layla review of alp/data-03 | Layla | OK (relayed) | 25/25 combined suite; oracle value-check gap fixed in alp/data-03b |
