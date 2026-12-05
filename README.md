@@ -1,4 +1,20 @@
-# Modal + Valkyrie starter
+# RevenueScope
+
+The local runner bootstrap emits draft Atlas JSONL records for a correct selection,
+an equal-total wrong selection, malformed output, and a simulated provider error.
+These fixtures are for transport and grader integration.
+
+```bash
+uv sync --locked
+uv run --locked python -m revenuescope.runner --mock
+uv run --locked python -m pytest -q
+```
+
+Use `--case` to select one mock response and `--batch-id` to label the batch.
+The draft raw-run schema lives in `revenuescope/runner/raw-run.schema.json`.
+Mock execution requires no service credentials.
+
+## Modal + Valkyrie starter
 
 Configured for Valkyrie organization `team16`, Modal workspace `lmc378`, and environment `main`.
 
