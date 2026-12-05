@@ -1,0 +1,118 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007"
+  ],
+  "eligible_universe_usd_cents": 42000000,
+  "environment_id": "pilot_orion_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D001",
+    "D003",
+    "D004"
+  ],
+  "optional_relationships": [],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rel_e001_owns_e002",
+      "oracle:rel_e001_owns_e003",
+      "oracle:rel_e001_owns_e004"
+    ]
+  ],
+  "rationale": "D002 (created 2026-03-05) predates the Vantage acquisition: out. D003 created on the completion date 2026-06-15: in (inclusive). D004 created 2026-01-20 while Orion owned Keel: in. D005 created on the sale completion date 2026-04-01: out.",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E002",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Orion owns Orion Robotics",
+      "requirement_id": "R1"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E003",
+            "valid_from": "2026-06-15",
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Orion owns Vantage from 2026-06-15 (inclusive)",
+      "requirement_id": "R2"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E004",
+            "valid_from": null,
+            "valid_to": "2026-04-01"
+          }
+        ]
+      ],
+      "description": "Orion owned Keel until 2026-04-01 (exclusive)",
+      "requirement_id": "R3"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "in_scope": {
+        "anchor": "E001",
+        "as_of": "created_date",
+        "role": "end_customer"
+      }
+    },
+    "record_types": [
+      "opportunity"
+    ],
+    "status_in": [
+      "open"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "crm:opp_501",
+      "crm:opp_502",
+      "crm:opp_503",
+      "crm:opp_504",
+      "crm:opp_505",
+      "crm:opp_506",
+      "crm:opp_507",
+      "finance:own_100",
+      "finance:txn_201",
+      "finance:txn_202"
+    ]
+  ],
+  "task_id": "pilot_orion_001_t02",
+  "total_usd_cents": 21500000
+}

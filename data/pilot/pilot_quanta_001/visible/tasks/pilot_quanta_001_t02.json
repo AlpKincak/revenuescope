@@ -1,0 +1,18 @@
+{
+  "allowed_record_types": [
+    "contract_version",
+    "amendment",
+    "renewal"
+  ],
+  "currency": "USD",
+  "date_basis": "current_as_of",
+  "difficulty": 3,
+  "environment_id": "pilot_quanta_001",
+  "family": "contracts",
+  "metric": "open_pipeline_acv",
+  "objective": "Report the Quanta Freight group's open renewal pipeline as of 2026-10-01: the ACV of renewal opportunities with status open, across all of the group's agreements. Exclude signed order forms and amendments (those are committed, not pipeline). 'Quanta Freight group' means Quanta Freight Inc. and every company it owns on the reporting date. Count each underlying record once even if several systems reference it. Amounts in USD cents.",
+  "pair_group_id": "pilot_quanta_001",
+  "reporting_date": "2026-10-01",
+  "schema_version": "1.0.0",
+  "task_id": "pilot_quanta_001_t02"
+}

@@ -1,0 +1,110 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007",
+    "D008",
+    "D009"
+  ],
+  "eligible_universe_usd_cents": 122500000,
+  "environment_id": "pilot_quanta_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D004",
+    "D006"
+  ],
+  "optional_relationships": [],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rec_d008",
+      "oracle:rec_d009",
+      "oracle:rel_e001_owns_e002",
+      "oracle:rel_e002_end_customer_of_d006"
+    ]
+  ],
+  "rationale": "US 2027 renewal 25.0M (crm:opp_q2027b is a duplicate of crm:opp_q2027) plus Canadian renewal 6.5M. Quantum Freightworks renewal excluded.",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E002",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Quanta Freight owns Quanta Freight Canada",
+      "requirement_id": "R1"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "end_customer_of",
+            "source_id": "E002",
+            "target_id": "D006",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        [
+          {
+            "relation_type": "contracting_party_of",
+            "source_id": "E002",
+            "target_id": "D006",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Canadian renewal belongs to Quanta Freight Canada",
+      "requirement_id": "R5"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "in_scope": {
+        "anchor": "E001",
+        "as_of": "reporting_date",
+        "role": "end_customer"
+      }
+    },
+    "record_types": [
+      "renewal"
+    ],
+    "status_in": [
+      "open"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "crm:opp_q2027",
+      "crm:opp_q2027b",
+      "crm:opp_qc2027",
+      "crm:opp_qw2027",
+      "finance:own_qf",
+      "slack:msg_804"
+    ]
+  ],
+  "task_id": "pilot_quanta_001_t02",
+  "total_usd_cents": 31500000
+}

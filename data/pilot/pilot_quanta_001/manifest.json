@@ -1,0 +1,26 @@
+{
+  "dataset_version": "0.1.0",
+  "environment_id": "pilot_quanta_001",
+  "family": "contracts",
+  "files": {
+    "oracle/oracle_facts.json": "1ca733a5635eb4f4daa465b1aacf341235c43939a7132e8f103373309a19511a",
+    "private/id_map.json": "bae14f1011f1c71578e6ddc0f92ef34d74a7f9c3159452caae134b2e765a3330",
+    "private/keys/pilot_quanta_001_t01.json": "fe396b8de648a7dd4966876015660ef6977fff91d7ab2641ec617d5c8c1cae1d",
+    "private/keys/pilot_quanta_001_t02.json": "f50841725f5dd6273b6eb72bbec067e3463956ec1969e32e21b3520ae5e38ccf",
+    "private/keys/pilot_quanta_001_t03.json": "d4fdb03e57f0d8ce0617831e05b3ab99fe062299fd0b3cff6decc27c102f8146",
+    "private/world.json": "0652ec4ab55ad53fda21910ae0864b1f222be5c42f714f72242003802ee87426",
+    "visible/crm.jsonl": "aada15bba35146be993a0ba128ea508535ce8513bdf4b5266bb3619422d501dc",
+    "visible/finance.jsonl": "506c7f1149e2f0b0e0a85202aac1e7e0bbfd082eb85dbab8764fc00924f5cc84",
+    "visible/slack.jsonl": "8e0b34b8e04d1eef3d94370d296b6243ae58603a41dcb1c4ea70dff4078acf68",
+    "visible/tasks/pilot_quanta_001_t01.json": "27737d9dd33b330f99d7f68912337c4233b72ef00eb563816c5a93e66f343aa3",
+    "visible/tasks/pilot_quanta_001_t02.json": "1539120ca4b94a7837fc273e12bc25e8c834a4818fd10eba17ed351d17c8d7a3",
+    "visible/tasks/pilot_quanta_001_t03.json": "d3f765cee267bcc5ed7cb3d50399369773b472324d5d3d59c0eb114d8b323634"
+  },
+  "schema_version": "1.0.0",
+  "split": "pilot",
+  "task_ids": [
+    "pilot_quanta_001_t01",
+    "pilot_quanta_001_t02",
+    "pilot_quanta_001_t03"
+  ]
+}

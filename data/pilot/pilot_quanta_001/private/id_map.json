@@ -1,0 +1,101 @@
+{
+  "environment_id": "pilot_quanta_001",
+  "mappings": [
+    {
+      "canonical_id": "E001",
+      "kind": "entity",
+      "local_id": "crm:acct_qf"
+    },
+    {
+      "canonical_id": "E002",
+      "kind": "entity",
+      "local_id": "crm:acct_qfc"
+    },
+    {
+      "canonical_id": "E005",
+      "kind": "entity",
+      "local_id": "crm:acct_qfw"
+    },
+    {
+      "canonical_id": "D004",
+      "kind": "financial_record",
+      "local_id": "crm:opp_q2027"
+    },
+    {
+      "canonical_id": "D004",
+      "kind": "financial_record",
+      "local_id": "crm:opp_q2027b"
+    },
+    {
+      "canonical_id": "D006",
+      "kind": "financial_record",
+      "local_id": "crm:opp_qc2027"
+    },
+    {
+      "canonical_id": "D009",
+      "kind": "financial_record",
+      "local_id": "crm:opp_qw2027"
+    },
+    {
+      "canonical_id": "D005",
+      "kind": "financial_record",
+      "local_id": "finance:ctr_031_v1"
+    },
+    {
+      "canonical_id": "D007",
+      "kind": "financial_record",
+      "local_id": "finance:ctr_077_v1"
+    },
+    {
+      "canonical_id": "D002",
+      "kind": "financial_record",
+      "local_id": "finance:ctr_118_a1"
+    },
+    {
+      "canonical_id": "D003",
+      "kind": "financial_record",
+      "local_id": "finance:ctr_118_a2"
+    },
+    {
+      "canonical_id": "D008",
+      "kind": "financial_record",
+      "local_id": "finance:ctr_118_a3"
+    },
+    {
+      "canonical_id": "D001",
+      "kind": "financial_record",
+      "local_id": "finance:ctr_118_v1"
+    },
+    {
+      "canonical_id": "E001",
+      "kind": "entity",
+      "local_id": "finance:cust_qf"
+    },
+    {
+      "canonical_id": "E002",
+      "kind": "entity",
+      "local_id": "finance:cust_qfc"
+    },
+    {
+      "canonical_id": "E005",
+      "kind": "entity",
+      "local_id": "finance:cust_qfw"
+    },
+    {
+      "canonical_id": "E004",
+      "kind": "entity",
+      "local_id": "finance:msa_031"
+    },
+    {
+      "canonical_id": "E006",
+      "kind": "entity",
+      "local_id": "finance:msa_077"
+    },
+    {
+      "canonical_id": "E003",
+      "kind": "entity",
+      "local_id": "finance:msa_118"
+    }
+  ],
+  "schema_version": "1.0.0"
+}

@@ -1,0 +1,26 @@
+{
+  "dataset_version": "0.1.0",
+  "environment_id": "pilot_orion_001",
+  "family": "temporal",
+  "files": {
+    "oracle/oracle_facts.json": "a42c7a46932bd0db45492c9369639f67baa5abcf7580f7f5e208d5e46038565c",
+    "private/id_map.json": "70e1469f3488f4cdace4e7737a35a14add622bba7e5bfdbab91ee489e3eec267",
+    "private/keys/pilot_orion_001_t01.json": "b9a49a6e9664b58df06164b042e2f80f5ee374f55ada97c71f8e5b2cc47ec4bb",
+    "private/keys/pilot_orion_001_t02.json": "53d180be20e4ca843858c8281f8fea24300cc96ad3e16986e948e3d0a21f2ac4",
+    "private/keys/pilot_orion_001_t03.json": "1c19c4da496a44b16c2616742376eacae346a6e98840e2744e172c98d5911f01",
+    "private/world.json": "6e443e6d126079bcee09c3538989e0d358673f806a48dd7f74c7fe16ac876c61",
+    "visible/crm.jsonl": "53702eaea4d5d28b2ae3689e2e296bed50630cd9250de9787d4ea193c7b91344",
+    "visible/finance.jsonl": "b5996461d326156a925c465c13d88f3326f193a17494091e68b4aa39f4cbd752",
+    "visible/slack.jsonl": "5c635a05e7f4395b81279e317fd35d58e01f0fb7f842b4ce9d6cf9e71d5be191",
+    "visible/tasks/pilot_orion_001_t01.json": "52005fddabc280a46be99824dd72a154239956563b37822b647beb38211a759b",
+    "visible/tasks/pilot_orion_001_t02.json": "68dcc91431e463e6b1aab7199293f0c06c08bf87e0463af04048ac9c14ac6f7b",
+    "visible/tasks/pilot_orion_001_t03.json": "5373c0bf8d7ca616cd7be69a641ab11e88951038deca42093d0c54f501173d66"
+  },
+  "schema_version": "1.0.0",
+  "split": "pilot",
+  "task_ids": [
+    "pilot_orion_001_t01",
+    "pilot_orion_001_t02",
+    "pilot_orion_001_t03"
+  ]
+}

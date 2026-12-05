@@ -1,0 +1,16 @@
+{
+  "allowed_record_types": [
+    "opportunity"
+  ],
+  "currency": "USD",
+  "date_basis": "at_creation",
+  "difficulty": 4,
+  "environment_id": "pilot_orion_001",
+  "family": "temporal",
+  "metric": "open_pipeline_acv",
+  "objective": "Report Orion group open pipeline under OWNERSHIP AT CREATION: include an open opportunity if its end customer was an Orion group company on the opportunity's creation date, even if ownership has changed since. Reporting date 2026-10-01. Include only opportunities whose status is open on the reporting date. Metric: ACV of open pipeline in USD cents. Ownership changes take effect on the completion date stated in the transaction record: an acquired company is owned from and including its completion date; a sold company is no longer owned from and including its completion date. 'Orion group' means Orion Industrial Group and the companies it owns on the relevant date. Attribute by end customer (the account the opportunity is for).",
+  "pair_group_id": "pilot_orion_001",
+  "reporting_date": "2026-10-01",
+  "schema_version": "1.0.0",
+  "task_id": "pilot_orion_001_t02"
+}

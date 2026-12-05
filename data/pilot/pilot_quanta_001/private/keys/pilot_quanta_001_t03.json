@@ -1,0 +1,147 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007",
+    "D008",
+    "D009"
+  ],
+  "eligible_universe_usd_cents": 122500000,
+  "environment_id": "pilot_quanta_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D002",
+    "D003"
+  ],
+  "optional_relationships": [],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rec_d008",
+      "oracle:rec_d009",
+      "oracle:rel_d002_covered_by_e003",
+      "oracle:rel_d002_supersedes_d001",
+      "oracle:rel_d003_covered_by_e003",
+      "oracle:rel_d008_supersedes_d002"
+    ]
+  ],
+  "rationale": "Same as t01 but the Canadian order form (MSA-2025-031) exits: Amendment 1 + Amendment 2.",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "supersedes",
+            "source_id": "D002",
+            "target_id": "D001",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Amendment 1 supersedes Order Form v1",
+      "requirement_id": "R2"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "supersedes",
+            "source_id": "D008",
+            "target_id": "D002",
+            "valid_from": "2026-11-01",
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Amendment 3 supersedes Amendment 1 only from 2026-11-01",
+      "requirement_id": "R3"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "covered_by",
+            "source_id": "D002",
+            "target_id": "E003",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "relation_type": "covered_by",
+            "source_id": "D003",
+            "target_id": "E003",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Amendments 1 and 2 are covered by MSA-2024-118",
+      "requirement_id": "R6"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "all": [
+        {
+          "all": [
+            {
+              "in_scope": {
+                "anchor": "E001",
+                "as_of": "reporting_date",
+                "role": "end_customer"
+              }
+            },
+            {
+              "active_on": "reporting_date"
+            },
+            {
+              "not": {
+                "superseded_on": "reporting_date"
+              }
+            }
+          ]
+        },
+        {
+          "agreement_in": [
+            "E003"
+          ]
+        }
+      ]
+    },
+    "record_types": [
+      "contract_version",
+      "amendment"
+    ],
+    "status_in": [
+      "signed"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "finance:ctr_031_v1",
+      "finance:ctr_077_v1",
+      "finance:ctr_118_a1",
+      "finance:ctr_118_a2",
+      "finance:ctr_118_a3",
+      "finance:ctr_118_v1"
+    ]
+  ],
+  "task_id": "pilot_quanta_001_t03",
+  "total_usd_cents": 24500000
+}

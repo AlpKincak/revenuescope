@@ -1,0 +1,169 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007",
+    "D008",
+    "D009"
+  ],
+  "eligible_universe_usd_cents": 122500000,
+  "environment_id": "pilot_quanta_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D002",
+    "D003",
+    "D005"
+  ],
+  "optional_relationships": [
+    {
+      "relation_type": "covered_by",
+      "source_id": "D002",
+      "target_id": "E003",
+      "valid_from": null,
+      "valid_to": null
+    }
+  ],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rec_d008",
+      "oracle:rec_d009",
+      "oracle:rel_d002_supersedes_d001",
+      "oracle:rel_d008_supersedes_d002",
+      "oracle:rel_e001_owns_e002",
+      "oracle:rel_e002_end_customer_of_d005"
+    ]
+  ],
+  "rationale": "Amendment 1 (21.0M) replaced v1 from 2026-03-01; Amendment 2 adds 3.5M; Amendment 3 is signed but not effective until 2026-11-01; Canadian order form 6.0M is active until 2026-12-01. Quantum Freightworks is unrelated; renewals are not committed.",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E002",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Quanta Freight owns Quanta Freight Canada",
+      "requirement_id": "R1"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "supersedes",
+            "source_id": "D002",
+            "target_id": "D001",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Amendment 1 supersedes Order Form v1",
+      "requirement_id": "R2"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "supersedes",
+            "source_id": "D008",
+            "target_id": "D002",
+            "valid_from": "2026-11-01",
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Amendment 3 supersedes Amendment 1 only from 2026-11-01",
+      "requirement_id": "R3"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "end_customer_of",
+            "source_id": "E002",
+            "target_id": "D005",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        [
+          {
+            "relation_type": "contracting_party_of",
+            "source_id": "E002",
+            "target_id": "D005",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Canadian order form belongs to Quanta Freight Canada",
+      "requirement_id": "R4"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "all": [
+        {
+          "in_scope": {
+            "anchor": "E001",
+            "as_of": "reporting_date",
+            "role": "end_customer"
+          }
+        },
+        {
+          "active_on": "reporting_date"
+        },
+        {
+          "not": {
+            "superseded_on": "reporting_date"
+          }
+        }
+      ]
+    },
+    "record_types": [
+      "contract_version",
+      "amendment"
+    ],
+    "status_in": [
+      "signed"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "crm:opp_q2027",
+      "crm:opp_q2027b",
+      "crm:opp_qc2027",
+      "crm:opp_qw2027",
+      "finance:ctr_031_v1",
+      "finance:ctr_077_v1",
+      "finance:ctr_118_a1",
+      "finance:ctr_118_a2",
+      "finance:ctr_118_a3",
+      "finance:ctr_118_v1",
+      "finance:own_qf"
+    ]
+  ],
+  "task_id": "pilot_quanta_001_t01",
+  "total_usd_cents": 30500000
+}

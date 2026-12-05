@@ -1,0 +1,18 @@
+{
+  "allowed_record_types": [
+    "contract_version",
+    "amendment",
+    "renewal"
+  ],
+  "currency": "USD",
+  "date_basis": "current_as_of",
+  "difficulty": 4,
+  "environment_id": "pilot_quanta_001",
+  "family": "contracts",
+  "metric": "committed_acv",
+  "objective": "Report the Quanta Freight group's committed ACV as of 2026-10-01 across all of its agreements. Committed ACV = the annual value of signed order forms and signed amendments that are in effect on the reporting date 2026-10-01 (effective_from on or before the date, effective_to after it). A replacement amendment replaces the document it names from its own effective date, so the replaced document no longer counts from that date; an incremental amendment adds to what it amends. Signed documents that are not yet effective do not count. Renewal opportunities are not committed ACV. 'Quanta Freight group' means Quanta Freight Inc. and every company it owns on the reporting date. Count each underlying record once even if several systems reference it. Amounts in USD cents.",
+  "pair_group_id": "pilot_quanta_001",
+  "reporting_date": "2026-10-01",
+  "schema_version": "1.0.0",
+  "task_id": "pilot_quanta_001_t01"
+}

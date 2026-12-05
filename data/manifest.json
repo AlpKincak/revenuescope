@@ -1,7 +1,43 @@
 {
-  "dataset_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "dataset_hash": "98f6ba28fc3cea29ed81a2d98ab7b7444edf98da6035e8b7761913b8e3549bb6",
   "dataset_version": "0.1.0",
   "environments": [
+    {
+      "environment_id": "pilot_helix_001",
+      "family": "commercial",
+      "manifest_sha256": "479f337129a1d811b146027af75cd27de4aaa664e6b17a8e91b597d33d9d6c6c",
+      "path": "data/pilot/pilot_helix_001",
+      "split": "pilot",
+      "task_ids": [
+        "pilot_helix_001_t01",
+        "pilot_helix_001_t02",
+        "pilot_helix_001_t03"
+      ]
+    },
+    {
+      "environment_id": "pilot_orion_001",
+      "family": "temporal",
+      "manifest_sha256": "2f49435b58b0b75c916a6e9b1eecd2fd2a403f81cab1d22c920fa5aca8972c28",
+      "path": "data/pilot/pilot_orion_001",
+      "split": "pilot",
+      "task_ids": [
+        "pilot_orion_001_t01",
+        "pilot_orion_001_t02",
+        "pilot_orion_001_t03"
+      ]
+    },
+    {
+      "environment_id": "pilot_quanta_001",
+      "family": "contracts",
+      "manifest_sha256": "93fa4dc04b84a66ebb42abb94f1e3c4569c6297ce28a3ff5b55da14b6ce40c5c",
+      "path": "data/pilot/pilot_quanta_001",
+      "split": "pilot",
+      "task_ids": [
+        "pilot_quanta_001_t01",
+        "pilot_quanta_001_t02",
+        "pilot_quanta_001_t03"
+      ]
+    },
     {
       "environment_id": "dev_atlas_001",
       "family": "commercial",

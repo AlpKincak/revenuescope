@@ -1,0 +1,105 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007"
+  ],
+  "eligible_universe_usd_cents": 42000000,
+  "environment_id": "pilot_orion_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D002"
+  ],
+  "optional_relationships": [
+    {
+      "relation_type": "owns",
+      "source_id": "E001",
+      "target_id": "E002",
+      "valid_from": null,
+      "valid_to": null
+    }
+  ],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rel_e001_owns_e003"
+    ]
+  ],
+  "rationale": "Only D002 is owned now but was created before the 2026-06-15 completion. D003 was created on the completion date and is therefore organic (owned at creation).",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E003",
+            "valid_from": "2026-06-15",
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Orion owns Vantage from 2026-06-15 (inclusive)",
+      "requirement_id": "R2"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "all": [
+        {
+          "in_scope": {
+            "anchor": "E001",
+            "as_of": "reporting_date",
+            "role": "end_customer"
+          }
+        },
+        {
+          "not": {
+            "in_scope": {
+              "anchor": "E001",
+              "as_of": "created_date",
+              "role": "end_customer"
+            }
+          }
+        }
+      ]
+    },
+    "record_types": [
+      "opportunity"
+    ],
+    "status_in": [
+      "open"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "crm:opp_501",
+      "crm:opp_502",
+      "crm:opp_503",
+      "crm:opp_504",
+      "crm:opp_505",
+      "crm:opp_506",
+      "crm:opp_507",
+      "finance:own_100",
+      "finance:txn_201",
+      "finance:txn_202"
+    ]
+  ],
+  "task_id": "pilot_orion_001_t03",
+  "total_usd_cents": 8000000
+}

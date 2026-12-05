@@ -1,0 +1,180 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007"
+  ],
+  "eligible_universe_usd_cents": 57500000,
+  "environment_id": "pilot_helix_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D001",
+    "D003"
+  ],
+  "optional_relationships": [],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rel_e001_owns_e002",
+      "oracle:rel_e001_owns_e007",
+      "oracle:rel_e002_owns_e003",
+      "oracle:rel_e003_end_customer_of_d003",
+      "oracle:rel_e004_contracting_party_of_d002",
+      "oracle:rel_e007_contracting_party_of_d003"
+    ]
+  ],
+  "rationale": "D003 stays in: Brightpath is a wholly owned group company (finance:own_01) even though CRM shows no parent. D002 exits: contracted through outside distributor Northbridge.",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E002",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Helix Holdings owns Helix Diagnostics",
+      "requirement_id": "R1"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E002",
+            "target_id": "E003",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E003",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Helix Labs is in the group (via Helix Diagnostics)",
+      "requirement_id": "R2"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "end_customer_of",
+            "source_id": "E003",
+            "target_id": "D003",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Helix Labs is end customer of the Brightpath seats deal",
+      "requirement_id": "R4"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E007",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "relation_type": "contracting_party_of",
+            "source_id": "E007",
+            "target_id": "D003",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Brightpath (group company) is contracting party of the seats deal",
+      "requirement_id": "R5"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "contracting_party_of",
+            "source_id": "E004",
+            "target_id": "D002",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Northbridge (outside the group) is contracting party of the DACH deal",
+      "requirement_id": "R6"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "all": [
+        {
+          "in_scope": {
+            "anchor": "E001",
+            "as_of": "reporting_date",
+            "role": "end_customer"
+          }
+        },
+        {
+          "channel": {
+            "anchor": "E001",
+            "as_of": "reporting_date",
+            "kind": "direct"
+          }
+        }
+      ]
+    },
+    "record_types": [
+      "opportunity"
+    ],
+    "status_in": [
+      "open"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "crm:opp_2101",
+      "crm:opp_2102",
+      "crm:opp_2103",
+      "crm:opp_2104",
+      "crm:opp_2105",
+      "crm:opp_2106",
+      "crm:opp_2107",
+      "finance:own_01",
+      "finance:own_02",
+      "finance:qte_12",
+      "finance:qte_13",
+      "finance:qte_15",
+      "finance:qte_16"
+    ]
+  ],
+  "task_id": "pilot_helix_001_t02",
+  "total_usd_cents": 19000000
+}

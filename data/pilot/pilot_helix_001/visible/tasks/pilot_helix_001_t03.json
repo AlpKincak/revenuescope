@@ -1,0 +1,16 @@
+{
+  "allowed_record_types": [
+    "opportunity"
+  ],
+  "currency": "USD",
+  "date_basis": "current_as_of",
+  "difficulty": 3,
+  "environment_id": "pilot_helix_001",
+  "family": "commercial",
+  "metric": "open_pipeline_acv",
+  "objective": "Report the Helix Holdings group indirect-sales open pipeline: include only open opportunities whose end customer is a Helix Holdings group company, whose contracting party is an outside distributor or reseller (not a group company), and where that distributor is an authorised reseller to that end customer. Reporting date 2026-10-01. Include only opportunities whose status is open on the reporting date. Metric: annual contract value (ACV) of open pipeline in USD cents (pipeline value, not recognized revenue). Count each underlying opportunity once even if several systems reference it. 'Helix Holdings group' means Helix Holdings plc and every company it owns directly or indirectly on the reporting date. The end customer is the company that deploys the product; the contracting party is the company that signs and is billed.",
+  "pair_group_id": "pilot_helix_001",
+  "reporting_date": "2026-10-01",
+  "schema_version": "1.0.0",
+  "task_id": "pilot_helix_001_t03"
+}

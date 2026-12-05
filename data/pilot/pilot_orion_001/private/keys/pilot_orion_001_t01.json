@@ -1,0 +1,129 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007"
+  ],
+  "eligible_universe_usd_cents": 42000000,
+  "environment_id": "pilot_orion_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D001",
+    "D002",
+    "D003"
+  ],
+  "optional_relationships": [
+    {
+      "relation_type": "owns",
+      "source_id": "E001",
+      "target_id": "E004",
+      "valid_from": null,
+      "valid_to": "2026-04-01"
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E005",
+      "target_id": "E004",
+      "valid_from": "2026-04-01",
+      "valid_to": null
+    }
+  ],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rel_e001_owns_e002",
+      "oracle:rel_e001_owns_e003"
+    ]
+  ],
+  "rationale": "On 2026-10-01 Orion owns Robotics and Vantage, not Keel (sold 2026-04-01). D001, D002, D003 qualify; D004/D005 Keel excluded; D006 Orionis unrelated; D007 closed-won.",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E002",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Orion owns Orion Robotics",
+      "requirement_id": "R1"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E003",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Orion owns Vantage on the reporting date",
+      "requirement_id": "R2"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "in_scope": {
+        "anchor": "E001",
+        "as_of": "reporting_date",
+        "role": "end_customer"
+      }
+    },
+    "record_types": [
+      "opportunity"
+    ],
+    "status_in": [
+      "open"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "crm:opp_501",
+      "crm:opp_502",
+      "crm:opp_503",
+      "crm:opp_504",
+      "crm:opp_505",
+      "crm:opp_506",
+      "crm:opp_507",
+      "finance:own_100",
+      "finance:txn_201",
+      "finance:txn_202"
+    ],
+    [
+      "crm:opp_501",
+      "crm:opp_502",
+      "crm:opp_503",
+      "crm:opp_504",
+      "crm:opp_505",
+      "crm:opp_506",
+      "crm:opp_507",
+      "finance:own_100",
+      "slack:msg_701",
+      "slack:msg_702"
+    ]
+  ],
+  "task_id": "pilot_orion_001_t01",
+  "total_usd_cents": 22500000
+}

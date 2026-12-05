@@ -1,0 +1,179 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007"
+  ],
+  "eligible_universe_usd_cents": 57500000,
+  "environment_id": "pilot_helix_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D002"
+  ],
+  "optional_relationships": [
+    {
+      "relation_type": "reseller_for",
+      "source_id": "E004",
+      "target_id": "E006",
+      "valid_from": null,
+      "valid_to": null
+    }
+  ],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rel_e002_owns_e003",
+      "oracle:rel_e003_end_customer_of_d002",
+      "oracle:rel_e004_contracting_party_of_d002",
+      "oracle:rel_e004_reseller_for_e003"
+    ]
+  ],
+  "rationale": "Only D002 is a Helix end-customer deal contracted via Northbridge, an authorised reseller to Helix Labs. D003 exits (Brightpath is a group company, so direct). D006 is a Northbridge resale to Corvane.",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E002",
+            "target_id": "E003",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E003",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Helix Labs is in the group (via Helix Diagnostics)",
+      "requirement_id": "R2"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "end_customer_of",
+            "source_id": "E003",
+            "target_id": "D002",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Helix Labs is end customer of the Northbridge DACH deal",
+      "requirement_id": "R3"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "contracting_party_of",
+            "source_id": "E004",
+            "target_id": "D002",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Northbridge (outside the group) is contracting party of the DACH deal",
+      "requirement_id": "R6"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "reseller_for",
+            "source_id": "E004",
+            "target_id": "E003",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Northbridge resells to Helix Labs",
+      "requirement_id": "R7"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "all": [
+        {
+          "in_scope": {
+            "anchor": "E001",
+            "as_of": "reporting_date",
+            "role": "end_customer"
+          }
+        },
+        {
+          "channel": {
+            "anchor": "E001",
+            "as_of": "reporting_date",
+            "kind": "indirect"
+          }
+        }
+      ]
+    },
+    "record_types": [
+      "opportunity"
+    ],
+    "status_in": [
+      "open"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "crm:opp_2101",
+      "crm:opp_2102",
+      "crm:opp_2103",
+      "crm:opp_2104",
+      "crm:opp_2105",
+      "crm:opp_2106",
+      "crm:opp_2107",
+      "finance:own_01",
+      "finance:own_02",
+      "finance:qte_12",
+      "finance:qte_13",
+      "finance:qte_15",
+      "finance:qte_16",
+      "finance:rsl_01"
+    ],
+    [
+      "crm:opp_2101",
+      "crm:opp_2102",
+      "crm:opp_2103",
+      "crm:opp_2104",
+      "crm:opp_2105",
+      "crm:opp_2106",
+      "crm:opp_2107",
+      "finance:own_01",
+      "finance:own_02",
+      "slack:msg_301",
+      "slack:msg_302",
+      "slack:msg_304",
+      "slack:msg_305"
+    ]
+  ],
+  "task_id": "pilot_helix_001_t03",
+  "total_usd_cents": 9000000
+}
