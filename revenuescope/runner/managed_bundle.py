@@ -30,12 +30,12 @@ install_cmd: ""
 run_cmd: python3 /bundle/revenuescope-helix-smoke/run_agent.py "{problem_statement_path}" --model "{model}"
 final_output: /logs/revenuescope-smoke
 output_artifacts:
-  - /logs/revenuescope-smoke/raw.jsonl
-  - /logs/revenuescope-smoke/manifest.json
+  - {path: scope/raw.jsonl, source: /logs/revenuescope-smoke/raw.jsonl, required: true}
+  - {path: scope/manifest.json, source: /logs/revenuescope-smoke/manifest.json, required: true}
 secrets:
   OPENAI_API_KEY: modal-model-key
 defaults:
-  model: deepseek-ai/DeepSeek-V4.1-Flash
+  model: {type: str, required: true}
 """
 _VERIFIER_DETAILS = '{"status":"success","scores":{"transport_only":{"value":0}}}'
 
