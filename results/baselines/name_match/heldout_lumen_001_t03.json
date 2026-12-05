@@ -1,0 +1,18 @@
+{
+  "evidence_record_ids": [
+    "finance:am_l1_1",
+    "finance:am_l1_2",
+    "finance:of_l1_v1",
+    "finance:of_l2_v1",
+    "finance:of_l2_v2"
+  ],
+  "included_record_ids": [
+    "finance:am_l1_1",
+    "finance:am_l1_2",
+    "finance:of_l1_v1",
+    "finance:of_l2_v1",
+    "finance:of_l2_v2"
+  ],
+  "task_relevant_relationships": [],
+  "total_usd_cents": 93500000
+}

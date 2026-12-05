@@ -1,0 +1,18 @@
+{
+  "evidence_record_ids": [
+    "finance:ctr_031_v1",
+    "finance:ctr_118_a1",
+    "finance:ctr_118_a2",
+    "finance:ctr_118_a3",
+    "finance:ctr_118_v1"
+  ],
+  "included_record_ids": [
+    "finance:ctr_031_v1",
+    "finance:ctr_118_a1",
+    "finance:ctr_118_a2",
+    "finance:ctr_118_a3",
+    "finance:ctr_118_v1"
+  ],
+  "task_relevant_relationships": [],
+  "total_usd_cents": 72500000
+}

@@ -1,0 +1,10 @@
+{
+  "evidence_record_ids": [
+    "finance:fd_rw_v1"
+  ],
+  "included_record_ids": [
+    "finance:fd_rw_v1"
+  ],
+  "task_relevant_relationships": [],
+  "total_usd_cents": 8000000
+}

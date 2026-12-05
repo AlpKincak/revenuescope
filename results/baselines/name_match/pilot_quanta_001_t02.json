@@ -1,0 +1,14 @@
+{
+  "evidence_record_ids": [
+    "crm:opp_q2027",
+    "crm:opp_q2027b",
+    "crm:opp_qc2027"
+  ],
+  "included_record_ids": [
+    "crm:opp_q2027",
+    "crm:opp_q2027b",
+    "crm:opp_qc2027"
+  ],
+  "task_relevant_relationships": [],
+  "total_usd_cents": 56500000
+}
