@@ -74,6 +74,6 @@ def test_proposed_pilot_records_full_approval_matrix():
     plan = preview_plan(EXAMPLE.with_name("pilot.proposed.json"), split="pilot", condition_list="B,C")
     assert plan["logical_run_count"] == 18
     assert plan["model_ids"] == ["deepseek-ai/DeepSeek-V4.1-Flash"]
-    assert plan["limits"]["budget_usd_cents"] == 100
+    assert plan["limits"]["budget_usd_cents"] == 5000
     assert plan["execution"]["provider_seed"] is None
     assert plan["execution"]["smoke_task_id"] in plan["task_ids"]

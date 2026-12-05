@@ -25,7 +25,7 @@ def test_smoke_rejects_a_plan_beyond_approved_cost_before_requests(tmp_path):
     with pytest.raises(ValueError, match="exceed its cap"):
         live_smoke.run_live_smoke(
             _plan(tmp_path), root=tmp_path, batch_id="pilot", dataset_commit=PIN,
-            request_ceiling_cents=3, base_url="https://example.invalid/v1", api_key="fake",
+            request_ceiling_cents=200, base_url="https://example.invalid/v1", api_key="fake",
         )
     assert list(tmp_path.iterdir()) == []
 

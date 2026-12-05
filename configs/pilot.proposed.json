@@ -10,7 +10,7 @@
     "max_output_tokens": 2048,
     "max_tool_calls": 0,
     "timeout_seconds": 60,
-    "budget_usd_cents": 100
+    "budget_usd_cents": 5000
   },
   "execution": {
     "temperature": 0,
