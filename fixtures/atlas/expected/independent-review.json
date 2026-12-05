@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "reviewer": "Luc / Codex",
+  "source_commit": "218da2a",
+  "method": "Read visible Atlas records and three pilot review packets; wrote these selections and arithmetic BEFORE opening private keys or authoring specs. Independent team-agent check, not independent practitioner validation.",
+  "tasks": [
+    {"task_id": "dev_atlas_001_t01", "included_record_ids": ["crm:opp_001", "crm:opp_002"], "total_usd_cents": 20000000},
+    {"task_id": "dev_atlas_001_t02", "included_record_ids": ["crm:opp_001"], "total_usd_cents": 12000000},
+    {"task_id": "dev_atlas_001_t03", "included_record_ids": ["crm:opp_002"], "total_usd_cents": 8000000},
+    {"task_id": "pilot_helix_001_t01", "included_record_ids": ["crm:opp_2101", "crm:opp_2102", "crm:opp_2103"], "total_usd_cents": 28000000},
+    {"task_id": "pilot_helix_001_t02", "included_record_ids": ["crm:opp_2101", "crm:opp_2103"], "total_usd_cents": 19000000},
+    {"task_id": "pilot_helix_001_t03", "included_record_ids": ["crm:opp_2102"], "total_usd_cents": 9000000},
+    {"task_id": "pilot_orion_001_t01", "included_record_ids": ["crm:opp_501", "crm:opp_502", "crm:opp_503"], "total_usd_cents": 22500000},
+    {"task_id": "pilot_orion_001_t02", "included_record_ids": ["crm:opp_501", "crm:opp_503", "crm:opp_504"], "total_usd_cents": 21500000},
+    {"task_id": "pilot_orion_001_t03", "included_record_ids": ["crm:opp_502"], "total_usd_cents": 8000000},
+    {"task_id": "pilot_quanta_001_t01", "included_record_ids": ["finance:ctr_118_a1", "finance:ctr_118_a2", "finance:ctr_031_v1"], "total_usd_cents": 30500000},
+    {"task_id": "pilot_quanta_001_t02", "included_record_ids": ["crm:opp_q2027", "crm:opp_qc2027"], "total_usd_cents": 31500000},
+    {"task_id": "pilot_quanta_001_t03", "included_record_ids": ["finance:ctr_118_a1", "finance:ctr_118_a2"], "total_usd_cents": 24500000}
+  ],
+  "reasoning_and_evidence": {
+    "dev_atlas_001": {
+      "relationships": "Atlas Group owns Atlas US and Atlas Europe. Meridian resells to Europe but is outside the group. D001's end and signing company are US; D002 deploys to Europe and signs through Meridian. D003 is Meridian's own purchase; Consulting is unrelated.",
+      "evidence_record_ids": ["crm:opp_001", "crm:opp_002", "crm:opp_003", "crm:opp_004", "finance:ownership_001", "finance:contract_007", "finance:contract_008", "finance:contract_009", "finance:contract_010", "slack:msg_028"],
+      "ambiguities": "No scope ambiguity in these four deals; this is a simple development fixture, not a capability result."
+    },
+    "pilot_helix_001": {
+      "relationships": "Holdings owns Diagnostics and Brightpath SSC; Diagnostics owns Labs. Thus Labs is in the group through two ownership hops. 2101 deploys and signs with Diagnostics; 2102 deploys at Labs and signs with outside reseller Northbridge; 2103 deploys at Labs and signs with group SSC Brightpath, so it is direct under the explicit rule. 2104 is unrelated Health Partners, 2105 is Northbridge's own purchase, 2106 deploys at Corvane, 2107 is closed lost.",
+      "evidence_record_ids": ["finance:own_01", "finance:own_02", "finance:qte_11", "finance:qte_12", "finance:qte_13", "finance:qte_14", "finance:qte_15", "finance:qte_16", "finance:rsl_01", "slack:msg_301", "slack:msg_302", "slack:msg_303", "slack:msg_304", "slack:msg_305", "slack:msg_306"],
+      "arithmetic": "T01 15000000+9000000+4000000=28000000; T02 15000000+4000000=19000000; T03 9000000.",
+      "ambiguities": "The SSC deal is explicitly direct even though signer differs from deployer. Current CRM alone misses the Labs ownership chain; finance supplies it."
+    },
+    "pilot_orion_001": {
+      "relationships": "Orion owns Robotics throughout. Vantage acquisition begins 2026-06-15 inclusive. Orion ownership of Keel ends 2026-04-01 exclusive. Current ownership includes 501,502,503; ownership at creation includes 501,503,504. 503 is created on the acquisition date and is already group-sourced; 505 is created on the sale date and is outside Orion. 502 alone arrived with the acquisition; 506 is unrelated Orionis; 507 is closed won.",
+      "evidence_record_ids": ["finance:own_100", "finance:txn_201", "finance:txn_202", "crm:opp_501", "crm:opp_502", "crm:opp_503", "crm:opp_504", "crm:opp_505", "crm:opp_506", "crm:opp_507", "slack:msg_703", "slack:msg_704"],
+      "arithmetic": "T01 10000000+8000000+4500000=22500000; T02 10000000+4500000+7000000=21500000; T03 8000000.",
+      "ambiguities": "Date boundary is explicit and sufficient; current account reparenting alone cannot establish historical ownership."
+    },
+    "pilot_quanta_001": {
+      "relationships": "Freight owns Canada; Quantum Freightworks is unrelated. US Amendment 1 replaces v1 from March 1. Amendment 2 adds 3500000 from July 1. Amendment 3 starts November 1 and does not yet replace A1 on October 1. Canada order form is active. US renewal q2027b is an alias/duplicate of q2027 and must be counted once.",
+      "evidence_record_ids": ["finance:own_qf", "finance:ctr_118_v1", "finance:ctr_118_a1", "finance:ctr_118_a2", "finance:ctr_118_a3", "finance:ctr_031_v1", "finance:ctr_077_v1", "crm:opp_q2027", "crm:opp_q2027b", "crm:opp_qc2027", "crm:opp_qw2027", "slack:msg_801", "slack:msg_802", "slack:msg_803", "slack:msg_804", "slack:msg_805"],
+      "arithmetic": "T01 21000000+3500000+6000000=30500000; T02 25000000+6500000=31500000; T03 21000000+3500000=24500000.",
+      "ambiguities": "Renewals and signed documents intentionally share the declared atomic universe. They remain different record types for inclusion; no ambiguity about supersession versus increment."
+    }
+  }
+}
