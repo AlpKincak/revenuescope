@@ -1,0 +1,26 @@
+{
+  "dataset_version": "0.1.0",
+  "environment_id": "heldout_marlin_001",
+  "family": "contracts",
+  "files": {
+    "oracle/oracle_facts.json": "bc7dc21efa1652e85bb362839813aca53511e5e4fadca8878e9be5b4ceb5d483",
+    "private/id_map.json": "d2306f66541413f4861c94865b4729aa6ff1c76fe807452065b68e9370613ead",
+    "private/keys/heldout_marlin_001_t01.json": "0cb2ca85b62929c176f8a5290b90df1ac22a77b12d92cfe5eb3fb207d94415e0",
+    "private/keys/heldout_marlin_001_t02.json": "24a0be649d07668b3a5fbfbb16b73efc77ae916e716fad8d332cb2098e1f0071",
+    "private/keys/heldout_marlin_001_t03.json": "192f9162ea254d486e2a4381f53768fa51fd7d95e4bbfc97e1a6931e50cb1d78",
+    "private/world.json": "d0a97a8743427a644b20570a13084a1c8aebe0bdc5039b70a61baaf7b0290178",
+    "visible/crm.jsonl": "b7463fcee57a0f34bb24b180c19c3a815eb31e16196c114b7636ea9b132321f0",
+    "visible/finance.jsonl": "b77097ca71b54a7998c31dd8583f2c079474ae9fc64e910ceaacf5a5f000a916",
+    "visible/slack.jsonl": "31ac3ddcc2f4bc98f12293d0df8b77345c85fa874fb868df2ff4c133749d6b28",
+    "visible/tasks/heldout_marlin_001_t01.json": "a4d5513d1c58c3db24bb43e1bb87a2a7d00682abbefcd04ce9d4fd6fc65e8137",
+    "visible/tasks/heldout_marlin_001_t02.json": "4f9fa0ee37c5d15112ea7e5ecbf9d6dc2ff45cf248d30bdc38377163c4c9f5d1",
+    "visible/tasks/heldout_marlin_001_t03.json": "e6ed3763f2c784897b2a5a06b2363019eb604e9b3cb20a6eb639942b47f6e9e0"
+  },
+  "schema_version": "1.0.0",
+  "split": "heldout",
+  "task_ids": [
+    "heldout_marlin_001_t01",
+    "heldout_marlin_001_t02",
+    "heldout_marlin_001_t03"
+  ]
+}

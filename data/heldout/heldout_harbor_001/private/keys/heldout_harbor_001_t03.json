@@ -1,0 +1,182 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007",
+    "D008"
+  ],
+  "eligible_universe_usd_cents": 37500000,
+  "environment_id": "heldout_harbor_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D002"
+  ],
+  "optional_relationships": [],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rec_d008",
+      "oracle:rel_e001_owns_e003",
+      "oracle:rel_e002_end_customer_of_d004",
+      "oracle:rel_e002_owns_e006",
+      "oracle:rel_e003_contracting_party_of_d004",
+      "oracle:rel_e005_contracting_party_of_d002",
+      "oracle:rel_e005_reseller_for_e006",
+      "oracle:rel_e006_end_customer_of_d002"
+    ]
+  ],
+  "rationale": "Only Northwind's Kitchens deal. Harbor Trading deals are not indirect (group-owned contracting party), and its Seaside resale is not Harbor end-customer pipeline at all.",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E002",
+            "target_id": "E006",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ],
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E006",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Harbor Kitchens is in the group (via Retail)",
+      "requirement_id": "R2"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "end_customer_of",
+            "source_id": "E006",
+            "target_id": "D002",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "relation_type": "contracting_party_of",
+            "source_id": "E005",
+            "target_id": "D002",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Harbor Kitchens is end customer and Northwind contracting party of the yield deal",
+      "requirement_id": "R5"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "reseller_for",
+            "source_id": "E005",
+            "target_id": "E006",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Northwind resells to Harbor Kitchens",
+      "requirement_id": "R6"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E003",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "relation_type": "contracting_party_of",
+            "source_id": "E003",
+            "target_id": "D004",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "relation_type": "end_customer_of",
+            "source_id": "E002",
+            "target_id": "D004",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Harbor Trading is a group company and contracts the pricing engine for Retail",
+      "requirement_id": "R3"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "all": [
+        {
+          "in_scope": {
+            "anchor": "E001",
+            "as_of": "reporting_date",
+            "role": "end_customer"
+          }
+        },
+        {
+          "channel": {
+            "anchor": "E001",
+            "as_of": "reporting_date",
+            "kind": "indirect"
+          }
+        }
+      ]
+    },
+    "record_types": [
+      "opportunity"
+    ],
+    "status_in": [
+      "open"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "crm:opp_h01",
+      "crm:opp_h02",
+      "crm:opp_h03",
+      "crm:opp_h04",
+      "crm:opp_h05",
+      "crm:opp_h06",
+      "crm:opp_h07",
+      "crm:opp_h08",
+      "finance:bk_h02",
+      "finance:bk_h03",
+      "finance:bk_h04",
+      "finance:bk_h05",
+      "finance:own_h1",
+      "finance:rsl_h1"
+    ]
+  ],
+  "task_id": "heldout_harbor_001_t03",
+  "total_usd_cents": 4500000
+}

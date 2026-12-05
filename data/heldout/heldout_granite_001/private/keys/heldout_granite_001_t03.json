@@ -1,0 +1,142 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007",
+    "D008"
+  ],
+  "eligible_universe_usd_cents": 37500000,
+  "environment_id": "heldout_granite_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D002",
+    "D005"
+  ],
+  "optional_relationships": [],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rec_d008",
+      "oracle:rel_e001_owns_e003",
+      "oracle:rel_e003_owns_e004"
+    ]
+  ],
+  "rationale": "Fleet telematics (created before the acquisition, owned now) and the Labs simulation workbench (owned at creation, sold since). Everything else is attributed the same way under both bases.",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E003",
+            "valid_from": "2026-03-15",
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Granite owns QuarryTech Holdings from 2026-03-15 (inclusive)",
+      "requirement_id": "R2"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E003",
+            "target_id": "E004",
+            "valid_from": null,
+            "valid_to": "2026-08-01"
+          }
+        ]
+      ],
+      "description": "QuarryTech Holdings owned Labs until 2026-08-01 (exclusive)",
+      "requirement_id": "R3"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "any": [
+        {
+          "all": [
+            {
+              "in_scope": {
+                "anchor": "E001",
+                "as_of": "reporting_date",
+                "role": "end_customer"
+              }
+            },
+            {
+              "not": {
+                "in_scope": {
+                  "anchor": "E001",
+                  "as_of": "created_date",
+                  "role": "end_customer"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "all": [
+            {
+              "in_scope": {
+                "anchor": "E001",
+                "as_of": "created_date",
+                "role": "end_customer"
+              }
+            },
+            {
+              "not": {
+                "in_scope": {
+                  "anchor": "E001",
+                  "as_of": "reporting_date",
+                  "role": "end_customer"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "record_types": [
+      "opportunity"
+    ],
+    "status_in": [
+      "open"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "crm:opp_g01",
+      "crm:opp_g02",
+      "crm:opp_g03",
+      "crm:opp_g04",
+      "crm:opp_g05",
+      "crm:opp_g06",
+      "crm:opp_g07",
+      "crm:opp_g08",
+      "finance:own_g1",
+      "finance:own_g2",
+      "finance:txn_g1",
+      "finance:txn_g2"
+    ]
+  ],
+  "task_id": "heldout_granite_001_t03",
+  "total_usd_cents": 11000000
+}

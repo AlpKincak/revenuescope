@@ -201,6 +201,17 @@ def validate_env(env_dir: Path) -> list[str]:
             oracle_ids.add(fact["oracle_fact_id"])
     if len(oracle["financial_records"]) != len(world.records) or len(oracle["relationships"]) != len(world.relationships):
         errors.append("oracle facts must contain every world record and relationship (distractors preserved)")
+
+    # Oracle values must equal canonical facts exactly (not just counts).
+    def _strip(facts: list[dict[str, Any]]) -> list[str]:
+        return sorted(io.dumps({k: v for k, v in f.items() if k != "oracle_fact_id"}) for f in facts)
+
+    for section, canon in (("entities", world_doc["entities"]), ("financial_records", world_doc["financial_records"]),
+                           ("relationships", world_doc["relationships"])):
+        if _strip(oracle[section]) != _strip(canon):
+            errors.append(f"oracle {section} values differ from canonical world facts")
+    if _strip(oracle.get("identity_mappings", [])) != _strip(id_map["mappings"]):
+        errors.append("oracle identity_mappings differ from private id_map")
     oracle_blob = io.dumps(oracle)
     for forbidden in ("included_canonical_ids", "total_usd_cents", "rule_spec", "required_relationship_groups"):
         if forbidden in oracle_blob:

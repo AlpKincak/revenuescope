@@ -1,0 +1,128 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007",
+    "D008"
+  ],
+  "eligible_universe_usd_cents": 37500000,
+  "environment_id": "heldout_granite_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D001",
+    "D002",
+    "D003"
+  ],
+  "optional_relationships": [
+    {
+      "relation_type": "owns",
+      "source_id": "E003",
+      "target_id": "E004",
+      "valid_from": null,
+      "valid_to": "2026-08-01"
+    }
+  ],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rec_d008",
+      "oracle:rel_e001_owns_e002",
+      "oracle:rel_e001_owns_e003"
+    ]
+  ],
+  "rationale": "On 2026-10-01 the group is Granite, Granite Cement and QuarryTech Holdings; Labs was sold on 2026-08-01. Granite State Paving is unrelated; the emissions deal is closed-won.",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E002",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Granite owns Granite Cement",
+      "requirement_id": "R1"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E003",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Granite owns QuarryTech Holdings on the reporting date",
+      "requirement_id": "R2"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "in_scope": {
+        "anchor": "E001",
+        "as_of": "reporting_date",
+        "role": "end_customer"
+      }
+    },
+    "record_types": [
+      "opportunity"
+    ],
+    "status_in": [
+      "open"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "crm:opp_g01",
+      "crm:opp_g02",
+      "crm:opp_g03",
+      "crm:opp_g04",
+      "crm:opp_g05",
+      "crm:opp_g06",
+      "crm:opp_g07",
+      "crm:opp_g08",
+      "finance:own_g1",
+      "finance:own_g2",
+      "finance:txn_g1",
+      "finance:txn_g2"
+    ],
+    [
+      "crm:opp_g01",
+      "crm:opp_g02",
+      "crm:opp_g03",
+      "crm:opp_g04",
+      "crm:opp_g05",
+      "crm:opp_g06",
+      "crm:opp_g07",
+      "crm:opp_g08",
+      "finance:own_g1",
+      "finance:own_g2",
+      "slack:msg_g1",
+      "slack:msg_g2"
+    ]
+  ],
+  "task_id": "heldout_granite_001_t01",
+  "total_usd_cents": 17500000
+}

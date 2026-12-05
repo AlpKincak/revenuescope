@@ -17,8 +17,11 @@ facts, reproduces the independently hand-written answer exactly.
 | heldout | `heldout_lumen_001` | contracts | 3 | replacement amendment effective ON the reporting date; order form expiring ON the reporting date + successor; draft amendment; closed-won renewal; similar name |
 | heldout | `heldout_ridgeway_001` | temporal | 3 | acquisition applied to committed contracts; add-on signed pre-acquisition; boundary signature on completion date; 2-hop subsidiary; replacement amendment |
 | heldout | `heldout_tidewater_001` | commercial | 3 | parent signs for subsidiary (direct); authorised distributor (indirect); non-reseller EPC contractor (neither) so direct + indirect != total; 2-hop; similar name |
+| heldout | `heldout_marlin_001` | contracts | 3 | committed ACV split by direct vs reseller paper; parent signs for subsidiary; replacement amendment on reseller paper; cancelled amendment; similar-name company sharing the reseller |
+| heldout | `heldout_granite_001` | temporal | 3 | 2-hop acquisition with later sale of the sub-subsidiary (ownership window); boundary records on both dates; reconciliation objective (attributed under exactly one basis) |
+| heldout | `heldout_harbor_001` | commercial | 3 | captive (group-owned) distributor = direct; captive distributor resale to an outside customer; outside authorised distributor; 2-hop; similar name |
 
-Totals: 3 pilot worlds / 9 tasks; 5 held-out worlds / 15 tasks (the roadmap minimum; target 8). Every pair group
+Totals: 3 pilot worlds / 9 tasks; 8 held-out worlds / 24 tasks (the roadmap target). Every pair group
 changes membership across its three objectives (validator-enforced).
 
 ## Per-task artifacts
@@ -27,8 +30,11 @@ total cents, required relationship groups with alternatives, optional relationsh
 the visible namespace and the oracle namespace, eligible universe, rationale, rule_spec, hand-check status).
 
 ## Validation performed (actual)
-- `python3 -m revenuescope.data.build` → OK for all 9 environments (solver == hand answer for all 27 tasks).
-- `uv run --no-project --with pytest --with jsonschema python -m pytest -q tests/data` → 20 passed (schema shape, unique IDs, no dangling references, record fields = graph edges, integer cents, date formats, acyclic ownership, id_map completeness, no canonical IDs in visible files/tasks, oracle contains all facts and no answers, required assertions are world facts, manifest hashes).
+- `python3 -m revenuescope.data.build` → OK for all 12 environments (solver == hand answer for all 36 tasks).
+- `uv run --no-project --with pytest --with jsonschema python -m pytest -q tests/data` → 24 passed (schema shape, oracle values == canonical facts, unique IDs, no dangling references, record fields = graph edges, integer cents, date formats, acyclic ownership, id_map completeness, no canonical IDs in visible files/tasks, oracle contains all facts and no answers, required assertions are world facts, manifest hashes).
+
+## Heuristic baseline (predeclared)
+`python3 -m revenuescope.solver.baseline_name_match` (name matching + naive group aggregation, same answer for all objectives of a world): see its printed sanity line; official scores come from the grader.
 
 ## NOT yet done (honest status)
 - Independent answer agreement (Luc hand-solve from `review/packets/`) — pending.

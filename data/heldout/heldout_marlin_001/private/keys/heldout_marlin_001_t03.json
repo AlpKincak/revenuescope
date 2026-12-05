@@ -1,0 +1,159 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D003",
+    "D004",
+    "D005",
+    "D006",
+    "D007"
+  ],
+  "eligible_universe_usd_cents": 56500000,
+  "environment_id": "heldout_marlin_001",
+  "hand_check": {
+    "author": "Alp",
+    "independent_review": "pending (Luc)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D004"
+  ],
+  "optional_relationships": [],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d003",
+      "oracle:rec_d004",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d007",
+      "oracle:rel_d004_supersedes_d003",
+      "oracle:rel_e001_owns_e002",
+      "oracle:rel_e002_end_customer_of_d004",
+      "oracle:rel_e003_contracting_party_of_d004",
+      "oracle:rel_e003_reseller_for_e002"
+    ]
+  ],
+  "rationale": "Only the restated Pacific VAR order for Clinics West. The Pacific VAR order for Marlinspike is for an unrelated company; the original order is superseded; the extra-seats amendment is cancelled.",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E001",
+            "target_id": "E002",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Marlin Health Network owns Marlin Clinics West",
+      "requirement_id": "R1"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "supersedes",
+            "source_id": "D004",
+            "target_id": "D003",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Restated reseller order supersedes the original from 2026-08-01",
+      "requirement_id": "R2"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "end_customer_of",
+            "source_id": "E002",
+            "target_id": "D004",
+            "valid_from": null,
+            "valid_to": null
+          },
+          {
+            "relation_type": "contracting_party_of",
+            "source_id": "E003",
+            "target_id": "D004",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Clinics West is end customer and Pacific VAR contracting party of the restated order",
+      "requirement_id": "R4"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "reseller_for",
+            "source_id": "E003",
+            "target_id": "E002",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Pacific VAR resells to Marlin Clinics West",
+      "requirement_id": "R5"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "all": [
+        {
+          "in_scope": {
+            "anchor": "E001",
+            "as_of": "reporting_date",
+            "role": "end_customer"
+          }
+        },
+        {
+          "channel": {
+            "anchor": "E001",
+            "as_of": "reporting_date",
+            "kind": "indirect"
+          }
+        },
+        {
+          "active_on": "reporting_date"
+        },
+        {
+          "not": {
+            "superseded_on": "reporting_date"
+          }
+        }
+      ]
+    },
+    "record_types": [
+      "contract_version",
+      "amendment"
+    ],
+    "status_in": [
+      "signed"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "finance:doc_md4_v1",
+      "finance:doc_mh1_a1",
+      "finance:doc_mh1_v1",
+      "finance:doc_pv22_a1",
+      "finance:doc_pv22_a2",
+      "finance:doc_pv22_v1",
+      "finance:doc_pv30_v1",
+      "finance:own_m1",
+      "finance:rsl_m1"
+    ]
+  ],
+  "task_id": "heldout_marlin_001_t03",
+  "total_usd_cents": 10500000
+}

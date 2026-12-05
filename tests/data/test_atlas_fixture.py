@@ -48,3 +48,18 @@ def test_public_artifacts_hide_answers():
             text = p.read_text()
             for forbidden in ("included_canonical_ids", "total_usd_cents", "rule_spec", "hand_expected"):
                 assert forbidden not in text, (p, forbidden)
+
+
+def test_oracle_value_tampering_is_detected(tmp_path):
+    """Layla's review: a changed oracle ACV must fail validation, not just a changed count."""
+    import json
+    import shutil
+
+    env = tmp_path / "atlas"
+    shutil.copytree(ATLAS, env)
+    oracle_path = env / "oracle" / "oracle_facts.json"
+    oracle = json.loads(oracle_path.read_text())
+    oracle["financial_records"][0]["value_usd_cents"] += 1
+    oracle_path.write_text(json.dumps(oracle))
+    errors = validate_env(env)
+    assert any("oracle financial_records values differ" in e for e in errors)

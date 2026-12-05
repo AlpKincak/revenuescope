@@ -1,0 +1,17 @@
+{
+  "allowed_record_types": [
+    "contract_version",
+    "amendment"
+  ],
+  "currency": "USD",
+  "date_basis": "current_as_of",
+  "difficulty": 4,
+  "environment_id": "heldout_marlin_001",
+  "family": "contracts",
+  "metric": "committed_acv",
+  "objective": "Report the Marlin group's DIRECT-PAPER committed ACV as of 2026-10-01: committed documents whose end customer is a Marlin group company AND whose contracting party is a Marlin group company. Committed ACV = annual value of SIGNED order forms and SIGNED amendments in effect on the reporting date 2026-10-01 (effective_from on or before the date, effective_to after it). A replacement amendment replaces the document it names from and including its own effective date; an incremental amendment adds to it. Cancelled or draft documents do not count. 'Marlin group' means Marlin Health Network and every company it owns on the reporting date. The end customer is the company where the service is used; the contracting party is the company billed (bill_to). Direct paper: the contracting party is a Marlin group company. Reseller paper: the contracting party is an outside authorised reseller for that end customer. Count each document once. Amounts in USD cents.",
+  "pair_group_id": "heldout_marlin_001",
+  "reporting_date": "2026-10-01",
+  "schema_version": "1.0.0",
+  "task_id": "heldout_marlin_001_t02"
+}

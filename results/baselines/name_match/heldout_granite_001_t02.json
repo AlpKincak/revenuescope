@@ -1,0 +1,12 @@
+{
+  "evidence_record_ids": [
+    "crm:opp_g01",
+    "crm:opp_g07"
+  ],
+  "included_record_ids": [
+    "crm:opp_g01",
+    "crm:opp_g07"
+  ],
+  "task_relevant_relationships": [],
+  "total_usd_cents": 12500000
+}

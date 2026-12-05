@@ -72,7 +72,7 @@ Solve each task from the records below only (no answer key). For each task recor
   `{"account": "crm:acct_tan", "acv_usd_cents": 8000000, "stage": "Discovery", "status": "open"}`
 - **crm:opp_t06** [opportunity] _Calder - Internal Warehouse BI_ (2026-08-25T13:00:00Z) — Calder's own warehouse team.  
   `{"account": "crm:acct_cal", "acv_usd_cents": 2000000, "stage": "Discovery", "status": "open"}`
-- **crm:opp_t07** [opportunity] _Tidewater Energy - Offshore Safety Analytics_ (2026-09-05T16:20:00Z) — Contract signed centrally by group procurement; deployment at the offshore unit.  
+- **crm:opp_t07** [opportunity] _Tidewater Energy - Offshore Safety Analytics_ (2026-09-05T16:20:00Z) — Contract to be signed centrally by group procurement (Tidewater Energy); deployment at the offshore unit.  
   `{"account": "crm:acct_tec", "acv_usd_cents": 4000000, "stage": "Proposal", "status": "open"}`
 - **crm:opp_t08** [opportunity] _Calder - Offshore Vibration Pilot (resale)_ (2026-02-11T09:00:00Z) — Lost; customer deferred budget.  
   `{"account": "crm:acct_cal", "acv_usd_cents": 1500000, "stage": "Closed Lost", "status": "closed_lost"}`
