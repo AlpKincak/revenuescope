@@ -1,5 +1,52 @@
 # REVIEW-01 — independent blind solve and defect review
 
+## Follow-up verification — source d9da2a6
+
+**Current disposition: F1 is partially resolved; F2, F3 and F4 are resolved. One required group still demands an untested ownership fact.**
+
+Verified after the user-authorised merge of `alp/data-03b` at `d9da2a6ddf5a37134be490134a01e53abffeeab9`; merge commit `de244a7883fbd6dde7bc06a0a7facb78e486317b`. Read ADR-0004, the updated contract/ADR-0003, changed keys and Harbor/Ridgeway text. No task was re-solved and no reference solver, grader, model run or pytest suite was invoked. The original blind artifacts remain byte-identical to their pre-key commits.
+
+| Finding | Verification at this source |
+| --- | --- |
+| F1 | The original billing/deployment bundles are corrected: Kestrel t01 retains only the contracting-party role; Kestrel t02, Tidewater t01, Harbor t01, Marlin t01 and Atlas t01 no longer require counterpart billing facts. The agreement-only alternatives in the noted all-group tasks were also removed. **Not fully closed:** Cobalt t03/R4 remains outside the objective's ownership anchor, as detailed below. |
+| F2 | **Resolved.** Ridgeway t03's oracle evidence set now includes `oracle:rel_d003_supersedes_d002`, along with ownership-chain facts. All checked oracle sets contain the eligible record facts and every stored owns/reseller/supersedes edge category read by their rule. This verifies the missing-fact repair without re-running task selection. |
+| F3 | **Resolved.** Harbor h01: “Harbor Foods Retail signs and is billed directly; deployment at its own stores.” Harbor h08: “Harbor Foods Group plc signs and is billed directly; used by group finance.” Both sentences are also present in the review packet. |
+| F4 | **Resolved.** All three Ridgeway objectives now say “A signed document's creation date is its signed_date.” The convention no longer applies to the unsigned draft. Packet wording matches the task JSON. |
+
+### Residual F1 — Cobalt t03/R4 still requires the new owner's identity
+
+[The key, lines 60–73](../data/heldout/heldout_cobalt_001/private/keys/heldout_cobalt_001_t03.json#L60) still requires:
+
+> Cobalt Labs owns Northside from 2026-05-01
+
+Its only acceptable assertion is `E003 owns E004`, `valid_from=2026-05-01`. [The objective, line 11](../data/heldout/heldout_cobalt_001/visible/tasks/heldout_cobalt_001_t03.json#L11) asks for:
+
+> open opportunities whose account was in the Cobalt Imaging division on the opportunity's creation date but is NOT in the division on the reporting date
+
+Both `in_scope` predicates in the rule are anchored at **E002 (Cobalt Imaging)**. E003 (Cobalt Labs) is a sibling division and is never reachable from E002, even in an over-approximation that ignores all ownership dates. Changing or omitting E003→E004 cannot change reachability from E002. The preceding required group **R3** already establishes the relevant E002→E004 ownership end, exclusive at 2026-05-01.
+
+R4 therefore demands an outside branch's owner identity that this objective does not test. A response reporting Imaging's relevant ownership/end-date facts can miss **one of two required groups** solely by omitting this extra true fact. This is a dependency counterexample, not a new answer solve or a grader execution.
+
+ADR-0004's present target-role criterion permits this because Northside holds a tested role, but it does not restrict the ownership edge's source to the queried anchor or a reachable branch. The relation-type-only checks consequently pass while this anchor-level issue remains. **Recommended adjudication:** move R4 to optional and make ownership relevance anchor/path-aware. Do not change the task's selected set, total or difficulty.
+
+### Remaining wording
+
+No remaining model-facing wording problem was found in the targeted Harbor/Ridgeway revisions. W6, W7 and W8 from the original review are resolved.
+
+There is minor private annotation-label debt: some narrowed groups retain their old broader descriptions plus an explicit `[ADR-0004: facts not tested by this objective moved to optional]` suffix. For example, Harbor t01/R3 still says “Harbor Trading is a group company and contracts the pricing engine for Retail”, but its required alternative now contains only `E002 end_customer_of D004`; R5 still names Northwind's contracting role while requiring only the end-customer edge. The actual mandatory assertions are corrected, and the suffix explains the narrowing. Updating these labels to describe the remaining requirement would make review displays clearer; this is not another mandatory-fact defect.
+
+For traceability, all 17 groups carrying the narrowing suffix are: Atlas t01/R3; Harbor t01/R3,R5; Kestrel t01/R4 and t02/R4,R5,R6,R7; Lumen t01/R3 and t02/R4; Marlin t01/R3,R4; Tidewater t01/R4,R5,R6; Quanta t01/R4 and t02/R5. Not every retained description needs rewriting.
+
+### Verification record and limits
+
+Read-only annotation checks covered **36 keys** (33 reviewed tasks plus the three Atlas fixture tasks), **115 groups**, **144 assertion instances** and the **17 narrowed groups**. No required assertion had a relation type absent from its rule's dependencies; the separate anchor check found exactly the Cobalt t03/R4 case above. No checked oracle set was missing eligible record facts or stored rule-read ownership/reseller/replacement edge-category facts.
+
+All 36 stored selected sets and amounts are unchanged from the previous review snapshot. This was a version comparison, not a recomputation of answers. Both committed blind files remain unchanged. ADR-0004 is still marked PROPOSED; verifying these changes does not constitute team ratification or a runtime grader test.
+
+## Original review at 25ee505 — historical findings and blind evidence
+
+The original report below is preserved for provenance. Its “current/open” labels refer to that earlier snapshot and are superseded by the follow-up above.
+
 **Disposition: REVIEW, with findings.** All **33/33 chosen canonical record sets and 33/33 totals** agree with the private keys: batch 1 = 24/24 and batch 2 = 9/9. There are **zero answer disagreements**. This agreement does not certify the relationship/evidence annotations, source completeness, practitioner realism, or execution harness.
 
 Owner: Alp. Agent/reviewer: Codex. Branch: `alp/review-01`. Contract: proposed v1.0.0.
