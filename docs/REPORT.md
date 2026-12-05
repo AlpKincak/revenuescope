@@ -121,6 +121,10 @@ Right in both conditions: 9/24 tasks. Wrong in both: 10/24.
 5. **The pilot's large B-vs-C gap did not replicate.** Pilot 7/9 vs 2/9 used prompt v1; held-out 12/24 vs 11/24 used v2, which adds the relation vocabulary and the oracle citation format in every condition. The two batches are not directly comparable.
 6. **No live run hit the equal-total trap** (right total, wrong records = 0). The trap exists structurally in 27/33 tasks, so totals-only grading *could* be fooled, but these runs did not show it.
 
+### 6.3 Other models (held-out B only, different settings)
+- **GPT-5 mini** (Vercel AI Gateway, 8,192-token cap, provider-default temperature; Valkyrie run 86f03816-61d2-4ebd-b9b0-b9fbd93dd465): exact record set **12/24**, total correct **23/24**. In the other 11 tasks it reported the right total but its answer cited IDs the grader cannot validate (account, legal-entity and ownership rows), so exact scope fails. A totals-only grader would have passed all 11. We have not yet separated wrong record lists from malformed citations.
+- **GLM-5.4 and Kimi K3.1 Pro** at the matched 2,048-token cap: no usable submission on any of the 24 tasks (every response hit the output limit). This reflects our token cap, not their reasoning. With 8,192–16,384 tokens they returned valid JSON in a pilot diagnostic, which is excluded from results.
+
 ## 7. Real failures, explained
 ### Held-out: Kestrel t02 (B and C)
 **Question:** Kestrel group *end-customer* open pipeline: deals **deployed at** a Kestrel group company, whoever signs.

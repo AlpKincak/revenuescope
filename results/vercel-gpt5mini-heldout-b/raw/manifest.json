@@ -1,0 +1,259 @@
+{
+  "adr_0003_date_instruction": "Leave valid_from/valid_to null to mean the relationship holds on the reporting date; give dates only for specific ownership start/end dates.",
+  "adr_0005_prompt_instruction": "Return only the JSON object, with no Markdown fences.",
+  "batch_id": "vercel-gpt5mini-heldout-b",
+  "budget_usd_micros": 1000000,
+  "conditions": [
+    "B"
+  ],
+  "conditions_omitted": [
+    "A",
+    "C"
+  ],
+  "config_hash": "3338fe3efed1be0f006ed1a6d1e33d88b3eae71a58af87ce26e474db4bf52141",
+  "created_at": "2026-12-05T22:28:24.593300+00:00",
+  "dataset_commit": "6013b4d6e9a0027767c81a3f69ae7fc8ffad7ddf",
+  "dataset_hash": "b7fd8eae89d371d7724fc2ee33362bbf7fcdf553935e571c8007244bb8fdca01",
+  "dataset_version": "0.1.1",
+  "excluded_from_results": false,
+  "execution": {
+    "condition_a_max_tool_calls": 12,
+    "max_provider_retries": 0,
+    "provider_seed": null,
+    "schedule_seed": 20261205,
+    "smoke_task_id": "pilot_helix_001_t02",
+    "temperature": null
+  },
+  "gateway_route": "openai",
+  "git_commit": "f9136d0adbd5b27f278674d716727f482d28c04b",
+  "limits": {
+    "budget_usd_cents": 100,
+    "max_output_tokens": 8192,
+    "max_tool_calls": 0,
+    "timeout_seconds": 60
+  },
+  "max_provider_retries": 0,
+  "mode": "valkyrie-adr0005-heldout",
+  "model_ids": [
+    "openai/gpt-5-mini"
+  ],
+  "planned_cells": [
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_cobalt_001_t01"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_cobalt_001_t02"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_cobalt_001_t03"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_granite_001_t01"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_granite_001_t02"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_granite_001_t03"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_harbor_001_t01"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_harbor_001_t02"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_harbor_001_t03"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_kestrel_001_t01"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_kestrel_001_t02"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_kestrel_001_t03"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_lumen_001_t01"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_lumen_001_t02"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_lumen_001_t03"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_marlin_001_t01"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_marlin_001_t02"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_marlin_001_t03"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_ridgeway_001_t01"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_ridgeway_001_t02"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_ridgeway_001_t03"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_tidewater_001_t01"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_tidewater_001_t02"
+    },
+    {
+      "condition": "B",
+      "model_id": "openai/gpt-5-mini",
+      "repeat_index": 0,
+      "task_id": "heldout_tidewater_001_t03"
+    }
+  ],
+  "pricing_usd_per_million": {
+    "input": 0.25,
+    "output": 2
+  },
+  "prompt_template_sha256": {
+    "B": "57219852665dc2e5acc3f0aea0472570298714068b0e1a7500ac7952fc27f91d"
+  },
+  "prompt_v2_instructions": [
+    "Use these relation_type values exactly, with this direction: owns (parent company -> subsidiary company); reseller_for (reseller or distributor company -> customer company); end_customer_of (company that deploys -> financial record); contracting_party_of (company that signs and pays -> financial record); covered_by (financial record -> agreement); supersedes (newer record -> the record it replaces).",
+    "In evidence_record_ids and supporting_record_ids, cite source IDs exactly as they appear in the supplied data; for resolved business facts, cite their oracle: fact IDs."
+  ],
+  "prompt_version": "v2",
+  "provider_endpoint": "https://ai-gateway.vercel.sh/v1/chat/completions",
+  "rendered_prompt_sha256": {
+    "heldout_cobalt_001_t01/B": "94ac4cfe6641a82b9d61dbbc4b2f662b56de0fb614c50ba84bd13f9719066cfc",
+    "heldout_cobalt_001_t02/B": "19085c96a31fc1f8b65a56ce2615f3ed863154752248b86b13a73a22a481fefc",
+    "heldout_cobalt_001_t03/B": "34e18bacd045786102aed42f0ae289c2730c6d1366a8dd5b1f93a811273f2307",
+    "heldout_granite_001_t01/B": "429e6f96b830366733ffdab71cff7d15902e12412a3544a582a9b6166d767667",
+    "heldout_granite_001_t02/B": "1e2502943362cfc21d6727d9a0ebbc37e6156313c2d030963b9f4d0042a7670f",
+    "heldout_granite_001_t03/B": "95e24b1a68bb4c76b3acba0212e7d88e8eafab5a1efbcbd693e43753ae70923d",
+    "heldout_harbor_001_t01/B": "01e9b23191874f1797d498aad55cb677ea133742f6cad592aba387cd9acf3b27",
+    "heldout_harbor_001_t02/B": "3c43c16d2c8e04e16078c576a97af0d06a0b82f85179cef3f5099f94982181c7",
+    "heldout_harbor_001_t03/B": "2ef3f1d24df1d79d38d5ab9616ee3259bab8d25c20e3225a86603f8b76349a74",
+    "heldout_kestrel_001_t01/B": "dfe09969676a5ea1f7c37ff6083f111485263979d0b9258840274ce1a93d35cd",
+    "heldout_kestrel_001_t02/B": "9c34b02741a7b2f9d2e427f4ba56347cb46b3db697c0594c478ec7d64e7b5189",
+    "heldout_kestrel_001_t03/B": "4383e9c1d6818a310c410f0a097573ce8c633af7aa92daa7015167ff60412691",
+    "heldout_lumen_001_t01/B": "3f543e44bcc51c57db2a6a8618e2bee72f375e65eb5efbd9cdf7eef0bca78b3d",
+    "heldout_lumen_001_t02/B": "6fe6de5f35b4c0568c30f25e4b891e96f488e1f2e207c0958ef5c3794f4b8203",
+    "heldout_lumen_001_t03/B": "e59127caf28d71ac21a558ec4220ce687389608a41b5e41eb1695065e0e54547",
+    "heldout_marlin_001_t01/B": "9153e39a6eddd1bff00621c51fa21d301c56933e530587f11c2953b4b85d6608",
+    "heldout_marlin_001_t02/B": "1f1e65d1bd1fb5a804b843283885ec8f0cf721ccce6da6ccdc027f4ab6edc7a8",
+    "heldout_marlin_001_t03/B": "90e7838b4e9e2e14b2d73e865f97b7836d2da37664259d4b0f67abc44c3c4be7",
+    "heldout_ridgeway_001_t01/B": "6b98379e0f42d4191a857bf1a02d35ae86bbfb17dd4fbae2bba5ee41e692864b",
+    "heldout_ridgeway_001_t02/B": "47714634c4bf32ad477c7b4d6b7be0ffc148eb288522c73a7d31ac98d657058c",
+    "heldout_ridgeway_001_t03/B": "96ea11aae021ce0aca957fc79175f5ede87a8e2dab9f9504cfbf28dfddf92e45",
+    "heldout_tidewater_001_t01/B": "9a55c997e96e58e1428dde72bd3382df1878f81e3492a703b8e51f25e75cb220",
+    "heldout_tidewater_001_t02/B": "f65aa2ba49d4bcf67418670f45f72817b576c7a0f5c5c30e78c33e76bb7e0afd",
+    "heldout_tidewater_001_t03/B": "c0d8adf0a8f8bbca6ad7e0474823c237de8c55dd0c657a20d0dcc7d20688885e"
+  },
+  "repetitions": 1,
+  "reserved_usd_micros": 737453,
+  "response_format": null,
+  "runner_source_sha256": "6733eb9810ddd63ab2e58ade681098916e99557040a12f8cf0cb7a0af22d6c21",
+  "schema_version": "1.0.0",
+  "seed": 20261205,
+  "split": "heldout",
+  "submission_policy": "adr-0005",
+  "task_ids": [
+    "heldout_cobalt_001_t01",
+    "heldout_cobalt_001_t02",
+    "heldout_cobalt_001_t03",
+    "heldout_granite_001_t01",
+    "heldout_granite_001_t02",
+    "heldout_granite_001_t03",
+    "heldout_harbor_001_t01",
+    "heldout_harbor_001_t02",
+    "heldout_harbor_001_t03",
+    "heldout_kestrel_001_t01",
+    "heldout_kestrel_001_t02",
+    "heldout_kestrel_001_t03",
+    "heldout_lumen_001_t01",
+    "heldout_lumen_001_t02",
+    "heldout_lumen_001_t03",
+    "heldout_marlin_001_t01",
+    "heldout_marlin_001_t02",
+    "heldout_marlin_001_t03",
+    "heldout_ridgeway_001_t01",
+    "heldout_ridgeway_001_t02",
+    "heldout_ridgeway_001_t03",
+    "heldout_tidewater_001_t01",
+    "heldout_tidewater_001_t02",
+    "heldout_tidewater_001_t03"
+  ]
+}
