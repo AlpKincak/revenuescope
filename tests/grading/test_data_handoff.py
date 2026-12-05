@@ -43,8 +43,36 @@ def test_blind_team_answers_against_alp_artifacts(answer, condition):
     if condition == "A":
         # Supplied trace fixture, not a claim that Layla's search wrapper exists or retrieves these.
         run["tool_trace"] = [dict(tool_name="search_crm", result_record_ids=bundle["visibility"]["A"]["source_ids"], error=None)]
-    result, = grade_rows([run], bundle, score_relationships=False)
+    result, = grade_rows([run], bundle)
     assert result["exact_scope"] is True and result["strict_success"] is True
     assert result["gross_scope_error_cents"] == 0
     assert result["evidence_complete"] is True
-    assert result["required_relationship_recall"] is None  # ADR review explicitly pending.
+    assert result["required_relationship_recall"] == 0  # No relationships submitted for these scope fixtures.
+
+
+def test_adr0003_accepts_all_task_key_annotations():
+    root = Path(DATA_ROOT)
+    environments = [root / "fixtures/atlas", *sorted((root / "data/pilot").iterdir()),
+                    *sorted((root / "data/heldout").iterdir())]
+    checked = []
+    for env in environments:
+        bundle = load_environment(env)
+        for key in bundle["keys"]:
+            eid, tid = key["environment_id"], key["task_id"]
+            run = run_mock_attempt(MockProvider("correct"), batch_id="key-annotations", case="correct")
+            run.update(environment_id=eid, task_id=tid, pair_group_id=eid, condition="C",
+                       run_id=f"key-annotations/{tid}/mock:annotations/C/0")
+            assertions = [dict(edge, supporting_record_ids=[])
+                          for group in key["required_relationship_groups"]
+                          for alternative in group["alternatives"] for edge in alternative]
+            assertions.extend(dict(edge, supporting_record_ids=[]) for edge in key.get("optional_relationships", []))
+            submission = dict(included_record_ids=key["included_canonical_ids"],
+                              total_usd_cents=key["total_usd_cents"], evidence_record_ids=[],
+                              task_relevant_relationships=assertions)
+            run.update(submission_parsed=submission, submission_raw=json.dumps(submission))
+            result, = grade_rows([run], bundle)
+            assert result["required_relationship_recall"] == 1, tid
+            assert result["factual_relationship_precision"] == 1, tid
+            assert result["irrelevant_assertion_count"] == 0, tid
+            checked.append(tid)
+    assert len(checked) == len(set(checked)) > 0

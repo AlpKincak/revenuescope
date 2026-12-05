@@ -65,7 +65,9 @@ def grade_rows(rows, bundle, selection=None, *, score_relationships=True):
         if identity not in keys or row["condition"] not in bundle["visibility"]:
             raise ArtifactError(f"Missing key/condition-specific visibility for {identity}/{row['condition']}")
         scores.append(grade(row, keys[identity], bundle["id_map"], bundle["graph"],
-                            bundle["visibility"][row["condition"]], score_relationships=score_relationships))
+                            bundle["visibility"][row["condition"]],
+                            reporting_date=bundle.get("reporting_dates", {}).get(row["task_id"]),
+                            score_relationships=score_relationships))
     return scores
 
 

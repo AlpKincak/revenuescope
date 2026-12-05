@@ -2,6 +2,8 @@ import copy
 
 import pytest
 
+from revenuescope.grading.scorer import ArtifactError
+
 
 def test_required_groups_need_complete_alternative(run, score, submit, ownership):
     result = score(submit(run, task_relevant_relationships=[ownership]))
@@ -127,11 +129,107 @@ def test_temporal_qualifier_boundary_exactness(run, score, submit, bundle, owner
     assert wrong["factual_relationship_precision"] == 0
 
 
-def test_proposed_qualifier_policy_can_be_deferred(run, score, bundle):
+def test_relationship_diagnostics_can_be_skipped(run, score, bundle):
     key = copy.deepcopy(bundle["keys"][1])
     key["required_relationship_groups"][0]["alternatives"][0][0]["valid_from"] = "2026-06-15"
     result = score(run, key=key, score_relationships=False)
     assert result["exact_scope"] is True and result["strict_success"] is True
     assert result["required_relationship_recall"] is None
     assert result["factual_relationship_precision"] is None
-    assert result["relationship_metrics_status"] == "deferred_contract_review"
+    assert result["relationship_metrics_status"] == "scope_only"
+
+
+def test_reporting_date_is_required_and_hashes_the_scoring_input(run, score):
+    for missing_or_invalid in (None, "2026-02-30", "20261001"):
+        with pytest.raises(ArtifactError, match="public task reporting_date"):
+            score(run, reporting_date=missing_or_invalid)
+    assert score(run, reporting_date="2026-09-30")["input_hash"] != score(run)["input_hash"]
+
+
+def test_undated_and_dated_claims_use_different_date_rules(run, score, submit, bundle, ownership):
+    graph = copy.deepcopy(bundle["graph"])
+    graph["relationship_support"] = []
+    direct = graph["relationships"][0]
+    direct.update(valid_from="2026-03-15", valid_to="2026-10-01")
+    key = copy.deepcopy(bundle["keys"][1])
+    key["required_relationship_groups"][0]["alternatives"] = [[dict(direct, valid_from=None)]]
+
+    def evaluate(date, **qualifiers):
+        answer = submit(run, task_relevant_relationships=[dict(ownership, **qualifiers)])
+        return score(answer, graph=graph, key=key, reporting_date=date)
+
+    assert evaluate("2026-03-14")["factual_relationship_precision"] == 0
+    before_end = evaluate("2026-03-15")
+    assert before_end["factual_relationship_precision"] == 1
+    assert before_end["required_relationship_recall"] == 0  # Undated cannot establish the end boundary.
+    assert evaluate("2026-10-01")["factual_relationship_precision"] == 0
+    start_only = evaluate("2026-10-01", valid_from="2026-03-15")
+    assert start_only["factual_relationship_precision"] == 1
+    assert start_only["required_relationship_recall"] == 0
+    end_only = evaluate("2026-10-01", valid_to="2026-10-01")
+    assert end_only["factual_relationship_precision"] == 1
+    assert end_only["required_relationship_recall"] == 0.5
+
+
+def test_wildcard_key_requires_factual_assertion_and_all_non_null_endpoints(run, score, submit, bundle, ownership):
+    graph = copy.deepcopy(bundle["graph"])
+    graph["relationship_support"] = []
+    fact = graph["relationships"][0]
+    fact.update(valid_from="2026-03-15", valid_to="2026-11-01")
+    key = copy.deepcopy(bundle["keys"][1])
+    key["required_relationship_groups"][0]["alternatives"] = [[dict(fact, valid_to=None)]]
+
+    def evaluate(**qualifiers):
+        return score(submit(run, task_relevant_relationships=[dict(ownership, **qualifiers)]), graph=graph, key=key)
+
+    good = evaluate(valid_from="2026-03-15", valid_to="2026-11-01")
+    assert good["required_relationship_recall"] == 0.5 and good["factual_relationship_precision"] == 1
+    overqualified = evaluate(valid_from="2026-03-15", valid_to="2026-11-02")
+    assert overqualified["required_relationship_recall"] == 0 and overqualified["factual_relationship_precision"] == 0
+
+
+def test_transitive_claim_requires_undated_ownership_and_active_path(run, score, submit, bundle, ownership):
+    graph = copy.deepcopy(bundle["graph"])
+    graph["relationship_support"] = []
+    parent, child = graph["relationships"][:2]
+    parent["valid_from"] = "2026-03-15"
+    child.update(source_id="E002", valid_from="2026-05-01", valid_to="2026-08-01")
+    key = copy.deepcopy(bundle["keys"][1])
+    key["required_relationship_groups"][0]["alternatives"][0][0]["target_id"] = "E003"
+    transitive = dict(ownership, target_id="crm:acct_eu")
+
+    def evaluate(date, **qualifiers):
+        answer = submit(run, task_relevant_relationships=[dict(transitive, **qualifiers)])
+        return score(answer, graph=graph, key=key, reporting_date=date)
+
+    valid = evaluate("2026-05-01")
+    assert valid["factual_relationship_precision"] == 1 and valid["required_relationship_recall"] == 0.5
+    dated = evaluate("2026-05-01", valid_from="2026-05-01", valid_to="2026-08-01")
+    assert dated["factual_relationship_precision"] == 0 and dated["required_relationship_recall"] == 0
+
+    # Remove the transitive key assertion so the task remains valid at these alternative dates.
+    key["required_relationship_groups"].pop(0)
+    assert evaluate("2026-08-01")["factual_relationship_precision"] == 0
+    parent.update(valid_from=None, valid_to="2026-05-01")
+    assert evaluate("2026-04-30")["factual_relationship_precision"] == 0
+    assert evaluate("2026-05-01")["factual_relationship_precision"] == 0
+
+
+def test_optional_relationship_is_relevant_but_does_not_satisfy_group(run, score, submit, bundle, ownership):
+    graph = copy.deepcopy(bundle["graph"])
+    optional = next(edge for edge in graph["relationships"] if edge["relation_type"] == "reseller_for")
+    optional.update(valid_from="2026-01-01", valid_to="2026-11-01")
+    key = copy.deepcopy(bundle["keys"][1])
+    key["optional_relationships"] = [dict(optional, valid_from=None, valid_to=None)]
+    claim = dict(ownership, source_id="crm:acct_mer", relation_type="reseller_for", target_id="crm:acct_eu",
+                 valid_from="2026-01-01")
+    answer = submit(run, task_relevant_relationships=[claim])
+    result = score(answer, graph=graph, key=key)
+    assert (result["factual_relationship_precision"], result["irrelevant_assertion_count"],
+            result["required_relationship_recall"]) == (1, 0, 0)
+    claim["valid_from"] = None
+    result = score(submit(run, task_relevant_relationships=[claim]), graph=graph, key=key)
+    assert result["factual_relationship_precision"] == 1
+    key["optional_relationships"] = []
+    assert score(submit(run, task_relevant_relationships=[claim]), graph=graph, key=key,
+                 reporting_date="2026-11-01")["factual_relationship_precision"] == 0

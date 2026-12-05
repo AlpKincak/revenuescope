@@ -118,7 +118,7 @@ def test_bad_pipeline_input_raises_not_model_failure(change, run, bundle):
     if change == "raw_disagrees": run["submission_raw"] = "{}"
     if change == "version": run["schema_version"] = "2.0.0"
     with pytest.raises(ArtifactError):
-        grade(run, key, bundle["id_map"], bundle["graph"], bundle["visibility"]["B"])
+        grade(run, key, bundle["id_map"], bundle["graph"], bundle["visibility"]["B"], reporting_date="2026-10-01")
 
 
 def test_immutable_deterministic_replay(run, bundle, score):

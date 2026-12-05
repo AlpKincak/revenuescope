@@ -1,5 +1,10 @@
 {
   "schema_version": "1.0.0",
+  "reporting_dates": {
+    "dev_atlas_001_t01": "2026-10-01",
+    "dev_atlas_001_t02": "2026-10-01",
+    "dev_atlas_001_t03": "2026-10-01"
+  },
   "description": "Luc hand-solved development-only grader context. Proposed policy; not an approved data release or model-visible input.",
   "graph": {
     "schema_version": "1.0.0",

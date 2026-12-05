@@ -6,14 +6,14 @@ No timestamps enter scores. The caller owns immutable inputs and retry selection
 
 import hashlib
 import json
-from datetime import date
-
 from jsonschema import Draft202012Validator, FormatChecker
 
+from .relationships import RelationshipTruth, is_iso_date, matches_qualifiers
 
-GRADER_VERSION = "0.1.0-draft"
+
+GRADER_VERSION = "0.2.0-draft"
 POLICY = {
-    "id": "luc-draft-validity-only-v1",
+    "id": "luc-validity-only-adr-0003",
     "evidence": "existing sources; retrieved in A; semantic support diagnostic only",
     "aliases": "deduplicate for scope; harmless duplicates allowed; wrong total fails strict",
     "missingness": "provider_error/harness_error excluded; invalid/timeout/budget fail",
@@ -21,7 +21,7 @@ POLICY = {
     "empty_recall": 1,
     "empty_relationship_precision": 1,
     "empty_required_relationship_recall": 1,
-    "date_intervals": "[valid_from,valid_to); null is unbounded; exact qualifiers",
+    "relationship_qualifiers": "ADR-0003: graph null unbounded; assertion/key null wildcard; undated as of reporting_date; dated direct only",
 }
 RELATION_TYPES = {
     "owns", "reseller_for", "end_customer_of", "contracting_party_of",
@@ -98,17 +98,12 @@ def _edge(value):
 
 
 def _dates_valid(edge):
-    try:
-        start, end = edge[3:]
-        for value in (start, end):
-            if value is not None and date.fromisoformat(value).isoformat() != value:
-                return False
-        return start is None or end is None or start < end
-    except (ValueError, TypeError):
-        return False
+    start, end = edge[3:]
+    return (all(value is None or is_iso_date(value) for value in (start, end))
+            and (start is None or end is None or start < end))
 
 
-def _prepare(key, id_map, graph, visibility, condition, score_relationships):
+def _prepare(key, id_map, graph, visibility, condition, reporting_date):
     """Fail loudly on unusable private inputs rather than manufacture scores."""
     if key.get("schema_version") != "1.0.0" or graph.get("schema_version") != "1.0.0":
         raise ArtifactError("Unsupported private schema_version")
@@ -167,16 +162,22 @@ def _prepare(key, id_map, graph, visibility, condition, score_relationships):
         graph_edges.add(edge)
     groups = []
     relevant = set()
-    requirement_ids = set()
-    for group in key["required_relationship_groups"] if score_relationships else []:
-        if group["requirement_id"] in requirement_ids or not group["alternatives"]:
-            raise ArtifactError("Invalid required relationship group")
-        requirement_ids.add(group["requirement_id"])
-        alternatives = [set(map(_edge, alternative)) for alternative in group["alternatives"]]
-        if any(not alternative or not alternative <= graph_edges for alternative in alternatives):
-            raise ArtifactError("Required relationship alternatives must contain true graph edges")
-        groups.append(alternatives)
-        relevant.update(set().union(*alternatives))
+    relationship_truth = None
+    if reporting_date is not None:
+        relationship_truth = RelationshipTruth(graph_edges, reporting_date)
+        requirement_ids = set()
+        for group in key["required_relationship_groups"]:
+            if group["requirement_id"] in requirement_ids or not group["alternatives"]:
+                raise ArtifactError("Invalid required relationship group")
+            requirement_ids.add(group["requirement_id"])
+            alternatives = [set(map(_edge, alternative)) for alternative in group["alternatives"]]
+            if any(not alternative for alternative in alternatives):
+                raise ArtifactError("Empty required relationship alternative")
+            groups.append(alternatives)
+            relevant.update(set().union(*alternatives))
+        relevant.update(map(_edge, key.get("optional_relationships", [])))
+        if any(not _dates_valid(edge) or not relationship_truth.is_true(edge) for edge in relevant):
+            raise ArtifactError("Key relationship annotation is false under ADR-0003")
     evidence_sets = key["oracle_sufficient_evidence_sets" if condition == "C" else "sufficient_evidence_sets"]
     if not evidence_sets or any(not _ids(s) or not set(s) <= sources for s in evidence_sets):
         raise ArtifactError("Missing/unknown condition-specific sufficient evidence sets")
@@ -187,7 +188,7 @@ def _prepare(key, id_map, graph, visibility, condition, score_relationships):
         if edge not in graph_edges or not routes or any(not route or not route <= sources for route in routes):
             raise ArtifactError("Invalid condition-specific support annotation")
         support[edge] = routes
-    return values, truth, eligible, mappings, graph_edges, groups, relevant, support
+    return values, truth, eligible, mappings, relationship_truth, groups, relevant, support
 
 
 def _validate_run(run, key):
@@ -225,15 +226,20 @@ def _validate_run(run, key):
             raise ArtifactError("submission_raw and submission_parsed disagree")
 
 
-def grade(run, key, id_map, graph, condition_visibility, *, score_relationships=True):
+def grade(run, key, id_map, graph, condition_visibility, *, reporting_date=None, score_relationships=True):
     """Return a deterministic score row. Inputs are never mutated.
 
     The final three inputs are private grader context, never model prompts.
     A/B accept only visible local IDs; C accepts explicitly exposed canonical IDs.
+    Obtain reporting_date from the matching public task when scoring relationships.
     """
     _validate_run(run, key)
-    values, truth, eligible, mappings, facts, groups, relevant, support = _prepare(
-        key, id_map, graph, condition_visibility, run["condition"], score_relationships
+    if score_relationships and not is_iso_date(reporting_date):
+        raise ArtifactError("ADR-0003 requires the public task reporting_date (YYYY-MM-DD)")
+    if not score_relationships:
+        reporting_date = None
+    values, truth, eligible, mappings, relationship_truth, groups, relevant, support = _prepare(
+        key, id_map, graph, condition_visibility, run["condition"], reporting_date
     )
     result = {field: run[field] for field in (
         "schema_version", "run_id", "attempt_index", "batch_id", "environment_id", "task_id",
@@ -243,8 +249,8 @@ def grade(run, key, id_map, graph, condition_visibility, *, score_relationships=
         "grader_version": GRADER_VERSION, "policy_id": POLICY["id"],
         "input_hash": digest({"run": run, "key": key, "id_map": id_map, "graph": graph,
                               "condition_visibility": condition_visibility, "policy": POLICY,
-                              "score_relationships": score_relationships}),
-        "relationship_metrics_status": "draft_exact_qualifiers" if score_relationships else "deferred_contract_review",
+                              "reporting_date": reporting_date, "score_relationships": score_relationships}),
+        "relationship_metrics_status": "adr_0003" if score_relationships else "scope_only",
         "operational_category": "infrastructure_missing" if run["status"] in INFRASTRUCTURE else "model_attempt",
         "exact_scope": None, "strict_success": None, "precision": None, "recall": None,
         "f1": None, "numerical_correct": None, "gross_scope_error_cents": None,
@@ -375,14 +381,18 @@ def grade(run, key, id_map, graph, condition_visibility, *, score_relationships=
     )
     if assertions_shape and score_relationships:
         edges = set(distinct)
-        true_edges = edges & facts
+        true_edges = {edge for edge in edges if relationship_truth.is_true(edge)}
         total = len(edges) + len(invalid_assertions)
-        fulfilled = sum(any(alternative <= edges for alternative in group) for group in groups)
+        matched_requirements = {
+            pattern for pattern in relevant if any(matches_qualifiers(pattern, edge) for edge in true_edges)
+        }
+        fulfilled = sum(any(alternative <= matched_requirements for alternative in group) for group in groups)
         result.update(
             required_relationship_recall=fulfilled / len(groups) if groups else 1.0,
             factual_relationship_precision=len(true_edges) / total if total else 1.0,
             false_relationship_rate=(total - len(true_edges)) / total if total else 0.0,
-            irrelevant_assertion_count=len(true_edges - relevant),
+            irrelevant_assertion_count=sum(not any(matches_qualifiers(pattern, edge) for pattern in relevant)
+                                           for edge in true_edges),
             invalid_assertion_count=len(invalid_assertions), distinct_assertion_count=total,
         )
         audited = {edge for edge in edges if edge in support}

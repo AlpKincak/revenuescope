@@ -40,7 +40,16 @@ def load_environment(path):
         "financial_record_ids": sorted({row["id"] for row in oracle["financial_records"]} |
                                        {row["local_id"] for row in oracle["identity_mappings"] if row["kind"] == "financial_record"}),
     }
+    reporting_dates = {}
+    for task in sorted((path / "visible" / "tasks").glob("*.json")):
+        public = load(task.relative_to(path))
+        task_id = public["task_id"]
+        if (public["environment_id"] != graph["environment_id"] or task.stem != task_id
+                or task_id in reporting_dates):
+            raise ArtifactError("Public task does not join to the grading environment")
+        reporting_dates[task_id] = public["reporting_date"]
     return dict(schema_version="1.0.0", graph=graph, id_map=id_map,
                 keys=[strict_loads(key.read_text(encoding="utf-8"))
                       for key in sorted((path / "private" / "keys").glob("*.json"))],
+                reporting_dates=reporting_dates,
                 visibility={"A": raw_visibility, "B": raw_visibility, "C": oracle_visibility})

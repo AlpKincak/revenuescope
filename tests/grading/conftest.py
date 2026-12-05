@@ -31,9 +31,9 @@ def submit():
 
 @pytest.fixture
 def score(bundle):
-    def evaluate(run, *, key=None, graph=None, visibility=None, **kwargs):
+    def evaluate(run, *, key=None, graph=None, visibility=None, reporting_date="2026-10-01", **kwargs):
         return grade(run, key or bundle["keys"][1], bundle["id_map"], graph or bundle["graph"],
-                     visibility or bundle["visibility"]["B"], **kwargs)
+                     visibility or bundle["visibility"]["B"], reporting_date=reporting_date, **kwargs)
     return evaluate
 
 

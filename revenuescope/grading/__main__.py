@@ -18,7 +18,7 @@ def main():
     parser.add_argument("--output", required=True)
     parser.add_argument("--selection", help="Predeclared JSON object: logical run_id -> selected attempt_index")
     parser.add_argument("--scope-only", action="store_true",
-                        help="Defer relationship metrics while the qualifier/inference policy is unratified")
+                        help="Skip relationship diagnostics for this run")
     args = parser.parse_args()
     protected = {Path(args.runs).resolve()}
     if args.context:
