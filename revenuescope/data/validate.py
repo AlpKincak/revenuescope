@@ -260,10 +260,10 @@ def validate_env(env_dir: Path) -> list[str]:
                 errors.append(f"{tid} {group['requirement_id']}: no alternatives")
             for alt in group["alternatives"]:
                 for a in alt:
-                    if not assertion_is_true(world, a):
+                    if not assertion_is_true(world, a, task["reporting_date"]):
                         errors.append(f"{tid} {group['requirement_id']}: required assertion is not a world fact: {a}")
         for a in key.get("optional_relationships", []):
-            if not assertion_is_true(world, a):
+            if not assertion_is_true(world, a, task["reporting_date"]):
                 errors.append(f"{tid}: optional assertion is not a world fact: {a}")
         if not key["sufficient_evidence_sets"]:
             errors.append(f"{tid}: needs at least one sufficient evidence set")

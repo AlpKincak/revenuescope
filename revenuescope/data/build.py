@@ -183,7 +183,7 @@ def build_env(spec: ModuleType) -> Path:
                   for g in t["required_relationship_groups"]]
         optional = [_assertion(a) for a in t.get("optional_relationships", [])]
         for a in [a for g in groups for alt in g["alternatives"] for a in alt] + optional:
-            if not assertion_is_true(world, a):
+            if not assertion_is_true(world, a, t["reporting_date"]):
                 raise SystemExit(f"{task_id}: annotated relationship is not a world fact: {a}")
         eligible = sorted(r for r, rec in world.records.items() if rec["record_type"] in allowed)
         key = {

@@ -71,9 +71,20 @@ Playbook fields: `{schema_version, environment_id, task_id, included_canonical_i
 - **(proposed addition)** `eligible_record_ids` + `eligible_universe_usd_cents`: the predeclared atomic universe (all world records whose type ∈ `allowed_record_types`; identical across a pair group). Use for normalized gross scope error and the transition universe.
 - **(proposed addition)** `hand_check`: author, solver agreement, independent review status.
 
-### 7.10 Relationship qualifier policy (proposed, for Luc to ratify)
-- Key assertion qualifier `null` = qualifier not required for that requirement. Non-null = submitted qualifier must match exactly.
-- Factual truth of a submitted assertion (`revenuescope.solver.rules.assertion_is_true`): direction and type must match a world edge; non-null submitted qualifiers must equal the edge's; an unqualified `owns` assertion is also true when the source is a *transitive* owner of the target on some date (so `E001 owns E003` is true when facts are `E001→E006→E003`). Where a chain matters, keys list both the chain and the direct transitive assertion as alternatives.
+### 7.10 Relationship qualifier policy (ADR-0003, PROPOSED — resolves Luc's three review points)
+Three meanings of `null`, kept separate:
+| where | `null` endpoint means |
+|---|---|
+| world graph / oracle facts | unbounded validity |
+| key required/optional assertion | wildcard: that endpoint is not required |
+| model submission | wildcard: that endpoint is not claimed (a submission cannot claim "unbounded") |
+
+Truth of an assertion, evaluated against the world with the task's `reporting_date`:
+1. **Undated** (both endpoints null) = the claim that the relationship holds **on the reporting date**. `owns` may be transitive, but every edge on the path must be valid on that date (overlapping validity). Other types need a stored edge with the same direction that is valid on that date. Example: in an Orion current-ownership task, an undated "Orion owns Keel" is FALSE because Keel was sold on 2026-04-01.
+2. **Dated** (≥1 endpoint non-null) = a claim about one stored **direct** edge: each non-null endpoint must equal that edge's endpoint exactly; a null endpoint is a wildcard. Dated transitive ownership is not accepted (assert each hop).
+3. A key requirement is satisfied by a submitted assertion with the same source/type/target whose endpoints equal every non-null key endpoint. A key endpoint that is null accepts any submitted endpoint value, but the submission must still be true under rules 1–2.
+4. Temporal tasks put the boundary date in the key (e.g. `valid_from: 2026-06-15`), so an undated claim cannot satisfy a requirement that depends on a date.
+Reference implementation used by the validator: `revenuescope.solver.rules.assertion_is_true(world, assertion, reporting_date)`. The grader implements this independently and must not import it.
 
 ## 8. Oracle facts (condition C) — `oracle/oracle_facts.json` (schema `oracle_facts.schema.json`)
 `{schema_version, environment_id, completeness_note, relation_vocabulary, entities, financial_records, relationships, identity_mappings}`; every fact carries `oracle_fact_id` (`oracle:ent_e001`, `oracle:rec_d002`, `oracle:rel_e004_reseller_for_e003`). Contains ALL entities, records and edges (distractors preserved) and the full identity map; never selections, totals or rule specs. In C, models may submit canonical IDs and cite `oracle:*` IDs as evidence.

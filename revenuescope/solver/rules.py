@@ -189,19 +189,35 @@ def solve(world_doc: dict[str, Any], reporting_date: str, rule_spec: dict[str, A
     return SolverResult(selected, total)
 
 
-def assertion_is_true(world: World, assertion: dict[str, Any]) -> bool:
+def assertion_is_true(world: World, assertion: dict[str, Any], reporting_date: str | None = None) -> bool:
     """Whether a canonical typed assertion is a true fact of the world.
 
-    Policy (proposed, docs/CONTRACT.md 7.10): an ``owns`` assertion is true if
-    the source is a transitive owner of the target throughout the asserted
-    interval (checked at valid_from, or on every edge-validity day if the
-    assertion is unqualified). Other relation types must match a stored edge
-    with identical direction. Non-null qualifiers must equal the stored edge's
-    qualifiers exactly; null qualifiers are accepted as "unqualified".
+    Policy ADR-0003 (docs/CONTRACT.md 7.10), used when ``reporting_date`` is given:
+      * Undated assertion (valid_from and valid_to both null) = the claim that the
+        relationship holds ON THE TASK REPORTING DATE. ``owns`` may be transitive,
+        but every edge on the path must be valid on that date (overlap required).
+        Other types need a stored edge, same direction, valid on that date.
+      * Dated assertion (at least one endpoint non-null) = a claim about one stored
+        DIRECT edge: each non-null endpoint must equal the edge's endpoint exactly;
+        a null endpoint is a wildcard. Dated transitive ownership is not accepted.
+      * World/graph null endpoints mean unbounded; a submission can never claim
+        "unbounded" explicitly (null in a submission is always a wildcard).
+    Without ``reporting_date`` the legacy check (undated = true on some date) runs.
     """
     rtype = assertion["relation_type"]
     src, tgt = assertion["source_id"], assertion["target_id"]
     a_from, a_to = assertion.get("valid_from"), assertion.get("valid_to")
+    if reporting_date is not None:
+        if a_from is None and a_to is None:
+            if rtype == "owns":
+                return world.is_owner_on(src, tgt, reporting_date)
+            return any(e["source_id"] == src and e["target_id"] == tgt
+                       and valid_on(e["valid_from"], e["valid_to"], reporting_date)
+                       for e in world.edges(rtype))
+        return any(e["source_id"] == src and e["target_id"] == tgt
+                   and (a_from is None or a_from == e["valid_from"])
+                   and (a_to is None or a_to == e["valid_to"])
+                   for e in world.edges(rtype))
     if rtype == "owns":
         direct = [e for e in world.edges("owns") if e["source_id"] == src and e["target_id"] == tgt]
         for e in direct:
