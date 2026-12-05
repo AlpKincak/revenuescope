@@ -39,8 +39,8 @@ Screen: `scope-and-strict.png` + report_table output.
 
 ## 1:45–2:00 Why trust it, and limits
 Screen: REPORT §4 table.
-> "Every answer key is reproduced by a formal solver, and two blind agent reviews matched all of them before any model ran. It's small and synthetic, and no revenue practitioner has reviewed it yet; that's our next step."
+> "Every answer key is reproduced by a formal solver, and a blind agent review matched all 33 before any model ran. It's small and synthetic, and no revenue practitioner has reviewed it yet; that's our next step."
 
 ## Fallbacks (decide at 17:35)
-- **No live held-out results:** show the pilot batch in 0:50–1:55, and say "held-out runs are in progress / did not fit."
+- **No live held-out results:** show the pilot batch in 0:40–1:25, and say "held-out runs are in progress / did not fit."
 - **No live results at all:** show the pipeline on Layla's *mock* rows and say "mock" out loud (`python3 -m revenuescope.data.audit_runs` on mock rows shows the equal-dollar trap being caught), then the structural findings (27/33, baseline 2/33).
