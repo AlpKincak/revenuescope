@@ -4,6 +4,10 @@ on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      # Without these, the data, grader and integration tests skip silently.
+      REVENUESCOPE_DATA_ROOT: ${{ github.workspace }}
+      REVENUESCOPE_EXPORT_ROOT: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -11,4 +15,6 @@ jobs:
           python-version: '3.11'
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
-      - run: uv run --locked python -m pytest -q
+      - run: uv run --locked python -m pytest -q -rs
+      # Deterministic reproduction of every stored result (no model calls, no credentials).
+      - run: bash scripts/reproduce.sh
