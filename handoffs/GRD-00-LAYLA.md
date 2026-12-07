@@ -1,7 +1,7 @@
 # GRD-00 / GRD-01 — runner compatibility handoff
 
 - Status: REVIEW; owner Luc; agent Codex; reviewers Layla (transport), Alp (metric semantics).
-- Branch: `luc/grading`; worktree `/home/riverpoet/personal/hack-luc-grading`.
+- Branch: `luc/grading`; worktree `<workdir>/hack-luc-grading`.
 - Baseline: Layla `59340b321e463d10da3c8ccf008a12a438bc0bdf` (`origin/layla/run-00`). HEAD remains this baseline; all Luc changes are **uncommitted and unpushed**.
 - Contract: `1.0.0` DRAFT; local policy `luc-draft-validity-only-v1`; grader `0.1.0-draft`. No shared schema or runner changes.
 - Writable/changed paths: `revenuescope/grading/`, `revenuescope/analysis/`, `tests/grading/`, `tests/analysis/`, `fixtures/grading/`, `fixtures/atlas/expected/`, `results/analysis/atlas-compatibility/`, these handoffs.
@@ -29,9 +29,9 @@ From Luc's worktree, with Alp's checkout available at the path shown:
 uv run --locked python -m revenuescope.runner --mock > /tmp/atlas-mock-luc-review.jsonl
 uv run --locked python -m revenuescope.grading \
   --runs /tmp/atlas-mock-luc-review.jsonl \
-  --environment /home/riverpoet/personal/hack-alp-review/fixtures/atlas \
+  --environment <workdir>/hack-alp-review/fixtures/atlas \
   --scope-only --output /tmp/atlas-scores-luc-review.jsonl
-REVENUESCOPE_DATA_ROOT=/home/riverpoet/personal/hack-alp-review \
+REVENUESCOPE_DATA_ROOT=<workdir>/hack-alp-review \
   uv run --locked python -m pytest -q
 ```
 

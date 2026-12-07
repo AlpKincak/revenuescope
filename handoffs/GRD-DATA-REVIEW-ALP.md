@@ -1,8 +1,8 @@
 # Independent data and contract review — Luc to Alp
 
 - Status: REVIEW for GRD-00/01 and 12 independent scope/total checks; relationship-policy decision pending.
-- Owner Luc; agent Codex; reviewer Alp. Branch `luc/grading`, worktree `/home/riverpoet/personal/hack-luc-grading`; HEAD/base `59340b321e463d10da3c8ccf008a12a438bc0bdf`; all Luc changes uncommitted/unpushed.
-- Data reviewed read-only at `218da2a0a3fd57754bf1826eca93a9acf32c6e46` (`origin/alp/data-03`), checkout `/home/riverpoet/personal/hack-alp-review`.
+- Owner Luc; agent Codex; reviewer Alp. Branch `luc/grading`, worktree `<workdir>/hack-luc-grading`; HEAD/base `59340b321e463d10da3c8ccf008a12a438bc0bdf`; all Luc changes uncommitted/unpushed.
+- Data reviewed read-only at `218da2a0a3fd57754bf1826eca93a9acf32c6e46` (`origin/alp/data-03`), checkout `<workdir>/hack-alp-review`.
 - Contract 1.0.0 PROPOSED. No approval or ratification is inferred from this coding review.
 - Changed paths and runner compatibility details: `GRD-00-LAYLA.md`.
 
@@ -46,10 +46,10 @@ These are specific review requests, not unilateral changes to CONTRACT/ADR or Al
 ```bash
 uv run --locked python -m revenuescope.grading.review \
   --review fixtures/atlas/expected/independent-review.json \
-  --environment /home/riverpoet/personal/hack-alp-review/fixtures/atlas \
-  --environment /home/riverpoet/personal/hack-alp-review/data/pilot/pilot_helix_001 \
-  --environment /home/riverpoet/personal/hack-alp-review/data/pilot/pilot_orion_001 \
-  --environment /home/riverpoet/personal/hack-alp-review/data/pilot/pilot_quanta_001 \
+  --environment <workdir>/hack-alp-review/fixtures/atlas \
+  --environment <workdir>/hack-alp-review/data/pilot/pilot_helix_001 \
+  --environment <workdir>/hack-alp-review/data/pilot/pilot_orion_001 \
+  --environment <workdir>/hack-alp-review/data/pilot/pilot_quanta_001 \
   --output /tmp/luc-independent-review.json
 ```
 

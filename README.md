@@ -10,6 +10,19 @@ when one messy company world (CRM, Slack and finance exports) is asked three con
 - **Exact-scope grading:** on our data, 27 of 33 tasks contain a *wrong* record set with exactly the correct total, so totals-only grading would pass it.
 - **Answer keys you can check:** a deterministic solver reproduces every hand-written key; one blind agent review matched all 33 and a second matched the 18 it checked, before any model run (no human verification yet; see the report). The dataset is pinned and versioned (tag `dataset-candidate-v0.1.1`).
 
+## Status and limitations
+- **Primary repository.** This repository, [AlpKincak/revenuescope](https://github.com/AlpKincak/revenuescope), is where RevenueScope is developed. The Cornell GitHub Enterprise repository where the project started is kept as a historical archive and secondary remote.
+- **Hackathon release.** Tag [`v0.1-hackathon`](https://github.com/AlpKincak/revenuescope/tree/v0.1-hackathon) (commit `873c21f`) is the submission to the Cornell Frontier AI Evals hackathon on 2026-12-05, unchanged. See [docs/RELEASES.md](docs/RELEASES.md).
+- **The answer keys are public.** Every task, including the held-out split, ships with its answer key so that stored results can be re-graded. Treat this benchmark as a public test set, not a permanently private held-out set: models trained after its release may have seen it.
+- **Limitations:**
+  - one fully matched model (DeepSeek V4.1 Flash, conditions B and C); other models ran condition B only or under different settings;
+  - condition A (search tools) has never been run;
+  - 33 synthetic tasks with one run per cell;
+  - no human or revenue-practitioner validation of the tasks yet.
+
+  See [the report](docs/REPORT.md).
+- **License.** None yet. Licensing is pending agreement from all contributors, so no license file is included.
+
 **Read next:** [Report and results](docs/REPORT.md) · [Dataset card](docs/DATASET.md) · [Contract](docs/CONTRACT.md) · [Decisions (ADRs)](docs/DECISIONS.md) · [Related work](docs/RELATED_WORK.md) · [Demo script](docs/DEMO_SCRIPT.md)
 
 ## Rerun our results with one command
@@ -24,7 +37,7 @@ regenerates the results tables and charts in `reproduce-output/`. Live model run
 ## Quickstart, step by step (no credentials needed)
 ```bash
 uv sync --locked
-REVENUESCOPE_DATA_ROOT=$PWD REVENUESCOPE_EXPORT_ROOT=$PWD uv run --locked python -m pytest -q   # data + grader + runner + integration tests (224, none skipped)
+REVENUESCOPE_DATA_ROOT=$PWD REVENUESCOPE_EXPORT_ROOT=$PWD uv run --locked python -m pytest -q   # data + grader + runner + integration tests (none should be skipped)
 python3 -m revenuescope.data.validate                             # validate every world
 python3 -m revenuescope.data.equal_dollar                         # equal-total wrong scopes (27/33)
 uv run --locked python -m revenuescope.runner --mock > /tmp/mock.jsonl
@@ -71,15 +84,15 @@ This writes six mock raw rows at the config's artifact path and records the
 input fingerprint in a separate batch manifest. Repeating the command resumes
 the same batch. The empty submissions exercise transport and are not scores.
 
-## Modal + Valkyrie starter
+## Modal + Valkyrie starter (hackathon setup, not maintained)
 
-Configured for Valkyrie organization `team16`, Modal workspace `lmc378`, and environment `main`.
+Configured during the hackathon for Valkyrie organization `team16`, the team's Modal workspace, and environment `main`.
 
 **Verified December 5, 2026:** Run `f36a3b26-45b9-4423-a26c-9aa6763a4b91` completed 1/1 tasks with a final score of 100%. The agent corrected `return a - b` to `return a + b`; the separate grader passed all five checks. The earlier model billing error has cleared. Results and agent outputs are saved under `run-output/`. This verifies the setup on a toy task; it is not an event benchmark score.
 
 - Published agent: `my-agent`, based on the official registry's mini-SWE-agent v2.4.6 (pinned upstream source is included in `my-agent/mini-swe-agent`).
 - Model: `deepseek-ai/DeepSeek-V4.1-Flash`.
-- OpenAI-compatible base URL: `https://lmc378--ep-deepseek-v4-1-flash-server.us-west.modal.direct/v1`.
+- OpenAI-compatible base URL: the hackathon's Modal-hosted endpoint. It is obsolete and is not listed here. Stored batch manifests record it as run metadata, and `revenuescope/runner/managed_bundle.py` still hard-codes it until the runner owner moves it into configuration.
 - Sandbox credentials: Valkyrie secret `modal-credentials` (Modal VM runtime).
 - Model credentials: Valkyrie secret `modal-model-key`, injected as `OPENAI_API_KEY`.
 - Default sandbox provider: Modal.

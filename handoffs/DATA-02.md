@@ -27,7 +27,7 @@ The transcriptions preserve wording, punctuation and source typos. PDF line wrap
 
 ## Produced artifacts and hashes
 
-SHA-256 of the source PDF, `/Users/kinalp.24/Desktop/Task Dependent Entity Resolution Eval Roadmap.pdf`:
+SHA-256 of the source PDF (a local copy of `Task Dependent Entity Resolution Eval Roadmap.pdf`):
 
 `d06c7a7015fed89e5b75423c7ce56e87c7b00d09bf3bd0a8569cbcb75153d003`
 
@@ -65,7 +65,7 @@ These are document checks, not grader tests or model evaluations. No pytest suit
 
 ## Repository access repair requested by Alp
 
-Read-only diagnostics established that SSH offered a registered key but could not sign in batch mode without its stored Keychain passphrase. `ssh -o UseKeychain=yes -o BatchMode=yes -T git@github.coecis.cornell.edu` successfully authenticated as `amk447`. The alternate existing identity was rejected. HTTPS had no saved credentials, and `gh` was not logged into the Cornell host.
+Read-only diagnostics established that SSH offered a registered key but could not sign in batch mode without its stored Keychain passphrase. `ssh -o UseKeychain=yes -o BatchMode=yes -T` to the Cornell GitHub Enterprise host successfully authenticated as Alp's account. The alternate existing identity was rejected. HTTPS had no saved credentials, and `gh` was not logged into the Cornell host.
 
 After successful `git -c core.sshCommand='ssh -o UseKeychain=yes -o BatchMode=yes' ls-remote origin HEAD`, the explicitly requested access repair persisted:
 
@@ -78,11 +78,11 @@ GIT_TERMINAL_PROMPT=0 git ls-remote origin HEAD
 Actual verification:
 
 ```text
-file:/Users/kinalp.24/projects/hackathon-team16/.git/config ssh -o UseKeychain=yes
+file:.git/config ssh -o UseKeychain=yes
 7b78e2dfd280c8c4980a60e2b239c349d74bb304 HEAD
 ```
 
-This repository-local setting is shared by the two worktrees. The remote remains `git@github.coecis.cornell.edu:lmc378/hackathon-team16.git`. The Git configuration change is outside the content commit and is the explicit access-repair exception to the five-path document scope. No key was generated or uploaded, no global SSH configuration was changed, and no push or merge was attempted. Authentication and read access were verified; a push was deliberately not used as a test.
+This repository-local setting is shared by the two worktrees. The remote remains the Cornell GitHub Enterprise repository (now the secondary `cornell` remote, kept as an archive). The Git configuration change is outside the content commit and is the explicit access-repair exception to the five-path document scope. No key was generated or uploaded, no global SSH configuration was changed, and no push or merge was attempted. Authentication and read access were verified; a push was deliberately not used as a test.
 
 ## Schema / semantic decisions
 
@@ -137,7 +137,7 @@ These are the source URLs and explicit URL requests used in DATA-02, including u
 - [Contrast Sets repository file inventory](https://api.github.com/repos/allenai/contrast-sets/git/trees/main?recursive=1)
 - [Contrast Sets DROP instructions](https://github.com/allenai/contrast-sets/blob/main/DROP/README.md)
 - [Contrast Sets DROP consistency code](https://github.com/allenai/contrast-sets/blob/main/DROP/consistency.py)
-- [Repository access diagnostic (HTTPS lacked credentials)](https://github.coecis.cornell.edu/lmc378/hackathon-team16.git)
+- Repository access diagnostic (HTTPS lacked credentials) against the Cornell GitHub Enterprise repository (internal link removed)
 - [Unavailable RevenueBench announcement request](https://revenueagentbench.com/revenuebench-an-open-benchmark-for-ai-agents-on-revenue-work/)
 - [Unavailable Contrast Sets PDF request](https://aclanthology.org/2020.findings-emnlp.117.pdf)
 - [Unavailable CRMArena-Pro v2 request](https://arxiv.org/html/2505.18878v2)
