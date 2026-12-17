@@ -1,0 +1,33 @@
+"""Deterministic replay of a Condition A tool trace (reproduction without a model).
+
+Every traced call is re-executed in a fresh ``ToolEnvironment`` over the same visible records under the recorded
+search policy and budgets. Each replayed call must produce the same record IDs, result digest and error, and the
+accepted submission must be the same. This verifies the environment, not the model.
+"""
+
+from .search import STRICT_AND_V1, SearchPolicy
+from .tools import RETRIEVAL_BUDGET, SUBMISSION_ATTEMPTS, ToolEnvironment, replay_arguments
+
+
+def replay_trace(
+    row: dict, visible_records, *, policy: SearchPolicy = STRICT_AND_V1,
+    max_retrieval_calls: int = RETRIEVAL_BUDGET, max_submissions: int = SUBMISSION_ATTEMPTS,
+) -> list[str]:
+    """Return every mismatch between the stored trace and a fresh replay; an empty list means identical."""
+    if row.get("condition") != "A":
+        return [] if not row.get("tool_trace") else ["B/C rows must not carry a tool trace"]
+    env = ToolEnvironment(
+        visible_records, policy=policy, max_retrieval_calls=max_retrieval_calls, max_submissions=max_submissions,
+    )
+    mismatches = []
+    for entry in row["tool_trace"]:
+        env.call(entry["tool_name"], replay_arguments(entry["arguments"]))
+        replayed = env.trace[-1]
+        for key in ("index", "tool_name", "result_record_ids", "result_digest", "error"):
+            if replayed[key] != entry[key]:
+                mismatches.append(f"call {entry['index']}: {key} differs on replay")
+    if row["status"] == "completed" and env.submission != row["submission_parsed"]:
+        mismatches.append("accepted submission differs on replay")
+    if row["status"] != "completed" and env.accepted:
+        mismatches.append("replay accepted a submission the run did not")
+    return mismatches

@@ -83,18 +83,39 @@ def prompt_template_hash(condition: str, *, policy: SubmissionPolicy = "strict-j
     return hashlib.sha256(template.encode("utf-8")).hexdigest()
 
 
+A_TOOL_INSTRUCTION = (
+    "Use search_crm, search_slack, search_finance, and get_record to gather evidence. "
+    "Send the final JSON object to submit_answer."
+)
+# ADR-0006, D13: added to the Condition A prompt together with the environment card.
+A_SUBMIT_INSTRUCTION = "Submit only once you are confident; the first accepted submission is final."
+
+
+def _render_condition_a(
+    objective: str, policy: SubmissionPolicy, *, prompt_v2: bool, environment_card: str | None,
+) -> str:
+    head = f"{_response_instructions(policy, prompt_v2=prompt_v2)}\n{A_TOOL_INSTRUCTION}"
+    if environment_card is not None:
+        head += f" {A_SUBMIT_INSTRUCTION}\n\nApplications:\n{environment_card}"
+    return f"{head}\n\nObjective:\n{objective}"
+
+
 def build_condition_a(
     task: PublicTask, *, policy: SubmissionPolicy = "strict-json", prompt_v2: bool = False,
+    environment_card: str | None = None,
 ) -> PreparedCondition:
-    instructions = (
-        "Use search_crm, search_slack, search_finance, and get_record to gather evidence. "
-        "Send the final JSON object to submit_answer."
-    )
+    """Condition A prompt. Without ``environment_card`` it is byte-identical to the hackathon-era A prompt."""
     return PreparedCondition(
-        "A", task,
-        f"{_response_instructions(policy, prompt_v2=prompt_v2)}\n{instructions}\n\nObjective:\n{task.objective}",
+        "A", task, _render_condition_a(task.objective, policy, prompt_v2=prompt_v2, environment_card=environment_card),
         policy,
     )
+
+
+def condition_a_template_hash(
+    *, policy: SubmissionPolicy = "adr-0005", prompt_v2: bool = True, environment_card: str | None = None,
+) -> str:
+    template = _render_condition_a("{objective}", policy, prompt_v2=prompt_v2, environment_card=environment_card)
+    return hashlib.sha256(template.encode("utf-8")).hexdigest()
 
 
 def build_condition_b(
