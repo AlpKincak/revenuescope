@@ -74,6 +74,14 @@ dataset, gold key, task definition, scoring rule, grader or stated conclusion ch
   - confidential storage with a commitment and release policy.
   - Semantics boundaries are documented before any generation (`docs/v02/SEMANTICS.md`).
   - v0.1.1 stays frozen as the public legacy benchmark. No paid inference is authorized.
+- **v0.2 infrastructure (#14, #15 and this change):**
+  - dataset-versioned Condition A protocol (`strict-and-v2`, cap 40 provisional until freeze);
+  - the generator, validation suite and four public development worlds (`docs/v02/GENERATOR.md`);
+  - the pre-registered analysis protocol with world-clustered inference (`docs/v02/ANALYSIS.md`,
+    `revenuescope/analysis/inference.py`);
+  - confidentiality, freeze and commitment procedures with an encrypted backup script (`docs/v02/CONFIDENTIALITY.md`);
+  - review status and the stratified human review plan (`docs/v02/REVIEW.md`);
+  - measured context and cost estimates (`docs/v02/COSTS.md`).
 - **Valkyrie infrastructure re-attempts (ADR-0006, D10):**
   - `matched_retry.py` plans, bundles and merges one re-attempt for provider and harness failures and missing cells;
     model outcomes are never retried, whether or not they are correct;
