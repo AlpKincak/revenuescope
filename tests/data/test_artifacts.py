@@ -132,6 +132,22 @@ def test_redacted_manifest_cannot_be_registered_as_verbatim(tmp_path):
     assert any("source_manifest_sha256 does not match the manifest provenance" in e for e in errors)
 
 
+def test_withheld_artifact_is_rejected_by_name_or_content(tmp_path):
+    reg = artifacts.load_registry(ROOT)
+    assert [w["name"] for w in reg["withheld"]] == ["vercel-gateway-free-credit-models.csv"]
+    root = _mini_root(tmp_path / "a")
+    fake = {"name": "withheld.csv", "sha256": hashlib.sha256(b"price,list\n").hexdigest(), "bytes": 11,
+            "reason": "third-party"}
+    _write(root, {**artifacts.load_registry(root), "withheld": [fake]})
+    assert artifacts.verify(root) == []
+    (root / "results" / SMALL / "renamed.txt").write_bytes(b"price,list\n")
+    assert any("renamed.txt: is the withheld artifact" in e for e in artifacts.verify(root))
+    root = _mini_root(tmp_path / "b")
+    _write(root, {**artifacts.load_registry(root), "withheld": [fake]})
+    (root / "results" / "withheld.csv").write_text("other content", encoding="utf-8")
+    assert any("withheld.csv: is the withheld artifact" in e for e in artifacts.verify(root))
+
+
 def test_audited_manifest_link_is_recomputed():
     pilot = next(b for b in artifacts.load_registry(ROOT)["batches"] if b["dir"] == "adr0005-pilot-18")
     relation = pilot["audited_manifest"]

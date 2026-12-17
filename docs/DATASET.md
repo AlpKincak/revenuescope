@@ -38,7 +38,7 @@ the visible namespace and the oracle namespace, eligible universe, rationale, ru
 
 ## Validation performed (actual)
 - `python3 -m revenuescope.data.build` → OK for all 12 environments (solver == hand answer for all 36 tasks).
-- `uv run --no-project --with pytest --with jsonschema python -m pytest -q tests/data` → 24 passed (schema shape, oracle values == canonical facts, unique IDs, no dangling references, record fields = graph edges, integer cents, date formats, acyclic ownership, id_map completeness, no canonical IDs in visible files/tasks, oracle contains all facts and no answers, required assertions are world facts, manifest hashes).
+- `uv run --no-project --with pytest --with jsonschema python -m pytest -q tests/data` → all pass (43 tests on 2026-12-16; 28 at `v0.1-hackathon`) (schema shape, oracle values == canonical facts, unique IDs, no dangling references, record fields = graph edges, integer cents, date formats, acyclic ownership, id_map completeness, no canonical IDs in visible files/tasks, oracle contains all facts and no answers, required assertions are world facts, manifest hashes).
 
 ## Heuristic baseline (predeclared)
 `python3 -m revenuescope.solver.baseline_name_match` (name matching + naive group aggregation, same answer for all objectives of a world): see its printed sanity line; official scores come from the grader.

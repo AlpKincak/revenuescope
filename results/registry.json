@@ -491,5 +491,14 @@
       "category": null,
       "note": "Provenance records for artifacts received outside Git (RUN-04 handoff). The handoff's third-party price list is not published."
     }
+  ],
+  "withheld": [
+    {
+      "name": "vercel-gateway-free-credit-models.csv",
+      "sha256": "8cff07ad1648ed9654e98790f560d3cc86541b6ec9125dbcf80a21510fafe8c7",
+      "bytes": 29397,
+      "source": "RUN-04 handoff (notes/), received 2026-12-05",
+      "reason": "snapshot of a third-party price list (Vercel), not an experimental result; withheld pending licensing review"
+    }
   ]
 }
