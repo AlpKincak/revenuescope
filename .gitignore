@@ -10,3 +10,6 @@ modal.json
 !.env.example
 /results/local/
 reproduce-output/
+
+# Withheld from the public repository (see results/registry.json "withheld"); CI also rejects it by content.
+vercel-gateway-free-credit-models.csv

@@ -20,6 +20,8 @@ Provenance rules checked here:
 * A published file that differs from the original artifact must carry a ``redactions`` record naming the file, the
   field, the replacement text and the original's SHA-256. Redacted files are never presented as originals: they are
   listed as "redacted" and must contain the replacement marker; a marker without a record is an error.
+* Files listed under ``withheld`` (artifacts deliberately kept out of the public repository) must not appear anywhere
+  under ``results/``, matched by file name or by SHA-256.
 * A stored ``extraction-audit.json`` must point at this batch's raw rows, and at its manifest: the stored bytes, the
   original bytes of a redacted manifest, or a recorded and recomputable canonical re-serialization.
 
@@ -143,6 +145,18 @@ def verify(root: Path) -> list[str]:
     for manifest in sorted(results.glob("*/raw/manifest.json")):
         if manifest.parent.parent.name not in batch_names:
             errors.append(f"{manifest.parent.parent.name}: has raw/manifest.json but is not registered as a batch")
+    # Withheld artifacts stay out of the repository, whatever they are renamed to.
+    withheld = reg.get("withheld", [])
+    for w in withheld:
+        if not (w.get("name") and w.get("sha256") and w.get("bytes") and w.get("reason")):
+            errors.append(f"withheld entry {w.get('name')!r} needs name, sha256, bytes and reason")
+    for p in sorted(results.rglob("*")):
+        if not p.is_file():
+            continue
+        for w in withheld:
+            if p.name == w.get("name") or (p.stat().st_size == w.get("bytes") and sha256(p) == w.get("sha256")):
+                errors.append(f"{p.relative_to(results).as_posix()}: is the withheld artifact {w.get('name')!r} "
+                              f"and must not be stored in this repository ({w.get('reason')})")
     for o in other:
         if not (results / o["dir"]).is_dir():
             errors.append(f"{o['dir']}: registered but missing on disk")

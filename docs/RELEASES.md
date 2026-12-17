@@ -15,7 +15,8 @@ dataset, gold key, task definition, scoring rule, grader or stated conclusion ch
   - the 8,192- and 16,384-token diagnostics;
   - the opt-in Vercel AI Gateway runner and the GPT-5 mini records.
 - **#3 Review records.** The REVIEW-01 blind-solve and defect review, frozen before any model run. Its one open item
-  (Cobalt t03/R4) awaits adjudication and was not acted on.
+  (Cobalt t03/R4) had already been resolved in dataset v0.1.1, before any model run: see ADR-0002, "Post-pin
+  incident 1". The handoff predates that fix. (These notes first called the item open; corrected below.)
 - **#4 Stored artifacts and registry.** The RUN-04 batches are published. Every result is registered, with its category,
   settings and hashes, in `results/registry.json`, which `python -m revenuescope.data.artifacts verify` and
   `scripts/reproduce.sh` check.
@@ -42,6 +43,12 @@ dataset, gold key, task definition, scoring rule, grader or stated conclusion ch
   and 12 endpoint-configuration tests.
 - **Branch protection on `main`** (applied after this merge): pull requests and the CI check `test` are required, and branches must be up to date.
   Force-pushes and deletion are blocked, and conversations must be resolved. Only merge commits are allowed.
+
+- **Housekeeping (after #6):**
+  - corrected the standalone dataset test count in `docs/DATASET.md` (it said 24; there were 28 at the tag and 43 now);
+  - corrected the #3 entry above: the Cobalt t03/R4 item was resolved in dataset v0.1.1, not left open;
+  - `results/registry.json` lists the withheld price list under `withheld`, and `artifacts verify` (run by CI and
+    `reproduce.sh`) fails if that file appears anywhere under `results/`, by name or by content.
 
 ## v0.1-hackathon — 2026-12-05
 Tag `v0.1-hackathon` points to commit `873c21f`, the state of this repository at the hackathon deadline
