@@ -48,6 +48,24 @@ dataset, gold key, task definition, scoring rule, grader or stated conclusion ch
   retrieval budget, native function calling, three repetitions, comparable A/B/C runs, per-model inference profiles
   and observable failure attribution. The dataset is described as a small public test set. Models and spending remain
   to be approved; no paid inference is authorized.
+- **#9 Condition A runtime:**
+  - `strict-and-v1` search, the five tools and ADR-0006 accounting (30 retrieval calls; submission always available);
+  - per-model inference profiles and a tool-calling client;
+  - the agent loop, writing raw rows the frozen grader reads unchanged plus full transcripts;
+  - scripted agents and deterministic trace replay;
+  - matched A/B/C plans with seeded, interleaved schedules, and grader input. Matched B/C prompts equal all 48
+    historical held-out prompts.
+- **#10 Condition A diagnostics:**
+  - the reachability acceptance test on all 36 tasks (longest routes 10/13/6 calls; the budget rule gives 30);
+  - observable failure attribution and retrieval metrics, outside the frozen grader;
+  - matched-batch verification in `artifacts verify`;
+  - a new reachability step in `reproduce.sh`.
+- **#11 Valkyrie path and verification gate:**
+  - bundle builder (visible files only; one dataset per model; `valk dataset check` passes), cell agent and
+    verifying collector (replays every A trace);
+  - an end-to-end offline test of 54 cells across two simulated models, A/B/C and three repetitions;
+  - operator guide `docs/CONDITION_A.md`.
+  - No model has been run in Condition A; no paid inference is authorized.
 - **Housekeeping (after #6):**
   - corrected the standalone dataset test count in `docs/DATASET.md` (it said 24; there were 28 at the tag and 43 now);
   - corrected the #3 entry above: the Cobalt t03/R4 item was resolved in dataset v0.1.1, not left open;

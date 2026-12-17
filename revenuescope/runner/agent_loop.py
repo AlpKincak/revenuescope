@@ -29,7 +29,7 @@ from .mock import ProviderError, ProviderTimeout
 from .records import RAW_VALIDATOR
 from .schedule import logical_run_id
 from .search import STRICT_AND_V1, SearchPolicy
-from .tool_client import AssistantTurn, ChatClient
+from .tool_client import AssistantTurn, ChatClient, SingleTurnProvider
 from .tools import (
     RETRIEVAL_BUDGET, SUBMISSION_ATTEMPTS, ToolEnvironment, tool_specs, tool_specs_sha256,
 )
@@ -187,3 +187,22 @@ def run_condition_a(
         "raw_row_sha256": sha256_text(canonical(row)),
     }
     return row, transcript
+
+
+def single_turn_transcript(row: dict, provider: SingleTurnProvider, profile: InferenceProfile,
+                           prepared: PreparedCondition) -> dict:
+    turn = provider.turn
+    messages = list(provider.messages) + ([turn.message] if turn is not None and turn.message else [])
+    return {
+        "schema": TRANSCRIPT_SCHEMA, "run_id": row["run_id"], "attempt_index": row["attempt_index"],
+        "batch_id": row["batch_id"], "condition": row["condition"], "task_id": row["task_id"],
+        "model_id": row["model_id"], "status": row["status"], "error": row["error"], "provider": profile.provider,
+        "inference_profile": profile.to_dict(), "inference_profile_sha256": profile.sha256,
+        "prompt_sha256": sha256_text(prepared.prompt),
+        "turns": [] if turn is None else [{
+            "index": 0, "input_tokens": turn.input_tokens, "output_tokens": turn.output_tokens,
+            "elapsed_ms": turn.elapsed_ms, "cost_usd": turn.cost_usd, "finish_reason": turn.finish_reason,
+            "reasoning": turn.reasoning, "tool_call_ids": [c.call_id for c in turn.tool_calls], "trace_indexes": [],
+        }],
+        "messages": messages, "raw_row_sha256": sha256_text(canonical(row)),
+    }
