@@ -12,6 +12,12 @@ from revenuescope.runner.mock import ProviderResponse
 from revenuescope.runner.plan import preview_plan
 
 
+@pytest.fixture(autouse=True)
+def _configured_endpoint(monkeypatch):
+    # No endpoint is built into the runner; these tests use a placeholder (see test_managed_bundle_endpoint.py).
+    monkeypatch.setenv("REVENUESCOPE_PROVIDER_BASE_URL", "https://provider.example/v1")
+
+
 def test_hosted_bundle_uses_one_managed_request_per_condition(tmp_path, monkeypatch):
     export = os.environ.get("REVENUESCOPE_EXPORT_ROOT")
     if not export:
