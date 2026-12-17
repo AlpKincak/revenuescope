@@ -7,15 +7,15 @@
     "private/generation.json": "3e336e1be71e5426a21c73b3a9c7e0e3d994d5beaebf11bade4adffd3762e6d3",
     "private/id_map.json": "5189cbcc1fa11bcec6c8836e09a3df3f39f07f8beeade163a05c2a9a3c8f87bb",
     "private/keys/dev_pinemoor_001_t01.json": "37050948013e257820adc10bd50fca557ca65614eaa5e70b2e5ee8d359a76bd6",
-    "private/keys/dev_pinemoor_001_t02.json": "44379acfd757e0dfec9aa7be47695b938b3fe13a863f92bef9627136b7166554",
-    "private/keys/dev_pinemoor_001_t03.json": "ae189c0652b9c54b7379bcbae062f015c7873be9dbc9d7a820726b4b2b9691fa",
+    "private/keys/dev_pinemoor_001_t02.json": "91d61b06b3645c9718de67d055d8ca3dddc56c17732800b49aa027670cdeea0e",
+    "private/keys/dev_pinemoor_001_t03.json": "8641580bc7449ed118bf80fe499acfbef4bdd546da6fe7340b5c3551694234f0",
     "private/world.json": "241391026433ba1ebfce26d51f1a96577e067e5ffd5396e349593f991e903087",
     "visible/crm.jsonl": "3f83a3c33bdd2fa0319680f8ca663d3cfc07193dbfc66b1ceea8a1235d665415",
     "visible/finance.jsonl": "842da7e0f2871ab23fd6ba805d0c5b839322b7a4dd02efe82ca37613cb14c8e4",
     "visible/slack.jsonl": "c1007db6806d8164ca3a424d9aec8f9e6c06d26873776bb13184380f06d9d649",
     "visible/tasks/dev_pinemoor_001_t01.json": "13def10377c33a5d25eed7c3affbd0665525216f792fbe51e128f195cf80fd1e",
     "visible/tasks/dev_pinemoor_001_t02.json": "dc433a0e96a59dc985e790b579cf4d1069b9f93ca09fed85ae6df9bdb360f91a",
-    "visible/tasks/dev_pinemoor_001_t03.json": "b49ef96754b2eef5d3b48eb0e0a79a4843cfdd240ec589b281efcc5e7b91500b"
+    "visible/tasks/dev_pinemoor_001_t03.json": "2cbfb435ceb97084fba23b4d9726238649d3ef0f12dd3b72b5561ca7ef0533bd"
   },
   "generator": {
     "background_records": 150,

@@ -168,7 +168,7 @@ class Task:
     expected: tuple
     rationale: str
     metric: str = "open_pipeline_acv"
-    date_basis: str = "current_as_of"
+    date_basis: str = "current_as_of"   # derived from the rule by the builder; "at_creation" here must agree
 
 
 @dataclass(frozen=True)

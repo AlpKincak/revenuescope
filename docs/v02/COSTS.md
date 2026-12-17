@@ -31,11 +31,12 @@ search page of 10 records about 900.
   |---:|---:|
   | 12 | about 82k |
   | 20 | about 195k |
-  | 40 | about 690k |
+  | 50 (the freeze candidate's cap) | about 1.05M |
 
-  The current profile default `cumulative_token_cap = 400000` would stop a run that uses the full 40-call budget
-  around call 32. v0.2 profiles need a cap of about 700k or more, or the binding cap must be disclosed (decision
-  pending with P-11).
+  The current profile default `cumulative_token_cap = 400000` would stop a run around call 28, before the 50-call cap.
+  v0.2 profiles need a cap of about 1.1M, or the binding cap must be disclosed (decision pending with P-11).
+- **Freeze-candidate worlds (aggregates only):** 1,129–1,187 records. B is 112k–120k tokens and C 90k–98k
+  (characters ÷ 4), so B exceeds a 128k context window once tokenizer overhead is counted.
 
 ## Runs and tokens per model
 
@@ -48,12 +49,15 @@ search page of 10 records about 900.
 
 | World size | A behaviour | A cumulative input per run | Input per model (M tokens) | With caching (M) | Output per model (M) |
 |---|---|---:|---:|---:|---:|
+| about 1,160 records (freeze candidate) | focused (12 calls) | 81,549 | 63.1 | 21.7 | 1.36 |
+| about 1,160 records (freeze candidate) | typical (20 calls) | 194,817 | 87.5 | 26.6 | 1.62 |
+| about 1,160 records (freeze candidate) | full budget (50 calls) | 1,047,642 | 271.8 | 63.4 | 2.59 |
 | about 950 records | focused (12 calls) | 81,549 | 54.9 | 18.4 | 1.36 |
 | about 950 records | typical (20 calls) | 194,817 | 79.3 | 23.3 | 1.62 |
-| about 950 records | full budget (40 calls) | 688,267 | 185.9 | 44.6 | 2.27 |
+| about 950 records | full budget (50 calls) | 1,047,642 | 263.5 | 60.2 | 2.59 |
 | about 500 records | focused (12 calls) | 81,549 | 37.2 | 11.4 | 1.36 |
 | about 500 records | typical (20 calls) | 194,817 | 61.7 | 16.3 | 1.62 |
-| about 500 records | full budget (40 calls) | 688,267 | 168.3 | 37.6 | 2.27 |
+| about 500 records | full budget (50 calls) | 1,047,642 | 245.9 | 53.1 | 2.59 |
 
 **Assumptions:**
 - Output is 1,500 tokens per B/C answer, 150 per A turn and 1,500 per A answer, without extended reasoning; reasoning

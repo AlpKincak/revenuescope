@@ -1,5 +1,5 @@
 {
-  "dataset_hash": "70268a6de48f683f47813776978b72c4ae10eb746ba0e6b961ed2507eedd756b",
+  "dataset_hash": "640ea209bd5f460f36e615558187c739becf05e6ab762107187f523ef7fcaa1c",
   "dataset_version": "0.2",
   "environments": [
     {
@@ -24,7 +24,7 @@
       "environment_id": "dev_corvane_001",
       "family": "commercial",
       "family_label": "F5",
-      "manifest_sha256": "ad58916eb463842fe6384db44b200d79704b6cdb62e9dc4cc54a71629e6b024c",
+      "manifest_sha256": "de4385d6def95cb4d55411eafc027a97b881469462cfb9d2dde3a4218a87e375",
       "split": "dev",
       "visible_records": 954
     },
@@ -37,7 +37,7 @@
       "environment_id": "dev_estuary_001",
       "family": "temporal",
       "family_label": "F3",
-      "manifest_sha256": "38b3ea2917d6c7645e774ce481848c2ff820d9969b3dd8909c3c7e9fb7a59d62",
+      "manifest_sha256": "900bf994da982f10a1cb64ecda3d014c256c07c29d3f096b4301fdc4715f76d4",
       "split": "dev",
       "visible_records": 942
     },
@@ -50,7 +50,7 @@
       "environment_id": "dev_pinemoor_001",
       "family": "contracts",
       "family_label": "F4",
-      "manifest_sha256": "5f8fb151d9aa8c979b48ae5edd5e485a0101766d6b1a467d3c3d3d01db8260e5",
+      "manifest_sha256": "29637c547a62ff9f4593166bc1820ee4383fd44ecf120fa4dcb2ec6f1a8d6c1a",
       "split": "dev",
       "visible_records": 211
     }

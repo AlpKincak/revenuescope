@@ -44,22 +44,7 @@
     "D028",
     "D055"
   ],
-  "optional_relationships": [
-    {
-      "relation_type": "supersedes",
-      "source_id": "D017",
-      "target_id": "D016",
-      "valid_from": null,
-      "valid_to": null
-    },
-    {
-      "relation_type": "supersedes",
-      "source_id": "D043",
-      "target_id": "D029",
-      "valid_from": null,
-      "valid_to": null
-    }
-  ],
+  "optional_relationships": [],
   "oracle_sufficient_evidence_sets": [
     [
       "oracle:rec_d001",
@@ -193,11 +178,9 @@
       "crm:opp_gezgir",
       "crm:opp_i51a3n",
       "finance:am_g3ngrs",
-      "finance:am_i4x7td",
       "finance:am_j0m01o",
       "finance:am_joayos",
       "finance:am_w292rw",
-      "finance:am_wdru8j",
       "finance:am_xmc037",
       "finance:of_bru92l",
       "finance:of_kiqzx9",
@@ -211,11 +194,9 @@
       "crm:opp_gezgir",
       "crm:opp_i51a3n",
       "finance:am_g3ngrs",
-      "finance:am_i4x7td",
       "finance:am_j0m01o",
       "finance:am_joayos",
       "finance:am_w292rw",
-      "finance:am_wdru8j",
       "finance:am_xmc037",
       "finance:of_bru92l",
       "finance:of_kiqzx9",

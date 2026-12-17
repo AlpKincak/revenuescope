@@ -5,7 +5,7 @@
     "renewal"
   ],
   "currency": "USD",
-  "date_basis": "current_as_of",
+  "date_basis": "at_creation",
   "difficulty": 4,
   "environment_id": "dev_pinemoor_001",
   "family": "contracts",

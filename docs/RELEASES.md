@@ -82,6 +82,14 @@ dataset, gold key, task definition, scoring rule, grader or stated conclusion ch
   - confidentiality, freeze and commitment procedures with an encrypted backup script (`docs/v02/CONFIDENTIALITY.md`);
   - review status and the stratified human review plan (`docs/v02/REVIEW.md`);
   - measured context and cost estimates (`docs/v02/COSTS.md`).
+- **v0.2 freeze candidate:**
+  - generator fixes: `date_basis` derived from the rule (Pinemoor, Estuary and Corvane t03 now say `at_creation`);
+    unrelated background edges kept out of keys (two background replacements had entered Pinemoor's evidence);
+  - the core lint;
+  - the aggregates-only commitment tool;
+  - the protocol cap moved to the P-7 candidate value of 50;
+  - 24 confidential worlds built, validated and backed up privately; the commitment is held pending the
+    world-size decision.
 - **Valkyrie infrastructure re-attempts (ADR-0006, D10):**
   - `matched_retry.py` plans, bundles and merges one re-attempt for provider and harness failures and missing cells;
     model outcomes are never retried, whether or not they are correct;
