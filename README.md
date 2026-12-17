@@ -10,21 +10,38 @@ when one messy company world (CRM, Slack and finance exports) is asked three con
 - **Exact-scope grading:** on our data, 27 of 33 tasks contain a *wrong* record set with exactly the correct total, so totals-only grading would pass it.
 - **Answer keys you can check:** a deterministic solver reproduces every hand-written key; one blind agent review matched all 33 and a second matched the 18 it checked, before any model run (no human verification yet; see the report). The dataset is pinned and versioned (tag `dataset-candidate-v0.1.1`).
 
+## Status and limitations
+- **Primary repository.** This repository, [AlpKincak/revenuescope](https://github.com/AlpKincak/revenuescope), is where RevenueScope is developed. The Cornell GitHub Enterprise repository where the project started is kept as a historical archive and secondary remote.
+- **Hackathon release.** Tag [`v0.1-hackathon`](https://github.com/AlpKincak/revenuescope/tree/v0.1-hackathon) (commit `873c21f`) is the submission to the Cornell Frontier AI Evals hackathon on 2026-12-05, unchanged. See [docs/RELEASES.md](docs/RELEASES.md).
+- **The answer keys are public.** Every task, including the held-out split, ships with its answer key so that stored results can be re-graded. Treat this benchmark as a public test set, not a permanently private held-out set: models trained after its release may have seen it.
+- **Limitations:**
+  - one fully matched model (DeepSeek V4.1 Flash, conditions B and C); other models ran condition B only or under different settings;
+  - condition A (search tools) has never been run;
+  - 33 synthetic tasks with one run per cell;
+  - no human or revenue-practitioner validation of the tasks yet.
+
+  See [the report](docs/REPORT.md).
+- **License.** None yet. Licensing is pending agreement from all contributors, so no license file is included.
+
 **Read next:** [Report and results](docs/REPORT.md) · [Dataset card](docs/DATASET.md) · [Contract](docs/CONTRACT.md) · [Decisions (ADRs)](docs/DECISIONS.md) · [Related work](docs/RELATED_WORK.md) · [Demo script](docs/DEMO_SCRIPT.md)
 
 ## Rerun our results with one command
 ```bash
 bash scripts/reproduce.sh
 ```
-No credentials, no model calls, about 10 seconds plus dependency install. It validates every world (the reference
-solver must equal each hand-written key), runs the full test suite, re-grades every committed live batch in
-`results/<batch>/raw/` with the frozen grader and checks the scores are **byte-identical** to the committed ones, then
-regenerates the results tables and charts in `reproduce-output/`. Live model runs: see "Modal + Valkyrie starter" below.
+No credentials, no model calls, about 10 seconds plus dependency install. This is **deterministic reproduction of
+the stored outputs, not fresh inference**. It validates every world (the reference solver must equal each hand-written
+key) and runs the full test suite. It checks every stored artifact against [`results/registry.json`](results/registry.json):
+hashes, identifiers, settings, categories and documented redactions. It re-grades every stored batch with the frozen
+grader and requires scores **byte-identical** to the stored ones. Result tables and charts are regenerated in
+`reproduce-output/` for headline, pilot and supplementary batches only. Incomplete runs are shown as run status;
+diagnostic, smoke and calibration runs are graded for compatibility but never tabulated. Any mismatch makes it exit
+non-zero. See [results/README.md](results/README.md) for every batch and its category.
 
 ## Quickstart, step by step (no credentials needed)
 ```bash
 uv sync --locked
-REVENUESCOPE_DATA_ROOT=$PWD REVENUESCOPE_EXPORT_ROOT=$PWD uv run --locked python -m pytest -q   # data + grader + runner + integration tests (224, none skipped)
+REVENUESCOPE_DATA_ROOT=$PWD REVENUESCOPE_EXPORT_ROOT=$PWD uv run --locked python -m pytest -q   # data + grader + runner + integration tests (none should be skipped)
 python3 -m revenuescope.data.validate                             # validate every world
 python3 -m revenuescope.data.equal_dollar                         # equal-total wrong scopes (27/33)
 uv run --locked python -m revenuescope.runner --mock > /tmp/mock.jsonl
@@ -71,66 +88,31 @@ This writes six mock raw rows at the config's artifact path and records the
 input fingerprint in a separate batch manifest. Repeating the command resumes
 the same batch. The empty submissions exercise transport and are not scores.
 
-## Modal + Valkyrie starter
+## Live model runs
 
-Configured for Valkyrie organization `team16`, Modal workspace `lmc378`, and environment `main`.
+Live runs need Valkyrie access, a model endpoint and credentials, none of which are in this repository. They are
+**not** needed to check any result: use `bash scripts/reproduce.sh`.
 
-**Verified December 5, 2026:** Run `f36a3b26-45b9-4423-a26c-9aa6763a4b91` completed 1/1 tasks with a final score of 100%. The agent corrected `return a - b` to `return a + b`; the separate grader passed all five checks. The earlier model billing error has cleared. Results and agent outputs are saved under `run-output/`. This verifies the setup on a toy task; it is not an event benchmark score.
+- `python -m revenuescope.runner.managed_bundle` builds a local Valkyrie bundle for the B/C conditions (calibration,
+  pilot or held-out). It calls an OpenAI-compatible endpoint given by `--base-url` or `REVENUESCOPE_PROVIDER_BASE_URL`;
+  no endpoint is built in. In Valkyrie the model key comes from the secret `modal-model-key`, injected as `OPENAI_API_KEY`.
+- `python -m revenuescope.runner.gateway_bundle` is the opt-in Vercel AI Gateway variant. It uses the secret
+  `vercel-ai-gateway-key` and was used for GPT-5 mini.
+- Every real run is recorded in a handoff: [PILOT-APPROVAL](handoffs/PILOT-APPROVAL.md),
+  [RUN-04-HELDOUT](handoffs/RUN-04-HELDOUT.md), [RUN-04-MODEL-COMPARISON](handoffs/RUN-04-MODEL-COMPARISON.md) and
+  [RUN-04-VERCEL-GATEWAY](handoffs/RUN-04-VERCEL-GATEWAY.md). Its outputs are under [results/](results/README.md).
+- To inspect a Valkyrie run: `valk run show RUN_ID`, `valk run errors RUN_ID`,
+  `valk run download RUN_ID --output ./run-output/RUN_ID`.
 
-- Published agent: `my-agent`, based on the official registry's mini-SWE-agent v2.4.6 (pinned upstream source is included in `my-agent/mini-swe-agent`).
-- Model: `deepseek-ai/DeepSeek-V4.1-Flash`.
-- OpenAI-compatible base URL: `https://lmc378--ep-deepseek-v4-1-flash-server.us-west.modal.direct/v1`.
-- Sandbox credentials: Valkyrie secret `modal-credentials` (Modal VM runtime).
-- Model credentials: Valkyrie secret `modal-model-key`, injected as `OPENAI_API_KEY`.
-- Default sandbox provider: Modal.
+**Hackathon starter (not in this repository).** During the hackathon the team checked its Valkyrie and Modal setup with
+a starter kept in a contributor's local checkout and never committed. It comprised:
+- a published agent, `my-agent`, based on mini-SWE-agent v2.4.6;
+- `run-eval.sh`;
+- setup scripts.
 
-## Run one task
-
-From this folder in WSL:
-
-```bash
-# Run the small setup-check dataset included here:
-bash run-eval.sh
-
-# Run one task from your team's actual published dataset:
-bash run-eval.sh BENCHMARK/DATASET
-```
-
-The script uses concurrency 1 and task range `0:1`. The agent defaults to 60 steps and a $1 estimated model-usage limit per task. Sandbox and build costs are separate; a model call can cross the estimated limit before the agent stops. Pricing is recorded in `my-agent/model-pricing.json` using Modal's published rates at setup time.
-
-For the tiny setup check, use smaller limits:
-
-```bash
-bash run-eval.sh setup-check/modal-starter@v1 -k step_limit 12 -k cost_limit 0.25
-```
-
-`setup-check/modal-starter` is a toy addition-fixing task with a separate grader. Its score only checks the setup; it does not measure SWE-bench or event performance. The hosted `--benchmark swebench` service was unreachable during setup. Use the actual published dataset name for event work.
-
-## Inspect a run
-
-```bash
-valk run show RUN_ID
-valk run errors RUN_ID
-valk run download RUN_ID --output ./run-output/RUN_ID
-```
-
-Compare the agent's patch/trajectory with the grader output before increasing the number of tasks.
-
-## Change the agent
-
-Edit `my-agent/modal-swebench.yaml` for model settings and `my-agent/contract.yaml` for run defaults. Publish updates with:
-
-```bash
-valk agent push ./my-agent
-```
-
-The bundle contains no API keys. `modal.json` is excluded by `.gitignore` and has mode 600. The local model proxy token is stored outside the project at `~/.config/modal/valkyrie-model-token.json` with mode 600. Never upload either credential file as an agent or dataset.
-
-## Setup helpers
-
-- `.venv/bin/python scripts/setup_modal.py` refreshes the Valkyrie secrets from local Modal credentials and checks a model request. It reuses the dedicated local proxy token.
-- `scripts/prepare_agent.py` created the standalone agent from the public registry checkout; it intentionally refuses to overwrite an existing agent.
-- `scripts/create_setup_dataset.py` created `setup-tasks`; it intentionally refuses to overwrite it.
-- `.venv/bin/python scripts/smoke_modal_agent.py` runs a standalone coding check in a disposable Modal VM and writes results to `run-output/modal-smoke`.
+Earlier versions of this README described those files, and the pinned upstream mini-SWE-agent source, as included. They
+are not, and none of them is in the Git history. The setup check passed on December 5, 2026 (Valkyrie run
+`f36a3b26-45b9-4423-a26c-9aa6763a4b91`, a toy addition-fixing task). The RevenueScope runs above use the runner in
+`revenuescope/runner/`, not that starter.
 
 Sources: [Valkyrie agent packaging](https://docs.valkyrie.vals.ai/agents/package-an-agent), [dataset publishing](https://docs.valkyrie.vals.ai/benchmarks/datasets), [Modal Model APIs](https://modal.com/docs/guide/model-apis), and [Modal model pricing](https://modal.com/docs/guide/model-api-pricing).

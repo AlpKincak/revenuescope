@@ -1,5 +1,7 @@
 # Gate status (maintained by Alp)
 
+> Hackathon gate tracker, frozen at the `v0.1-hackathon` release (2026-12-05). Current status: [README](../README.md#status-and-limitations) and [RELEASES.md](RELEASES.md).
+
 _Last updated: 2026-12-05_
 
 | Gate / ticket | Owner | Status | Notes |

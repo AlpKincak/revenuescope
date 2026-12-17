@@ -1,7 +1,9 @@
 # RevenueScope — demo video script (hard limit 2:00)
 
+> Hackathon document (release `v0.1-hackathon`, 2026-12-05), kept for reference. It is not maintained.
+
 Record a screen with voice-over. Use only real artifacts: real run rows and real grader output. Anything mock must
-be said out loud as mock. Commands are run from the repo root (`/Users/kinalp.24/projects/hackathon-team16`) unless noted.
+be said out loud as mock. Commands are run from the repository root unless noted.
 
 Before recording: open these in tabs so nothing loads on camera.
 - `docs/REPORT.md` (rendered), scrolled to §2

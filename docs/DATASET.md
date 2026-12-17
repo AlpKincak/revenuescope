@@ -1,9 +1,16 @@
 # RevenueScope dataset card — v0.1.1 (pinned candidate: tag dataset-candidate-v0.1.1, ADR-0002)
 
 Fictional data only. All companies, people and documents are invented. Built from hand-authored specs in
-`authoring/specs/` (PRIVATE: contains hand answers) by `python3 -m revenuescope.data.build`. The build fails unless
+`authoring/specs/` (contains the hand-written answers; never shown to models) by `python3 -m revenuescope.data.build`. The build fails unless
 the reference solver (`revenuescope/solver/rules.py`), evaluating each task's `rule_spec` over the canonical
 facts, reproduces the independently hand-written answer exactly.
+
+> **The answer keys are public.** Every task in this release, including the held-out split, ships with its answer key
+> (`data/*/*/private/keys/`), and the hand-written answers in `authoring/specs/` are public too, so that anyone can
+> re-grade the stored results. The `private/` directory name means
+> "not shown to the model", not "secret". Treat v0.1.x as a **public test set**: it should no longer be considered a
+> permanently private held-out set, and models trained after its release may have seen it. A private held-out split
+> would need new worlds whose keys are never published.
 
 ## Splits
 | split | environment | family | tasks | traps / relational complexity |

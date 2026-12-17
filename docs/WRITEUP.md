@@ -1,5 +1,7 @@
 # Submission write-up (paste into the form)
 
+> Submitted to the Cornell Frontier AI Evals hackathon on 2026-12-05 (release `v0.1-hackathon`). Kept as submitted; later changes are listed in [RELEASES.md](RELEASES.md).
+
 ## Form fields
 - **Project name:** RevenueScope
 - **One-line summary:** Measures whether AI agents pick the *exact* financial records a revenue question requires, not just a plausible total, across messy CRM, Slack and finance data. A strong open model gets the exact record set right on only about half of held-out tasks, even when handed every true fact; it fails mostly on ownership timing and who-signs-vs-who-deploys.

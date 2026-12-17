@@ -83,7 +83,7 @@ This is a retrieval witness, not a model score. The combined test suite passed
 
 ### Live smoke outcome
 
-The workspace owner confirmed $250 in `lmc378` sponsored credits. With the
+The workspace owner confirmed $250 in sponsored Modal credits. With the
 approved $1 pilot cap, we ran just Helix t02 B/C on Valkyrie using Modal and
 `deepseek-ai/DeepSeek-V4.1-Flash`, dataset `helix-t02-smoke-d9da2a6@1`,
 run `8c592991-d37c-47d5-b5c7-79f30beb1a24`. Both requests returned finish
