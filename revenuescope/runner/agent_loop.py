@@ -85,15 +85,24 @@ def run_condition_a(
     repeat_index: int = 0,
     attempt_index: int = 0,
     clock: Callable[[], float] = perf_counter,
+    protocol=None,
 ) -> tuple[dict, dict]:
-    """Run one Condition A attempt. Returns (raw_row, transcript)."""
+    """Run one Condition A attempt. Returns (raw_row, transcript).
+
+    ``protocol`` (a ``protocols.DatasetProtocol``) selects the dataset version's search policy, tool definitions and
+    card; without it the v0.1.1 protocol applies, exactly as before.
+    """
+    if protocol is not None:
+        policy = protocol.policy
+        if (limits.max_retrieval_calls, limits.max_submissions) != (protocol.max_retrieval_calls, protocol.max_submissions):
+            raise ValueError("Loop limits disagree with the dataset protocol")
     if prepared.condition != "A":
         raise ValueError("run_condition_a needs a prepared Condition A prompt")
     env = ToolEnvironment(
         visible_records, policy=policy, max_retrieval_calls=limits.max_retrieval_calls,
         max_submissions=limits.max_submissions,
     )
-    specs = tool_specs(limits.max_retrieval_calls)
+    specs = protocol.tool_specs() if protocol is not None else tool_specs(limits.max_retrieval_calls)
     messages: list[dict] = [{"role": "user", "content": prepared.prompt}]
     turns: list[dict] = []
     started_at, started = _now(), clock()
@@ -177,7 +186,9 @@ def run_condition_a(
         "inference_profile": profile.to_dict() if profile else None,
         "inference_profile_sha256": profile.sha256 if profile else None,
         "search_policy": policy.config(), "search_policy_sha256": policy.sha256,
-        "tool_specs_sha256": tool_specs_sha256(limits.max_retrieval_calls),
+        "tool_specs_sha256": (protocol.tool_specs_sha256() if protocol is not None
+                              else tool_specs_sha256(limits.max_retrieval_calls)),
+        "dataset_protocol": protocol.config() if protocol is not None else None,
         "prompt_sha256": sha256_text(prepared.prompt),
         "limits": asdict(limits),
         "accounting": {**env.accounting(), "reminders": reminders, "turns": len(turns)},

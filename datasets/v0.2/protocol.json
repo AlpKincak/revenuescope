@@ -1,0 +1,11 @@
+{
+  "app_contents": {
+    "crm": "accounts, opportunities and renewal opportunities",
+    "finance": "legal entities, ownership registers, corporate transactions, name-change notices, master agreements, order forms, amendments, reseller and franchise agreements, and booking and quote drafts",
+    "slack": "messages"
+  },
+  "cap_status": "provisional: the ADR-0007 P-7 expected value; recomputed on the final calibration and evaluation worlds at freeze",
+  "dataset": "v0.2",
+  "max_retrieval_calls": 40,
+  "search_policy": "strict-and-v2"
+}

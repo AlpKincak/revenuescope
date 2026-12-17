@@ -44,7 +44,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Replay Condition A tool traces (no model calls).")
     parser.add_argument("--raw", type=Path, required=True)
     parser.add_argument("--root", type=Path, default=Path("."))
+    parser.add_argument("--manifest", type=Path, help="batch manifest; its dataset protocol sets policy and caps")
     args = parser.parse_args()
+    from .protocols import protocol_from_config
+    manifest = json.loads(args.manifest.read_text(encoding="utf-8")) if args.manifest else {}
+    protocol = protocol_from_config(manifest.get("dataset_protocol"))
     worlds: dict[str, list] = {}
     replayed, problems = 0, []
     for line in args.raw.read_text(encoding="utf-8").splitlines():
@@ -55,7 +59,9 @@ def main() -> int:
         if env not in worlds:
             path = args.root / "fixtures" / "atlas" if env == "dev_atlas_001" else args.root / "data" / env.split("_", 1)[0] / env
             worlds[env] = load_visible_records(path)
-        problems += [f"{row['run_id']}#{row['attempt_index']}: {m}" for m in replay_trace(row, worlds[env])]
+        problems += [f"{row['run_id']}#{row['attempt_index']}: {m}" for m in replay_trace(
+            row, worlds[env], policy=protocol.policy, max_retrieval_calls=protocol.max_retrieval_calls,
+            max_submissions=protocol.max_submissions)]
         replayed += 1
     print(f"replayed {replayed} Condition A attempts; {'every tool result identical' if not problems else f'{len(problems)} mismatch(es)'}")
     for problem in problems:

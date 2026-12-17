@@ -51,10 +51,20 @@ HEADLINE_PROTOCOL = {"max_output_tokens": 2048, "temperature": 0, "prompt_versio
 MATCHED_MODE = "matched-v1"
 MATCHED_PROTOCOL = {
     "accounting_policy": "adr-0006-v1",
-    "limits": {"max_retrieval_calls": 30, "max_submissions": 3, "max_turns": 40},
     "submission_policy": "adr-0005",
     "prompt_version": "v2",
 }
+
+
+def dataset_protocol(root: Path, dataset: str) -> dict | None:
+    """Search policy and retrieval cap fixed for a dataset version (ADR-0006 for v0.1.1; ADR-0007 for v0.2)."""
+    if dataset == "v0.1.1":
+        return {"search_policy": "strict-and-v1", "max_retrieval_calls": 30}
+    path = root / "datasets" / "v0.2" / "protocol.json"
+    if dataset == "v0.2" and path.is_file():
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return {"search_policy": data["search_policy"], "max_retrieval_calls": data["max_retrieval_calls"]}
+    return None
 # Every redaction replacement starts with this marker, so a redacted file can never pass as an original.
 REDACTION_MARKER = "[redacted"
 # Recomputable relations between a stored manifest and the manifest bytes an extraction audit was made from.
@@ -138,22 +148,30 @@ def _profile_sha(profile: dict) -> str:
     return hashlib.sha256(json.dumps(body, sort_keys=True).encode("utf-8")).hexdigest()
 
 
-def _check_matched(tag: str, d: Path, b: dict, manifest: dict, rows: list[dict], errors: list[str]) -> None:
+def _check_matched(tag: str, d: Path, b: dict, manifest: dict, rows: list[dict], errors: list[str], root: Path) -> None:
     """ADR-0006 D17: one protocol per model across A, B and C; transcripts hash-linked to their raw rows."""
     for key, value in MATCHED_PROTOCOL.items():
         if manifest.get(key) != value:
             errors.append(f"{tag}: matched batches require {key}={value!r}")
-    if (manifest.get("search_policy") or {}).get("policy_id") != "strict-and-v1":
-        errors.append(f"{tag}: matched batches require the strict-and-v1 search policy")
+    dataset = manifest.get("dataset", "v0.1.1")
+    fixed = dataset_protocol(root, dataset) or {"search_policy": None, "max_retrieval_calls": None}
+    if fixed["search_policy"] is None:
+        errors.append(f"{tag}: unknown dataset protocol {dataset!r}")
+    cap = fixed["max_retrieval_calls"]
+    if cap is not None and manifest.get("limits") != {"max_retrieval_calls": cap, "max_submissions": 3, "max_turns": cap + 10}:
+        errors.append(f"{tag}: limits differ from the {dataset} protocol")
+    if (manifest.get("search_policy") or {}).get("policy_id") != fixed["search_policy"]:
+        errors.append(f"{tag}: {dataset} batches require the {fixed['search_policy']} search policy")
     profiles = manifest.get("profiles") or {}
     for model in manifest.get("model_ids", []):
         profile = profiles.get(model)
         if not profile or profile.get("sha256") != _profile_sha(profile) or profile.get("model_id") != model:
             errors.append(f"{tag}: inference profile for {model} is missing or its hash does not match")
-    expected = {"mode": MATCHED_MODE, "search_policy": "strict-and-v1",
-                "max_retrieval_calls": MATCHED_PROTOCOL["limits"]["max_retrieval_calls"],
+    expected = {"mode": MATCHED_MODE, "search_policy": fixed["search_policy"], "max_retrieval_calls": cap,
                 "repetitions": manifest.get("repetitions"),
                 "profiles": {m: (profiles.get(m) or {}).get("sha256") for m in manifest.get("model_ids", [])}}
+    if dataset != "v0.1.1":
+        expected["dataset"] = dataset
     if b.get("protocol") != expected:
         errors.append(f"{tag}: registry protocol does not match the manifest's matched protocol")
     # D10: at most one infrastructure re-attempt per cell; model outcomes are never re-attempted.
@@ -299,7 +317,7 @@ def verify(root: Path) -> list[str]:
         if cat == "incomplete" and not b.get("reason"):
             errors.append(f"{tag}: an incomplete batch must state why")
         if matched:
-            _check_matched(tag, d, b, manifest, rows, errors)
+            _check_matched(tag, d, b, manifest, rows, errors, root)
         _check_provenance(tag, d, b, manifest_bytes, errors)
     return errors
 

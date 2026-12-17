@@ -26,9 +26,9 @@ from .inputs import load_public_task, load_visible_records
 from .mock_batch_cli import prepare_batch_inputs
 from .records import run_condition_attempt
 from .schedule import ScheduledRun, draft_manifest, schedule_runs
-from .search import STRICT_AND_V1
+from .protocols import DatasetProtocol, load_protocol
 from .tool_client import SingleTurnProvider
-from .tools import ACCOUNTING_POLICY_ID, RETRIEVAL_BUDGET, SUBMISSION_ATTEMPTS, environment_card, tool_specs_sha256
+from .tools import ACCOUNTING_POLICY_ID
 
 PLAN_SCHEMA = "revenuescope-matched-plan-1"
 MODE = "matched-v1"
@@ -46,6 +46,7 @@ class MatchedPlan:
     schedule_seed: int
     profiles: tuple[InferenceProfile, ...]
     purpose: str
+    protocol: DatasetProtocol = load_protocol("v0.1.1")
 
     @property
     def model_ids(self) -> list[str]:
@@ -56,21 +57,20 @@ class MatchedPlan:
 
     def as_schedule_plan(self) -> dict:
         return {"split": self.split, "task_ids": list(self.task_ids), "model_ids": self.model_ids,
-                "conditions": list(self.conditions), "limits": dict(LIMITS)}
+                "conditions": list(self.conditions), "limits": dict(self.protocol.limits)}
 
 
-LIMITS = {
-    "max_retrieval_calls": RETRIEVAL_BUDGET, "max_submissions": SUBMISSION_ATTEMPTS,
-    "max_turns": RETRIEVAL_BUDGET + 10,
-}
+LIMITS = load_protocol("v0.1.1").limits   # v0.1.1 limits (ADR-0006); a plan's own limits come from its protocol
 
 
 def load_plan(source: Path | dict) -> MatchedPlan:
     data = json.loads(Path(source).read_text(encoding="utf-8")) if not isinstance(source, dict) else source
     expected = {"schema", "split", "task_ids", "conditions", "repetitions", "schedule_seed", "profiles",
                 "condition_a", "prompt", "purpose"}
-    if set(data) != expected or data["schema"] != PLAN_SCHEMA:
-        raise ValueError(f"A matched plan needs exactly the fields {sorted(expected)} and schema {PLAN_SCHEMA}")
+    if set(data) - {"dataset"} != expected or data["schema"] != PLAN_SCHEMA:
+        raise ValueError(f"A matched plan needs exactly the fields {sorted(expected)} (plus an optional dataset) and "
+                         f"schema {PLAN_SCHEMA}")
+    protocol = load_protocol(data.get("dataset", "v0.1.1"))
     split = data["split"]
     if split not in ("dev", "pilot", "heldout"):
         raise ValueError("split must be dev, pilot or heldout")
@@ -82,9 +82,10 @@ def load_plan(source: Path | dict) -> MatchedPlan:
         raise ValueError("conditions must be a non-empty subset of A, B, C")
     if type(data["repetitions"]) is not int or data["repetitions"] < 1 or type(data["schedule_seed"]) is not int:
         raise ValueError("repetitions must be a positive integer and schedule_seed an integer")
-    if data["condition_a"] != {"search_policy": STRICT_AND_V1.policy_id, "max_retrieval_calls": RETRIEVAL_BUDGET,
-                               "max_submissions": SUBMISSION_ATTEMPTS}:
-        raise ValueError("ADR-0006 fixes Condition A at strict-and-v1, 30 retrieval calls and 3 submission attempts")
+    if data["condition_a"] != {"search_policy": protocol.policy.policy_id, "max_retrieval_calls": protocol.max_retrieval_calls,
+                               "max_submissions": protocol.max_submissions}:
+        raise ValueError(f"The {protocol.dataset} protocol fixes Condition A at {protocol.policy.policy_id}, "
+                         f"{protocol.max_retrieval_calls} retrieval calls and {protocol.max_submissions} submission attempts")
     if data["prompt"] != {"submission_policy": "adr-0005", "prompt_v2": True}:
         raise ValueError("Matched runs use the ADR-0005 envelope and the prompt-v2 response block")
     if data["purpose"] not in PURPOSES:
@@ -93,12 +94,12 @@ def load_plan(source: Path | dict) -> MatchedPlan:
     if not profiles or len({p.model_id for p in profiles}) != len(profiles) or len({p.profile_id for p in profiles}) != len(profiles):
         raise ValueError("Each model needs exactly one inference profile")
     return MatchedPlan(split, tuple(tasks), tuple(conditions), data["repetitions"], data["schedule_seed"], profiles,
-                       data["purpose"])
+                       data["purpose"], protocol)
 
 
 def _environment(root: Path, split: str, task_id: str) -> Path:
     world = task_id.rsplit("_t", 1)[0]
-    return root / "fixtures" / "atlas" if split == "dev" else root / "data" / split / world
+    return root / "fixtures" / "atlas" if world == "dev_atlas_001" else root / "data" / split / world
 
 
 def prepare_inputs(plan: MatchedPlan, root: Path) -> dict:
@@ -110,7 +111,7 @@ def prepare_inputs(plan: MatchedPlan, root: Path) -> dict:
                                      policy="adr-0005", prompt_v2=True)
         prepared.update({key: (item, None) for key, item in views.items()})
     if "A" in plan.conditions:
-        card = environment_card(RETRIEVAL_BUDGET)
+        card = plan.protocol.environment_card()
         for task_id in plan.task_ids:
             env = _environment(root, plan.split, task_id)
             task = load_public_task(env, task_id)
@@ -120,15 +121,17 @@ def prepare_inputs(plan: MatchedPlan, root: Path) -> dict:
 
 
 def protocol(plan: MatchedPlan, prepared: dict) -> dict:
-    card = environment_card(RETRIEVAL_BUDGET)
+    card = plan.protocol.environment_card()
     return {
         "mode": MODE,
+        "dataset": plan.protocol.dataset,
+        "dataset_protocol": {**plan.protocol.config(), "sha256": plan.protocol.sha256},
         "purpose": plan.purpose,
         "excluded_from_results": plan.purpose != "evaluation",
         "accounting_policy": ACCOUNTING_POLICY_ID,
-        "limits": dict(LIMITS),
-        "search_policy": {**STRICT_AND_V1.config(), "sha256": STRICT_AND_V1.sha256},
-        "tool_specs_sha256": tool_specs_sha256(RETRIEVAL_BUDGET),
+        "limits": dict(plan.protocol.limits),
+        "search_policy": {**plan.protocol.policy.config(), "sha256": plan.protocol.policy.sha256},
+        "tool_specs_sha256": plan.protocol.tool_specs_sha256(),
         "environment_card_sha256": sha256_text(card),
         "submission_policy": "adr-0005",
         "prompt_version": "v2",
@@ -193,7 +196,8 @@ def run_matched_batch(plan: MatchedPlan, root: Path, *, batch_id: str, store_roo
         if run.condition == "A":
             row, transcript = run_condition_a(
                 item, records, client, batch_id=batch_id, model_id=run.model_id, profile=profile,
-                limits=LoopLimits.for_profile(profile), repeat_index=run.repeat_index, attempt_index=attempt,
+                limits=LoopLimits.for_profile(profile, max_retrieval_calls=plan.protocol.max_retrieval_calls),
+                repeat_index=run.repeat_index, attempt_index=attempt, protocol=plan.protocol,
                 clock=clock,
             )
         else:
