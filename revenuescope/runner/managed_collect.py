@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 from .attempt_store import write_immutable
+from .chat_provider import VERCEL_GATEWAY_URL
 from .extraction import extract_submission, strict_json_loads
 from .records import RAW_VALIDATOR
 from .schedule import logical_run_id
@@ -121,11 +122,16 @@ def collect_reportable(
     manifest_bytes = manifest.read_bytes()
     expected = _decode_json(manifest_bytes)
     task_ids = expected.get("task_ids", [])
+    gateway_b = (
+        split == "heldout" and expected.get("gateway_route") == "openai"
+        and expected.get("provider_endpoint") == VERCEL_GATEWAY_URL + "/chat/completions"
+    )
+    conditions = ("B",) if gateway_b else ("B", "C")
     if (
         expected.get("mode") != f"valkyrie-adr0005-{split}"
         or expected.get("excluded_from_results") is not False
         or expected.get("submission_policy") != "adr-0005"
-        or sorted(expected.get("conditions", [])) != ["B", "C"]
+        or sorted(expected.get("conditions", [])) != list(conditions)
         or not isinstance(task_ids, list) or len(task_ids) != task_count
         or any(
             not isinstance(task_id, str) or not re.fullmatch(rf"{split}_[a-z0-9]+_[0-9]{{3}}_t[0-9]{{2}}", task_id)
@@ -140,7 +146,7 @@ def collect_reportable(
     observations = []
     expected_folders = set()
     for task_id in sorted(task_ids):
-        for condition in ("B", "C"):
+        for condition in conditions:
             slug = f"{task_id.replace('_', '-')}-{condition.lower()}"
             expected_folders.add(slug)
             directory = downloaded / slug / "scope"
@@ -159,7 +165,7 @@ def collect_reportable(
         raise ValueError(f"{split.capitalize()} artifacts are incomplete: {len(missing)} cells missing")
     receipt = {
         "batch_id": expected["batch_id"],
-        "expected_rows": 2 * task_count,
+        "expected_rows": len(conditions) * task_count,
         "collected_rows": len(rows),
         "batch_complete": not missing,
         "missing_cells": missing,

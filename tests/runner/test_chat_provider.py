@@ -55,6 +55,28 @@ def test_transport_sends_one_request_and_records_usage(monkeypatch):
     assert "fake-key" not in json.dumps(row)
 
 
+def test_gateway_pins_route_and_completion_cap_without_temperature(monkeypatch):
+    provider = _provider(
+        base_url="https://ai-gateway.vercel.sh/v1",
+        model_id="openai/gpt-5-mini",
+        gateway_route="openai",
+    )
+    requests = []
+
+    def transport(request, *, timeout):
+        requests.append(json.loads(request.data))
+        return io.BytesIO(b'{"choices":[{"message":{"content":"{}"},"finish_reason":"stop"}]}')
+
+    monkeypatch.setattr(provider, "_open", transport)
+    provider.run("prompt")
+    assert requests == [{
+        "model": "openai/gpt-5-mini", "messages": [{"role": "user", "content": "prompt"}],
+        "max_completion_tokens": 256, "providerOptions": {"gateway": {"only": ["openai"]}},
+    }]
+    with pytest.raises(ValueError, match="Gateway URL"):
+        _provider(model_id="openai/gpt-5-mini", gateway_route="openai")
+
+
 def test_http_errors_do_not_expose_response_body(monkeypatch):
     provider = _provider()
 
