@@ -24,14 +24,13 @@ from pathlib import Path
 from subprocess import check_output
 
 from .agent_loop import sha256_text
-from .matched import LIMITS, MatchedPlan, load_plan, matched_manifest, prepare_inputs, schedule
+from .matched import MatchedPlan, load_plan, matched_manifest, prepare_inputs, schedule
 from .matched_agent import CELL_SCHEMA
-from .search import STRICT_AND_V1
 
 PINNED_IMAGE = "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
 BUNDLE_MODULES = (
     "__init__.py", "agent_loop.py", "attempt_store.py", "chat_provider.py", "conditions.py", "extraction.py",
-    "inference.py", "mock.py", "raw-run.schema.json", "records.py", "schedule.py", "search.py", "tool_client.py",
+    "inference.py", "mock.py", "protocols.py", "raw-run.schema.json", "records.py", "schedule.py", "search.py", "tool_client.py",
     "tools.py", "visible.py", "matched_agent.py",
 )
 _VERIFIER_DETAILS = '{"status":"success","scores":{"transport_only":{"value":0}}}'
@@ -172,8 +171,8 @@ def build_matched_bundle(plan: MatchedPlan, root: Path, destination: Path, *, ba
             "schema": CELL_SCHEMA, "batch_id": batch_id, "run_id": run.run_id, "task": asdict(item.task),
             "model_id": run.model_id, "condition": run.condition, "repeat_index": run.repeat_index,
             "attempt_index": 0, "prompt": item.prompt, "prompt_sha256": sha256_text(item.prompt),
-            "profile": profile.to_dict(), "profile_sha256": profile.sha256, "limits": dict(LIMITS),
-            "search_policy_sha256": STRICT_AND_V1.sha256,
+            "profile": profile.to_dict(), "profile_sha256": profile.sha256, "limits": dict(plan.protocol.limits),
+            "search_policy_sha256": plan.protocol.policy.sha256, "protocol": plan.protocol.config(),
             "visible_records": records if run.condition == "A" else None,
         }
         manifest["cells"][run.run_id] = {"dataset": slug(run.model_id), "cell": name, "attempt_index": 0,

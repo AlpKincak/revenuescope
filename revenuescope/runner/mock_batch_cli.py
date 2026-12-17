@@ -28,10 +28,8 @@ def prepare_batch_inputs(
         if match is None:
             raise ValueError(f"Task ID does not match the {split} split: {task_id}")
         environment_id = match[1]
-        if split == "dev" and environment_id != "dev_atlas_001":
-            raise ValueError("The dev split currently supports the Atlas fixture")
-        environment = (
-            root / "fixtures" / "atlas" if split == "dev" else root / "data" / split / environment_id
+        environment = (   # the Atlas fixture lives in fixtures/; other dev worlds (v0.2) in data/dev/
+            root / "fixtures" / "atlas" if environment_id == "dev_atlas_001" else root / "data" / split / environment_id
         )
         task = load_public_task(environment, task_id)
         if task.environment_id != environment_id:

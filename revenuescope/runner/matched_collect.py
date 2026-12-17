@@ -22,6 +22,7 @@ from .attempt_store import write_immutable
 from .extraction import strict_json_loads
 from .inputs import load_visible_records
 from .records import RAW_VALIDATOR
+from .protocols import protocol_from_config
 from .replay import replay_trace
 
 
@@ -54,7 +55,9 @@ def _verify_cell(run_id: str, expected: dict, manifest: dict, scope: Path, root:
         env = row["environment_id"]
         if env not in worlds:
             worlds[env] = load_visible_records(_world(root, env))
-        mismatches = replay_trace(row, worlds[env], max_retrieval_calls=manifest["limits"]["max_retrieval_calls"],
+        protocol = protocol_from_config(manifest.get("dataset_protocol"))
+        mismatches = replay_trace(row, worlds[env], policy=protocol.policy,
+                                  max_retrieval_calls=manifest["limits"]["max_retrieval_calls"],
                                   max_submissions=manifest["limits"]["max_submissions"])
         if mismatches:
             raise ValueError(f"{run_id}: tool trace does not replay: {mismatches[:3]}")

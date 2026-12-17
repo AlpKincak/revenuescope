@@ -210,7 +210,20 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", type=Path, default=Path("."))
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--dataset", choices=("v0.1.1", "v0.2"), default="v0.1.1")
+    parser.add_argument("--cap-splits", default="pilot,heldout", help="v0.2: splits whose routes set the cap")
     args = parser.parse_args()
+    if args.dataset == "v0.2":
+        report = acceptance_v2(args.root, cap_splits=tuple(args.cap_splits.split(",")))
+        if args.output:
+            args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        print(f"{len(report['tasks'])} tasks; longest focused route {report['longest_focused_route']} calls "
+              f"(splits {','.join(report['cap_splits'])}); budget rule gives {report['rule_value']}; "
+              f"selectivity margin {report['selectivity_margin']}; "
+              + ("all routes derivable and within limits" if report["passed"] else f"{len(report['failures'])} failure(s)"))
+        for failure in report["failures"]:
+            print("FAIL", failure)
+        return 0 if report["passed"] else 1
     report = acceptance(args.root)
     if args.output:
         args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -226,3 +239,99 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+# ---- v0.2 (ADR-0007, P-7) ----------------------------------------------------------------------------------------
+
+def focused_route(world: World, task_id: str, policy: SearchPolicy, max_steps: int = 120) -> tuple[int | None, list[Step]]:
+    """Gold-aware feasibility with relevance awareness: each step is a derivable entity-driven step (names from the
+    objective, titles of returned records, IDs seen in returned records) that returns at least one record connected to
+    the task's network; steps are ranked by new connected records per call (each page is one call)."""
+    classes = world.classify(task_id)
+    relevant_ids = {r for r, c in classes.items() if c != "unrelated"}
+    targets = world.relevant_evidence_sets(task_id)
+    objective = world.tasks[task_id]["objective"]
+    records = list(world.records.values())
+    by_id = world.records
+    index = SearchIndex(group_visible_records(records), policy)
+    seen: set[str] = set()
+    route: list[Step] = []
+    calls = 0
+    for _ in range(max_steps):
+        if any(t <= seen for t in targets):
+            return calls, route
+        texts = [_visible_text(by_id[r]) for r in sorted(seen)]
+        ids = sorted({i for text in texts for i in LOCAL_ID.findall(text)})
+        queries = set(seed_phrases(objective)) | set(name_words(objective)) | {by_id[r]["title"] for r in seen}
+        queries |= {i.split(":", 1)[1] for i in ids}
+        candidates = [Step("get", i.split(":", 1)[0], i) for i in ids if i in by_id and i not in seen]
+        candidates += [Step("search", app, q) for app in ("crm", "slack", "finance") for q in sorted(queries)]
+        best = None
+        for step in candidates:
+            if step.kind == "get":
+                hits, cost = [step.value], 1
+            else:
+                terms = query_terms(step.value, policy)
+                if terms is None:
+                    continue
+                hits = index.matches(step.app, terms)
+                cost = max(1, math.ceil(len(hits) / policy.page_size))
+            gain = len((set(hits) - seen) & relevant_ids)
+            if gain and (best is None or (gain / cost, -cost) > best[0]):
+                best = ((gain / cost, -cost), step, hits, cost)
+        if best is None:
+            return None, route
+        route.append(best[1])
+        seen |= set(best[2])
+        calls += best[3]
+    return None, route
+
+
+ROUTE_LIMIT_V02 = 25
+
+
+def acceptance_v2(root: Path, *, cap_splits: tuple[str, ...] = ("pilot", "heldout")) -> dict:
+    """ADR-0007 P-7: cap = smallest multiple of 5 >= 2 x longest focused route over the calibration (pilot) and
+    evaluation (heldout) worlds; every focused route <= 25 calls and derivable. Development worlds are reported too."""
+    from revenuescope.runner.search import STRICT_AND_V2
+    from .retrieval_baselines import sweep
+
+    policy = STRICT_AND_V2
+    tasks, failures = [], []
+    for path in world_dirs(root):
+        world = World.load(path)
+        split = world.environment_id.split("_", 1)[0]
+        for task_id in sorted(world.tasks):
+            calls, route = focused_route(world, task_id, policy)
+            row = {"task_id": task_id, "split": split, "records": len(world.records), "focused_calls": calls,
+                   "steps": [asdict(s) for s in route]}
+            if calls is None:
+                failures.append(f"{task_id}: no focused route reaches the task-relevant evidence")
+            else:
+                errors = derivability_errors(world.tasks[task_id]["objective"], list(world.records.values()), route, policy)
+                executed, retrieved = execute(list(world.records.values()), route, policy)
+                if errors:
+                    failures += [f"{task_id}: {e}" for e in errors]
+                if executed != calls or not any(t <= retrieved for t in world.relevant_evidence_sets(task_id)):
+                    failures.append(f"{task_id}: focused route does not reproduce when executed")
+                if calls > ROUTE_LIMIT_V02:
+                    failures.append(f"{task_id}: focused route of {calls} calls exceeds {ROUTE_LIMIT_V02} (world needs revision)")
+            tasks.append(row)
+    capped = [t["focused_calls"] for t in tasks if t["split"] in cap_splits and t["focused_calls"] is not None]
+    cap = 5 * math.ceil(2 * max(capped) / 5) if capped else None
+    margin = {}
+    if cap is not None:
+        complete = total = 0
+        for path in world_dirs(root):
+            world = World.load(path)
+            if world.environment_id.split("_", 1)[0] not in cap_splits:
+                continue
+            for task_id in sorted(world.tasks):
+                got = sweep(list(world.records.values()), world.tasks[task_id]["objective"], cap, policy)
+                complete += any(s <= got for s in world.relevant_evidence_sets(task_id))
+                total += 1
+        margin = {"key_blind_sweep_completes_relevant_evidence": f"{complete}/{total}", "cap": cap}
+    return {"check": "v0.2 Condition A reachability and budget rule (ADR-0007 P-7); deterministic, no model",
+            "search_policy": policy.policy_id, "cap_splits": list(cap_splits), "longest_focused_route": max(capped) if capped else None,
+            "rule_value": cap, "route_limit": ROUTE_LIMIT_V02, "selectivity_margin": margin,
+            "passed": not failures and cap is not None, "failures": failures, "tasks": tasks}

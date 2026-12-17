@@ -85,13 +85,24 @@ PARAMETERS = {
 _VALIDATORS = {name: Draft202012Validator(schema) for name, schema in PARAMETERS.items()}
 
 
-def tool_specs(max_retrieval_calls: int = RETRIEVAL_BUDGET) -> list[dict]:
-    """OpenAI-compatible function definitions. Identical for every task and world (ADR-0006, D4/D13)."""
+def _paging(policy: SearchPolicy, *, card: bool) -> str:
+    """How results are paged, in the wording of the policy (v1 text is unchanged since ADR-0006)."""
+    if policy.max_results is not None:
+        return (f"Results come {policy.page_size} per page in record-ID order, at most {policy.max_results} per query; "
+                + ("pass next_cursor for the next page." if card else "pass next_cursor to get the next page."))
+    return (f"Results come {policy.page_size} per page in record-ID order, with no limit on the number of results; "
+            "pass next_cursor for the next page until no cursor is returned.")
+
+
+def tool_specs(max_retrieval_calls: int = RETRIEVAL_BUDGET, policy: SearchPolicy = STRICT_AND_V1,
+               app_contents: dict | None = None) -> list[dict]:
+    """OpenAI-compatible function definitions. Identical for every task and world of a dataset version
+    (ADR-0006, D4/D13). The defaults give the v0.1.1 definitions exactly."""
+    contents = app_contents or _APP_CONTENTS
     descriptions = {
         f"search_{app}": (
-            f"Search the {app} application ({_APP_CONTENTS[app]}). Returns the records that contain every word of "
-            "the query; field names are not searched. Results come 10 per page in record-ID order, at most 50 per "
-            "query; pass next_cursor to get the next page."
+            f"Search the {app} application ({contents[app]}). Returns the records that contain every word of "
+            f"the query; field names are not searched. {_paging(policy, card=False)}"
         ) for app in APPS
     }
     descriptions["get_record"] = "Fetch one record by its exact ID (for example crm:acct_x) from the named application."
@@ -106,19 +117,24 @@ def tool_specs(max_retrieval_calls: int = RETRIEVAL_BUDGET) -> list[dict]:
     ]
 
 
-def tool_specs_sha256(max_retrieval_calls: int = RETRIEVAL_BUDGET) -> str:
-    return hashlib.sha256(json.dumps(tool_specs(max_retrieval_calls), sort_keys=True).encode("utf-8")).hexdigest()
+def tool_specs_sha256(max_retrieval_calls: int = RETRIEVAL_BUDGET, policy: SearchPolicy = STRICT_AND_V1,
+                      app_contents: dict | None = None) -> str:
+    specs = tool_specs(max_retrieval_calls, policy, app_contents)
+    return hashlib.sha256(json.dumps(specs, sort_keys=True).encode("utf-8")).hexdigest()
 
 
-def environment_card(max_retrieval_calls: int = RETRIEVAL_BUDGET) -> str:
-    """The fixed description of the simulated applications shown in every Condition A prompt (ADR-0006, D4)."""
-    apps = "\n".join(f"- {app}: {_APP_CONTENTS[app]};" for app in APPS)
+def environment_card(max_retrieval_calls: int = RETRIEVAL_BUDGET, policy: SearchPolicy = STRICT_AND_V1,
+                     app_contents: dict | None = None) -> str:
+    """The fixed description of the simulated applications shown in every Condition A prompt of a dataset version
+    (ADR-0006, D4). The defaults give the v0.1.1 card exactly."""
+    contents = app_contents or _APP_CONTENTS
+    apps = "\n".join(f"- {app}: {contents[app]};" for app in APPS)
     return (
         "You can search three read-only business applications of one company:\n"
         f"{apps}\n"
         "Records refer to each other by IDs such as crm:acct_x or finance:le_x; get_record fetches a record by its ID. "
-        "A search returns the records that contain every word of the query; field names are not searched. Results "
-        "come 10 per page in record-ID order, at most 50 per query; pass next_cursor for the next page. "
+        "A search returns the records that contain every word of the query; field names are not searched. "
+        f"{_paging(policy, card=True)} "
         f"You have {max_retrieval_calls} search or get_record calls in total; submit_answer remains available after "
         "they are spent."
     )

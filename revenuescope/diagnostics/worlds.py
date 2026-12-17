@@ -122,6 +122,12 @@ class World:
 
 
 def world_dirs(root: Path) -> list[Path]:
+    """Every world under a dataset root: the Atlas fixture (if present), then data/dev, data/pilot and data/heldout.
+    For the v0.1.1 repository this is Atlas, the pilot worlds and the held-out worlds, as before."""
     root = Path(root)
-    splits = [sorted(p for p in (root / "data" / split).iterdir() if p.is_dir()) for split in ("pilot", "heldout")]
-    return [root / "fixtures" / "atlas", *splits[0], *splits[1]]
+    dirs = [root / "fixtures" / "atlas"] if (root / "fixtures" / "atlas").is_dir() else []
+    for split in ("dev", "pilot", "heldout"):
+        base = root / "data" / split
+        if base.is_dir():
+            dirs += sorted(p for p in base.iterdir() if p.is_dir())
+    return dirs

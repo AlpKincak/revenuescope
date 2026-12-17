@@ -56,7 +56,7 @@ while read -r batch category stored state; do
   mode=$($RUN python -c "import json,sys; print(json.load(open(sys.argv[1])).get('mode',''))" "$manifest")
   if [ "$mode" = "matched-v1" ]; then
     # ADR-0006 matched A/B/C batch: replay every Condition A tool call, then prepare the grader input.
-    if ! $RUN python -m revenuescope.runner.replay --raw "$batch_dir/raw/raw.jsonl" --root . > "$out/replay.txt"; then
+    if ! $RUN python -m revenuescope.runner.replay --raw "$batch_dir/raw/raw.jsonl" --root . --manifest "$manifest" > "$out/replay.txt"; then
       failures=$((failures + 1)); sed 's/^/     /' "$out/replay.txt"
     fi
     $RUN python -m revenuescope.runner.matched_grader_input --raw "$batch_dir/raw/raw.jsonl" \

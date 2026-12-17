@@ -21,7 +21,7 @@ from revenuescope.runner.attempt_store import write_immutable
 from revenuescope.runner.conditions import PreparedCondition, PublicTask
 from revenuescope.runner.inference import InferenceProfile
 from revenuescope.runner.records import RAW_VALIDATOR, run_condition_attempt
-from revenuescope.runner.search import STRICT_AND_V1
+from revenuescope.runner.protocols import protocol_from_config
 from revenuescope.runner.tool_client import ChatCompletionsClient, SingleTurnProvider
 
 CELL_SCHEMA = "revenuescope-matched-cell-1"
@@ -72,8 +72,9 @@ def run_cell(cell: dict, *, model: str, api_key: str | None, output: Path, trans
         raise ValueError("The inference profile does not match its recorded hash")
     if _sha(cell["prompt"]) != cell["prompt_sha256"]:
         raise ValueError("The prompt does not match its recorded hash")
-    if cell["search_policy_sha256"] != STRICT_AND_V1.sha256:
-        raise ValueError("This runner implements a different search policy than the cell expects")
+    protocol = protocol_from_config(cell.get("protocol"))     # no protocol field: a v0.1.1 cell
+    if cell["search_policy_sha256"] != protocol.policy.sha256 or cell["limits"] != protocol.limits:
+        raise ValueError("This runner implements a different search policy or limits than the cell expects")
     output.mkdir(parents=True, exist_ok=True)
     with (output / "claim").open("x", encoding="utf-8") as claim:     # one execution per sandbox
         claim.write("Reserved one cell execution\n")
@@ -83,10 +84,10 @@ def run_cell(cell: dict, *, model: str, api_key: str | None, output: Path, trans
     try:
         client = ChatCompletionsClient(profile, api_key=api_key, transport=transport)
         if cell["condition"] == "A":
-            limits = LoopLimits.for_profile(profile, max_retrieval_calls=cell["limits"]["max_retrieval_calls"])
+            limits = LoopLimits.for_profile(profile, max_retrieval_calls=protocol.max_retrieval_calls)
             row, transcript = run_condition_a(
                 prepared, cell["visible_records"], client, batch_id=cell["batch_id"], model_id=model, profile=profile,
-                limits=limits, repeat_index=cell["repeat_index"], attempt_index=attempt,
+                limits=limits, repeat_index=cell["repeat_index"], attempt_index=attempt, protocol=protocol,
             )
         else:
             provider = SingleTurnProvider(client)
