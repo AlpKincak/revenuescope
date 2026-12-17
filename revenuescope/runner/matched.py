@@ -1,0 +1,285 @@
+"""Comparable A/B/C batches (ADR-0006, D10/D12/D16/D17): plans, manifests, seeded schedules and execution.
+
+A matched plan lists tasks, conditions, repetitions and one inference profile per model. Every cell (task, model,
+condition, repetition) runs in a fresh session with a fresh client from ``client_factory``, in a seeded random order
+that is reproducible from the plan and batch ID. Attempts are written immutably; a cell whose terminal attempt failed
+for infrastructure reasons may be re-attempted once (D10), and the original attempt is kept.
+
+Execution needs an explicit ``client_factory``. This module never creates a network client on its own: offline
+verification uses scripted clients. Paid runs need separate approval (ADR-0006, D15).
+"""
+
+import argparse
+import hashlib
+import json
+from collections import Counter
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from time import perf_counter
+
+from .agent_loop import LoopLimits, TRANSCRIPT_SCHEMA, canonical, run_condition_a, sha256_text
+from .attempt_store import AttemptStore, write_immutable
+from .conditions import PreparedCondition, build_condition_a, condition_a_template_hash, prompt_template_hash
+from .inference import InferenceProfile
+from .inputs import load_public_task, load_visible_records
+from .mock_batch_cli import prepare_batch_inputs
+from .records import run_condition_attempt
+from .schedule import ScheduledRun, draft_manifest, schedule_runs
+from .search import STRICT_AND_V1
+from .tool_client import SingleTurnProvider
+from .tools import ACCOUNTING_POLICY_ID, RETRIEVAL_BUDGET, SUBMISSION_ATTEMPTS, environment_card, tool_specs_sha256
+
+PLAN_SCHEMA = "revenuescope-matched-plan-1"
+MODE = "matched-v1"
+INFRASTRUCTURE = ("provider_error", "harness_error")
+MAX_ATTEMPTS = 2  # the original attempt plus one infrastructure re-attempt
+PURPOSES = ("verification", "calibration", "evaluation")
+
+
+@dataclass(frozen=True)
+class MatchedPlan:
+    split: str
+    task_ids: tuple[str, ...]
+    conditions: tuple[str, ...]
+    repetitions: int
+    schedule_seed: int
+    profiles: tuple[InferenceProfile, ...]
+    purpose: str
+
+    @property
+    def model_ids(self) -> list[str]:
+        return [p.model_id for p in self.profiles]
+
+    def profile(self, model_id: str) -> InferenceProfile:
+        return next(p for p in self.profiles if p.model_id == model_id)
+
+    def as_schedule_plan(self) -> dict:
+        return {"split": self.split, "task_ids": list(self.task_ids), "model_ids": self.model_ids,
+                "conditions": list(self.conditions), "limits": dict(LIMITS)}
+
+
+LIMITS = {
+    "max_retrieval_calls": RETRIEVAL_BUDGET, "max_submissions": SUBMISSION_ATTEMPTS,
+    "max_turns": RETRIEVAL_BUDGET + 10,
+}
+
+
+def load_plan(source: Path | dict) -> MatchedPlan:
+    data = json.loads(Path(source).read_text(encoding="utf-8")) if not isinstance(source, dict) else source
+    expected = {"schema", "split", "task_ids", "conditions", "repetitions", "schedule_seed", "profiles",
+                "condition_a", "prompt", "purpose"}
+    if set(data) != expected or data["schema"] != PLAN_SCHEMA:
+        raise ValueError(f"A matched plan needs exactly the fields {sorted(expected)} and schema {PLAN_SCHEMA}")
+    split = data["split"]
+    if split not in ("dev", "pilot", "heldout"):
+        raise ValueError("split must be dev, pilot or heldout")
+    tasks = data["task_ids"]
+    if not tasks or len(set(tasks)) != len(tasks) or any(not str(t).startswith(f"{split}_") for t in tasks):
+        raise ValueError("task_ids must be unique tasks of the plan's split")
+    conditions = data["conditions"]
+    if not conditions or len(set(conditions)) != len(conditions) or set(conditions) - {"A", "B", "C"}:
+        raise ValueError("conditions must be a non-empty subset of A, B, C")
+    if type(data["repetitions"]) is not int or data["repetitions"] < 1 or type(data["schedule_seed"]) is not int:
+        raise ValueError("repetitions must be a positive integer and schedule_seed an integer")
+    if data["condition_a"] != {"search_policy": STRICT_AND_V1.policy_id, "max_retrieval_calls": RETRIEVAL_BUDGET,
+                               "max_submissions": SUBMISSION_ATTEMPTS}:
+        raise ValueError("ADR-0006 fixes Condition A at strict-and-v1, 30 retrieval calls and 3 submission attempts")
+    if data["prompt"] != {"submission_policy": "adr-0005", "prompt_v2": True}:
+        raise ValueError("Matched runs use the ADR-0005 envelope and the prompt-v2 response block")
+    if data["purpose"] not in PURPOSES:
+        raise ValueError(f"purpose must be one of {PURPOSES}")
+    profiles = tuple(InferenceProfile.from_dict(p) for p in data["profiles"])
+    if not profiles or len({p.model_id for p in profiles}) != len(profiles) or len({p.profile_id for p in profiles}) != len(profiles):
+        raise ValueError("Each model needs exactly one inference profile")
+    return MatchedPlan(split, tuple(tasks), tuple(conditions), data["repetitions"], data["schedule_seed"], profiles,
+                       data["purpose"])
+
+
+def _environment(root: Path, split: str, task_id: str) -> Path:
+    world = task_id.rsplit("_t", 1)[0]
+    return root / "fixtures" / "atlas" if split == "dev" else root / "data" / split / world
+
+
+def prepare_inputs(plan: MatchedPlan, root: Path) -> dict:
+    """Model-visible inputs per (task, condition): the prepared prompt and, for A, the world's visible records."""
+    prepared: dict = {}
+    bc = [c for c in plan.conditions if c in ("B", "C")]
+    if bc:
+        views = prepare_batch_inputs({"split": plan.split, "task_ids": list(plan.task_ids), "conditions": bc}, root,
+                                     policy="adr-0005", prompt_v2=True)
+        prepared.update({key: (item, None) for key, item in views.items()})
+    if "A" in plan.conditions:
+        card = environment_card(RETRIEVAL_BUDGET)
+        for task_id in plan.task_ids:
+            env = _environment(root, plan.split, task_id)
+            task = load_public_task(env, task_id)
+            prompt = build_condition_a(task, policy="adr-0005", prompt_v2=True, environment_card=card)
+            prepared[task_id, "A"] = (prompt, load_visible_records(env))
+    return prepared
+
+
+def protocol(plan: MatchedPlan, prepared: dict) -> dict:
+    card = environment_card(RETRIEVAL_BUDGET)
+    return {
+        "mode": MODE,
+        "purpose": plan.purpose,
+        "excluded_from_results": plan.purpose != "evaluation",
+        "accounting_policy": ACCOUNTING_POLICY_ID,
+        "limits": dict(LIMITS),
+        "search_policy": {**STRICT_AND_V1.config(), "sha256": STRICT_AND_V1.sha256},
+        "tool_specs_sha256": tool_specs_sha256(RETRIEVAL_BUDGET),
+        "environment_card_sha256": sha256_text(card),
+        "submission_policy": "adr-0005",
+        "prompt_version": "v2",
+        "prompt_template_sha256": {
+            "A": condition_a_template_hash(environment_card=card),
+            "B": prompt_template_hash("B", policy="adr-0005", prompt_v2=True),
+            "C": prompt_template_hash("C", policy="adr-0005", prompt_v2=True),
+        },
+        "rendered_prompt_sha256": {f"{t}/{c}": sha256_text(item.prompt) for (t, c), (item, _) in sorted(prepared.items())},
+        "profiles": {p.model_id: {**p.to_dict(), "sha256": p.sha256} for p in plan.profiles},
+        "repetitions": plan.repetitions,
+    }
+
+
+def matched_manifest(plan: MatchedPlan, prepared: dict, *, batch_id: str, root: Path, git_commit: str,
+                     created_at: str) -> dict:
+    dataset = json.loads((root / "data" / "manifest.json").read_text(encoding="utf-8"))
+    proto = protocol(plan, prepared)
+    manifest = draft_manifest(
+        {**plan.as_schedule_plan(), "protocol": proto}, batch_id=batch_id, git_commit=git_commit,
+        dataset_version=dataset["dataset_version"], dataset_hash=dataset["dataset_hash"],
+        seed=plan.schedule_seed, max_provider_retries=0, created_at=created_at, repetitions=plan.repetitions,
+    )
+    manifest.update(proto)
+    manifest["schedule"] = [run.run_id for run in schedule(plan, batch_id)]
+    return manifest
+
+
+def schedule(plan: MatchedPlan, batch_id: str) -> list[ScheduledRun]:
+    return schedule_runs(plan.as_schedule_plan(), batch_id=batch_id, seed=plan.schedule_seed,
+                         repetitions=plan.repetitions)
+
+
+def single_turn_transcript(row: dict, provider: SingleTurnProvider, profile: InferenceProfile,
+                           prepared: PreparedCondition) -> dict:
+    turn = provider.turn
+    messages = list(provider.messages) + ([turn.message] if turn is not None and turn.message else [])
+    return {
+        "schema": TRANSCRIPT_SCHEMA, "run_id": row["run_id"], "attempt_index": row["attempt_index"],
+        "batch_id": row["batch_id"], "condition": row["condition"], "task_id": row["task_id"],
+        "model_id": row["model_id"], "status": row["status"], "error": row["error"], "provider": profile.provider,
+        "inference_profile": profile.to_dict(), "inference_profile_sha256": profile.sha256,
+        "prompt_sha256": sha256_text(prepared.prompt),
+        "turns": [] if turn is None else [{
+            "index": 0, "input_tokens": turn.input_tokens, "output_tokens": turn.output_tokens,
+            "elapsed_ms": turn.elapsed_ms, "cost_usd": turn.cost_usd, "finish_reason": turn.finish_reason,
+            "reasoning": turn.reasoning, "tool_call_ids": [c.call_id for c in turn.tool_calls], "trace_indexes": [],
+        }],
+        "messages": messages, "raw_row_sha256": sha256_text(canonical(row)),
+    }
+
+
+def _transcript_path(store_root: Path, run_id: str, attempt: int) -> Path:
+    return store_root / "transcripts" / hashlib.sha256(run_id.encode("utf-8")).hexdigest() / f"{attempt}.json"
+
+
+def run_matched_batch(plan: MatchedPlan, root: Path, *, batch_id: str, store_root: Path, client_factory,
+                      git_commit: str, created_at: str | None = None, clock=perf_counter) -> dict:
+    """Execute (or resume) every scheduled cell. ``client_factory(profile)`` must return a fresh client per call."""
+    prepared = prepare_inputs(plan, root)
+    manifest = matched_manifest(plan, prepared, batch_id=batch_id, root=root, git_commit=git_commit,
+                                created_at=created_at or datetime.now(timezone.utc).isoformat())
+    manifest_path = store_root / "manifest.json"
+    if manifest_path.exists():
+        stored = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if {k: v for k, v in stored.items() if k != "created_at"} != {k: v for k, v in manifest.items() if k != "created_at"}:
+            raise ValueError("The stored manifest belongs to a different plan; refusing to mix batches")
+        manifest = stored
+    else:
+        write_immutable(manifest_path, (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+    store = AttemptStore(store_root / "attempts")
+    executed = 0
+    for run in schedule(plan, batch_id):
+        attempts = store.attempts(run.run_id)
+        if attempts and (attempts[-1]["status"] not in INFRASTRUCTURE or len(attempts) >= MAX_ATTEMPTS):
+            continue
+        attempt = len(attempts)
+        profile = plan.profile(run.model_id)
+        client = client_factory(profile)
+        item, records = prepared[run.task_id, run.condition]
+        if run.condition == "A":
+            row, transcript = run_condition_a(
+                item, records, client, batch_id=batch_id, model_id=run.model_id, profile=profile,
+                limits=LoopLimits.for_profile(profile), repeat_index=run.repeat_index, attempt_index=attempt,
+                clock=clock,
+            )
+        else:
+            provider = SingleTurnProvider(client)
+            row = run_condition_attempt(provider, item, batch_id=batch_id, model_id=run.model_id,
+                                        attempt_index=attempt, repeat_index=run.repeat_index)
+            transcript = single_turn_transcript(row, provider, profile, item)
+        store.write(row)
+        write_immutable(_transcript_path(store_root, run.run_id, attempt),
+                        (json.dumps(transcript, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"))
+        executed += 1
+    return {"batch_id": batch_id, "executed_attempts": executed, **export_summary(store_root, plan, batch_id)}
+
+
+def export_summary(store_root: Path, plan: MatchedPlan, batch_id: str) -> dict:
+    store = AttemptStore(store_root / "attempts")
+    terminal = [a[-1] for run in schedule(plan, batch_id) if (a := store.attempts(run.run_id))]
+    return {"planned_cells": len(schedule(plan, batch_id)), "terminal_cells": len(terminal),
+            "statuses": dict(sorted(Counter(r["status"] for r in terminal).items()))}
+
+
+def export_batch(store_root: Path, plan: MatchedPlan, batch_id: str, destination: Path) -> dict:
+    """Write raw/raw.jsonl (every attempt), raw/manifest.json, raw/transcripts.jsonl and a receipt with hashes."""
+    store = AttemptStore(store_root / "attempts")
+    rows, transcripts, missing = [], [], []
+    for run in sorted(schedule(plan, batch_id), key=lambda r: r.run_id):
+        attempts = store.attempts(run.run_id)
+        if not attempts:
+            missing.append(run.run_id)
+        for row in attempts:
+            rows.append((json.dumps(row, sort_keys=True, allow_nan=False) + "\n").encode("utf-8"))
+            transcripts.append(_transcript_path(store_root, run.run_id, row["attempt_index"]).read_bytes())
+    raw = destination / "raw"
+    write_immutable(raw / "raw.jsonl", b"".join(rows))
+    write_immutable(raw / "transcripts.jsonl", b"".join(transcripts))
+    write_immutable(raw / "manifest.json", (store_root / "manifest.json").read_bytes())
+    receipt = {
+        "batch_id": batch_id, "mode": MODE, "attempt_rows": len(rows), "missing_cells": missing,
+        "batch_complete": not missing,
+        "sha256": {name: hashlib.sha256((raw / name).read_bytes()).hexdigest()
+                   for name in ("raw.jsonl", "transcripts.jsonl", "manifest.json")},
+        **export_summary(store_root, plan, batch_id),
+    }
+    write_immutable(raw / "receipt.json", (json.dumps(receipt, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+    return receipt
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Preview a matched A/B/C batch (no model calls).")
+    parser.add_argument("--plan", type=Path, required=True)
+    parser.add_argument("--dataset-root", type=Path, required=True)
+    parser.add_argument("--batch-id", required=True)
+    parser.add_argument("--dry-run", action="store_true", required=True)
+    args = parser.parse_args()
+    plan = load_plan(args.plan)
+    prepared = prepare_inputs(plan, args.dataset_root)
+    proto = protocol(plan, prepared)
+    runs = schedule(plan, args.batch_id)
+    print(json.dumps({
+        "mode": "dry-run", "batch_id": args.batch_id, "purpose": plan.purpose, "cells": len(runs),
+        "by_condition": dict(Counter(r.condition for r in runs)), "first_runs": [r.run_id for r in runs[:5]],
+        "limits": proto["limits"], "search_policy_sha256": proto["search_policy"]["sha256"],
+        "tool_specs_sha256": proto["tool_specs_sha256"], "prompt_template_sha256": proto["prompt_template_sha256"],
+        "profiles": {m: p["sha256"] for m, p in proto["profiles"].items()},
+        "note": "No model was called. Execution requires an explicit client factory and separate approval.",
+    }, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,189 @@
+"""The harness-owned Condition A agent loop (ADR-0006).
+
+Every call to ``run_condition_a`` starts from nothing: a new ``ToolEnvironment``, a new message history and the
+caller's freshly created client. It returns a raw row in the 18-field run contract, which the frozen grader reads
+unchanged, plus a transcript that records everything else: messages, per-turn usage, accounting, profile and hashes.
+
+Statuses follow the grader's missingness policy:
+
+* ``completed``: a submission was accepted;
+* ``invalid_output``: no accepted submission (three schema rejections, two turns without a tool call, or truncation
+  without a tool call);
+* ``budget_exhausted``: the turn limit or the cumulative-token cap was reached first;
+* ``timeout``: the run's wall-clock limit was exceeded;
+* ``provider_error``: the provider failed or a request timed out (infrastructure, excluded from results).
+
+A retrieval budget that runs out does not end the run: the agent can still submit (D7).
+"""
+
+import hashlib
+import json
+from collections.abc import Callable
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from time import perf_counter
+
+from .conditions import PreparedCondition
+from .inference import InferenceProfile
+from .mock import ProviderError, ProviderTimeout
+from .records import RAW_VALIDATOR
+from .schedule import logical_run_id
+from .search import STRICT_AND_V1, SearchPolicy
+from .tool_client import AssistantTurn, ChatClient
+from .tools import (
+    RETRIEVAL_BUDGET, SUBMISSION_ATTEMPTS, ToolEnvironment, tool_specs, tool_specs_sha256,
+)
+
+TRANSCRIPT_SCHEMA = "revenuescope-transcript-1"
+REMINDER = "Call submit_answer with your final JSON object."
+
+
+@dataclass(frozen=True)
+class LoopLimits:
+    max_retrieval_calls: int = RETRIEVAL_BUDGET
+    max_submissions: int = SUBMISSION_ATTEMPTS
+    max_turns: int = RETRIEVAL_BUDGET + 10
+    cumulative_token_cap: int = 400_000
+    run_timeout_seconds: int = 900
+
+    @classmethod
+    def for_profile(cls, profile: InferenceProfile, *, max_retrieval_calls: int = RETRIEVAL_BUDGET) -> "LoopLimits":
+        return cls(
+            max_retrieval_calls=max_retrieval_calls, max_submissions=SUBMISSION_ATTEMPTS,
+            max_turns=max_retrieval_calls + 10, cumulative_token_cap=profile.cumulative_token_cap,
+            run_timeout_seconds=profile.run_timeout_seconds,
+        )
+
+
+def canonical(value: object) -> str:
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False)
+
+
+def sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _sum(values: list[int | None]) -> int | None:
+    known = [value for value in values if value is not None]
+    return sum(known) if known else None
+
+
+def run_condition_a(
+    prepared: PreparedCondition,
+    visible_records,
+    client: ChatClient,
+    *,
+    batch_id: str,
+    model_id: str,
+    profile: InferenceProfile | None = None,
+    limits: LoopLimits = LoopLimits(),
+    policy: SearchPolicy = STRICT_AND_V1,
+    repeat_index: int = 0,
+    attempt_index: int = 0,
+    clock: Callable[[], float] = perf_counter,
+) -> tuple[dict, dict]:
+    """Run one Condition A attempt. Returns (raw_row, transcript)."""
+    if prepared.condition != "A":
+        raise ValueError("run_condition_a needs a prepared Condition A prompt")
+    env = ToolEnvironment(
+        visible_records, policy=policy, max_retrieval_calls=limits.max_retrieval_calls,
+        max_submissions=limits.max_submissions,
+    )
+    specs = tool_specs(limits.max_retrieval_calls)
+    messages: list[dict] = [{"role": "user", "content": prepared.prompt}]
+    turns: list[dict] = []
+    started_at, started = _now(), clock()
+    reminders = 0
+    status, error, last_finish = None, None, None
+
+    while status is None:
+        if len(turns) >= limits.max_turns:
+            status, error = "budget_exhausted", f"Turn limit of {limits.max_turns} reached before an accepted submission"
+            break
+        if clock() - started >= limits.run_timeout_seconds:
+            status, error = "timeout", f"Run wall-clock limit of {limits.run_timeout_seconds} s reached"
+            break
+        try:
+            turn: AssistantTurn = client.complete([dict(m) for m in messages], specs)
+        except ProviderTimeout as exc:
+            status, error = "provider_error", str(exc)
+            break
+        except ProviderError as exc:
+            status, error = "provider_error", str(exc)
+            break
+        last_finish = turn.finish_reason
+        first_call = len(env.trace)
+        messages.append(dict(turn.message) if turn.message else {"role": "assistant", "content": turn.content})
+        for call in turn.tool_calls:
+            result = env.call(call.name, call.arguments)
+            messages.append({"role": "tool", "tool_call_id": call.call_id, "content": canonical(result)})
+        turns.append({
+            "index": len(turns), "input_tokens": turn.input_tokens, "output_tokens": turn.output_tokens,
+            "elapsed_ms": turn.elapsed_ms, "cost_usd": turn.cost_usd, "finish_reason": turn.finish_reason,
+            "reasoning": turn.reasoning, "tool_call_ids": [c.call_id for c in turn.tool_calls],
+            "trace_indexes": list(range(first_call, len(env.trace))),
+        })
+        if env.accepted:
+            status = "completed"
+            break
+        if env.submissions_exhausted:
+            status, error = "invalid_output", "No accepted submission after the maximum submission attempts"
+            break
+        tokens = (_sum([t["input_tokens"] for t in turns]) or 0) + (_sum([t["output_tokens"] for t in turns]) or 0)
+        if tokens > limits.cumulative_token_cap:
+            status, error = "budget_exhausted", f"Cumulative token cap of {limits.cumulative_token_cap} exceeded"
+            break
+        if not turn.tool_calls:
+            if turn.finish_reason == "length":
+                status, error = "invalid_output", "Provider stopped at the output token limit"
+                break
+            if reminders == 0:
+                reminders += 1
+                messages.append({"role": "user", "content": REMINDER})
+                continue
+            status, error = "invalid_output", "no_submission: two turns without a tool call"
+
+    submission = env.submission if status == "completed" else None
+    row = {
+        "schema_version": "1.0.0",
+        "run_id": logical_run_id(batch_id, prepared.task.task_id, model_id, "A", repeat_index),
+        "attempt_index": attempt_index, "batch_id": batch_id,
+        "environment_id": prepared.task.environment_id, "task_id": prepared.task.task_id,
+        "pair_group_id": prepared.task.pair_group_id, "condition": "A", "model_id": model_id,
+        "repeat_index": repeat_index, "status": status, "started_at": started_at, "finished_at": _now(),
+        "submission_raw": canonical(submission) if submission is not None else None,
+        "submission_parsed": submission,
+        "tool_trace": env.trace,
+        "usage": {
+            "input_tokens": _sum([t["input_tokens"] for t in turns]),
+            "output_tokens": _sum([t["output_tokens"] for t in turns]),
+            "tool_calls": len(env.trace),
+            "elapsed_ms": round((clock() - started) * 1000),
+            "cost_usd": _sum([t["cost_usd"] for t in turns]) if all(t["cost_usd"] is not None for t in turns) and turns else None,
+            "finish_reason": last_finish,
+        },
+        "error": error,
+    }
+    RAW_VALIDATOR.validate(row)
+    transcript = {
+        "schema": TRANSCRIPT_SCHEMA,
+        "run_id": row["run_id"], "attempt_index": attempt_index, "batch_id": batch_id, "condition": "A",
+        "task_id": row["task_id"], "model_id": model_id, "status": status, "error": error,
+        "provider": profile.provider if profile else None,
+        "inference_profile": profile.to_dict() if profile else None,
+        "inference_profile_sha256": profile.sha256 if profile else None,
+        "search_policy": policy.config(), "search_policy_sha256": policy.sha256,
+        "tool_specs_sha256": tool_specs_sha256(limits.max_retrieval_calls),
+        "prompt_sha256": sha256_text(prepared.prompt),
+        "limits": asdict(limits),
+        "accounting": {**env.accounting(), "reminders": reminders, "turns": len(turns)},
+        "usage_complete": all(t["input_tokens"] is not None and t["output_tokens"] is not None for t in turns),
+        "turns": turns,
+        "messages": messages,
+        "raw_row_sha256": sha256_text(canonical(row)),
+    }
+    return row, transcript
