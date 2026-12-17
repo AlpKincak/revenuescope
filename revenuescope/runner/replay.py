@@ -31,3 +31,37 @@ def replay_trace(
     if row["status"] != "completed" and env.accepted:
         mismatches.append("replay accepted a submission the run did not")
     return mismatches
+
+
+def main() -> int:
+    """Replay every Condition A row of a batch against the dataset: ``--raw raw.jsonl --root .``."""
+    import argparse
+    import json
+    from pathlib import Path
+
+    from .inputs import load_visible_records
+
+    parser = argparse.ArgumentParser(description="Replay Condition A tool traces (no model calls).")
+    parser.add_argument("--raw", type=Path, required=True)
+    parser.add_argument("--root", type=Path, default=Path("."))
+    args = parser.parse_args()
+    worlds: dict[str, list] = {}
+    replayed, problems = 0, []
+    for line in args.raw.read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        if row["condition"] != "A":
+            continue
+        env = row["environment_id"]
+        if env not in worlds:
+            path = args.root / "fixtures" / "atlas" if env == "dev_atlas_001" else args.root / "data" / env.split("_", 1)[0] / env
+            worlds[env] = load_visible_records(path)
+        problems += [f"{row['run_id']}#{row['attempt_index']}: {m}" for m in replay_trace(row, worlds[env])]
+        replayed += 1
+    print(f"replayed {replayed} Condition A attempts; {'every tool result identical' if not problems else f'{len(problems)} mismatch(es)'}")
+    for problem in problems:
+        print("MISMATCH", problem)
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

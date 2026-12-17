@@ -47,6 +47,14 @@ EXCLUDED_CATEGORIES = ("diagnostic", "smoke", "calibration")
 COMPARABLE_CATEGORIES = ("headline", "pilot", "supplementary")
 # The matched protocol every headline batch must share.
 HEADLINE_PROTOCOL = {"max_output_tokens": 2048, "temperature": 0, "prompt_version": "v2"}
+# ADR-0006 (D17): matched A/B/C batches carry a per-model protocol instead of the historical headline settings.
+MATCHED_MODE = "matched-v1"
+MATCHED_PROTOCOL = {
+    "accounting_policy": "adr-0006-v1",
+    "limits": {"max_retrieval_calls": 30, "max_submissions": 3, "max_turns": 40},
+    "submission_policy": "adr-0005",
+    "prompt_version": "v2",
+}
 # Every redaction replacement starts with this marker, so a redacted file can never pass as an original.
 REDACTION_MARKER = "[redacted"
 # Recomputable relations between a stored manifest and the manifest bytes an extraction audit was made from.
@@ -123,6 +131,47 @@ def _check_provenance(tag: str, d: Path, b: dict, manifest_bytes: bytes, errors:
         expected = hashlib.sha256(manifest_bytes).hexdigest()
     if audited != expected:
         errors.append(f"{tag}: extraction-audit.json source_manifest_sha256 does not match the manifest provenance")
+
+
+def _profile_sha(profile: dict) -> str:
+    body = {k: v for k, v in profile.items() if k != "sha256"}
+    return hashlib.sha256(json.dumps(body, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def _check_matched(tag: str, d: Path, b: dict, manifest: dict, rows: list[dict], errors: list[str]) -> None:
+    """ADR-0006 D17: one protocol per model across A, B and C; transcripts hash-linked to their raw rows."""
+    for key, value in MATCHED_PROTOCOL.items():
+        if manifest.get(key) != value:
+            errors.append(f"{tag}: matched batches require {key}={value!r}")
+    if (manifest.get("search_policy") or {}).get("policy_id") != "strict-and-v1":
+        errors.append(f"{tag}: matched batches require the strict-and-v1 search policy")
+    profiles = manifest.get("profiles") or {}
+    for model in manifest.get("model_ids", []):
+        profile = profiles.get(model)
+        if not profile or profile.get("sha256") != _profile_sha(profile) or profile.get("model_id") != model:
+            errors.append(f"{tag}: inference profile for {model} is missing or its hash does not match")
+    expected = {"mode": MATCHED_MODE, "search_policy": "strict-and-v1",
+                "max_retrieval_calls": MATCHED_PROTOCOL["limits"]["max_retrieval_calls"],
+                "repetitions": manifest.get("repetitions"),
+                "profiles": {m: (profiles.get(m) or {}).get("sha256") for m in manifest.get("model_ids", [])}}
+    if b.get("protocol") != expected:
+        errors.append(f"{tag}: registry protocol does not match the manifest's matched protocol")
+    transcripts = d / "raw" / "transcripts.jsonl"
+    if not transcripts.is_file():
+        errors.append(f"{tag}: matched batches must store raw/transcripts.jsonl")
+        return
+    lines = [json.loads(line) for line in transcripts.read_text(encoding="utf-8").splitlines() if line.strip()]
+    by_attempt = {(t.get("run_id"), t.get("attempt_index")): t for t in lines}
+    if len(lines) != len(rows) or len(by_attempt) != len(rows):
+        errors.append(f"{tag}: transcripts must match raw rows one to one")
+    for row in rows:
+        t = by_attempt.get((row["run_id"], row["attempt_index"]))
+        canonical = json.dumps(row, sort_keys=True, ensure_ascii=False, allow_nan=False)
+        if t is None or t.get("raw_row_sha256") != hashlib.sha256(canonical.encode("utf-8")).hexdigest():
+            errors.append(f"{tag}: transcript for {row['run_id']} attempt {row['attempt_index']} is missing or not linked")
+            continue
+        if t.get("inference_profile_sha256") != (profiles.get(row["model_id"]) or {}).get("sha256"):
+            errors.append(f"{tag}: {row['run_id']} ran with a profile other than its model's protocol profile")
 
 
 def verify(root: Path) -> list[str]:
@@ -211,8 +260,12 @@ def verify(root: Path) -> list[str]:
             "batch_id in raw rows": ([b.get("batch_id")], sorted({r.get("batch_id") for r in rows})),
             "conditions": (sorted(b.get("conditions", [])), sorted({r.get("condition") for r in rows})),
             "rows": (b.get("rows"), len(rows)),
-            "planned cells": (b.get("rows"), len(manifest.get("planned_cells", []))),
         }
+        matched = manifest.get("mode") == MATCHED_MODE
+        if not matched:   # matched batches may hold infrastructure re-attempts beyond their planned cells (D10)
+            checks["planned cells"] = (b.get("rows"), len(manifest.get("planned_cells", [])))
+        elif len({(r["task_id"], r["model_id"], r["condition"], r["repeat_index"]) for r in rows}) > len(manifest.get("planned_cells", [])):
+            errors.append(f"{tag}: raw rows cover cells outside the plan")
         for what, (want, got) in checks.items():
             if want != got:
                 errors.append(f"{tag}: {what} is {got!r} on disk but {want!r} in the registry")
@@ -222,13 +275,15 @@ def verify(root: Path) -> list[str]:
         if cat == "headline":
             if manifest.get("excluded_from_results") is not False:
                 errors.append(f"{tag}: a headline batch cannot be excluded from results")
-            for k, v in HEADLINE_PROTOCOL.items():
+            for k, v in ({} if matched else HEADLINE_PROTOCOL).items():
                 if b.get(k) != v:
                     errors.append(f"{tag}: headline batches require {k}={v!r}")
         if cat == "supplementary" and not b.get("deviations"):
             errors.append(f"{tag}: a supplementary batch must list its deviations from the matched protocol")
         if cat == "incomplete" and not b.get("reason"):
             errors.append(f"{tag}: an incomplete batch must state why")
+        if matched:
+            _check_matched(tag, d, b, manifest, rows, errors)
         _check_provenance(tag, d, b, manifest_bytes, errors)
     return errors
 
