@@ -1,0 +1,37 @@
+{
+  "note": "Public development worlds of v0.2 (ADR-0007). Seeds are public for the development split only. A world that fails the validation suite is regenerated with the next seed before any model sees it; rejected seeds and the failed check are listed.",
+  "worlds": [
+    {
+      "core": "../../authoring/v02/cores/dev_brookline.py",
+      "seed": "v02-dev-brookline-1",
+      "split": "dev"
+    },
+    {
+      "core": "../../authoring/v02/cores/dev_pinemoor.py",
+      "seed": "v02-dev-pinemoor-2",
+      "split": "dev",
+      "rejected_seeds": [
+        {
+          "seed": "v02-dev-pinemoor-1",
+          "check": "shortcut first_k_visible_id (t01)"
+        }
+      ]
+    },
+    {
+      "core": "../../authoring/v02/cores/dev_estuary.py",
+      "seed": "v02-dev-estuary-2",
+      "split": "dev",
+      "rejected_seeds": [
+        {
+          "seed": "v02-dev-estuary-1",
+          "check": "shortcut first_k_canonical_id (t01, one-record answer)"
+        }
+      ]
+    },
+    {
+      "core": "../../authoring/v02/cores/dev_corvane.py",
+      "seed": "v02-dev-corvane-1",
+      "split": "dev"
+    }
+  ]
+}

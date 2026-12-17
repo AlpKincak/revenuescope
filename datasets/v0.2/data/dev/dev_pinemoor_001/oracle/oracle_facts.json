@@ -1,0 +1,3346 @@
+{
+  "completeness_note": "This factual view lists every entity, financial record and typed relationship in the business world, including irrelevant ones. The relationship list is complete: if an edge is absent, that relationship does not exist. Validity intervals are [valid_from, valid_to) with null meaning unbounded. It does not say which records answer any question.",
+  "entities": [
+    {
+      "entity_type": "company",
+      "id": "E001",
+      "name": "Wakefield Dairy Ltd",
+      "oracle_fact_id": "oracle:ent_e001"
+    },
+    {
+      "entity_type": "company",
+      "id": "E002",
+      "name": "Sagebrush Pharmacy Ltd",
+      "oracle_fact_id": "oracle:ent_e002"
+    },
+    {
+      "entity_type": "company",
+      "id": "E003",
+      "name": "Brightwater Reading Institute plc",
+      "oracle_fact_id": "oracle:ent_e003"
+    },
+    {
+      "entity_type": "company",
+      "id": "E004",
+      "name": "Sagebrush Outfitters Ltd",
+      "oracle_fact_id": "oracle:ent_e004"
+    },
+    {
+      "entity_type": "company",
+      "id": "E005",
+      "name": "Evergreen Distribution Ltd",
+      "oracle_fact_id": "oracle:ent_e005"
+    },
+    {
+      "entity_type": "company",
+      "id": "E006",
+      "name": "Goldcrest Kitchens Ltd",
+      "oracle_fact_id": "oracle:ent_e006"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E007",
+      "name": "MSA-4501 Dining Operations",
+      "oracle_fact_id": "oracle:ent_e007"
+    },
+    {
+      "entity_type": "company",
+      "id": "E008",
+      "name": "Pinemoor Dining Ltd",
+      "oracle_fact_id": "oracle:ent_e008"
+    },
+    {
+      "entity_type": "company",
+      "id": "E009",
+      "name": "Brightwater Schools Ltd",
+      "oracle_fact_id": "oracle:ent_e009"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E010",
+      "name": "MSA-6969 Pricing Engine",
+      "oracle_fact_id": "oracle:ent_e010"
+    },
+    {
+      "entity_type": "company",
+      "id": "E011",
+      "name": "Anchor Events plc",
+      "oracle_fact_id": "oracle:ent_e011"
+    },
+    {
+      "entity_type": "company",
+      "id": "E012",
+      "name": "Pinemoor Resorts Ltd",
+      "oracle_fact_id": "oracle:ent_e012"
+    },
+    {
+      "entity_type": "company",
+      "id": "E013",
+      "name": "Copperleaf Power plc",
+      "oracle_fact_id": "oracle:ent_e013"
+    },
+    {
+      "entity_type": "company",
+      "id": "E014",
+      "name": "Goldcrest Bakeries Ltd",
+      "oracle_fact_id": "oracle:ent_e014"
+    },
+    {
+      "entity_type": "company",
+      "id": "E015",
+      "name": "Beacon Retail plc",
+      "oracle_fact_id": "oracle:ent_e015"
+    },
+    {
+      "entity_type": "company",
+      "id": "E016",
+      "name": "Pinemoor Leisure Centres Ltd",
+      "oracle_fact_id": "oracle:ent_e016"
+    },
+    {
+      "entity_type": "company",
+      "id": "E017",
+      "name": "Goldcrest Dairy Ltd",
+      "oracle_fact_id": "oracle:ent_e017"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E018",
+      "name": "MSA-9685 Predictive Maintenance",
+      "oracle_fact_id": "oracle:ent_e018"
+    },
+    {
+      "entity_type": "company",
+      "id": "E019",
+      "name": "Canyon Credit Union plc",
+      "oracle_fact_id": "oracle:ent_e019"
+    },
+    {
+      "entity_type": "company",
+      "id": "E020",
+      "name": "Ashford Distribution plc",
+      "oracle_fact_id": "oracle:ent_e020"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E021",
+      "name": "MSA-2905 Executive Dashboards",
+      "oracle_fact_id": "oracle:ent_e021"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E022",
+      "name": "MSA-4560 Leisure Memberships",
+      "oracle_fact_id": "oracle:ent_e022"
+    },
+    {
+      "entity_type": "company",
+      "id": "E023",
+      "name": "Ashford Warehousing Ltd",
+      "oracle_fact_id": "oracle:ent_e023"
+    },
+    {
+      "entity_type": "company",
+      "id": "E024",
+      "name": "Bluewater Developments Ltd",
+      "oracle_fact_id": "oracle:ent_e024"
+    },
+    {
+      "entity_type": "company",
+      "id": "E025",
+      "name": "Pinemoor Hotels Group plc",
+      "oracle_fact_id": "oracle:ent_e025"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E026",
+      "name": "MSA-9864 Churn Radar",
+      "oracle_fact_id": "oracle:ent_e026"
+    },
+    {
+      "entity_type": "company",
+      "id": "E027",
+      "name": "Eastgate Cloud plc",
+      "oracle_fact_id": "oracle:ent_e027"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E028",
+      "name": "MSA-4410 Hotels Platform",
+      "oracle_fact_id": "oracle:ent_e028"
+    },
+    {
+      "entity_type": "company",
+      "id": "E029",
+      "name": "Sagebrush Home Goods Ltd",
+      "oracle_fact_id": "oracle:ent_e029"
+    },
+    {
+      "entity_type": "company",
+      "id": "E030",
+      "name": "Foxglove Farms plc",
+      "oracle_fact_id": "oracle:ent_e030"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E031",
+      "name": "MSA-6582 Field Service Planner",
+      "oracle_fact_id": "oracle:ent_e031"
+    },
+    {
+      "entity_type": "company",
+      "id": "E032",
+      "name": "Anchor Entertainment plc",
+      "oracle_fact_id": "oracle:ent_e032"
+    },
+    {
+      "entity_type": "company",
+      "id": "E033",
+      "name": "Beacon Outfitters Ltd",
+      "oracle_fact_id": "oracle:ent_e033"
+    },
+    {
+      "entity_type": "company",
+      "id": "E034",
+      "name": "Redwood Asset Management Ltd",
+      "oracle_fact_id": "oracle:ent_e034"
+    },
+    {
+      "entity_type": "company",
+      "id": "E035",
+      "name": "Brookfield Gas plc",
+      "oracle_fact_id": "oracle:ent_e035"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E036",
+      "name": "MSA-9108 Claims Triage",
+      "oracle_fact_id": "oracle:ent_e036"
+    },
+    {
+      "entity_type": "company",
+      "id": "E037",
+      "name": "Ridgeline Labs plc",
+      "oracle_fact_id": "oracle:ent_e037"
+    },
+    {
+      "entity_type": "company",
+      "id": "E038",
+      "name": "Arbor Construction plc",
+      "oracle_fact_id": "oracle:ent_e038"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E039",
+      "name": "MSA-4472 Resorts Analytics",
+      "oracle_fact_id": "oracle:ent_e039"
+    },
+    {
+      "entity_type": "company",
+      "id": "E040",
+      "name": "Goldcrest Retail plc",
+      "oracle_fact_id": "oracle:ent_e040"
+    },
+    {
+      "entity_type": "company",
+      "id": "E041",
+      "name": "Sunridge Events Ltd",
+      "oracle_fact_id": "oracle:ent_e041"
+    },
+    {
+      "entity_type": "company",
+      "id": "E042",
+      "name": "Sterling Bakeries plc",
+      "oracle_fact_id": "oracle:ent_e042"
+    },
+    {
+      "entity_type": "company",
+      "id": "E043",
+      "name": "Goldcrest Home Goods Ltd",
+      "oracle_fact_id": "oracle:ent_e043"
+    },
+    {
+      "entity_type": "company",
+      "id": "E044",
+      "name": "Beacon Stores plc",
+      "oracle_fact_id": "oracle:ent_e044"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E045",
+      "name": "MSA-2062 Patient Flow",
+      "oracle_fact_id": "oracle:ent_e045"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E046",
+      "name": "MSA-3882 Yield Analytics",
+      "oracle_fact_id": "oracle:ent_e046"
+    },
+    {
+      "entity_type": "company",
+      "id": "E047",
+      "name": "Pinemoor Inn Keswick Ltd",
+      "oracle_fact_id": "oracle:ent_e047"
+    },
+    {
+      "entity_type": "company",
+      "id": "E048",
+      "name": "Elmhurst Broadcasting Ltd",
+      "oracle_fact_id": "oracle:ent_e048"
+    },
+    {
+      "entity_type": "company",
+      "id": "E049",
+      "name": "Anchor Publishing Ltd",
+      "oracle_fact_id": "oracle:ent_e049"
+    },
+    {
+      "entity_type": "company",
+      "id": "E050",
+      "name": "Lockwood Media Ltd",
+      "oracle_fact_id": "oracle:ent_e050"
+    },
+    {
+      "entity_type": "company",
+      "id": "E051",
+      "name": "Beacon Home Goods plc",
+      "oracle_fact_id": "oracle:ent_e051"
+    },
+    {
+      "entity_type": "company",
+      "id": "E052",
+      "name": "Northgate Market Ltd",
+      "oracle_fact_id": "oracle:ent_e052"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E053",
+      "name": "MSA-4533 Inn Bookings",
+      "oracle_fact_id": "oracle:ent_e053"
+    },
+    {
+      "entity_type": "company",
+      "id": "E054",
+      "name": "Beacon Civil Ltd",
+      "oracle_fact_id": "oracle:ent_e054"
+    }
+  ],
+  "environment_id": "dev_pinemoor_001",
+  "financial_records": [
+    {
+      "agreement_id": "E028",
+      "contracting_party_id": "E025",
+      "created_date": "2026-09-22",
+      "end_customer_id": "E025",
+      "id": "D001",
+      "oracle_fact_id": "oracle:rec_d001",
+      "record_type": "amendment",
+      "status": "draft",
+      "valid_from": "2026-11-01",
+      "valid_to": "2027-07-01",
+      "value_usd_cents": 2500000
+    },
+    {
+      "agreement_id": "E039",
+      "contracting_party_id": "E012",
+      "created_date": "2026-06-01",
+      "end_customer_id": "E012",
+      "id": "D002",
+      "oracle_fact_id": "oracle:rec_d002",
+      "record_type": "renewal",
+      "status": "closed_won",
+      "valid_from": "2026-10-01",
+      "valid_to": "2027-10-01",
+      "value_usd_cents": 13200000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E004",
+      "created_date": "2026-04-21",
+      "end_customer_id": "E004",
+      "id": "D003",
+      "oracle_fact_id": "oracle:rec_d003",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 9000000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E037",
+      "created_date": "2026-01-25",
+      "end_customer_id": "E038",
+      "id": "D004",
+      "oracle_fact_id": "oracle:rec_d004",
+      "record_type": "opportunity",
+      "status": "closed_lost",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 24600000
+    },
+    {
+      "agreement_id": "E007",
+      "contracting_party_id": "E008",
+      "created_date": "2025-11-10",
+      "end_customer_id": "E008",
+      "id": "D005",
+      "oracle_fact_id": "oracle:rec_d005",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2025-12-01",
+      "valid_to": "2026-12-01",
+      "value_usd_cents": 6400000
+    },
+    {
+      "agreement_id": "E036",
+      "contracting_party_id": "E013",
+      "created_date": "2025-07-23",
+      "end_customer_id": "E013",
+      "id": "D006",
+      "oracle_fact_id": "oracle:rec_d006",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2025-08-27",
+      "valid_to": "2026-08-27",
+      "value_usd_cents": 17250000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E032",
+      "created_date": "2026-07-06",
+      "end_customer_id": "E032",
+      "id": "D007",
+      "oracle_fact_id": "oracle:rec_d007",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 14350000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E049",
+      "created_date": "2025-10-02",
+      "end_customer_id": "E049",
+      "id": "D008",
+      "oracle_fact_id": "oracle:rec_d008",
+      "record_type": "opportunity",
+      "status": "closed_lost",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 1300000
+    },
+    {
+      "agreement_id": "E007",
+      "contracting_party_id": "E008",
+      "created_date": "2026-05-10",
+      "end_customer_id": "E008",
+      "id": "D009",
+      "oracle_fact_id": "oracle:rec_d009",
+      "record_type": "amendment",
+      "status": "signed",
+      "valid_from": "2026-06-01",
+      "valid_to": "2026-12-01",
+      "value_usd_cents": 2200000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E006",
+      "created_date": "2025-11-21",
+      "end_customer_id": "E006",
+      "id": "D010",
+      "oracle_fact_id": "oracle:rec_d010",
+      "record_type": "opportunity",
+      "status": "closed_won",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 21500000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E006",
+      "created_date": "2025-07-22",
+      "end_customer_id": "E006",
+      "id": "D011",
+      "oracle_fact_id": "oracle:rec_d011",
+      "record_type": "opportunity",
+      "status": "closed_won",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 28100000
+    },
+    {
+      "agreement_id": "E039",
+      "contracting_party_id": "E012",
+      "created_date": "2025-09-12",
+      "end_customer_id": "E012",
+      "id": "D012",
+      "oracle_fact_id": "oracle:rec_d012",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2025-10-01",
+      "valid_to": "2026-10-01",
+      "value_usd_cents": 12000000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E034",
+      "created_date": "2026-01-17",
+      "end_customer_id": "E034",
+      "id": "D013",
+      "oracle_fact_id": "oracle:rec_d013",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 14350000
+    },
+    {
+      "agreement_id": "E036",
+      "contracting_party_id": "E013",
+      "created_date": "2026-05-03",
+      "end_customer_id": "E013",
+      "id": "D014",
+      "oracle_fact_id": "oracle:rec_d014",
+      "record_type": "amendment",
+      "status": "signed",
+      "valid_from": "2026-05-13",
+      "valid_to": "2026-08-27",
+      "value_usd_cents": 500000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E029",
+      "created_date": "2026-02-22",
+      "end_customer_id": "E029",
+      "id": "D015",
+      "oracle_fact_id": "oracle:rec_d015",
+      "record_type": "opportunity",
+      "status": "closed_lost",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 3050000
+    },
+    {
+      "agreement_id": "E018",
+      "contracting_party_id": "E042",
+      "created_date": "2025-05-24",
+      "end_customer_id": "E042",
+      "id": "D016",
+      "oracle_fact_id": "oracle:rec_d016",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2025-06-08",
+      "valid_to": "2027-06-08",
+      "value_usd_cents": 9600000
+    },
+    {
+      "agreement_id": "E018",
+      "contracting_party_id": "E042",
+      "created_date": "2025-10-31",
+      "end_customer_id": "E042",
+      "id": "D017",
+      "oracle_fact_id": "oracle:rec_d017",
+      "record_type": "amendment",
+      "status": "signed",
+      "valid_from": "2025-11-12",
+      "valid_to": "2027-06-08",
+      "value_usd_cents": 14300000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E054",
+      "created_date": "2026-09-12",
+      "end_customer_id": "E054",
+      "id": "D018",
+      "oracle_fact_id": "oracle:rec_d018",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 10250000
+    },
+    {
+      "agreement_id": "E026",
+      "contracting_party_id": "E048",
+      "created_date": "2026-07-27",
+      "end_customer_id": "E048",
+      "id": "D019",
+      "oracle_fact_id": "oracle:rec_d019",
+      "record_type": "contract_version",
+      "status": "cancelled",
+      "valid_from": "2026-08-09",
+      "valid_to": "2029-08-08",
+      "value_usd_cents": 6200000
+    },
+    {
+      "agreement_id": "E039",
+      "contracting_party_id": "E012",
+      "created_date": "2026-09-10",
+      "end_customer_id": "E012",
+      "id": "D020",
+      "oracle_fact_id": "oracle:rec_d020",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2026-10-01",
+      "valid_to": "2027-10-01",
+      "value_usd_cents": 13200000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E033",
+      "created_date": "2025-08-25",
+      "end_customer_id": "E033",
+      "id": "D021",
+      "oracle_fact_id": "oracle:rec_d021",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 4900000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E051",
+      "created_date": "2025-09-28",
+      "end_customer_id": "E051",
+      "id": "D022",
+      "oracle_fact_id": "oracle:rec_d022",
+      "record_type": "opportunity",
+      "status": "closed_won",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 15350000
+    },
+    {
+      "agreement_id": "E028",
+      "contracting_party_id": "E025",
+      "created_date": "2025-06-15",
+      "end_customer_id": "E025",
+      "id": "D023",
+      "oracle_fact_id": "oracle:rec_d023",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2025-07-01",
+      "valid_to": "2027-07-01",
+      "value_usd_cents": 30000000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E034",
+      "created_date": "2026-04-06",
+      "end_customer_id": "E034",
+      "id": "D024",
+      "oracle_fact_id": "oracle:rec_d024",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 26300000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E003",
+      "created_date": "2025-11-19",
+      "end_customer_id": "E003",
+      "id": "D025",
+      "oracle_fact_id": "oracle:rec_d025",
+      "record_type": "opportunity",
+      "status": "closed_lost",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 36800000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E035",
+      "created_date": "2025-08-06",
+      "end_customer_id": "E035",
+      "id": "D026",
+      "oracle_fact_id": "oracle:rec_d026",
+      "record_type": "opportunity",
+      "status": "closed_lost",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 18800000
+    },
+    {
+      "agreement_id": "E053",
+      "contracting_party_id": "E047",
+      "created_date": "2025-12-05",
+      "end_customer_id": "E047",
+      "id": "D027",
+      "oracle_fact_id": "oracle:rec_d027",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2026-01-01",
+      "valid_to": "2027-01-01",
+      "value_usd_cents": 3800000
+    },
+    {
+      "agreement_id": "E028",
+      "contracting_party_id": "E025",
+      "created_date": "2026-01-20",
+      "end_customer_id": "E025",
+      "id": "D028",
+      "oracle_fact_id": "oracle:rec_d028",
+      "record_type": "amendment",
+      "status": "signed",
+      "valid_from": "2026-02-01",
+      "valid_to": "2027-07-01",
+      "value_usd_cents": 4500000
+    },
+    {
+      "agreement_id": "E045",
+      "contracting_party_id": "E019",
+      "created_date": "2025-08-14",
+      "end_customer_id": "E019",
+      "id": "D029",
+      "oracle_fact_id": "oracle:rec_d029",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2025-08-29",
+      "valid_to": "2027-08-29",
+      "value_usd_cents": 9200000
+    },
+    {
+      "agreement_id": "E031",
+      "contracting_party_id": "E035",
+      "created_date": "2025-02-17",
+      "end_customer_id": "E035",
+      "id": "D030",
+      "oracle_fact_id": "oracle:rec_d030",
+      "record_type": "contract_version",
+      "status": "draft",
+      "valid_from": "2025-03-14",
+      "valid_to": "2027-03-14",
+      "value_usd_cents": 2800000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E037",
+      "created_date": "2026-02-08",
+      "end_customer_id": "E024",
+      "id": "D031",
+      "oracle_fact_id": "oracle:rec_d031",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 2500000
+    },
+    {
+      "agreement_id": "E007",
+      "contracting_party_id": "E008",
+      "created_date": "2026-09-15",
+      "end_customer_id": "E008",
+      "id": "D032",
+      "oracle_fact_id": "oracle:rec_d032",
+      "record_type": "renewal",
+      "status": "open",
+      "valid_from": "2026-12-01",
+      "valid_to": "2027-12-01",
+      "value_usd_cents": 7000000
+    },
+    {
+      "agreement_id": "E022",
+      "contracting_party_id": "E016",
+      "created_date": "2026-01-20",
+      "end_customer_id": "E016",
+      "id": "D033",
+      "oracle_fact_id": "oracle:rec_d033",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2026-02-01",
+      "valid_to": "2027-02-01",
+      "value_usd_cents": 5600000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E027",
+      "created_date": "2025-12-05",
+      "end_customer_id": "E005",
+      "id": "D034",
+      "oracle_fact_id": "oracle:rec_d034",
+      "record_type": "opportunity",
+      "status": "closed_lost",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 18800000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E017",
+      "created_date": "2025-08-12",
+      "end_customer_id": "E017",
+      "id": "D035",
+      "oracle_fact_id": "oracle:rec_d035",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 3050000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E037",
+      "created_date": "2026-09-27",
+      "end_customer_id": "E024",
+      "id": "D036",
+      "oracle_fact_id": "oracle:rec_d036",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 2200000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E020",
+      "created_date": "2025-11-05",
+      "end_customer_id": "E020",
+      "id": "D037",
+      "oracle_fact_id": "oracle:rec_d037",
+      "record_type": "opportunity",
+      "status": "closed_lost",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 17550000
+    },
+    {
+      "agreement_id": "E045",
+      "contracting_party_id": "E019",
+      "created_date": "2026-09-26",
+      "end_customer_id": "E019",
+      "id": "D038",
+      "oracle_fact_id": "oracle:rec_d038",
+      "record_type": "renewal",
+      "status": "open",
+      "valid_from": "2027-08-29",
+      "valid_to": "2028-08-28",
+      "value_usd_cents": 10950000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E040",
+      "created_date": "2025-10-06",
+      "end_customer_id": "E040",
+      "id": "D039",
+      "oracle_fact_id": "oracle:rec_d039",
+      "record_type": "opportunity",
+      "status": "closed_won",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 1900000
+    },
+    {
+      "agreement_id": "E018",
+      "contracting_party_id": "E042",
+      "created_date": "2026-09-26",
+      "end_customer_id": "E042",
+      "id": "D040",
+      "oracle_fact_id": "oracle:rec_d040",
+      "record_type": "renewal",
+      "status": "open",
+      "valid_from": "2027-06-08",
+      "valid_to": "2028-06-07",
+      "value_usd_cents": 10200000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E002",
+      "created_date": "2026-06-25",
+      "end_customer_id": "E002",
+      "id": "D041",
+      "oracle_fact_id": "oracle:rec_d041",
+      "record_type": "opportunity",
+      "status": "closed_lost",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 9000000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E017",
+      "created_date": "2026-07-11",
+      "end_customer_id": "E017",
+      "id": "D042",
+      "oracle_fact_id": "oracle:rec_d042",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 1450000
+    },
+    {
+      "agreement_id": "E045",
+      "contracting_party_id": "E019",
+      "created_date": "2026-02-13",
+      "end_customer_id": "E019",
+      "id": "D043",
+      "oracle_fact_id": "oracle:rec_d043",
+      "record_type": "amendment",
+      "status": "signed",
+      "valid_from": "2026-02-25",
+      "valid_to": "2027-08-29",
+      "value_usd_cents": 10100000
+    },
+    {
+      "agreement_id": "E010",
+      "contracting_party_id": "E052",
+      "created_date": "2025-04-29",
+      "end_customer_id": "E052",
+      "id": "D044",
+      "oracle_fact_id": "oracle:rec_d044",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2025-05-25",
+      "valid_to": "2026-05-25",
+      "value_usd_cents": 20450000
+    },
+    {
+      "agreement_id": "E021",
+      "contracting_party_id": "E017",
+      "created_date": "2025-09-05",
+      "end_customer_id": "E017",
+      "id": "D045",
+      "oracle_fact_id": "oracle:rec_d045",
+      "record_type": "contract_version",
+      "status": "draft",
+      "valid_from": "2025-09-29",
+      "valid_to": "2026-09-29",
+      "value_usd_cents": 2000000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E009",
+      "created_date": "2025-10-15",
+      "end_customer_id": "E009",
+      "id": "D046",
+      "oracle_fact_id": "oracle:rec_d046",
+      "record_type": "opportunity",
+      "status": "closed_lost",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 21500000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E001",
+      "created_date": "2025-12-16",
+      "end_customer_id": "E001",
+      "id": "D047",
+      "oracle_fact_id": "oracle:rec_d047",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 1300000
+    },
+    {
+      "agreement_id": "E028",
+      "contracting_party_id": "E025",
+      "created_date": "2026-09-05",
+      "end_customer_id": "E025",
+      "id": "D048",
+      "oracle_fact_id": "oracle:rec_d048",
+      "record_type": "renewal",
+      "status": "open",
+      "valid_from": "2027-07-01",
+      "valid_to": "2028-07-01",
+      "value_usd_cents": 36000000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E011",
+      "created_date": "2026-06-13",
+      "end_customer_id": "E011",
+      "id": "D049",
+      "oracle_fact_id": "oracle:rec_d049",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 2350000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E020",
+      "created_date": "2026-01-17",
+      "end_customer_id": "E020",
+      "id": "D050",
+      "oracle_fact_id": "oracle:rec_d050",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 5600000
+    },
+    {
+      "agreement_id": "E046",
+      "contracting_party_id": "E034",
+      "created_date": "2026-10-01",
+      "end_customer_id": "E034",
+      "id": "D051",
+      "oracle_fact_id": "oracle:rec_d051",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2026-10-26",
+      "valid_to": "2027-10-26",
+      "value_usd_cents": 32150000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E044",
+      "created_date": "2026-03-28",
+      "end_customer_id": "E044",
+      "id": "D052",
+      "oracle_fact_id": "oracle:rec_d052",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 8400000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E037",
+      "created_date": "2026-06-21",
+      "end_customer_id": "E054",
+      "id": "D053",
+      "oracle_fact_id": "oracle:rec_d053",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 2700000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E041",
+      "created_date": "2026-02-15",
+      "end_customer_id": "E041",
+      "id": "D054",
+      "oracle_fact_id": "oracle:rec_d054",
+      "record_type": "opportunity",
+      "status": "closed_won",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 6400000
+    },
+    {
+      "agreement_id": "E028",
+      "contracting_party_id": "E025",
+      "created_date": "2026-08-20",
+      "end_customer_id": "E025",
+      "id": "D055",
+      "oracle_fact_id": "oracle:rec_d055",
+      "record_type": "amendment",
+      "status": "signed",
+      "valid_from": "2026-09-01",
+      "valid_to": "2027-07-01",
+      "value_usd_cents": 34000000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E035",
+      "created_date": "2025-10-10",
+      "end_customer_id": "E035",
+      "id": "D056",
+      "oracle_fact_id": "oracle:rec_d056",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 24600000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E037",
+      "created_date": "2026-02-03",
+      "end_customer_id": "E038",
+      "id": "D057",
+      "oracle_fact_id": "oracle:rec_d057",
+      "record_type": "opportunity",
+      "status": "closed_won",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 11750000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E030",
+      "created_date": "2025-09-21",
+      "end_customer_id": "E030",
+      "id": "D058",
+      "oracle_fact_id": "oracle:rec_d058",
+      "record_type": "opportunity",
+      "status": "closed_lost",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 1200000
+    },
+    {
+      "agreement_id": "E053",
+      "contracting_party_id": "E047",
+      "created_date": "2026-08-28",
+      "end_customer_id": "E047",
+      "id": "D059",
+      "oracle_fact_id": "oracle:rec_d059",
+      "record_type": "renewal",
+      "status": "open",
+      "valid_from": "2027-01-01",
+      "valid_to": "2028-01-01",
+      "value_usd_cents": 9500000
+    },
+    {
+      "agreement_id": "E007",
+      "contracting_party_id": "E008",
+      "created_date": "2026-06-20",
+      "end_customer_id": "E008",
+      "id": "D060",
+      "oracle_fact_id": "oracle:rec_d060",
+      "record_type": "amendment",
+      "status": "cancelled",
+      "valid_from": "2026-07-01",
+      "valid_to": "2026-12-01",
+      "value_usd_cents": 1800000
+    }
+  ],
+  "identity_mappings": [
+    {
+      "canonical_id": "E027",
+      "kind": "entity",
+      "local_id": "crm:acct_a0oj8g"
+    },
+    {
+      "canonical_id": "E008",
+      "kind": "entity",
+      "local_id": "crm:acct_aurktp"
+    },
+    {
+      "canonical_id": "E006",
+      "kind": "entity",
+      "local_id": "crm:acct_cl29oy"
+    },
+    {
+      "canonical_id": "E020",
+      "kind": "entity",
+      "local_id": "crm:acct_e3tuy8"
+    },
+    {
+      "canonical_id": "E051",
+      "kind": "entity",
+      "local_id": "crm:acct_e5g6he"
+    },
+    {
+      "canonical_id": "E004",
+      "kind": "entity",
+      "local_id": "crm:acct_ewuek2"
+    },
+    {
+      "canonical_id": "E043",
+      "kind": "entity",
+      "local_id": "crm:acct_gd53rv"
+    },
+    {
+      "canonical_id": "E016",
+      "kind": "entity",
+      "local_id": "crm:acct_gl3ov0"
+    },
+    {
+      "canonical_id": "E032",
+      "kind": "entity",
+      "local_id": "crm:acct_gqmyrq"
+    },
+    {
+      "canonical_id": "E049",
+      "kind": "entity",
+      "local_id": "crm:acct_h1180r"
+    },
+    {
+      "canonical_id": "E014",
+      "kind": "entity",
+      "local_id": "crm:acct_hedux4"
+    },
+    {
+      "canonical_id": "E013",
+      "kind": "entity",
+      "local_id": "crm:acct_iejiw3"
+    },
+    {
+      "canonical_id": "E047",
+      "kind": "entity",
+      "local_id": "crm:acct_ig70z9"
+    },
+    {
+      "canonical_id": "E052",
+      "kind": "entity",
+      "local_id": "crm:acct_il0wdj"
+    },
+    {
+      "canonical_id": "E030",
+      "kind": "entity",
+      "local_id": "crm:acct_jyhaa6"
+    },
+    {
+      "canonical_id": "E037",
+      "kind": "entity",
+      "local_id": "crm:acct_kxkkcu"
+    },
+    {
+      "canonical_id": "E011",
+      "kind": "entity",
+      "local_id": "crm:acct_llfwdm"
+    },
+    {
+      "canonical_id": "E025",
+      "kind": "entity",
+      "local_id": "crm:acct_ltaccs"
+    },
+    {
+      "canonical_id": "E040",
+      "kind": "entity",
+      "local_id": "crm:acct_mavme6"
+    },
+    {
+      "canonical_id": "E042",
+      "kind": "entity",
+      "local_id": "crm:acct_mi8yoh"
+    },
+    {
+      "canonical_id": "E040",
+      "kind": "entity",
+      "local_id": "crm:acct_nkfml2"
+    },
+    {
+      "canonical_id": "E035",
+      "kind": "entity",
+      "local_id": "crm:acct_o7fjvg"
+    },
+    {
+      "canonical_id": "E019",
+      "kind": "entity",
+      "local_id": "crm:acct_ra5g8y"
+    },
+    {
+      "canonical_id": "E048",
+      "kind": "entity",
+      "local_id": "crm:acct_s1mkww"
+    },
+    {
+      "canonical_id": "E054",
+      "kind": "entity",
+      "local_id": "crm:acct_s5ylbl"
+    },
+    {
+      "canonical_id": "E017",
+      "kind": "entity",
+      "local_id": "crm:acct_s76w8l"
+    },
+    {
+      "canonical_id": "E023",
+      "kind": "entity",
+      "local_id": "crm:acct_s8lckz"
+    },
+    {
+      "canonical_id": "E015",
+      "kind": "entity",
+      "local_id": "crm:acct_sxzu2p"
+    },
+    {
+      "canonical_id": "E005",
+      "kind": "entity",
+      "local_id": "crm:acct_t1k893"
+    },
+    {
+      "canonical_id": "E033",
+      "kind": "entity",
+      "local_id": "crm:acct_t9wazj"
+    },
+    {
+      "canonical_id": "E054",
+      "kind": "entity",
+      "local_id": "crm:acct_tgleav"
+    },
+    {
+      "canonical_id": "E012",
+      "kind": "entity",
+      "local_id": "crm:acct_tucf72"
+    },
+    {
+      "canonical_id": "E041",
+      "kind": "entity",
+      "local_id": "crm:acct_u2dgq0"
+    },
+    {
+      "canonical_id": "E009",
+      "kind": "entity",
+      "local_id": "crm:acct_u74tcr"
+    },
+    {
+      "canonical_id": "E024",
+      "kind": "entity",
+      "local_id": "crm:acct_ulw1f2"
+    },
+    {
+      "canonical_id": "E038",
+      "kind": "entity",
+      "local_id": "crm:acct_v4z7nk"
+    },
+    {
+      "canonical_id": "E002",
+      "kind": "entity",
+      "local_id": "crm:acct_ve0gmy"
+    },
+    {
+      "canonical_id": "E035",
+      "kind": "entity",
+      "local_id": "crm:acct_vttm0b"
+    },
+    {
+      "canonical_id": "E001",
+      "kind": "entity",
+      "local_id": "crm:acct_w29wlf"
+    },
+    {
+      "canonical_id": "E003",
+      "kind": "entity",
+      "local_id": "crm:acct_w3lnnj"
+    },
+    {
+      "canonical_id": "E050",
+      "kind": "entity",
+      "local_id": "crm:acct_x5z4bj"
+    },
+    {
+      "canonical_id": "E009",
+      "kind": "entity",
+      "local_id": "crm:acct_xft4i4"
+    },
+    {
+      "canonical_id": "E034",
+      "kind": "entity",
+      "local_id": "crm:acct_ytib2d"
+    },
+    {
+      "canonical_id": "E029",
+      "kind": "entity",
+      "local_id": "crm:acct_yxemtw"
+    },
+    {
+      "canonical_id": "E044",
+      "kind": "entity",
+      "local_id": "crm:acct_zg5v43"
+    },
+    {
+      "canonical_id": "D038",
+      "kind": "financial_record",
+      "local_id": "crm:opp_akjnzf"
+    },
+    {
+      "canonical_id": "D041",
+      "kind": "financial_record",
+      "local_id": "crm:opp_any5es"
+    },
+    {
+      "canonical_id": "D057",
+      "kind": "financial_record",
+      "local_id": "crm:opp_auw27i"
+    },
+    {
+      "canonical_id": "D002",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ayx4m8"
+    },
+    {
+      "canonical_id": "D058",
+      "kind": "financial_record",
+      "local_id": "crm:opp_b0174c"
+    },
+    {
+      "canonical_id": "D046",
+      "kind": "financial_record",
+      "local_id": "crm:opp_c9kear"
+    },
+    {
+      "canonical_id": "D056",
+      "kind": "financial_record",
+      "local_id": "crm:opp_cvfyhj"
+    },
+    {
+      "canonical_id": "D013",
+      "kind": "financial_record",
+      "local_id": "crm:opp_d8f9u9"
+    },
+    {
+      "canonical_id": "D040",
+      "kind": "financial_record",
+      "local_id": "crm:opp_da9y03"
+    },
+    {
+      "canonical_id": "D039",
+      "kind": "financial_record",
+      "local_id": "crm:opp_e3e6ae"
+    },
+    {
+      "canonical_id": "D059",
+      "kind": "financial_record",
+      "local_id": "crm:opp_edvumb"
+    },
+    {
+      "canonical_id": "D031",
+      "kind": "financial_record",
+      "local_id": "crm:opp_gdawx8"
+    },
+    {
+      "canonical_id": "D048",
+      "kind": "financial_record",
+      "local_id": "crm:opp_gezgir"
+    },
+    {
+      "canonical_id": "D008",
+      "kind": "financial_record",
+      "local_id": "crm:opp_h2cfht"
+    },
+    {
+      "canonical_id": "D032",
+      "kind": "financial_record",
+      "local_id": "crm:opp_i51a3n"
+    },
+    {
+      "canonical_id": "D022",
+      "kind": "financial_record",
+      "local_id": "crm:opp_im7o8c"
+    },
+    {
+      "canonical_id": "D036",
+      "kind": "financial_record",
+      "local_id": "crm:opp_kxt51k"
+    },
+    {
+      "canonical_id": "D011",
+      "kind": "financial_record",
+      "local_id": "crm:opp_lxs6br"
+    },
+    {
+      "canonical_id": "D025",
+      "kind": "financial_record",
+      "local_id": "crm:opp_m83r7l"
+    },
+    {
+      "canonical_id": "D053",
+      "kind": "financial_record",
+      "local_id": "crm:opp_m8qcix"
+    },
+    {
+      "canonical_id": "D047",
+      "kind": "financial_record",
+      "local_id": "crm:opp_mg0z6w"
+    },
+    {
+      "canonical_id": "D049",
+      "kind": "financial_record",
+      "local_id": "crm:opp_myjsty"
+    },
+    {
+      "canonical_id": "D018",
+      "kind": "financial_record",
+      "local_id": "crm:opp_n4rnom"
+    },
+    {
+      "canonical_id": "D037",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ngqiib"
+    },
+    {
+      "canonical_id": "D034",
+      "kind": "financial_record",
+      "local_id": "crm:opp_pdrk3g"
+    },
+    {
+      "canonical_id": "D026",
+      "kind": "financial_record",
+      "local_id": "crm:opp_qeo5ew"
+    },
+    {
+      "canonical_id": "D007",
+      "kind": "financial_record",
+      "local_id": "crm:opp_rw5bys"
+    },
+    {
+      "canonical_id": "D035",
+      "kind": "financial_record",
+      "local_id": "crm:opp_smqqa9"
+    },
+    {
+      "canonical_id": "D010",
+      "kind": "financial_record",
+      "local_id": "crm:opp_u2rxyc"
+    },
+    {
+      "canonical_id": "D054",
+      "kind": "financial_record",
+      "local_id": "crm:opp_uiwpl7"
+    },
+    {
+      "canonical_id": "D024",
+      "kind": "financial_record",
+      "local_id": "crm:opp_uva6sa"
+    },
+    {
+      "canonical_id": "D015",
+      "kind": "financial_record",
+      "local_id": "crm:opp_vgumsl"
+    },
+    {
+      "canonical_id": "D042",
+      "kind": "financial_record",
+      "local_id": "crm:opp_vpnj0e"
+    },
+    {
+      "canonical_id": "D004",
+      "kind": "financial_record",
+      "local_id": "crm:opp_w9f6tk"
+    },
+    {
+      "canonical_id": "D050",
+      "kind": "financial_record",
+      "local_id": "crm:opp_wcu0w3"
+    },
+    {
+      "canonical_id": "D052",
+      "kind": "financial_record",
+      "local_id": "crm:opp_wh8zv2"
+    },
+    {
+      "canonical_id": "D003",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ws4yhz"
+    },
+    {
+      "canonical_id": "D021",
+      "kind": "financial_record",
+      "local_id": "crm:opp_yte5cc"
+    },
+    {
+      "canonical_id": "E028",
+      "kind": "entity",
+      "local_id": "finance:agr_caovku"
+    },
+    {
+      "canonical_id": "E018",
+      "kind": "entity",
+      "local_id": "finance:agr_eu7qw2"
+    },
+    {
+      "canonical_id": "E021",
+      "kind": "entity",
+      "local_id": "finance:agr_igut86"
+    },
+    {
+      "canonical_id": "E026",
+      "kind": "entity",
+      "local_id": "finance:agr_ju98b3"
+    },
+    {
+      "canonical_id": "E031",
+      "kind": "entity",
+      "local_id": "finance:agr_pffcyz"
+    },
+    {
+      "canonical_id": "E045",
+      "kind": "entity",
+      "local_id": "finance:agr_vafqb8"
+    },
+    {
+      "canonical_id": "E007",
+      "kind": "entity",
+      "local_id": "finance:agr_vshrr3"
+    },
+    {
+      "canonical_id": "E053",
+      "kind": "entity",
+      "local_id": "finance:agr_x6g3cw"
+    },
+    {
+      "canonical_id": "E036",
+      "kind": "entity",
+      "local_id": "finance:agr_xfu31e"
+    },
+    {
+      "canonical_id": "E046",
+      "kind": "entity",
+      "local_id": "finance:agr_ykf8ih"
+    },
+    {
+      "canonical_id": "E022",
+      "kind": "entity",
+      "local_id": "finance:agr_ymnzke"
+    },
+    {
+      "canonical_id": "E010",
+      "kind": "entity",
+      "local_id": "finance:agr_zr5b85"
+    },
+    {
+      "canonical_id": "E039",
+      "kind": "entity",
+      "local_id": "finance:agr_zrqi7r"
+    },
+    {
+      "canonical_id": "D014",
+      "kind": "financial_record",
+      "local_id": "finance:am_bqiwcb"
+    },
+    {
+      "canonical_id": "D055",
+      "kind": "financial_record",
+      "local_id": "finance:am_g3ngrs"
+    },
+    {
+      "canonical_id": "D043",
+      "kind": "financial_record",
+      "local_id": "finance:am_i4x7td"
+    },
+    {
+      "canonical_id": "D009",
+      "kind": "financial_record",
+      "local_id": "finance:am_j0m01o"
+    },
+    {
+      "canonical_id": "D028",
+      "kind": "financial_record",
+      "local_id": "finance:am_joayos"
+    },
+    {
+      "canonical_id": "D001",
+      "kind": "financial_record",
+      "local_id": "finance:am_w292rw"
+    },
+    {
+      "canonical_id": "D017",
+      "kind": "financial_record",
+      "local_id": "finance:am_wdru8j"
+    },
+    {
+      "canonical_id": "D060",
+      "kind": "financial_record",
+      "local_id": "finance:am_xmc037"
+    },
+    {
+      "canonical_id": "D026",
+      "kind": "financial_record",
+      "local_id": "finance:bk_clc3rs"
+    },
+    {
+      "canonical_id": "D013",
+      "kind": "financial_record",
+      "local_id": "finance:bk_e46l9b"
+    },
+    {
+      "canonical_id": "D034",
+      "kind": "financial_record",
+      "local_id": "finance:bk_e5edgb"
+    },
+    {
+      "canonical_id": "D054",
+      "kind": "financial_record",
+      "local_id": "finance:bk_fat9ny"
+    },
+    {
+      "canonical_id": "D057",
+      "kind": "financial_record",
+      "local_id": "finance:bk_gp2eqh"
+    },
+    {
+      "canonical_id": "D031",
+      "kind": "financial_record",
+      "local_id": "finance:bk_l3r4lv"
+    },
+    {
+      "canonical_id": "D015",
+      "kind": "financial_record",
+      "local_id": "finance:bk_mofybg"
+    },
+    {
+      "canonical_id": "D011",
+      "kind": "financial_record",
+      "local_id": "finance:bk_p6j1o9"
+    },
+    {
+      "canonical_id": "D022",
+      "kind": "financial_record",
+      "local_id": "finance:bk_ratzgc"
+    },
+    {
+      "canonical_id": "D037",
+      "kind": "financial_record",
+      "local_id": "finance:bk_rl7kp8"
+    },
+    {
+      "canonical_id": "D004",
+      "kind": "financial_record",
+      "local_id": "finance:bk_ufhdfa"
+    },
+    {
+      "canonical_id": "D053",
+      "kind": "financial_record",
+      "local_id": "finance:bk_uhpvrz"
+    },
+    {
+      "canonical_id": "D036",
+      "kind": "financial_record",
+      "local_id": "finance:bk_z28ed3"
+    },
+    {
+      "canonical_id": "E048",
+      "kind": "entity",
+      "local_id": "finance:le_b8ewqx"
+    },
+    {
+      "canonical_id": "E006",
+      "kind": "entity",
+      "local_id": "finance:le_bdfyl2"
+    },
+    {
+      "canonical_id": "E043",
+      "kind": "entity",
+      "local_id": "finance:le_dg720p"
+    },
+    {
+      "canonical_id": "E016",
+      "kind": "entity",
+      "local_id": "finance:le_e84gok"
+    },
+    {
+      "canonical_id": "E030",
+      "kind": "entity",
+      "local_id": "finance:le_evmdrh"
+    },
+    {
+      "canonical_id": "E003",
+      "kind": "entity",
+      "local_id": "finance:le_exhhqf"
+    },
+    {
+      "canonical_id": "E051",
+      "kind": "entity",
+      "local_id": "finance:le_f1ip5r"
+    },
+    {
+      "canonical_id": "E020",
+      "kind": "entity",
+      "local_id": "finance:le_f8sruv"
+    },
+    {
+      "canonical_id": "E019",
+      "kind": "entity",
+      "local_id": "finance:le_fhp70t"
+    },
+    {
+      "canonical_id": "E042",
+      "kind": "entity",
+      "local_id": "finance:le_fuufgc"
+    },
+    {
+      "canonical_id": "E023",
+      "kind": "entity",
+      "local_id": "finance:le_g47lxq"
+    },
+    {
+      "canonical_id": "E035",
+      "kind": "entity",
+      "local_id": "finance:le_g8re8d"
+    },
+    {
+      "canonical_id": "E041",
+      "kind": "entity",
+      "local_id": "finance:le_g91390"
+    },
+    {
+      "canonical_id": "E050",
+      "kind": "entity",
+      "local_id": "finance:le_gxt81v"
+    },
+    {
+      "canonical_id": "E040",
+      "kind": "entity",
+      "local_id": "finance:le_hhkvs2"
+    },
+    {
+      "canonical_id": "E034",
+      "kind": "entity",
+      "local_id": "finance:le_i7aons"
+    },
+    {
+      "canonical_id": "E029",
+      "kind": "entity",
+      "local_id": "finance:le_iexdh4"
+    },
+    {
+      "canonical_id": "E004",
+      "kind": "entity",
+      "local_id": "finance:le_iqwcu3"
+    },
+    {
+      "canonical_id": "E015",
+      "kind": "entity",
+      "local_id": "finance:le_jd7bo7"
+    },
+    {
+      "canonical_id": "E005",
+      "kind": "entity",
+      "local_id": "finance:le_jtsfz5"
+    },
+    {
+      "canonical_id": "E044",
+      "kind": "entity",
+      "local_id": "finance:le_jy1mo2"
+    },
+    {
+      "canonical_id": "E024",
+      "kind": "entity",
+      "local_id": "finance:le_kqcyvr"
+    },
+    {
+      "canonical_id": "E032",
+      "kind": "entity",
+      "local_id": "finance:le_kw2rwb"
+    },
+    {
+      "canonical_id": "E017",
+      "kind": "entity",
+      "local_id": "finance:le_l785rj"
+    },
+    {
+      "canonical_id": "E033",
+      "kind": "entity",
+      "local_id": "finance:le_mkhk80"
+    },
+    {
+      "canonical_id": "E011",
+      "kind": "entity",
+      "local_id": "finance:le_muvfpd"
+    },
+    {
+      "canonical_id": "E002",
+      "kind": "entity",
+      "local_id": "finance:le_ocfiz3"
+    },
+    {
+      "canonical_id": "E008",
+      "kind": "entity",
+      "local_id": "finance:le_owscpa"
+    },
+    {
+      "canonical_id": "E049",
+      "kind": "entity",
+      "local_id": "finance:le_qq5psl"
+    },
+    {
+      "canonical_id": "E037",
+      "kind": "entity",
+      "local_id": "finance:le_qr2f3n"
+    },
+    {
+      "canonical_id": "E025",
+      "kind": "entity",
+      "local_id": "finance:le_qzveie"
+    },
+    {
+      "canonical_id": "E001",
+      "kind": "entity",
+      "local_id": "finance:le_skdgnz"
+    },
+    {
+      "canonical_id": "E038",
+      "kind": "entity",
+      "local_id": "finance:le_tk61e8"
+    },
+    {
+      "canonical_id": "E014",
+      "kind": "entity",
+      "local_id": "finance:le_tolje5"
+    },
+    {
+      "canonical_id": "E047",
+      "kind": "entity",
+      "local_id": "finance:le_udiv6n"
+    },
+    {
+      "canonical_id": "E012",
+      "kind": "entity",
+      "local_id": "finance:le_wo8zhg"
+    },
+    {
+      "canonical_id": "E054",
+      "kind": "entity",
+      "local_id": "finance:le_wwb8zr"
+    },
+    {
+      "canonical_id": "E027",
+      "kind": "entity",
+      "local_id": "finance:le_xaxdud"
+    },
+    {
+      "canonical_id": "E009",
+      "kind": "entity",
+      "local_id": "finance:le_xnef29"
+    },
+    {
+      "canonical_id": "E013",
+      "kind": "entity",
+      "local_id": "finance:le_xz2r8e"
+    },
+    {
+      "canonical_id": "E052",
+      "kind": "entity",
+      "local_id": "finance:le_zp3b32"
+    },
+    {
+      "canonical_id": "D029",
+      "kind": "financial_record",
+      "local_id": "finance:of_aph93u"
+    },
+    {
+      "canonical_id": "D005",
+      "kind": "financial_record",
+      "local_id": "finance:of_bru92l"
+    },
+    {
+      "canonical_id": "D051",
+      "kind": "financial_record",
+      "local_id": "finance:of_c57ps7"
+    },
+    {
+      "canonical_id": "D019",
+      "kind": "financial_record",
+      "local_id": "finance:of_cgvi22"
+    },
+    {
+      "canonical_id": "D044",
+      "kind": "financial_record",
+      "local_id": "finance:of_h0bjc0"
+    },
+    {
+      "canonical_id": "D033",
+      "kind": "financial_record",
+      "local_id": "finance:of_hjoku7"
+    },
+    {
+      "canonical_id": "D023",
+      "kind": "financial_record",
+      "local_id": "finance:of_kiqzx9"
+    },
+    {
+      "canonical_id": "D030",
+      "kind": "financial_record",
+      "local_id": "finance:of_laa2hr"
+    },
+    {
+      "canonical_id": "D016",
+      "kind": "financial_record",
+      "local_id": "finance:of_nmvb1f"
+    },
+    {
+      "canonical_id": "D027",
+      "kind": "financial_record",
+      "local_id": "finance:of_pbswp4"
+    },
+    {
+      "canonical_id": "D006",
+      "kind": "financial_record",
+      "local_id": "finance:of_ro6ivb"
+    },
+    {
+      "canonical_id": "D045",
+      "kind": "financial_record",
+      "local_id": "finance:of_tcrm6e"
+    },
+    {
+      "canonical_id": "D020",
+      "kind": "financial_record",
+      "local_id": "finance:of_w01b18"
+    },
+    {
+      "canonical_id": "D012",
+      "kind": "financial_record",
+      "local_id": "finance:of_ytd3sb"
+    }
+  ],
+  "relation_vocabulary": {
+    "assigned_to": "financial record -> person",
+    "contracting_party_of": "company -> financial record it signs and is billed for",
+    "covered_by": "financial record -> agreement it belongs to",
+    "end_customer_of": "company -> financial record it deploys/uses (end customer)",
+    "owns": "parent company -> subsidiary company",
+    "reseller_for": "reseller/distributor company -> customer company it resells to",
+    "supersedes": "newer financial record -> older record it replaces (effective from valid_from)"
+  },
+  "relationships": [
+    {
+      "oracle_fact_id": "oracle:rel_e001_contracting_party_of_d047",
+      "relation_type": "contracting_party_of",
+      "source_id": "E001",
+      "target_id": "D047",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e002_contracting_party_of_d041",
+      "relation_type": "contracting_party_of",
+      "source_id": "E002",
+      "target_id": "D041",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e003_contracting_party_of_d025",
+      "relation_type": "contracting_party_of",
+      "source_id": "E003",
+      "target_id": "D025",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e004_contracting_party_of_d003",
+      "relation_type": "contracting_party_of",
+      "source_id": "E004",
+      "target_id": "D003",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e006_contracting_party_of_d010",
+      "relation_type": "contracting_party_of",
+      "source_id": "E006",
+      "target_id": "D010",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e006_contracting_party_of_d011",
+      "relation_type": "contracting_party_of",
+      "source_id": "E006",
+      "target_id": "D011",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e008_contracting_party_of_d005",
+      "relation_type": "contracting_party_of",
+      "source_id": "E008",
+      "target_id": "D005",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e008_contracting_party_of_d009",
+      "relation_type": "contracting_party_of",
+      "source_id": "E008",
+      "target_id": "D009",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e008_contracting_party_of_d032",
+      "relation_type": "contracting_party_of",
+      "source_id": "E008",
+      "target_id": "D032",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e008_contracting_party_of_d060",
+      "relation_type": "contracting_party_of",
+      "source_id": "E008",
+      "target_id": "D060",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e009_contracting_party_of_d046",
+      "relation_type": "contracting_party_of",
+      "source_id": "E009",
+      "target_id": "D046",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e011_contracting_party_of_d049",
+      "relation_type": "contracting_party_of",
+      "source_id": "E011",
+      "target_id": "D049",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e012_contracting_party_of_d002",
+      "relation_type": "contracting_party_of",
+      "source_id": "E012",
+      "target_id": "D002",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e012_contracting_party_of_d012",
+      "relation_type": "contracting_party_of",
+      "source_id": "E012",
+      "target_id": "D012",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e012_contracting_party_of_d020",
+      "relation_type": "contracting_party_of",
+      "source_id": "E012",
+      "target_id": "D020",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e013_contracting_party_of_d006",
+      "relation_type": "contracting_party_of",
+      "source_id": "E013",
+      "target_id": "D006",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e013_contracting_party_of_d014",
+      "relation_type": "contracting_party_of",
+      "source_id": "E013",
+      "target_id": "D014",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e016_contracting_party_of_d033",
+      "relation_type": "contracting_party_of",
+      "source_id": "E016",
+      "target_id": "D033",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e017_contracting_party_of_d035",
+      "relation_type": "contracting_party_of",
+      "source_id": "E017",
+      "target_id": "D035",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e017_contracting_party_of_d042",
+      "relation_type": "contracting_party_of",
+      "source_id": "E017",
+      "target_id": "D042",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e017_contracting_party_of_d045",
+      "relation_type": "contracting_party_of",
+      "source_id": "E017",
+      "target_id": "D045",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e019_contracting_party_of_d029",
+      "relation_type": "contracting_party_of",
+      "source_id": "E019",
+      "target_id": "D029",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e019_contracting_party_of_d038",
+      "relation_type": "contracting_party_of",
+      "source_id": "E019",
+      "target_id": "D038",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e019_contracting_party_of_d043",
+      "relation_type": "contracting_party_of",
+      "source_id": "E019",
+      "target_id": "D043",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e020_contracting_party_of_d037",
+      "relation_type": "contracting_party_of",
+      "source_id": "E020",
+      "target_id": "D037",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e020_contracting_party_of_d050",
+      "relation_type": "contracting_party_of",
+      "source_id": "E020",
+      "target_id": "D050",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e025_contracting_party_of_d001",
+      "relation_type": "contracting_party_of",
+      "source_id": "E025",
+      "target_id": "D001",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e025_contracting_party_of_d023",
+      "relation_type": "contracting_party_of",
+      "source_id": "E025",
+      "target_id": "D023",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e025_contracting_party_of_d028",
+      "relation_type": "contracting_party_of",
+      "source_id": "E025",
+      "target_id": "D028",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e025_contracting_party_of_d048",
+      "relation_type": "contracting_party_of",
+      "source_id": "E025",
+      "target_id": "D048",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e025_contracting_party_of_d055",
+      "relation_type": "contracting_party_of",
+      "source_id": "E025",
+      "target_id": "D055",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e027_contracting_party_of_d034",
+      "relation_type": "contracting_party_of",
+      "source_id": "E027",
+      "target_id": "D034",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e029_contracting_party_of_d015",
+      "relation_type": "contracting_party_of",
+      "source_id": "E029",
+      "target_id": "D015",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e030_contracting_party_of_d058",
+      "relation_type": "contracting_party_of",
+      "source_id": "E030",
+      "target_id": "D058",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e032_contracting_party_of_d007",
+      "relation_type": "contracting_party_of",
+      "source_id": "E032",
+      "target_id": "D007",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e033_contracting_party_of_d021",
+      "relation_type": "contracting_party_of",
+      "source_id": "E033",
+      "target_id": "D021",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e034_contracting_party_of_d013",
+      "relation_type": "contracting_party_of",
+      "source_id": "E034",
+      "target_id": "D013",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e034_contracting_party_of_d024",
+      "relation_type": "contracting_party_of",
+      "source_id": "E034",
+      "target_id": "D024",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e034_contracting_party_of_d051",
+      "relation_type": "contracting_party_of",
+      "source_id": "E034",
+      "target_id": "D051",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e035_contracting_party_of_d026",
+      "relation_type": "contracting_party_of",
+      "source_id": "E035",
+      "target_id": "D026",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e035_contracting_party_of_d030",
+      "relation_type": "contracting_party_of",
+      "source_id": "E035",
+      "target_id": "D030",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e035_contracting_party_of_d056",
+      "relation_type": "contracting_party_of",
+      "source_id": "E035",
+      "target_id": "D056",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e037_contracting_party_of_d004",
+      "relation_type": "contracting_party_of",
+      "source_id": "E037",
+      "target_id": "D004",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e037_contracting_party_of_d031",
+      "relation_type": "contracting_party_of",
+      "source_id": "E037",
+      "target_id": "D031",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e037_contracting_party_of_d036",
+      "relation_type": "contracting_party_of",
+      "source_id": "E037",
+      "target_id": "D036",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e037_contracting_party_of_d053",
+      "relation_type": "contracting_party_of",
+      "source_id": "E037",
+      "target_id": "D053",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e037_contracting_party_of_d057",
+      "relation_type": "contracting_party_of",
+      "source_id": "E037",
+      "target_id": "D057",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e040_contracting_party_of_d039",
+      "relation_type": "contracting_party_of",
+      "source_id": "E040",
+      "target_id": "D039",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e041_contracting_party_of_d054",
+      "relation_type": "contracting_party_of",
+      "source_id": "E041",
+      "target_id": "D054",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e042_contracting_party_of_d016",
+      "relation_type": "contracting_party_of",
+      "source_id": "E042",
+      "target_id": "D016",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e042_contracting_party_of_d017",
+      "relation_type": "contracting_party_of",
+      "source_id": "E042",
+      "target_id": "D017",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e042_contracting_party_of_d040",
+      "relation_type": "contracting_party_of",
+      "source_id": "E042",
+      "target_id": "D040",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e044_contracting_party_of_d052",
+      "relation_type": "contracting_party_of",
+      "source_id": "E044",
+      "target_id": "D052",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e047_contracting_party_of_d027",
+      "relation_type": "contracting_party_of",
+      "source_id": "E047",
+      "target_id": "D027",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e047_contracting_party_of_d059",
+      "relation_type": "contracting_party_of",
+      "source_id": "E047",
+      "target_id": "D059",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e048_contracting_party_of_d019",
+      "relation_type": "contracting_party_of",
+      "source_id": "E048",
+      "target_id": "D019",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e049_contracting_party_of_d008",
+      "relation_type": "contracting_party_of",
+      "source_id": "E049",
+      "target_id": "D008",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e051_contracting_party_of_d022",
+      "relation_type": "contracting_party_of",
+      "source_id": "E051",
+      "target_id": "D022",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e052_contracting_party_of_d044",
+      "relation_type": "contracting_party_of",
+      "source_id": "E052",
+      "target_id": "D044",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e054_contracting_party_of_d018",
+      "relation_type": "contracting_party_of",
+      "source_id": "E054",
+      "target_id": "D018",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d001_covered_by_e028",
+      "relation_type": "covered_by",
+      "source_id": "D001",
+      "target_id": "E028",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d002_covered_by_e039",
+      "relation_type": "covered_by",
+      "source_id": "D002",
+      "target_id": "E039",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d005_covered_by_e007",
+      "relation_type": "covered_by",
+      "source_id": "D005",
+      "target_id": "E007",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d006_covered_by_e036",
+      "relation_type": "covered_by",
+      "source_id": "D006",
+      "target_id": "E036",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d009_covered_by_e007",
+      "relation_type": "covered_by",
+      "source_id": "D009",
+      "target_id": "E007",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d012_covered_by_e039",
+      "relation_type": "covered_by",
+      "source_id": "D012",
+      "target_id": "E039",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d014_covered_by_e036",
+      "relation_type": "covered_by",
+      "source_id": "D014",
+      "target_id": "E036",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d016_covered_by_e018",
+      "relation_type": "covered_by",
+      "source_id": "D016",
+      "target_id": "E018",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d017_covered_by_e018",
+      "relation_type": "covered_by",
+      "source_id": "D017",
+      "target_id": "E018",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d019_covered_by_e026",
+      "relation_type": "covered_by",
+      "source_id": "D019",
+      "target_id": "E026",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d020_covered_by_e039",
+      "relation_type": "covered_by",
+      "source_id": "D020",
+      "target_id": "E039",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d023_covered_by_e028",
+      "relation_type": "covered_by",
+      "source_id": "D023",
+      "target_id": "E028",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d027_covered_by_e053",
+      "relation_type": "covered_by",
+      "source_id": "D027",
+      "target_id": "E053",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d028_covered_by_e028",
+      "relation_type": "covered_by",
+      "source_id": "D028",
+      "target_id": "E028",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d029_covered_by_e045",
+      "relation_type": "covered_by",
+      "source_id": "D029",
+      "target_id": "E045",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d030_covered_by_e031",
+      "relation_type": "covered_by",
+      "source_id": "D030",
+      "target_id": "E031",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d032_covered_by_e007",
+      "relation_type": "covered_by",
+      "source_id": "D032",
+      "target_id": "E007",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d033_covered_by_e022",
+      "relation_type": "covered_by",
+      "source_id": "D033",
+      "target_id": "E022",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d038_covered_by_e045",
+      "relation_type": "covered_by",
+      "source_id": "D038",
+      "target_id": "E045",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d040_covered_by_e018",
+      "relation_type": "covered_by",
+      "source_id": "D040",
+      "target_id": "E018",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d043_covered_by_e045",
+      "relation_type": "covered_by",
+      "source_id": "D043",
+      "target_id": "E045",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d044_covered_by_e010",
+      "relation_type": "covered_by",
+      "source_id": "D044",
+      "target_id": "E010",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d045_covered_by_e021",
+      "relation_type": "covered_by",
+      "source_id": "D045",
+      "target_id": "E021",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d048_covered_by_e028",
+      "relation_type": "covered_by",
+      "source_id": "D048",
+      "target_id": "E028",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d051_covered_by_e046",
+      "relation_type": "covered_by",
+      "source_id": "D051",
+      "target_id": "E046",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d055_covered_by_e028",
+      "relation_type": "covered_by",
+      "source_id": "D055",
+      "target_id": "E028",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d059_covered_by_e053",
+      "relation_type": "covered_by",
+      "source_id": "D059",
+      "target_id": "E053",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d060_covered_by_e007",
+      "relation_type": "covered_by",
+      "source_id": "D060",
+      "target_id": "E007",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e001_end_customer_of_d047",
+      "relation_type": "end_customer_of",
+      "source_id": "E001",
+      "target_id": "D047",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e002_end_customer_of_d041",
+      "relation_type": "end_customer_of",
+      "source_id": "E002",
+      "target_id": "D041",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e003_end_customer_of_d025",
+      "relation_type": "end_customer_of",
+      "source_id": "E003",
+      "target_id": "D025",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e004_end_customer_of_d003",
+      "relation_type": "end_customer_of",
+      "source_id": "E004",
+      "target_id": "D003",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e005_end_customer_of_d034",
+      "relation_type": "end_customer_of",
+      "source_id": "E005",
+      "target_id": "D034",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e006_end_customer_of_d010",
+      "relation_type": "end_customer_of",
+      "source_id": "E006",
+      "target_id": "D010",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e006_end_customer_of_d011",
+      "relation_type": "end_customer_of",
+      "source_id": "E006",
+      "target_id": "D011",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e008_end_customer_of_d005",
+      "relation_type": "end_customer_of",
+      "source_id": "E008",
+      "target_id": "D005",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e008_end_customer_of_d009",
+      "relation_type": "end_customer_of",
+      "source_id": "E008",
+      "target_id": "D009",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e008_end_customer_of_d032",
+      "relation_type": "end_customer_of",
+      "source_id": "E008",
+      "target_id": "D032",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e008_end_customer_of_d060",
+      "relation_type": "end_customer_of",
+      "source_id": "E008",
+      "target_id": "D060",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e009_end_customer_of_d046",
+      "relation_type": "end_customer_of",
+      "source_id": "E009",
+      "target_id": "D046",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e011_end_customer_of_d049",
+      "relation_type": "end_customer_of",
+      "source_id": "E011",
+      "target_id": "D049",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e012_end_customer_of_d002",
+      "relation_type": "end_customer_of",
+      "source_id": "E012",
+      "target_id": "D002",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e012_end_customer_of_d012",
+      "relation_type": "end_customer_of",
+      "source_id": "E012",
+      "target_id": "D012",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e012_end_customer_of_d020",
+      "relation_type": "end_customer_of",
+      "source_id": "E012",
+      "target_id": "D020",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e013_end_customer_of_d006",
+      "relation_type": "end_customer_of",
+      "source_id": "E013",
+      "target_id": "D006",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e013_end_customer_of_d014",
+      "relation_type": "end_customer_of",
+      "source_id": "E013",
+      "target_id": "D014",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e016_end_customer_of_d033",
+      "relation_type": "end_customer_of",
+      "source_id": "E016",
+      "target_id": "D033",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e017_end_customer_of_d035",
+      "relation_type": "end_customer_of",
+      "source_id": "E017",
+      "target_id": "D035",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e017_end_customer_of_d042",
+      "relation_type": "end_customer_of",
+      "source_id": "E017",
+      "target_id": "D042",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e017_end_customer_of_d045",
+      "relation_type": "end_customer_of",
+      "source_id": "E017",
+      "target_id": "D045",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e019_end_customer_of_d029",
+      "relation_type": "end_customer_of",
+      "source_id": "E019",
+      "target_id": "D029",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e019_end_customer_of_d038",
+      "relation_type": "end_customer_of",
+      "source_id": "E019",
+      "target_id": "D038",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e019_end_customer_of_d043",
+      "relation_type": "end_customer_of",
+      "source_id": "E019",
+      "target_id": "D043",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e020_end_customer_of_d037",
+      "relation_type": "end_customer_of",
+      "source_id": "E020",
+      "target_id": "D037",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e020_end_customer_of_d050",
+      "relation_type": "end_customer_of",
+      "source_id": "E020",
+      "target_id": "D050",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e024_end_customer_of_d031",
+      "relation_type": "end_customer_of",
+      "source_id": "E024",
+      "target_id": "D031",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e024_end_customer_of_d036",
+      "relation_type": "end_customer_of",
+      "source_id": "E024",
+      "target_id": "D036",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e025_end_customer_of_d001",
+      "relation_type": "end_customer_of",
+      "source_id": "E025",
+      "target_id": "D001",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e025_end_customer_of_d023",
+      "relation_type": "end_customer_of",
+      "source_id": "E025",
+      "target_id": "D023",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e025_end_customer_of_d028",
+      "relation_type": "end_customer_of",
+      "source_id": "E025",
+      "target_id": "D028",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e025_end_customer_of_d048",
+      "relation_type": "end_customer_of",
+      "source_id": "E025",
+      "target_id": "D048",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e025_end_customer_of_d055",
+      "relation_type": "end_customer_of",
+      "source_id": "E025",
+      "target_id": "D055",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e029_end_customer_of_d015",
+      "relation_type": "end_customer_of",
+      "source_id": "E029",
+      "target_id": "D015",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e030_end_customer_of_d058",
+      "relation_type": "end_customer_of",
+      "source_id": "E030",
+      "target_id": "D058",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e032_end_customer_of_d007",
+      "relation_type": "end_customer_of",
+      "source_id": "E032",
+      "target_id": "D007",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e033_end_customer_of_d021",
+      "relation_type": "end_customer_of",
+      "source_id": "E033",
+      "target_id": "D021",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e034_end_customer_of_d013",
+      "relation_type": "end_customer_of",
+      "source_id": "E034",
+      "target_id": "D013",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e034_end_customer_of_d024",
+      "relation_type": "end_customer_of",
+      "source_id": "E034",
+      "target_id": "D024",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e034_end_customer_of_d051",
+      "relation_type": "end_customer_of",
+      "source_id": "E034",
+      "target_id": "D051",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e035_end_customer_of_d026",
+      "relation_type": "end_customer_of",
+      "source_id": "E035",
+      "target_id": "D026",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e035_end_customer_of_d030",
+      "relation_type": "end_customer_of",
+      "source_id": "E035",
+      "target_id": "D030",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e035_end_customer_of_d056",
+      "relation_type": "end_customer_of",
+      "source_id": "E035",
+      "target_id": "D056",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e038_end_customer_of_d004",
+      "relation_type": "end_customer_of",
+      "source_id": "E038",
+      "target_id": "D004",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e038_end_customer_of_d057",
+      "relation_type": "end_customer_of",
+      "source_id": "E038",
+      "target_id": "D057",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e040_end_customer_of_d039",
+      "relation_type": "end_customer_of",
+      "source_id": "E040",
+      "target_id": "D039",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e041_end_customer_of_d054",
+      "relation_type": "end_customer_of",
+      "source_id": "E041",
+      "target_id": "D054",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e042_end_customer_of_d016",
+      "relation_type": "end_customer_of",
+      "source_id": "E042",
+      "target_id": "D016",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e042_end_customer_of_d017",
+      "relation_type": "end_customer_of",
+      "source_id": "E042",
+      "target_id": "D017",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e042_end_customer_of_d040",
+      "relation_type": "end_customer_of",
+      "source_id": "E042",
+      "target_id": "D040",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e044_end_customer_of_d052",
+      "relation_type": "end_customer_of",
+      "source_id": "E044",
+      "target_id": "D052",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e047_end_customer_of_d027",
+      "relation_type": "end_customer_of",
+      "source_id": "E047",
+      "target_id": "D027",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e047_end_customer_of_d059",
+      "relation_type": "end_customer_of",
+      "source_id": "E047",
+      "target_id": "D059",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e048_end_customer_of_d019",
+      "relation_type": "end_customer_of",
+      "source_id": "E048",
+      "target_id": "D019",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e049_end_customer_of_d008",
+      "relation_type": "end_customer_of",
+      "source_id": "E049",
+      "target_id": "D008",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e051_end_customer_of_d022",
+      "relation_type": "end_customer_of",
+      "source_id": "E051",
+      "target_id": "D022",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e052_end_customer_of_d044",
+      "relation_type": "end_customer_of",
+      "source_id": "E052",
+      "target_id": "D044",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e054_end_customer_of_d018",
+      "relation_type": "end_customer_of",
+      "source_id": "E054",
+      "target_id": "D018",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e054_end_customer_of_d053",
+      "relation_type": "end_customer_of",
+      "source_id": "E054",
+      "target_id": "D053",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e004_owns_e029",
+      "relation_type": "owns",
+      "source_id": "E004",
+      "target_id": "E029",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e011_owns_e032",
+      "relation_type": "owns",
+      "source_id": "E011",
+      "target_id": "E032",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e015_owns_e051",
+      "relation_type": "owns",
+      "source_id": "E015",
+      "target_id": "E051",
+      "valid_from": "2025-11-22",
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e017_owns_e006",
+      "relation_type": "owns",
+      "source_id": "E017",
+      "target_id": "E006",
+      "valid_from": "2026-04-01",
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e017_owns_e014",
+      "relation_type": "owns",
+      "source_id": "E017",
+      "target_id": "E014",
+      "valid_from": "2025-06-01",
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e020_owns_e023",
+      "relation_type": "owns",
+      "source_id": "E020",
+      "target_id": "E023",
+      "valid_from": "2025-08-06",
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e025_owns_e008",
+      "relation_type": "owns",
+      "source_id": "E025",
+      "target_id": "E008",
+      "valid_from": "2026-03-01",
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e025_owns_e012",
+      "relation_type": "owns",
+      "source_id": "E025",
+      "target_id": "E012",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e029_owns_e002",
+      "relation_type": "owns",
+      "source_id": "E029",
+      "target_id": "E002",
+      "valid_from": null,
+      "valid_to": "2026-07-17"
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e032_owns_e049",
+      "relation_type": "owns",
+      "source_id": "E032",
+      "target_id": "E049",
+      "valid_from": null,
+      "valid_to": "2025-11-26"
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e033_owns_e015",
+      "relation_type": "owns",
+      "source_id": "E033",
+      "target_id": "E015",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e033_owns_e044",
+      "relation_type": "owns",
+      "source_id": "E033",
+      "target_id": "E044",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e043_owns_e040",
+      "relation_type": "owns",
+      "source_id": "E043",
+      "target_id": "E040",
+      "valid_from": "2026-05-24",
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e044_owns_e051",
+      "relation_type": "owns",
+      "source_id": "E044",
+      "target_id": "E051",
+      "valid_from": null,
+      "valid_to": "2025-11-22"
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e050_owns_e049",
+      "relation_type": "owns",
+      "source_id": "E050",
+      "target_id": "E049",
+      "valid_from": "2025-11-26",
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e027_reseller_for_e005",
+      "relation_type": "reseller_for",
+      "source_id": "E027",
+      "target_id": "E005",
+      "valid_from": "2025-11-26",
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e037_reseller_for_e024",
+      "relation_type": "reseller_for",
+      "source_id": "E037",
+      "target_id": "E024",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e037_reseller_for_e038",
+      "relation_type": "reseller_for",
+      "source_id": "E037",
+      "target_id": "E038",
+      "valid_from": "2026-01-25",
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_e037_reseller_for_e054",
+      "relation_type": "reseller_for",
+      "source_id": "E037",
+      "target_id": "E054",
+      "valid_from": "2025-12-08",
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d017_supersedes_d016",
+      "relation_type": "supersedes",
+      "source_id": "D017",
+      "target_id": "D016",
+      "valid_from": "2025-11-12",
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d043_supersedes_d029",
+      "relation_type": "supersedes",
+      "source_id": "D043",
+      "target_id": "D029",
+      "valid_from": "2026-02-25",
+      "valid_to": null
+    },
+    {
+      "oracle_fact_id": "oracle:rel_d055_supersedes_d023",
+      "relation_type": "supersedes",
+      "source_id": "D055",
+      "target_id": "D023",
+      "valid_from": "2026-09-01",
+      "valid_to": null
+    }
+  ],
+  "schema_version": "1.0.0"
+}

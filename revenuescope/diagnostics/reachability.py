@@ -237,9 +237,6 @@ def main() -> int:
     return 0 if report["passed"] else 1
 
 
-if __name__ == "__main__":
-    raise SystemExit(main())
-
 
 # ---- v0.2 (ADR-0007, P-7) ----------------------------------------------------------------------------------------
 
@@ -335,3 +332,7 @@ def acceptance_v2(root: Path, *, cap_splits: tuple[str, ...] = ("pilot", "heldou
             "search_policy": policy.policy_id, "cap_splits": list(cap_splits), "longest_focused_route": max(capped) if capped else None,
             "rule_value": cap, "route_limit": ROUTE_LIMIT_V02, "selectivity_margin": margin,
             "passed": not failures and cap is not None, "failures": failures, "tasks": tasks}
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

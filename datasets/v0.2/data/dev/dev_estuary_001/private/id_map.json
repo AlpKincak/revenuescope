@@ -1,0 +1,4001 @@
+{
+  "environment_id": "dev_estuary_001",
+  "mappings": [
+    {
+      "canonical_id": "E173",
+      "kind": "entity",
+      "local_id": "crm:acct_a1vzue"
+    },
+    {
+      "canonical_id": "E022",
+      "kind": "entity",
+      "local_id": "crm:acct_a4hw40"
+    },
+    {
+      "canonical_id": "E195",
+      "kind": "entity",
+      "local_id": "crm:acct_a69dlb"
+    },
+    {
+      "canonical_id": "E183",
+      "kind": "entity",
+      "local_id": "crm:acct_acn2i6"
+    },
+    {
+      "canonical_id": "E133",
+      "kind": "entity",
+      "local_id": "crm:acct_akslvt"
+    },
+    {
+      "canonical_id": "E045",
+      "kind": "entity",
+      "local_id": "crm:acct_al2zk9"
+    },
+    {
+      "canonical_id": "E072",
+      "kind": "entity",
+      "local_id": "crm:acct_az533g"
+    },
+    {
+      "canonical_id": "E070",
+      "kind": "entity",
+      "local_id": "crm:acct_b52h3b"
+    },
+    {
+      "canonical_id": "E113",
+      "kind": "entity",
+      "local_id": "crm:acct_b98jsj"
+    },
+    {
+      "canonical_id": "E049",
+      "kind": "entity",
+      "local_id": "crm:acct_ba7iax"
+    },
+    {
+      "canonical_id": "E153",
+      "kind": "entity",
+      "local_id": "crm:acct_bh3zib"
+    },
+    {
+      "canonical_id": "E120",
+      "kind": "entity",
+      "local_id": "crm:acct_bn3x43"
+    },
+    {
+      "canonical_id": "E002",
+      "kind": "entity",
+      "local_id": "crm:acct_bnyk4o"
+    },
+    {
+      "canonical_id": "E091",
+      "kind": "entity",
+      "local_id": "crm:acct_bv9ocd"
+    },
+    {
+      "canonical_id": "E189",
+      "kind": "entity",
+      "local_id": "crm:acct_c0mi2f"
+    },
+    {
+      "canonical_id": "E196",
+      "kind": "entity",
+      "local_id": "crm:acct_c6b1nm"
+    },
+    {
+      "canonical_id": "E166",
+      "kind": "entity",
+      "local_id": "crm:acct_c8xyj8"
+    },
+    {
+      "canonical_id": "E152",
+      "kind": "entity",
+      "local_id": "crm:acct_c923s4"
+    },
+    {
+      "canonical_id": "E109",
+      "kind": "entity",
+      "local_id": "crm:acct_cess8p"
+    },
+    {
+      "canonical_id": "E116",
+      "kind": "entity",
+      "local_id": "crm:acct_ckh7xp"
+    },
+    {
+      "canonical_id": "E014",
+      "kind": "entity",
+      "local_id": "crm:acct_cqg6u6"
+    },
+    {
+      "canonical_id": "E219",
+      "kind": "entity",
+      "local_id": "crm:acct_d1m62m"
+    },
+    {
+      "canonical_id": "E034",
+      "kind": "entity",
+      "local_id": "crm:acct_d3czqv"
+    },
+    {
+      "canonical_id": "E168",
+      "kind": "entity",
+      "local_id": "crm:acct_d9g3wx"
+    },
+    {
+      "canonical_id": "E128",
+      "kind": "entity",
+      "local_id": "crm:acct_desf3n"
+    },
+    {
+      "canonical_id": "E158",
+      "kind": "entity",
+      "local_id": "crm:acct_dhynx7"
+    },
+    {
+      "canonical_id": "E082",
+      "kind": "entity",
+      "local_id": "crm:acct_dosmjh"
+    },
+    {
+      "canonical_id": "E123",
+      "kind": "entity",
+      "local_id": "crm:acct_dqeynv"
+    },
+    {
+      "canonical_id": "E096",
+      "kind": "entity",
+      "local_id": "crm:acct_dsda2s"
+    },
+    {
+      "canonical_id": "E188",
+      "kind": "entity",
+      "local_id": "crm:acct_du17fo"
+    },
+    {
+      "canonical_id": "E171",
+      "kind": "entity",
+      "local_id": "crm:acct_dupyk3"
+    },
+    {
+      "canonical_id": "E037",
+      "kind": "entity",
+      "local_id": "crm:acct_dwb5qh"
+    },
+    {
+      "canonical_id": "E114",
+      "kind": "entity",
+      "local_id": "crm:acct_e4p93o"
+    },
+    {
+      "canonical_id": "E205",
+      "kind": "entity",
+      "local_id": "crm:acct_e8jy2s"
+    },
+    {
+      "canonical_id": "E084",
+      "kind": "entity",
+      "local_id": "crm:acct_eaqe08"
+    },
+    {
+      "canonical_id": "E215",
+      "kind": "entity",
+      "local_id": "crm:acct_ek8lpz"
+    },
+    {
+      "canonical_id": "E012",
+      "kind": "entity",
+      "local_id": "crm:acct_ewt6zg"
+    },
+    {
+      "canonical_id": "E214",
+      "kind": "entity",
+      "local_id": "crm:acct_f2v4na"
+    },
+    {
+      "canonical_id": "E204",
+      "kind": "entity",
+      "local_id": "crm:acct_fhocz2"
+    },
+    {
+      "canonical_id": "E087",
+      "kind": "entity",
+      "local_id": "crm:acct_fimz5h"
+    },
+    {
+      "canonical_id": "E036",
+      "kind": "entity",
+      "local_id": "crm:acct_fm9oqz"
+    },
+    {
+      "canonical_id": "E092",
+      "kind": "entity",
+      "local_id": "crm:acct_fp9itx"
+    },
+    {
+      "canonical_id": "E086",
+      "kind": "entity",
+      "local_id": "crm:acct_fqrttf"
+    },
+    {
+      "canonical_id": "E043",
+      "kind": "entity",
+      "local_id": "crm:acct_ft4e1y"
+    },
+    {
+      "canonical_id": "E155",
+      "kind": "entity",
+      "local_id": "crm:acct_fwnkdw"
+    },
+    {
+      "canonical_id": "E023",
+      "kind": "entity",
+      "local_id": "crm:acct_g09nwq"
+    },
+    {
+      "canonical_id": "E016",
+      "kind": "entity",
+      "local_id": "crm:acct_gjkh47"
+    },
+    {
+      "canonical_id": "E085",
+      "kind": "entity",
+      "local_id": "crm:acct_gnntaw"
+    },
+    {
+      "canonical_id": "E032",
+      "kind": "entity",
+      "local_id": "crm:acct_gq2rai"
+    },
+    {
+      "canonical_id": "E198",
+      "kind": "entity",
+      "local_id": "crm:acct_gt55dp"
+    },
+    {
+      "canonical_id": "E044",
+      "kind": "entity",
+      "local_id": "crm:acct_gxj3a4"
+    },
+    {
+      "canonical_id": "E019",
+      "kind": "entity",
+      "local_id": "crm:acct_h8vq26"
+    },
+    {
+      "canonical_id": "E187",
+      "kind": "entity",
+      "local_id": "crm:acct_hdirvb"
+    },
+    {
+      "canonical_id": "E009",
+      "kind": "entity",
+      "local_id": "crm:acct_hl4sg5"
+    },
+    {
+      "canonical_id": "E063",
+      "kind": "entity",
+      "local_id": "crm:acct_hmxks6"
+    },
+    {
+      "canonical_id": "E004",
+      "kind": "entity",
+      "local_id": "crm:acct_hq6bt3"
+    },
+    {
+      "canonical_id": "E112",
+      "kind": "entity",
+      "local_id": "crm:acct_htytxc"
+    },
+    {
+      "canonical_id": "E076",
+      "kind": "entity",
+      "local_id": "crm:acct_hu8xt6"
+    },
+    {
+      "canonical_id": "E088",
+      "kind": "entity",
+      "local_id": "crm:acct_hvi6q2"
+    },
+    {
+      "canonical_id": "E033",
+      "kind": "entity",
+      "local_id": "crm:acct_hwz9uw"
+    },
+    {
+      "canonical_id": "E052",
+      "kind": "entity",
+      "local_id": "crm:acct_hxhlcj"
+    },
+    {
+      "canonical_id": "E203",
+      "kind": "entity",
+      "local_id": "crm:acct_i2ao5i"
+    },
+    {
+      "canonical_id": "E009",
+      "kind": "entity",
+      "local_id": "crm:acct_ijrccm"
+    },
+    {
+      "canonical_id": "E041",
+      "kind": "entity",
+      "local_id": "crm:acct_isjkho"
+    },
+    {
+      "canonical_id": "E211",
+      "kind": "entity",
+      "local_id": "crm:acct_iuekco"
+    },
+    {
+      "canonical_id": "E146",
+      "kind": "entity",
+      "local_id": "crm:acct_iwftf8"
+    },
+    {
+      "canonical_id": "E182",
+      "kind": "entity",
+      "local_id": "crm:acct_j2m6gz"
+    },
+    {
+      "canonical_id": "E207",
+      "kind": "entity",
+      "local_id": "crm:acct_jfpvvj"
+    },
+    {
+      "canonical_id": "E217",
+      "kind": "entity",
+      "local_id": "crm:acct_jqvy0c"
+    },
+    {
+      "canonical_id": "E038",
+      "kind": "entity",
+      "local_id": "crm:acct_jug9jo"
+    },
+    {
+      "canonical_id": "E041",
+      "kind": "entity",
+      "local_id": "crm:acct_jx539b"
+    },
+    {
+      "canonical_id": "E057",
+      "kind": "entity",
+      "local_id": "crm:acct_kl7esj"
+    },
+    {
+      "canonical_id": "E170",
+      "kind": "entity",
+      "local_id": "crm:acct_kmtlfk"
+    },
+    {
+      "canonical_id": "E011",
+      "kind": "entity",
+      "local_id": "crm:acct_l5cpew"
+    },
+    {
+      "canonical_id": "E013",
+      "kind": "entity",
+      "local_id": "crm:acct_laqhru"
+    },
+    {
+      "canonical_id": "E103",
+      "kind": "entity",
+      "local_id": "crm:acct_lq14k9"
+    },
+    {
+      "canonical_id": "E221",
+      "kind": "entity",
+      "local_id": "crm:acct_ls6bhh"
+    },
+    {
+      "canonical_id": "E115",
+      "kind": "entity",
+      "local_id": "crm:acct_lt1s68"
+    },
+    {
+      "canonical_id": "E051",
+      "kind": "entity",
+      "local_id": "crm:acct_lw0a4v"
+    },
+    {
+      "canonical_id": "E059",
+      "kind": "entity",
+      "local_id": "crm:acct_m14jiw"
+    },
+    {
+      "canonical_id": "E164",
+      "kind": "entity",
+      "local_id": "crm:acct_m2omv1"
+    },
+    {
+      "canonical_id": "E015",
+      "kind": "entity",
+      "local_id": "crm:acct_mljq1v"
+    },
+    {
+      "canonical_id": "E147",
+      "kind": "entity",
+      "local_id": "crm:acct_mq9zbs"
+    },
+    {
+      "canonical_id": "E126",
+      "kind": "entity",
+      "local_id": "crm:acct_mrx0f6"
+    },
+    {
+      "canonical_id": "E005",
+      "kind": "entity",
+      "local_id": "crm:acct_mskfnm"
+    },
+    {
+      "canonical_id": "E138",
+      "kind": "entity",
+      "local_id": "crm:acct_mwvm9f"
+    },
+    {
+      "canonical_id": "E208",
+      "kind": "entity",
+      "local_id": "crm:acct_mx1s9q"
+    },
+    {
+      "canonical_id": "E190",
+      "kind": "entity",
+      "local_id": "crm:acct_n0jwlc"
+    },
+    {
+      "canonical_id": "E029",
+      "kind": "entity",
+      "local_id": "crm:acct_nbup1h"
+    },
+    {
+      "canonical_id": "E042",
+      "kind": "entity",
+      "local_id": "crm:acct_nc8t5c"
+    },
+    {
+      "canonical_id": "E111",
+      "kind": "entity",
+      "local_id": "crm:acct_ndfq24"
+    },
+    {
+      "canonical_id": "E149",
+      "kind": "entity",
+      "local_id": "crm:acct_nihnpa"
+    },
+    {
+      "canonical_id": "E018",
+      "kind": "entity",
+      "local_id": "crm:acct_nmokr8"
+    },
+    {
+      "canonical_id": "E209",
+      "kind": "entity",
+      "local_id": "crm:acct_nmyyw2"
+    },
+    {
+      "canonical_id": "E024",
+      "kind": "entity",
+      "local_id": "crm:acct_noqgrk"
+    },
+    {
+      "canonical_id": "E069",
+      "kind": "entity",
+      "local_id": "crm:acct_npcvyz"
+    },
+    {
+      "canonical_id": "E025",
+      "kind": "entity",
+      "local_id": "crm:acct_nvalfr"
+    },
+    {
+      "canonical_id": "E010",
+      "kind": "entity",
+      "local_id": "crm:acct_oav9zq"
+    },
+    {
+      "canonical_id": "E075",
+      "kind": "entity",
+      "local_id": "crm:acct_ofj8mc"
+    },
+    {
+      "canonical_id": "E108",
+      "kind": "entity",
+      "local_id": "crm:acct_oi1i2w"
+    },
+    {
+      "canonical_id": "E175",
+      "kind": "entity",
+      "local_id": "crm:acct_om6yhc"
+    },
+    {
+      "canonical_id": "E172",
+      "kind": "entity",
+      "local_id": "crm:acct_ooqgew"
+    },
+    {
+      "canonical_id": "E054",
+      "kind": "entity",
+      "local_id": "crm:acct_oq7bna"
+    },
+    {
+      "canonical_id": "E136",
+      "kind": "entity",
+      "local_id": "crm:acct_oscjw7"
+    },
+    {
+      "canonical_id": "E122",
+      "kind": "entity",
+      "local_id": "crm:acct_oxjz0d"
+    },
+    {
+      "canonical_id": "E165",
+      "kind": "entity",
+      "local_id": "crm:acct_p01twx"
+    },
+    {
+      "canonical_id": "E105",
+      "kind": "entity",
+      "local_id": "crm:acct_p2mn42"
+    },
+    {
+      "canonical_id": "E159",
+      "kind": "entity",
+      "local_id": "crm:acct_p66gtl"
+    },
+    {
+      "canonical_id": "E185",
+      "kind": "entity",
+      "local_id": "crm:acct_p6yq1n"
+    },
+    {
+      "canonical_id": "E121",
+      "kind": "entity",
+      "local_id": "crm:acct_p8bbrm"
+    },
+    {
+      "canonical_id": "E184",
+      "kind": "entity",
+      "local_id": "crm:acct_p9qn8q"
+    },
+    {
+      "canonical_id": "E169",
+      "kind": "entity",
+      "local_id": "crm:acct_pett9d"
+    },
+    {
+      "canonical_id": "E220",
+      "kind": "entity",
+      "local_id": "crm:acct_pii52s"
+    },
+    {
+      "canonical_id": "E050",
+      "kind": "entity",
+      "local_id": "crm:acct_pldfn8"
+    },
+    {
+      "canonical_id": "E143",
+      "kind": "entity",
+      "local_id": "crm:acct_ptalgx"
+    },
+    {
+      "canonical_id": "E020",
+      "kind": "entity",
+      "local_id": "crm:acct_pvq2ik"
+    },
+    {
+      "canonical_id": "E129",
+      "kind": "entity",
+      "local_id": "crm:acct_pwcdcw"
+    },
+    {
+      "canonical_id": "E067",
+      "kind": "entity",
+      "local_id": "crm:acct_pwo3l8"
+    },
+    {
+      "canonical_id": "E177",
+      "kind": "entity",
+      "local_id": "crm:acct_qax3n9"
+    },
+    {
+      "canonical_id": "E206",
+      "kind": "entity",
+      "local_id": "crm:acct_qibztl"
+    },
+    {
+      "canonical_id": "E186",
+      "kind": "entity",
+      "local_id": "crm:acct_qoq2cp"
+    },
+    {
+      "canonical_id": "E021",
+      "kind": "entity",
+      "local_id": "crm:acct_r07nko"
+    },
+    {
+      "canonical_id": "E191",
+      "kind": "entity",
+      "local_id": "crm:acct_r1rguy"
+    },
+    {
+      "canonical_id": "E134",
+      "kind": "entity",
+      "local_id": "crm:acct_r7986h"
+    },
+    {
+      "canonical_id": "E119",
+      "kind": "entity",
+      "local_id": "crm:acct_r8qa5m"
+    },
+    {
+      "canonical_id": "E093",
+      "kind": "entity",
+      "local_id": "crm:acct_r9lnl5"
+    },
+    {
+      "canonical_id": "E040",
+      "kind": "entity",
+      "local_id": "crm:acct_remtwa"
+    },
+    {
+      "canonical_id": "E169",
+      "kind": "entity",
+      "local_id": "crm:acct_rl8qzo"
+    },
+    {
+      "canonical_id": "E160",
+      "kind": "entity",
+      "local_id": "crm:acct_rosvpb"
+    },
+    {
+      "canonical_id": "E089",
+      "kind": "entity",
+      "local_id": "crm:acct_roxznm"
+    },
+    {
+      "canonical_id": "E098",
+      "kind": "entity",
+      "local_id": "crm:acct_rq77oh"
+    },
+    {
+      "canonical_id": "E127",
+      "kind": "entity",
+      "local_id": "crm:acct_rxq6ju"
+    },
+    {
+      "canonical_id": "E073",
+      "kind": "entity",
+      "local_id": "crm:acct_rz6e50"
+    },
+    {
+      "canonical_id": "E130",
+      "kind": "entity",
+      "local_id": "crm:acct_s4hdq5"
+    },
+    {
+      "canonical_id": "E076",
+      "kind": "entity",
+      "local_id": "crm:acct_s9jpmm"
+    },
+    {
+      "canonical_id": "E117",
+      "kind": "entity",
+      "local_id": "crm:acct_sjddha"
+    },
+    {
+      "canonical_id": "E110",
+      "kind": "entity",
+      "local_id": "crm:acct_so7ic2"
+    },
+    {
+      "canonical_id": "E008",
+      "kind": "entity",
+      "local_id": "crm:acct_sql961"
+    },
+    {
+      "canonical_id": "E099",
+      "kind": "entity",
+      "local_id": "crm:acct_ss0db5"
+    },
+    {
+      "canonical_id": "E078",
+      "kind": "entity",
+      "local_id": "crm:acct_ss9xi2"
+    },
+    {
+      "canonical_id": "E157",
+      "kind": "entity",
+      "local_id": "crm:acct_t0pfju"
+    },
+    {
+      "canonical_id": "E197",
+      "kind": "entity",
+      "local_id": "crm:acct_t18z52"
+    },
+    {
+      "canonical_id": "E194",
+      "kind": "entity",
+      "local_id": "crm:acct_t1tc4d"
+    },
+    {
+      "canonical_id": "E102",
+      "kind": "entity",
+      "local_id": "crm:acct_t5huj0"
+    },
+    {
+      "canonical_id": "E030",
+      "kind": "entity",
+      "local_id": "crm:acct_t9q78c"
+    },
+    {
+      "canonical_id": "E159",
+      "kind": "entity",
+      "local_id": "crm:acct_tdkx8t"
+    },
+    {
+      "canonical_id": "E062",
+      "kind": "entity",
+      "local_id": "crm:acct_tinf8h"
+    },
+    {
+      "canonical_id": "E080",
+      "kind": "entity",
+      "local_id": "crm:acct_tm98wf"
+    },
+    {
+      "canonical_id": "E193",
+      "kind": "entity",
+      "local_id": "crm:acct_trv6ln"
+    },
+    {
+      "canonical_id": "E144",
+      "kind": "entity",
+      "local_id": "crm:acct_tuf1d4"
+    },
+    {
+      "canonical_id": "E180",
+      "kind": "entity",
+      "local_id": "crm:acct_u3gbsi"
+    },
+    {
+      "canonical_id": "E077",
+      "kind": "entity",
+      "local_id": "crm:acct_u530kz"
+    },
+    {
+      "canonical_id": "E162",
+      "kind": "entity",
+      "local_id": "crm:acct_uhuoob"
+    },
+    {
+      "canonical_id": "E140",
+      "kind": "entity",
+      "local_id": "crm:acct_uigan1"
+    },
+    {
+      "canonical_id": "E031",
+      "kind": "entity",
+      "local_id": "crm:acct_uj6nbb"
+    },
+    {
+      "canonical_id": "E034",
+      "kind": "entity",
+      "local_id": "crm:acct_ums6m5"
+    },
+    {
+      "canonical_id": "E003",
+      "kind": "entity",
+      "local_id": "crm:acct_unvpzu"
+    },
+    {
+      "canonical_id": "E178",
+      "kind": "entity",
+      "local_id": "crm:acct_uqtxok"
+    },
+    {
+      "canonical_id": "E046",
+      "kind": "entity",
+      "local_id": "crm:acct_v1pbh9"
+    },
+    {
+      "canonical_id": "E035",
+      "kind": "entity",
+      "local_id": "crm:acct_v2qag1"
+    },
+    {
+      "canonical_id": "E201",
+      "kind": "entity",
+      "local_id": "crm:acct_v4oqir"
+    },
+    {
+      "canonical_id": "E139",
+      "kind": "entity",
+      "local_id": "crm:acct_v7eghy"
+    },
+    {
+      "canonical_id": "E216",
+      "kind": "entity",
+      "local_id": "crm:acct_va5ybk"
+    },
+    {
+      "canonical_id": "E174",
+      "kind": "entity",
+      "local_id": "crm:acct_vbipm1"
+    },
+    {
+      "canonical_id": "E091",
+      "kind": "entity",
+      "local_id": "crm:acct_vc783f"
+    },
+    {
+      "canonical_id": "E039",
+      "kind": "entity",
+      "local_id": "crm:acct_vgtvoh"
+    },
+    {
+      "canonical_id": "E142",
+      "kind": "entity",
+      "local_id": "crm:acct_viczui"
+    },
+    {
+      "canonical_id": "E064",
+      "kind": "entity",
+      "local_id": "crm:acct_vvwjz7"
+    },
+    {
+      "canonical_id": "E005",
+      "kind": "entity",
+      "local_id": "crm:acct_vznvra"
+    },
+    {
+      "canonical_id": "E135",
+      "kind": "entity",
+      "local_id": "crm:acct_w1ilec"
+    },
+    {
+      "canonical_id": "E141",
+      "kind": "entity",
+      "local_id": "crm:acct_w4f7yj"
+    },
+    {
+      "canonical_id": "E210",
+      "kind": "entity",
+      "local_id": "crm:acct_w4lvxu"
+    },
+    {
+      "canonical_id": "E167",
+      "kind": "entity",
+      "local_id": "crm:acct_w4yvey"
+    },
+    {
+      "canonical_id": "E132",
+      "kind": "entity",
+      "local_id": "crm:acct_w93c99"
+    },
+    {
+      "canonical_id": "E048",
+      "kind": "entity",
+      "local_id": "crm:acct_wa8lcd"
+    },
+    {
+      "canonical_id": "E058",
+      "kind": "entity",
+      "local_id": "crm:acct_waoagp"
+    },
+    {
+      "canonical_id": "E181",
+      "kind": "entity",
+      "local_id": "crm:acct_wpc2xo"
+    },
+    {
+      "canonical_id": "E007",
+      "kind": "entity",
+      "local_id": "crm:acct_wt5p85"
+    },
+    {
+      "canonical_id": "E017",
+      "kind": "entity",
+      "local_id": "crm:acct_wy02ed"
+    },
+    {
+      "canonical_id": "E213",
+      "kind": "entity",
+      "local_id": "crm:acct_x3c7va"
+    },
+    {
+      "canonical_id": "E060",
+      "kind": "entity",
+      "local_id": "crm:acct_x8bxc1"
+    },
+    {
+      "canonical_id": "E192",
+      "kind": "entity",
+      "local_id": "crm:acct_xg6ix7"
+    },
+    {
+      "canonical_id": "E055",
+      "kind": "entity",
+      "local_id": "crm:acct_xgni8a"
+    },
+    {
+      "canonical_id": "E200",
+      "kind": "entity",
+      "local_id": "crm:acct_xgnpn6"
+    },
+    {
+      "canonical_id": "E083",
+      "kind": "entity",
+      "local_id": "crm:acct_xpqo3b"
+    },
+    {
+      "canonical_id": "E179",
+      "kind": "entity",
+      "local_id": "crm:acct_y86z46"
+    },
+    {
+      "canonical_id": "E107",
+      "kind": "entity",
+      "local_id": "crm:acct_ygsx0f"
+    },
+    {
+      "canonical_id": "E151",
+      "kind": "entity",
+      "local_id": "crm:acct_yl40aq"
+    },
+    {
+      "canonical_id": "E199",
+      "kind": "entity",
+      "local_id": "crm:acct_yo0m3t"
+    },
+    {
+      "canonical_id": "E125",
+      "kind": "entity",
+      "local_id": "crm:acct_z2ot08"
+    },
+    {
+      "canonical_id": "E020",
+      "kind": "entity",
+      "local_id": "crm:acct_z7dxpr"
+    },
+    {
+      "canonical_id": "E095",
+      "kind": "entity",
+      "local_id": "crm:acct_z93f84"
+    },
+    {
+      "canonical_id": "E168",
+      "kind": "entity",
+      "local_id": "crm:acct_zhmr57"
+    },
+    {
+      "canonical_id": "E176",
+      "kind": "entity",
+      "local_id": "crm:acct_zn2i36"
+    },
+    {
+      "canonical_id": "E068",
+      "kind": "entity",
+      "local_id": "crm:acct_zsf2wr"
+    },
+    {
+      "canonical_id": "E131",
+      "kind": "entity",
+      "local_id": "crm:acct_zvxvgb"
+    },
+    {
+      "canonical_id": "E218",
+      "kind": "entity",
+      "local_id": "crm:acct_zx56xi"
+    },
+    {
+      "canonical_id": "E124",
+      "kind": "entity",
+      "local_id": "crm:acct_zxrdwr"
+    },
+    {
+      "canonical_id": "E001",
+      "kind": "entity",
+      "local_id": "crm:acct_zymknw"
+    },
+    {
+      "canonical_id": "D110",
+      "kind": "financial_record",
+      "local_id": "crm:opp_a1yxgw"
+    },
+    {
+      "canonical_id": "D085",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ahbs3k"
+    },
+    {
+      "canonical_id": "D197",
+      "kind": "financial_record",
+      "local_id": "crm:opp_akj6x9"
+    },
+    {
+      "canonical_id": "D192",
+      "kind": "financial_record",
+      "local_id": "crm:opp_anlajp"
+    },
+    {
+      "canonical_id": "D109",
+      "kind": "financial_record",
+      "local_id": "crm:opp_aog7d6"
+    },
+    {
+      "canonical_id": "D065",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ardnbm"
+    },
+    {
+      "canonical_id": "D108",
+      "kind": "financial_record",
+      "local_id": "crm:opp_at59ej"
+    },
+    {
+      "canonical_id": "D099",
+      "kind": "financial_record",
+      "local_id": "crm:opp_b6qg6t"
+    },
+    {
+      "canonical_id": "D201",
+      "kind": "financial_record",
+      "local_id": "crm:opp_b98o0m"
+    },
+    {
+      "canonical_id": "D196",
+      "kind": "financial_record",
+      "local_id": "crm:opp_becdyk"
+    },
+    {
+      "canonical_id": "D014",
+      "kind": "financial_record",
+      "local_id": "crm:opp_bhm1wc"
+    },
+    {
+      "canonical_id": "D113",
+      "kind": "financial_record",
+      "local_id": "crm:opp_bid4jg"
+    },
+    {
+      "canonical_id": "D231",
+      "kind": "financial_record",
+      "local_id": "crm:opp_bpraeh"
+    },
+    {
+      "canonical_id": "D026",
+      "kind": "financial_record",
+      "local_id": "crm:opp_bwroxf"
+    },
+    {
+      "canonical_id": "D044",
+      "kind": "financial_record",
+      "local_id": "crm:opp_c24ofr"
+    },
+    {
+      "canonical_id": "D209",
+      "kind": "financial_record",
+      "local_id": "crm:opp_c96nj1"
+    },
+    {
+      "canonical_id": "D270",
+      "kind": "financial_record",
+      "local_id": "crm:opp_cd4w9x"
+    },
+    {
+      "canonical_id": "D253",
+      "kind": "financial_record",
+      "local_id": "crm:opp_cgl4ai"
+    },
+    {
+      "canonical_id": "D220",
+      "kind": "financial_record",
+      "local_id": "crm:opp_cmqbq3"
+    },
+    {
+      "canonical_id": "D035",
+      "kind": "financial_record",
+      "local_id": "crm:opp_corgi2"
+    },
+    {
+      "canonical_id": "D199",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ctyukd"
+    },
+    {
+      "canonical_id": "D208",
+      "kind": "financial_record",
+      "local_id": "crm:opp_cvbjr0"
+    },
+    {
+      "canonical_id": "D024",
+      "kind": "financial_record",
+      "local_id": "crm:opp_d1vug4"
+    },
+    {
+      "canonical_id": "D029",
+      "kind": "financial_record",
+      "local_id": "crm:opp_d6bowl"
+    },
+    {
+      "canonical_id": "D080",
+      "kind": "financial_record",
+      "local_id": "crm:opp_d7ad0l"
+    },
+    {
+      "canonical_id": "D250",
+      "kind": "financial_record",
+      "local_id": "crm:opp_dexbkg"
+    },
+    {
+      "canonical_id": "D274",
+      "kind": "financial_record",
+      "local_id": "crm:opp_dir75j"
+    },
+    {
+      "canonical_id": "D104",
+      "kind": "financial_record",
+      "local_id": "crm:opp_diuizr"
+    },
+    {
+      "canonical_id": "D003",
+      "kind": "financial_record",
+      "local_id": "crm:opp_dqcalc"
+    },
+    {
+      "canonical_id": "D184",
+      "kind": "financial_record",
+      "local_id": "crm:opp_drihqm"
+    },
+    {
+      "canonical_id": "D142",
+      "kind": "financial_record",
+      "local_id": "crm:opp_dsnxou"
+    },
+    {
+      "canonical_id": "D233",
+      "kind": "financial_record",
+      "local_id": "crm:opp_dt7vzw"
+    },
+    {
+      "canonical_id": "D262",
+      "kind": "financial_record",
+      "local_id": "crm:opp_dty32i"
+    },
+    {
+      "canonical_id": "D056",
+      "kind": "financial_record",
+      "local_id": "crm:opp_du9xi2"
+    },
+    {
+      "canonical_id": "D048",
+      "kind": "financial_record",
+      "local_id": "crm:opp_dyivv8"
+    },
+    {
+      "canonical_id": "D033",
+      "kind": "financial_record",
+      "local_id": "crm:opp_e18tfo"
+    },
+    {
+      "canonical_id": "D226",
+      "kind": "financial_record",
+      "local_id": "crm:opp_e1q2yx"
+    },
+    {
+      "canonical_id": "D123",
+      "kind": "financial_record",
+      "local_id": "crm:opp_e389v3"
+    },
+    {
+      "canonical_id": "D092",
+      "kind": "financial_record",
+      "local_id": "crm:opp_e51l82"
+    },
+    {
+      "canonical_id": "D174",
+      "kind": "financial_record",
+      "local_id": "crm:opp_e6reij"
+    },
+    {
+      "canonical_id": "D200",
+      "kind": "financial_record",
+      "local_id": "crm:opp_e7rksa"
+    },
+    {
+      "canonical_id": "D054",
+      "kind": "financial_record",
+      "local_id": "crm:opp_eie4d3"
+    },
+    {
+      "canonical_id": "D182",
+      "kind": "financial_record",
+      "local_id": "crm:opp_eny6sl"
+    },
+    {
+      "canonical_id": "D162",
+      "kind": "financial_record",
+      "local_id": "crm:opp_epkugj"
+    },
+    {
+      "canonical_id": "D249",
+      "kind": "financial_record",
+      "local_id": "crm:opp_eqhv94"
+    },
+    {
+      "canonical_id": "D248",
+      "kind": "financial_record",
+      "local_id": "crm:opp_er52cb"
+    },
+    {
+      "canonical_id": "D186",
+      "kind": "financial_record",
+      "local_id": "crm:opp_etw5wm"
+    },
+    {
+      "canonical_id": "D212",
+      "kind": "financial_record",
+      "local_id": "crm:opp_evnwas"
+    },
+    {
+      "canonical_id": "D264",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ey1kdq"
+    },
+    {
+      "canonical_id": "D164",
+      "kind": "financial_record",
+      "local_id": "crm:opp_f0rzzz"
+    },
+    {
+      "canonical_id": "D082",
+      "kind": "financial_record",
+      "local_id": "crm:opp_f12qn3"
+    },
+    {
+      "canonical_id": "D010",
+      "kind": "financial_record",
+      "local_id": "crm:opp_f5z6dh"
+    },
+    {
+      "canonical_id": "D152",
+      "kind": "financial_record",
+      "local_id": "crm:opp_f9eq3e"
+    },
+    {
+      "canonical_id": "D061",
+      "kind": "financial_record",
+      "local_id": "crm:opp_fm524f"
+    },
+    {
+      "canonical_id": "D221",
+      "kind": "financial_record",
+      "local_id": "crm:opp_fqlhrc"
+    },
+    {
+      "canonical_id": "D061",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ftrkzn"
+    },
+    {
+      "canonical_id": "D224",
+      "kind": "financial_record",
+      "local_id": "crm:opp_fvmp3e"
+    },
+    {
+      "canonical_id": "D097",
+      "kind": "financial_record",
+      "local_id": "crm:opp_g9athk"
+    },
+    {
+      "canonical_id": "D279",
+      "kind": "financial_record",
+      "local_id": "crm:opp_gh5gba"
+    },
+    {
+      "canonical_id": "D156",
+      "kind": "financial_record",
+      "local_id": "crm:opp_gl99hu"
+    },
+    {
+      "canonical_id": "D259",
+      "kind": "financial_record",
+      "local_id": "crm:opp_gn3jvx"
+    },
+    {
+      "canonical_id": "D198",
+      "kind": "financial_record",
+      "local_id": "crm:opp_gooeol"
+    },
+    {
+      "canonical_id": "D088",
+      "kind": "financial_record",
+      "local_id": "crm:opp_gwipx2"
+    },
+    {
+      "canonical_id": "D037",
+      "kind": "financial_record",
+      "local_id": "crm:opp_gxbfcp"
+    },
+    {
+      "canonical_id": "D041",
+      "kind": "financial_record",
+      "local_id": "crm:opp_gz87ob"
+    },
+    {
+      "canonical_id": "D124",
+      "kind": "financial_record",
+      "local_id": "crm:opp_h0dymm"
+    },
+    {
+      "canonical_id": "D057",
+      "kind": "financial_record",
+      "local_id": "crm:opp_h9s65h"
+    },
+    {
+      "canonical_id": "D255",
+      "kind": "financial_record",
+      "local_id": "crm:opp_hdhr3a"
+    },
+    {
+      "canonical_id": "D122",
+      "kind": "financial_record",
+      "local_id": "crm:opp_he0jhd"
+    },
+    {
+      "canonical_id": "D013",
+      "kind": "financial_record",
+      "local_id": "crm:opp_hhjq5w"
+    },
+    {
+      "canonical_id": "D011",
+      "kind": "financial_record",
+      "local_id": "crm:opp_hiyvcv"
+    },
+    {
+      "canonical_id": "D040",
+      "kind": "financial_record",
+      "local_id": "crm:opp_hlzji9"
+    },
+    {
+      "canonical_id": "D001",
+      "kind": "financial_record",
+      "local_id": "crm:opp_hrbkby"
+    },
+    {
+      "canonical_id": "D204",
+      "kind": "financial_record",
+      "local_id": "crm:opp_hrtnc0"
+    },
+    {
+      "canonical_id": "D172",
+      "kind": "financial_record",
+      "local_id": "crm:opp_hw6up0"
+    },
+    {
+      "canonical_id": "D133",
+      "kind": "financial_record",
+      "local_id": "crm:opp_i101ys"
+    },
+    {
+      "canonical_id": "D087",
+      "kind": "financial_record",
+      "local_id": "crm:opp_i3ko6d"
+    },
+    {
+      "canonical_id": "D160",
+      "kind": "financial_record",
+      "local_id": "crm:opp_i6cz1a"
+    },
+    {
+      "canonical_id": "D032",
+      "kind": "financial_record",
+      "local_id": "crm:opp_i7rsz1"
+    },
+    {
+      "canonical_id": "D246",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ian6x9"
+    },
+    {
+      "canonical_id": "D050",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ibwj5p"
+    },
+    {
+      "canonical_id": "D007",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ijgqcm"
+    },
+    {
+      "canonical_id": "D218",
+      "kind": "financial_record",
+      "local_id": "crm:opp_iu85ei"
+    },
+    {
+      "canonical_id": "D051",
+      "kind": "financial_record",
+      "local_id": "crm:opp_iyuqj2"
+    },
+    {
+      "canonical_id": "D090",
+      "kind": "financial_record",
+      "local_id": "crm:opp_izjtue"
+    },
+    {
+      "canonical_id": "D234",
+      "kind": "financial_record",
+      "local_id": "crm:opp_j063ql"
+    },
+    {
+      "canonical_id": "D239",
+      "kind": "financial_record",
+      "local_id": "crm:opp_j4dilu"
+    },
+    {
+      "canonical_id": "D137",
+      "kind": "financial_record",
+      "local_id": "crm:opp_jaqoso"
+    },
+    {
+      "canonical_id": "D180",
+      "kind": "financial_record",
+      "local_id": "crm:opp_jdxsfw"
+    },
+    {
+      "canonical_id": "D236",
+      "kind": "financial_record",
+      "local_id": "crm:opp_jfm608"
+    },
+    {
+      "canonical_id": "D004",
+      "kind": "financial_record",
+      "local_id": "crm:opp_jl79n5"
+    },
+    {
+      "canonical_id": "D120",
+      "kind": "financial_record",
+      "local_id": "crm:opp_jlac22"
+    },
+    {
+      "canonical_id": "D020",
+      "kind": "financial_record",
+      "local_id": "crm:opp_jliidz"
+    },
+    {
+      "canonical_id": "D066",
+      "kind": "financial_record",
+      "local_id": "crm:opp_jmwsau"
+    },
+    {
+      "canonical_id": "D006",
+      "kind": "financial_record",
+      "local_id": "crm:opp_jn101z"
+    },
+    {
+      "canonical_id": "D275",
+      "kind": "financial_record",
+      "local_id": "crm:opp_jpqtjb"
+    },
+    {
+      "canonical_id": "D139",
+      "kind": "financial_record",
+      "local_id": "crm:opp_jsaf40"
+    },
+    {
+      "canonical_id": "D219",
+      "kind": "financial_record",
+      "local_id": "crm:opp_jt7369"
+    },
+    {
+      "canonical_id": "D079",
+      "kind": "financial_record",
+      "local_id": "crm:opp_jxge00"
+    },
+    {
+      "canonical_id": "D008",
+      "kind": "financial_record",
+      "local_id": "crm:opp_jyhuh0"
+    },
+    {
+      "canonical_id": "D230",
+      "kind": "financial_record",
+      "local_id": "crm:opp_k2or1c"
+    },
+    {
+      "canonical_id": "D266",
+      "kind": "financial_record",
+      "local_id": "crm:opp_kbovjy"
+    },
+    {
+      "canonical_id": "D019",
+      "kind": "financial_record",
+      "local_id": "crm:opp_kd3g2k"
+    },
+    {
+      "canonical_id": "D265",
+      "kind": "financial_record",
+      "local_id": "crm:opp_kfa34h"
+    },
+    {
+      "canonical_id": "D134",
+      "kind": "financial_record",
+      "local_id": "crm:opp_kguh19"
+    },
+    {
+      "canonical_id": "D039",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ki0gwp"
+    },
+    {
+      "canonical_id": "D240",
+      "kind": "financial_record",
+      "local_id": "crm:opp_kj7z0e"
+    },
+    {
+      "canonical_id": "D070",
+      "kind": "financial_record",
+      "local_id": "crm:opp_kkfusy"
+    },
+    {
+      "canonical_id": "D135",
+      "kind": "financial_record",
+      "local_id": "crm:opp_klubg9"
+    },
+    {
+      "canonical_id": "D034",
+      "kind": "financial_record",
+      "local_id": "crm:opp_kmpx17"
+    },
+    {
+      "canonical_id": "D222",
+      "kind": "financial_record",
+      "local_id": "crm:opp_kxe9zu"
+    },
+    {
+      "canonical_id": "D179",
+      "kind": "financial_record",
+      "local_id": "crm:opp_kxk5go"
+    },
+    {
+      "canonical_id": "D111",
+      "kind": "financial_record",
+      "local_id": "crm:opp_kxpf5k"
+    },
+    {
+      "canonical_id": "D112",
+      "kind": "financial_record",
+      "local_id": "crm:opp_l1orxi"
+    },
+    {
+      "canonical_id": "D206",
+      "kind": "financial_record",
+      "local_id": "crm:opp_l44j7p"
+    },
+    {
+      "canonical_id": "D258",
+      "kind": "financial_record",
+      "local_id": "crm:opp_l4oxfc"
+    },
+    {
+      "canonical_id": "D257",
+      "kind": "financial_record",
+      "local_id": "crm:opp_l4uvbw"
+    },
+    {
+      "canonical_id": "D189",
+      "kind": "financial_record",
+      "local_id": "crm:opp_l7apok"
+    },
+    {
+      "canonical_id": "D130",
+      "kind": "financial_record",
+      "local_id": "crm:opp_lc4rrg"
+    },
+    {
+      "canonical_id": "D194",
+      "kind": "financial_record",
+      "local_id": "crm:opp_lf7wk6"
+    },
+    {
+      "canonical_id": "D202",
+      "kind": "financial_record",
+      "local_id": "crm:opp_llg1yj"
+    },
+    {
+      "canonical_id": "D205",
+      "kind": "financial_record",
+      "local_id": "crm:opp_losdsa"
+    },
+    {
+      "canonical_id": "D031",
+      "kind": "financial_record",
+      "local_id": "crm:opp_lslqeo"
+    },
+    {
+      "canonical_id": "D155",
+      "kind": "financial_record",
+      "local_id": "crm:opp_lultbp"
+    },
+    {
+      "canonical_id": "D059",
+      "kind": "financial_record",
+      "local_id": "crm:opp_lum2a3"
+    },
+    {
+      "canonical_id": "D022",
+      "kind": "financial_record",
+      "local_id": "crm:opp_lvlhsd"
+    },
+    {
+      "canonical_id": "D207",
+      "kind": "financial_record",
+      "local_id": "crm:opp_m7mhtp"
+    },
+    {
+      "canonical_id": "D190",
+      "kind": "financial_record",
+      "local_id": "crm:opp_m9vu3q"
+    },
+    {
+      "canonical_id": "D091",
+      "kind": "financial_record",
+      "local_id": "crm:opp_mbfc9g"
+    },
+    {
+      "canonical_id": "D060",
+      "kind": "financial_record",
+      "local_id": "crm:opp_mfeds5"
+    },
+    {
+      "canonical_id": "D107",
+      "kind": "financial_record",
+      "local_id": "crm:opp_mgu1tk"
+    },
+    {
+      "canonical_id": "D241",
+      "kind": "financial_record",
+      "local_id": "crm:opp_mmmhxs"
+    },
+    {
+      "canonical_id": "D171",
+      "kind": "financial_record",
+      "local_id": "crm:opp_msmmlf"
+    },
+    {
+      "canonical_id": "D005",
+      "kind": "financial_record",
+      "local_id": "crm:opp_my7nnu"
+    },
+    {
+      "canonical_id": "D168",
+      "kind": "financial_record",
+      "local_id": "crm:opp_n1udw8"
+    },
+    {
+      "canonical_id": "D138",
+      "kind": "financial_record",
+      "local_id": "crm:opp_n526pj"
+    },
+    {
+      "canonical_id": "D278",
+      "kind": "financial_record",
+      "local_id": "crm:opp_n917bs"
+    },
+    {
+      "canonical_id": "D083",
+      "kind": "financial_record",
+      "local_id": "crm:opp_nd2483"
+    },
+    {
+      "canonical_id": "D183",
+      "kind": "financial_record",
+      "local_id": "crm:opp_nm3hhq"
+    },
+    {
+      "canonical_id": "D247",
+      "kind": "financial_record",
+      "local_id": "crm:opp_nnw1wt"
+    },
+    {
+      "canonical_id": "D052",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ntlkvy"
+    },
+    {
+      "canonical_id": "D017",
+      "kind": "financial_record",
+      "local_id": "crm:opp_nzdvt1"
+    },
+    {
+      "canonical_id": "D181",
+      "kind": "financial_record",
+      "local_id": "crm:opp_o35ui6"
+    },
+    {
+      "canonical_id": "D277",
+      "kind": "financial_record",
+      "local_id": "crm:opp_occphc"
+    },
+    {
+      "canonical_id": "D223",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ogos9m"
+    },
+    {
+      "canonical_id": "D002",
+      "kind": "financial_record",
+      "local_id": "crm:opp_op0yg4"
+    },
+    {
+      "canonical_id": "D115",
+      "kind": "financial_record",
+      "local_id": "crm:opp_oqxuto"
+    },
+    {
+      "canonical_id": "D280",
+      "kind": "financial_record",
+      "local_id": "crm:opp_osnovg"
+    },
+    {
+      "canonical_id": "D025",
+      "kind": "financial_record",
+      "local_id": "crm:opp_p0lsu2"
+    },
+    {
+      "canonical_id": "D067",
+      "kind": "financial_record",
+      "local_id": "crm:opp_p7safs"
+    },
+    {
+      "canonical_id": "D055",
+      "kind": "financial_record",
+      "local_id": "crm:opp_pd5idp"
+    },
+    {
+      "canonical_id": "D074",
+      "kind": "financial_record",
+      "local_id": "crm:opp_pdhpx1"
+    },
+    {
+      "canonical_id": "D015",
+      "kind": "financial_record",
+      "local_id": "crm:opp_pggtq1"
+    },
+    {
+      "canonical_id": "D187",
+      "kind": "financial_record",
+      "local_id": "crm:opp_pn5giq"
+    },
+    {
+      "canonical_id": "D237",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ppgtpi"
+    },
+    {
+      "canonical_id": "D140",
+      "kind": "financial_record",
+      "local_id": "crm:opp_q0iiz1"
+    },
+    {
+      "canonical_id": "D170",
+      "kind": "financial_record",
+      "local_id": "crm:opp_q6c6wo"
+    },
+    {
+      "canonical_id": "D062",
+      "kind": "financial_record",
+      "local_id": "crm:opp_qnm33m"
+    },
+    {
+      "canonical_id": "D141",
+      "kind": "financial_record",
+      "local_id": "crm:opp_qs2nc0"
+    },
+    {
+      "canonical_id": "D281",
+      "kind": "financial_record",
+      "local_id": "crm:opp_qtyxwc"
+    },
+    {
+      "canonical_id": "D210",
+      "kind": "financial_record",
+      "local_id": "crm:opp_qv2xsp"
+    },
+    {
+      "canonical_id": "D154",
+      "kind": "financial_record",
+      "local_id": "crm:opp_qv6w0q"
+    },
+    {
+      "canonical_id": "D228",
+      "kind": "financial_record",
+      "local_id": "crm:opp_r3itsj"
+    },
+    {
+      "canonical_id": "D132",
+      "kind": "financial_record",
+      "local_id": "crm:opp_r71abk"
+    },
+    {
+      "canonical_id": "D169",
+      "kind": "financial_record",
+      "local_id": "crm:opp_rcaad2"
+    },
+    {
+      "canonical_id": "D012",
+      "kind": "financial_record",
+      "local_id": "crm:opp_rcxdfo"
+    },
+    {
+      "canonical_id": "D244",
+      "kind": "financial_record",
+      "local_id": "crm:opp_rdbped"
+    },
+    {
+      "canonical_id": "D009",
+      "kind": "financial_record",
+      "local_id": "crm:opp_rdwqxa"
+    },
+    {
+      "canonical_id": "D193",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ro2lti"
+    },
+    {
+      "canonical_id": "D021",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ro87yt"
+    },
+    {
+      "canonical_id": "D046",
+      "kind": "financial_record",
+      "local_id": "crm:opp_rqe6ke"
+    },
+    {
+      "canonical_id": "D150",
+      "kind": "financial_record",
+      "local_id": "crm:opp_rqzq5m"
+    },
+    {
+      "canonical_id": "D038",
+      "kind": "financial_record",
+      "local_id": "crm:opp_s1ltlh"
+    },
+    {
+      "canonical_id": "D153",
+      "kind": "financial_record",
+      "local_id": "crm:opp_sacgju"
+    },
+    {
+      "canonical_id": "D191",
+      "kind": "financial_record",
+      "local_id": "crm:opp_scvhn7"
+    },
+    {
+      "canonical_id": "D173",
+      "kind": "financial_record",
+      "local_id": "crm:opp_sg2kxg"
+    },
+    {
+      "canonical_id": "D256",
+      "kind": "financial_record",
+      "local_id": "crm:opp_sgv3ag"
+    },
+    {
+      "canonical_id": "D063",
+      "kind": "financial_record",
+      "local_id": "crm:opp_skd13w"
+    },
+    {
+      "canonical_id": "D045",
+      "kind": "financial_record",
+      "local_id": "crm:opp_skwpuh"
+    },
+    {
+      "canonical_id": "D052",
+      "kind": "financial_record",
+      "local_id": "crm:opp_sn61e6"
+    },
+    {
+      "canonical_id": "D071",
+      "kind": "financial_record",
+      "local_id": "crm:opp_son4i5"
+    },
+    {
+      "canonical_id": "D175",
+      "kind": "financial_record",
+      "local_id": "crm:opp_sqbufg"
+    },
+    {
+      "canonical_id": "D081",
+      "kind": "financial_record",
+      "local_id": "crm:opp_sqefxf"
+    },
+    {
+      "canonical_id": "D073",
+      "kind": "financial_record",
+      "local_id": "crm:opp_syw6ue"
+    },
+    {
+      "canonical_id": "D213",
+      "kind": "financial_record",
+      "local_id": "crm:opp_sz0vzt"
+    },
+    {
+      "canonical_id": "D185",
+      "kind": "financial_record",
+      "local_id": "crm:opp_szkrw3"
+    },
+    {
+      "canonical_id": "D125",
+      "kind": "financial_record",
+      "local_id": "crm:opp_t68vcj"
+    },
+    {
+      "canonical_id": "D116",
+      "kind": "financial_record",
+      "local_id": "crm:opp_tcpyi9"
+    },
+    {
+      "canonical_id": "D105",
+      "kind": "financial_record",
+      "local_id": "crm:opp_te6z8z"
+    },
+    {
+      "canonical_id": "D157",
+      "kind": "financial_record",
+      "local_id": "crm:opp_teablk"
+    },
+    {
+      "canonical_id": "D163",
+      "kind": "financial_record",
+      "local_id": "crm:opp_tfk6ay"
+    },
+    {
+      "canonical_id": "D157",
+      "kind": "financial_record",
+      "local_id": "crm:opp_tkyuqd"
+    },
+    {
+      "canonical_id": "D260",
+      "kind": "financial_record",
+      "local_id": "crm:opp_tm04ja"
+    },
+    {
+      "canonical_id": "D232",
+      "kind": "financial_record",
+      "local_id": "crm:opp_tnbkit"
+    },
+    {
+      "canonical_id": "D161",
+      "kind": "financial_record",
+      "local_id": "crm:opp_tsbmbk"
+    },
+    {
+      "canonical_id": "D016",
+      "kind": "financial_record",
+      "local_id": "crm:opp_tuvssw"
+    },
+    {
+      "canonical_id": "D147",
+      "kind": "financial_record",
+      "local_id": "crm:opp_tw7y8b"
+    },
+    {
+      "canonical_id": "D069",
+      "kind": "financial_record",
+      "local_id": "crm:opp_twrsae"
+    },
+    {
+      "canonical_id": "D106",
+      "kind": "financial_record",
+      "local_id": "crm:opp_u7f08p"
+    },
+    {
+      "canonical_id": "D102",
+      "kind": "financial_record",
+      "local_id": "crm:opp_u90tiw"
+    },
+    {
+      "canonical_id": "D136",
+      "kind": "financial_record",
+      "local_id": "crm:opp_u9ercj"
+    },
+    {
+      "canonical_id": "D276",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ucu865"
+    },
+    {
+      "canonical_id": "D023",
+      "kind": "financial_record",
+      "local_id": "crm:opp_uflt1p"
+    },
+    {
+      "canonical_id": "D028",
+      "kind": "financial_record",
+      "local_id": "crm:opp_uhmzl2"
+    },
+    {
+      "canonical_id": "D086",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ujplnr"
+    },
+    {
+      "canonical_id": "D235",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ul2hqm"
+    },
+    {
+      "canonical_id": "D064",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ul8ahx"
+    },
+    {
+      "canonical_id": "D018",
+      "kind": "financial_record",
+      "local_id": "crm:opp_um96pj"
+    },
+    {
+      "canonical_id": "D214",
+      "kind": "financial_record",
+      "local_id": "crm:opp_up4hqt"
+    },
+    {
+      "canonical_id": "D049",
+      "kind": "financial_record",
+      "local_id": "crm:opp_uzkaz2"
+    },
+    {
+      "canonical_id": "D072",
+      "kind": "financial_record",
+      "local_id": "crm:opp_v2j8dy"
+    },
+    {
+      "canonical_id": "D229",
+      "kind": "financial_record",
+      "local_id": "crm:opp_v4xeyb"
+    },
+    {
+      "canonical_id": "D251",
+      "kind": "financial_record",
+      "local_id": "crm:opp_vj35vs"
+    },
+    {
+      "canonical_id": "D227",
+      "kind": "financial_record",
+      "local_id": "crm:opp_vmqomb"
+    },
+    {
+      "canonical_id": "D101",
+      "kind": "financial_record",
+      "local_id": "crm:opp_vq89si"
+    },
+    {
+      "canonical_id": "D146",
+      "kind": "financial_record",
+      "local_id": "crm:opp_vvibkb"
+    },
+    {
+      "canonical_id": "D143",
+      "kind": "financial_record",
+      "local_id": "crm:opp_w47a0h"
+    },
+    {
+      "canonical_id": "D042",
+      "kind": "financial_record",
+      "local_id": "crm:opp_w829s0"
+    },
+    {
+      "canonical_id": "D165",
+      "kind": "financial_record",
+      "local_id": "crm:opp_wg3h0x"
+    },
+    {
+      "canonical_id": "D151",
+      "kind": "financial_record",
+      "local_id": "crm:opp_wnvs15"
+    },
+    {
+      "canonical_id": "D268",
+      "kind": "financial_record",
+      "local_id": "crm:opp_wpi60q"
+    },
+    {
+      "canonical_id": "D100",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ws7unw"
+    },
+    {
+      "canonical_id": "D159",
+      "kind": "financial_record",
+      "local_id": "crm:opp_wshs7o"
+    },
+    {
+      "canonical_id": "D144",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ww5lq6"
+    },
+    {
+      "canonical_id": "D083",
+      "kind": "financial_record",
+      "local_id": "crm:opp_wxle5x"
+    },
+    {
+      "canonical_id": "D190",
+      "kind": "financial_record",
+      "local_id": "crm:opp_x05ono"
+    },
+    {
+      "canonical_id": "D036",
+      "kind": "financial_record",
+      "local_id": "crm:opp_xfnhz9"
+    },
+    {
+      "canonical_id": "D273",
+      "kind": "financial_record",
+      "local_id": "crm:opp_xh0lh0"
+    },
+    {
+      "canonical_id": "D078",
+      "kind": "financial_record",
+      "local_id": "crm:opp_xin1dw"
+    },
+    {
+      "canonical_id": "D225",
+      "kind": "financial_record",
+      "local_id": "crm:opp_xnr130"
+    },
+    {
+      "canonical_id": "D252",
+      "kind": "financial_record",
+      "local_id": "crm:opp_xrpz3z"
+    },
+    {
+      "canonical_id": "D216",
+      "kind": "financial_record",
+      "local_id": "crm:opp_y0kcrn"
+    },
+    {
+      "canonical_id": "D145",
+      "kind": "financial_record",
+      "local_id": "crm:opp_yfraoy"
+    },
+    {
+      "canonical_id": "D269",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ygq7rk"
+    },
+    {
+      "canonical_id": "D095",
+      "kind": "financial_record",
+      "local_id": "crm:opp_yibpf3"
+    },
+    {
+      "canonical_id": "D178",
+      "kind": "financial_record",
+      "local_id": "crm:opp_yjhgsr"
+    },
+    {
+      "canonical_id": "D176",
+      "kind": "financial_record",
+      "local_id": "crm:opp_ykb9l5"
+    },
+    {
+      "canonical_id": "D283",
+      "kind": "financial_record",
+      "local_id": "crm:opp_yld0wj"
+    },
+    {
+      "canonical_id": "D205",
+      "kind": "financial_record",
+      "local_id": "crm:opp_yle1bb"
+    },
+    {
+      "canonical_id": "D077",
+      "kind": "financial_record",
+      "local_id": "crm:opp_yrhllq"
+    },
+    {
+      "canonical_id": "D126",
+      "kind": "financial_record",
+      "local_id": "crm:opp_yyzth0"
+    },
+    {
+      "canonical_id": "D114",
+      "kind": "financial_record",
+      "local_id": "crm:opp_z2y4az"
+    },
+    {
+      "canonical_id": "D285",
+      "kind": "financial_record",
+      "local_id": "crm:opp_z6wyq1"
+    },
+    {
+      "canonical_id": "D166",
+      "kind": "financial_record",
+      "local_id": "crm:opp_z7p1uc"
+    },
+    {
+      "canonical_id": "D215",
+      "kind": "financial_record",
+      "local_id": "crm:opp_zbjq4q"
+    },
+    {
+      "canonical_id": "D282",
+      "kind": "financial_record",
+      "local_id": "crm:opp_zkz0he"
+    },
+    {
+      "canonical_id": "D188",
+      "kind": "financial_record",
+      "local_id": "crm:opp_zn0cwt"
+    },
+    {
+      "canonical_id": "D093",
+      "kind": "financial_record",
+      "local_id": "crm:opp_znlkuj"
+    },
+    {
+      "canonical_id": "D025",
+      "kind": "financial_record",
+      "local_id": "crm:opp_zpawzw"
+    },
+    {
+      "canonical_id": "D217",
+      "kind": "financial_record",
+      "local_id": "crm:opp_zs80vd"
+    },
+    {
+      "canonical_id": "D271",
+      "kind": "financial_record",
+      "local_id": "crm:opp_zshz8r"
+    },
+    {
+      "canonical_id": "D203",
+      "kind": "financial_record",
+      "local_id": "crm:opp_zydxxt"
+    },
+    {
+      "canonical_id": "D089",
+      "kind": "financial_record",
+      "local_id": "crm:opp_zym8m2"
+    },
+    {
+      "canonical_id": "D268",
+      "kind": "financial_record",
+      "local_id": "crm:opp_zymtqr"
+    },
+    {
+      "canonical_id": "D030",
+      "kind": "financial_record",
+      "local_id": "crm:opp_zzo0m7"
+    },
+    {
+      "canonical_id": "E101",
+      "kind": "entity",
+      "local_id": "finance:agr_c5nbud"
+    },
+    {
+      "canonical_id": "E094",
+      "kind": "entity",
+      "local_id": "finance:agr_cbdns4"
+    },
+    {
+      "canonical_id": "E148",
+      "kind": "entity",
+      "local_id": "finance:agr_co8387"
+    },
+    {
+      "canonical_id": "E066",
+      "kind": "entity",
+      "local_id": "finance:agr_drphce"
+    },
+    {
+      "canonical_id": "E212",
+      "kind": "entity",
+      "local_id": "finance:agr_fi41h4"
+    },
+    {
+      "canonical_id": "E137",
+      "kind": "entity",
+      "local_id": "finance:agr_g77res"
+    },
+    {
+      "canonical_id": "E061",
+      "kind": "entity",
+      "local_id": "finance:agr_ghy7uj"
+    },
+    {
+      "canonical_id": "E100",
+      "kind": "entity",
+      "local_id": "finance:agr_gky0nm"
+    },
+    {
+      "canonical_id": "E053",
+      "kind": "entity",
+      "local_id": "finance:agr_ic4vv2"
+    },
+    {
+      "canonical_id": "E028",
+      "kind": "entity",
+      "local_id": "finance:agr_ijb6d3"
+    },
+    {
+      "canonical_id": "E056",
+      "kind": "entity",
+      "local_id": "finance:agr_jtqvvk"
+    },
+    {
+      "canonical_id": "E161",
+      "kind": "entity",
+      "local_id": "finance:agr_lbr0jb"
+    },
+    {
+      "canonical_id": "E090",
+      "kind": "entity",
+      "local_id": "finance:agr_lwn4y3"
+    },
+    {
+      "canonical_id": "E163",
+      "kind": "entity",
+      "local_id": "finance:agr_m7s9vm"
+    },
+    {
+      "canonical_id": "E145",
+      "kind": "entity",
+      "local_id": "finance:agr_mg2o3l"
+    },
+    {
+      "canonical_id": "E065",
+      "kind": "entity",
+      "local_id": "finance:agr_mpm8vk"
+    },
+    {
+      "canonical_id": "E006",
+      "kind": "entity",
+      "local_id": "finance:agr_mq9xd2"
+    },
+    {
+      "canonical_id": "E156",
+      "kind": "entity",
+      "local_id": "finance:agr_ndsmx8"
+    },
+    {
+      "canonical_id": "E027",
+      "kind": "entity",
+      "local_id": "finance:agr_ojgt42"
+    },
+    {
+      "canonical_id": "E106",
+      "kind": "entity",
+      "local_id": "finance:agr_p0bo16"
+    },
+    {
+      "canonical_id": "E074",
+      "kind": "entity",
+      "local_id": "finance:agr_ppr4rr"
+    },
+    {
+      "canonical_id": "E104",
+      "kind": "entity",
+      "local_id": "finance:agr_s68d03"
+    },
+    {
+      "canonical_id": "E150",
+      "kind": "entity",
+      "local_id": "finance:agr_s6kg3l"
+    },
+    {
+      "canonical_id": "E097",
+      "kind": "entity",
+      "local_id": "finance:agr_sodv5p"
+    },
+    {
+      "canonical_id": "E202",
+      "kind": "entity",
+      "local_id": "finance:agr_sqrmyn"
+    },
+    {
+      "canonical_id": "E079",
+      "kind": "entity",
+      "local_id": "finance:agr_un80wr"
+    },
+    {
+      "canonical_id": "E026",
+      "kind": "entity",
+      "local_id": "finance:agr_vbvb7e"
+    },
+    {
+      "canonical_id": "E047",
+      "kind": "entity",
+      "local_id": "finance:agr_vef2e7"
+    },
+    {
+      "canonical_id": "E081",
+      "kind": "entity",
+      "local_id": "finance:agr_xah3to"
+    },
+    {
+      "canonical_id": "E154",
+      "kind": "entity",
+      "local_id": "finance:agr_y7qzaf"
+    },
+    {
+      "canonical_id": "E071",
+      "kind": "entity",
+      "local_id": "finance:agr_yc229o"
+    },
+    {
+      "canonical_id": "E118",
+      "kind": "entity",
+      "local_id": "finance:agr_yib71i"
+    },
+    {
+      "canonical_id": "D263",
+      "kind": "financial_record",
+      "local_id": "finance:am_g0n97v"
+    },
+    {
+      "canonical_id": "D211",
+      "kind": "financial_record",
+      "local_id": "finance:am_jk8az9"
+    },
+    {
+      "canonical_id": "D195",
+      "kind": "financial_record",
+      "local_id": "finance:am_k93h6v"
+    },
+    {
+      "canonical_id": "D075",
+      "kind": "financial_record",
+      "local_id": "finance:am_lu418c"
+    },
+    {
+      "canonical_id": "D131",
+      "kind": "financial_record",
+      "local_id": "finance:am_ouapvg"
+    },
+    {
+      "canonical_id": "D058",
+      "kind": "financial_record",
+      "local_id": "finance:am_vqoqzg"
+    },
+    {
+      "canonical_id": "D150",
+      "kind": "financial_record",
+      "local_id": "finance:bk_a2bvfl"
+    },
+    {
+      "canonical_id": "D138",
+      "kind": "financial_record",
+      "local_id": "finance:bk_b05yzo"
+    },
+    {
+      "canonical_id": "D142",
+      "kind": "financial_record",
+      "local_id": "finance:bk_b2sbzi"
+    },
+    {
+      "canonical_id": "D250",
+      "kind": "financial_record",
+      "local_id": "finance:bk_bgdw65"
+    },
+    {
+      "canonical_id": "D008",
+      "kind": "financial_record",
+      "local_id": "finance:bk_cluoge"
+    },
+    {
+      "canonical_id": "D132",
+      "kind": "financial_record",
+      "local_id": "finance:bk_ecjpfd"
+    },
+    {
+      "canonical_id": "D190",
+      "kind": "financial_record",
+      "local_id": "finance:bk_ei73vr"
+    },
+    {
+      "canonical_id": "D170",
+      "kind": "financial_record",
+      "local_id": "finance:bk_eri6tk"
+    },
+    {
+      "canonical_id": "D061",
+      "kind": "financial_record",
+      "local_id": "finance:bk_f3ayf1"
+    },
+    {
+      "canonical_id": "D191",
+      "kind": "financial_record",
+      "local_id": "finance:bk_f5yjxw"
+    },
+    {
+      "canonical_id": "D009",
+      "kind": "financial_record",
+      "local_id": "finance:bk_f79fw3"
+    },
+    {
+      "canonical_id": "D147",
+      "kind": "financial_record",
+      "local_id": "finance:bk_ffjll8"
+    },
+    {
+      "canonical_id": "D260",
+      "kind": "financial_record",
+      "local_id": "finance:bk_ffll1m"
+    },
+    {
+      "canonical_id": "D184",
+      "kind": "financial_record",
+      "local_id": "finance:bk_fm8x94"
+    },
+    {
+      "canonical_id": "D231",
+      "kind": "financial_record",
+      "local_id": "finance:bk_frr3zp"
+    },
+    {
+      "canonical_id": "D172",
+      "kind": "financial_record",
+      "local_id": "finance:bk_g3j1en"
+    },
+    {
+      "canonical_id": "D176",
+      "kind": "financial_record",
+      "local_id": "finance:bk_g442qn"
+    },
+    {
+      "canonical_id": "D135",
+      "kind": "financial_record",
+      "local_id": "finance:bk_guy3ew"
+    },
+    {
+      "canonical_id": "D162",
+      "kind": "financial_record",
+      "local_id": "finance:bk_gw79fx"
+    },
+    {
+      "canonical_id": "D213",
+      "kind": "financial_record",
+      "local_id": "finance:bk_h8nc4h"
+    },
+    {
+      "canonical_id": "D169",
+      "kind": "financial_record",
+      "local_id": "finance:bk_hgkh5z"
+    },
+    {
+      "canonical_id": "D014",
+      "kind": "financial_record",
+      "local_id": "finance:bk_i22k7n"
+    },
+    {
+      "canonical_id": "D187",
+      "kind": "financial_record",
+      "local_id": "finance:bk_idqmu9"
+    },
+    {
+      "canonical_id": "D257",
+      "kind": "financial_record",
+      "local_id": "finance:bk_in9ci1"
+    },
+    {
+      "canonical_id": "D179",
+      "kind": "financial_record",
+      "local_id": "finance:bk_ithybw"
+    },
+    {
+      "canonical_id": "D226",
+      "kind": "financial_record",
+      "local_id": "finance:bk_j8z8an"
+    },
+    {
+      "canonical_id": "D199",
+      "kind": "financial_record",
+      "local_id": "finance:bk_jj6jf2"
+    },
+    {
+      "canonical_id": "D256",
+      "kind": "financial_record",
+      "local_id": "finance:bk_joqqsc"
+    },
+    {
+      "canonical_id": "D145",
+      "kind": "financial_record",
+      "local_id": "finance:bk_js4xav"
+    },
+    {
+      "canonical_id": "D032",
+      "kind": "financial_record",
+      "local_id": "finance:bk_jyx3ns"
+    },
+    {
+      "canonical_id": "D194",
+      "kind": "financial_record",
+      "local_id": "finance:bk_k00fqm"
+    },
+    {
+      "canonical_id": "D269",
+      "kind": "financial_record",
+      "local_id": "finance:bk_kzt72s"
+    },
+    {
+      "canonical_id": "D086",
+      "kind": "financial_record",
+      "local_id": "finance:bk_l5tgib"
+    },
+    {
+      "canonical_id": "D044",
+      "kind": "financial_record",
+      "local_id": "finance:bk_lktoyz"
+    },
+    {
+      "canonical_id": "D228",
+      "kind": "financial_record",
+      "local_id": "finance:bk_lqhv0c"
+    },
+    {
+      "canonical_id": "D206",
+      "kind": "financial_record",
+      "local_id": "finance:bk_m3n9i9"
+    },
+    {
+      "canonical_id": "D082",
+      "kind": "financial_record",
+      "local_id": "finance:bk_mdoutb"
+    },
+    {
+      "canonical_id": "D035",
+      "kind": "financial_record",
+      "local_id": "finance:bk_nocw2z"
+    },
+    {
+      "canonical_id": "D152",
+      "kind": "financial_record",
+      "local_id": "finance:bk_nrzie7"
+    },
+    {
+      "canonical_id": "D278",
+      "kind": "financial_record",
+      "local_id": "finance:bk_nsr1eh"
+    },
+    {
+      "canonical_id": "D207",
+      "kind": "financial_record",
+      "local_id": "finance:bk_o27f02"
+    },
+    {
+      "canonical_id": "D246",
+      "kind": "financial_record",
+      "local_id": "finance:bk_og96f1"
+    },
+    {
+      "canonical_id": "D270",
+      "kind": "financial_record",
+      "local_id": "finance:bk_otf4yz"
+    },
+    {
+      "canonical_id": "D283",
+      "kind": "financial_record",
+      "local_id": "finance:bk_owd42j"
+    },
+    {
+      "canonical_id": "D279",
+      "kind": "financial_record",
+      "local_id": "finance:bk_p0zvf8"
+    },
+    {
+      "canonical_id": "D090",
+      "kind": "financial_record",
+      "local_id": "finance:bk_p7ryni"
+    },
+    {
+      "canonical_id": "D196",
+      "kind": "financial_record",
+      "local_id": "finance:bk_pbphia"
+    },
+    {
+      "canonical_id": "D026",
+      "kind": "financial_record",
+      "local_id": "finance:bk_pwti1w"
+    },
+    {
+      "canonical_id": "D274",
+      "kind": "financial_record",
+      "local_id": "finance:bk_q4y6q4"
+    },
+    {
+      "canonical_id": "D002",
+      "kind": "financial_record",
+      "local_id": "finance:bk_qw9o4p"
+    },
+    {
+      "canonical_id": "D039",
+      "kind": "financial_record",
+      "local_id": "finance:bk_r6gze1"
+    },
+    {
+      "canonical_id": "D036",
+      "kind": "financial_record",
+      "local_id": "finance:bk_rdgua8"
+    },
+    {
+      "canonical_id": "D021",
+      "kind": "financial_record",
+      "local_id": "finance:bk_rf31dw"
+    },
+    {
+      "canonical_id": "D078",
+      "kind": "financial_record",
+      "local_id": "finance:bk_rk9y7d"
+    },
+    {
+      "canonical_id": "D154",
+      "kind": "financial_record",
+      "local_id": "finance:bk_rraqrq"
+    },
+    {
+      "canonical_id": "D205",
+      "kind": "financial_record",
+      "local_id": "finance:bk_rrn5mt"
+    },
+    {
+      "canonical_id": "D160",
+      "kind": "financial_record",
+      "local_id": "finance:bk_s9ax19"
+    },
+    {
+      "canonical_id": "D273",
+      "kind": "financial_record",
+      "local_id": "finance:bk_saqfwc"
+    },
+    {
+      "canonical_id": "D051",
+      "kind": "financial_record",
+      "local_id": "finance:bk_sbpl1t"
+    },
+    {
+      "canonical_id": "D023",
+      "kind": "financial_record",
+      "local_id": "finance:bk_sia702"
+    },
+    {
+      "canonical_id": "D212",
+      "kind": "financial_record",
+      "local_id": "finance:bk_t3pfv0"
+    },
+    {
+      "canonical_id": "D010",
+      "kind": "financial_record",
+      "local_id": "finance:bk_tfwqo6"
+    },
+    {
+      "canonical_id": "D077",
+      "kind": "financial_record",
+      "local_id": "finance:bk_th4ms8"
+    },
+    {
+      "canonical_id": "D057",
+      "kind": "financial_record",
+      "local_id": "finance:bk_topelf"
+    },
+    {
+      "canonical_id": "D102",
+      "kind": "financial_record",
+      "local_id": "finance:bk_uh77qx"
+    },
+    {
+      "canonical_id": "D016",
+      "kind": "financial_record",
+      "local_id": "finance:bk_uman74"
+    },
+    {
+      "canonical_id": "D200",
+      "kind": "financial_record",
+      "local_id": "finance:bk_v31o3a"
+    },
+    {
+      "canonical_id": "D174",
+      "kind": "financial_record",
+      "local_id": "finance:bk_v9ylev"
+    },
+    {
+      "canonical_id": "D048",
+      "kind": "financial_record",
+      "local_id": "finance:bk_vfvljd"
+    },
+    {
+      "canonical_id": "D166",
+      "kind": "financial_record",
+      "local_id": "finance:bk_vk3rma"
+    },
+    {
+      "canonical_id": "D217",
+      "kind": "financial_record",
+      "local_id": "finance:bk_w5ewg0"
+    },
+    {
+      "canonical_id": "D229",
+      "kind": "financial_record",
+      "local_id": "finance:bk_wb4a3t"
+    },
+    {
+      "canonical_id": "D100",
+      "kind": "financial_record",
+      "local_id": "finance:bk_wd7e9o"
+    },
+    {
+      "canonical_id": "D233",
+      "kind": "financial_record",
+      "local_id": "finance:bk_wmuczz"
+    },
+    {
+      "canonical_id": "D083",
+      "kind": "financial_record",
+      "local_id": "finance:bk_x0cwc7"
+    },
+    {
+      "canonical_id": "D065",
+      "kind": "financial_record",
+      "local_id": "finance:bk_x82ylc"
+    },
+    {
+      "canonical_id": "D255",
+      "kind": "financial_record",
+      "local_id": "finance:bk_xc7z0x"
+    },
+    {
+      "canonical_id": "D244",
+      "kind": "financial_record",
+      "local_id": "finance:bk_xcz4r5"
+    },
+    {
+      "canonical_id": "D045",
+      "kind": "financial_record",
+      "local_id": "finance:bk_xq8wmo"
+    },
+    {
+      "canonical_id": "D266",
+      "kind": "financial_record",
+      "local_id": "finance:bk_xw29rr"
+    },
+    {
+      "canonical_id": "D281",
+      "kind": "financial_record",
+      "local_id": "finance:bk_xwjctb"
+    },
+    {
+      "canonical_id": "D050",
+      "kind": "financial_record",
+      "local_id": "finance:bk_y7rr6l"
+    },
+    {
+      "canonical_id": "D111",
+      "kind": "financial_record",
+      "local_id": "finance:bk_ypxwh5"
+    },
+    {
+      "canonical_id": "D037",
+      "kind": "financial_record",
+      "local_id": "finance:bk_yymtfp"
+    },
+    {
+      "canonical_id": "D163",
+      "kind": "financial_record",
+      "local_id": "finance:bk_z861wj"
+    },
+    {
+      "canonical_id": "D033",
+      "kind": "financial_record",
+      "local_id": "finance:bk_zw54m4"
+    },
+    {
+      "canonical_id": "E033",
+      "kind": "entity",
+      "local_id": "finance:le_a1zb98"
+    },
+    {
+      "canonical_id": "E016",
+      "kind": "entity",
+      "local_id": "finance:le_aaj6j9"
+    },
+    {
+      "canonical_id": "E124",
+      "kind": "entity",
+      "local_id": "finance:le_acmsqp"
+    },
+    {
+      "canonical_id": "E025",
+      "kind": "entity",
+      "local_id": "finance:le_akruy3"
+    },
+    {
+      "canonical_id": "E039",
+      "kind": "entity",
+      "local_id": "finance:le_aksapo"
+    },
+    {
+      "canonical_id": "E183",
+      "kind": "entity",
+      "local_id": "finance:le_asiy1m"
+    },
+    {
+      "canonical_id": "E197",
+      "kind": "entity",
+      "local_id": "finance:le_atsr1k"
+    },
+    {
+      "canonical_id": "E055",
+      "kind": "entity",
+      "local_id": "finance:le_awejdk"
+    },
+    {
+      "canonical_id": "E048",
+      "kind": "entity",
+      "local_id": "finance:le_axg4ie"
+    },
+    {
+      "canonical_id": "E140",
+      "kind": "entity",
+      "local_id": "finance:le_bhgebg"
+    },
+    {
+      "canonical_id": "E038",
+      "kind": "entity",
+      "local_id": "finance:le_bntya9"
+    },
+    {
+      "canonical_id": "E160",
+      "kind": "entity",
+      "local_id": "finance:le_bv5h32"
+    },
+    {
+      "canonical_id": "E096",
+      "kind": "entity",
+      "local_id": "finance:le_bvehd8"
+    },
+    {
+      "canonical_id": "E032",
+      "kind": "entity",
+      "local_id": "finance:le_cdhnw5"
+    },
+    {
+      "canonical_id": "E153",
+      "kind": "entity",
+      "local_id": "finance:le_cg7veb"
+    },
+    {
+      "canonical_id": "E132",
+      "kind": "entity",
+      "local_id": "finance:le_ch0fjp"
+    },
+    {
+      "canonical_id": "E095",
+      "kind": "entity",
+      "local_id": "finance:le_cm3c0i"
+    },
+    {
+      "canonical_id": "E041",
+      "kind": "entity",
+      "local_id": "finance:le_cnzb5a"
+    },
+    {
+      "canonical_id": "E151",
+      "kind": "entity",
+      "local_id": "finance:le_ctefww"
+    },
+    {
+      "canonical_id": "E167",
+      "kind": "entity",
+      "local_id": "finance:le_cu2eal"
+    },
+    {
+      "canonical_id": "E220",
+      "kind": "entity",
+      "local_id": "finance:le_cze7e9"
+    },
+    {
+      "canonical_id": "E221",
+      "kind": "entity",
+      "local_id": "finance:le_czvtcx"
+    },
+    {
+      "canonical_id": "E030",
+      "kind": "entity",
+      "local_id": "finance:le_d3lakm"
+    },
+    {
+      "canonical_id": "E195",
+      "kind": "entity",
+      "local_id": "finance:le_d6t3qj"
+    },
+    {
+      "canonical_id": "E075",
+      "kind": "entity",
+      "local_id": "finance:le_da78li"
+    },
+    {
+      "canonical_id": "E165",
+      "kind": "entity",
+      "local_id": "finance:le_daoc7l"
+    },
+    {
+      "canonical_id": "E203",
+      "kind": "entity",
+      "local_id": "finance:le_dcpnog"
+    },
+    {
+      "canonical_id": "E134",
+      "kind": "entity",
+      "local_id": "finance:le_dddt20"
+    },
+    {
+      "canonical_id": "E011",
+      "kind": "entity",
+      "local_id": "finance:le_dgwmag"
+    },
+    {
+      "canonical_id": "E152",
+      "kind": "entity",
+      "local_id": "finance:le_dkuf8z"
+    },
+    {
+      "canonical_id": "E130",
+      "kind": "entity",
+      "local_id": "finance:le_dld8zv"
+    },
+    {
+      "canonical_id": "E179",
+      "kind": "entity",
+      "local_id": "finance:le_ds00vd"
+    },
+    {
+      "canonical_id": "E063",
+      "kind": "entity",
+      "local_id": "finance:le_dxqq4z"
+    },
+    {
+      "canonical_id": "E084",
+      "kind": "entity",
+      "local_id": "finance:le_e3qh2b"
+    },
+    {
+      "canonical_id": "E093",
+      "kind": "entity",
+      "local_id": "finance:le_e6avh2"
+    },
+    {
+      "canonical_id": "E186",
+      "kind": "entity",
+      "local_id": "finance:le_e70hiw"
+    },
+    {
+      "canonical_id": "E211",
+      "kind": "entity",
+      "local_id": "finance:le_eaysuw"
+    },
+    {
+      "canonical_id": "E209",
+      "kind": "entity",
+      "local_id": "finance:le_ecxul8"
+    },
+    {
+      "canonical_id": "E204",
+      "kind": "entity",
+      "local_id": "finance:le_f4eehp"
+    },
+    {
+      "canonical_id": "E021",
+      "kind": "entity",
+      "local_id": "finance:le_f5go6v"
+    },
+    {
+      "canonical_id": "E042",
+      "kind": "entity",
+      "local_id": "finance:le_faoid1"
+    },
+    {
+      "canonical_id": "E043",
+      "kind": "entity",
+      "local_id": "finance:le_fd5rmg"
+    },
+    {
+      "canonical_id": "E102",
+      "kind": "entity",
+      "local_id": "finance:le_frar5s"
+    },
+    {
+      "canonical_id": "E111",
+      "kind": "entity",
+      "local_id": "finance:le_ftd3yn"
+    },
+    {
+      "canonical_id": "E208",
+      "kind": "entity",
+      "local_id": "finance:le_g2kwh7"
+    },
+    {
+      "canonical_id": "E018",
+      "kind": "entity",
+      "local_id": "finance:le_gg6ty5"
+    },
+    {
+      "canonical_id": "E120",
+      "kind": "entity",
+      "local_id": "finance:le_gq4lkt"
+    },
+    {
+      "canonical_id": "E218",
+      "kind": "entity",
+      "local_id": "finance:le_gxds0q"
+    },
+    {
+      "canonical_id": "E175",
+      "kind": "entity",
+      "local_id": "finance:le_h8l2w5"
+    },
+    {
+      "canonical_id": "E024",
+      "kind": "entity",
+      "local_id": "finance:le_hbktij"
+    },
+    {
+      "canonical_id": "E017",
+      "kind": "entity",
+      "local_id": "finance:le_hc623e"
+    },
+    {
+      "canonical_id": "E082",
+      "kind": "entity",
+      "local_id": "finance:le_he36pk"
+    },
+    {
+      "canonical_id": "E181",
+      "kind": "entity",
+      "local_id": "finance:le_hkfof9"
+    },
+    {
+      "canonical_id": "E057",
+      "kind": "entity",
+      "local_id": "finance:le_hteocp"
+    },
+    {
+      "canonical_id": "E149",
+      "kind": "entity",
+      "local_id": "finance:le_htpq71"
+    },
+    {
+      "canonical_id": "E170",
+      "kind": "entity",
+      "local_id": "finance:le_i1t5lw"
+    },
+    {
+      "canonical_id": "E162",
+      "kind": "entity",
+      "local_id": "finance:le_i2wmxx"
+    },
+    {
+      "canonical_id": "E050",
+      "kind": "entity",
+      "local_id": "finance:le_i7nbo8"
+    },
+    {
+      "canonical_id": "E213",
+      "kind": "entity",
+      "local_id": "finance:le_i99tnn"
+    },
+    {
+      "canonical_id": "E136",
+      "kind": "entity",
+      "local_id": "finance:le_il1zpj"
+    },
+    {
+      "canonical_id": "E187",
+      "kind": "entity",
+      "local_id": "finance:le_iyouja"
+    },
+    {
+      "canonical_id": "E164",
+      "kind": "entity",
+      "local_id": "finance:le_j7621a"
+    },
+    {
+      "canonical_id": "E207",
+      "kind": "entity",
+      "local_id": "finance:le_j77rgq"
+    },
+    {
+      "canonical_id": "E128",
+      "kind": "entity",
+      "local_id": "finance:le_jcx3wr"
+    },
+    {
+      "canonical_id": "E176",
+      "kind": "entity",
+      "local_id": "finance:le_jpp8iw"
+    },
+    {
+      "canonical_id": "E035",
+      "kind": "entity",
+      "local_id": "finance:le_js51fe"
+    },
+    {
+      "canonical_id": "E001",
+      "kind": "entity",
+      "local_id": "finance:le_jua67h"
+    },
+    {
+      "canonical_id": "E182",
+      "kind": "entity",
+      "local_id": "finance:le_k8yyyu"
+    },
+    {
+      "canonical_id": "E045",
+      "kind": "entity",
+      "local_id": "finance:le_kant1e"
+    },
+    {
+      "canonical_id": "E143",
+      "kind": "entity",
+      "local_id": "finance:le_kaww5u"
+    },
+    {
+      "canonical_id": "E155",
+      "kind": "entity",
+      "local_id": "finance:le_kbp0tu"
+    },
+    {
+      "canonical_id": "E127",
+      "kind": "entity",
+      "local_id": "finance:le_kl9glv"
+    },
+    {
+      "canonical_id": "E046",
+      "kind": "entity",
+      "local_id": "finance:le_kvvlku"
+    },
+    {
+      "canonical_id": "E177",
+      "kind": "entity",
+      "local_id": "finance:le_kyi66u"
+    },
+    {
+      "canonical_id": "E004",
+      "kind": "entity",
+      "local_id": "finance:le_l4qg78"
+    },
+    {
+      "canonical_id": "E189",
+      "kind": "entity",
+      "local_id": "finance:le_l5gqf7"
+    },
+    {
+      "canonical_id": "E147",
+      "kind": "entity",
+      "local_id": "finance:le_lg0xyu"
+    },
+    {
+      "canonical_id": "E219",
+      "kind": "entity",
+      "local_id": "finance:le_lininu"
+    },
+    {
+      "canonical_id": "E184",
+      "kind": "entity",
+      "local_id": "finance:le_lmsoig"
+    },
+    {
+      "canonical_id": "E086",
+      "kind": "entity",
+      "local_id": "finance:le_lobpn0"
+    },
+    {
+      "canonical_id": "E062",
+      "kind": "entity",
+      "local_id": "finance:le_lp74k7"
+    },
+    {
+      "canonical_id": "E144",
+      "kind": "entity",
+      "local_id": "finance:le_luw771"
+    },
+    {
+      "canonical_id": "E125",
+      "kind": "entity",
+      "local_id": "finance:le_m3hw24"
+    },
+    {
+      "canonical_id": "E036",
+      "kind": "entity",
+      "local_id": "finance:le_m5k5xu"
+    },
+    {
+      "canonical_id": "E087",
+      "kind": "entity",
+      "local_id": "finance:le_m8rtb1"
+    },
+    {
+      "canonical_id": "E051",
+      "kind": "entity",
+      "local_id": "finance:le_m9v2hr"
+    },
+    {
+      "canonical_id": "E117",
+      "kind": "entity",
+      "local_id": "finance:le_mfijqt"
+    },
+    {
+      "canonical_id": "E192",
+      "kind": "entity",
+      "local_id": "finance:le_mps91t"
+    },
+    {
+      "canonical_id": "E008",
+      "kind": "entity",
+      "local_id": "finance:le_mwu4f7"
+    },
+    {
+      "canonical_id": "E126",
+      "kind": "entity",
+      "local_id": "finance:le_mxjmcy"
+    },
+    {
+      "canonical_id": "E157",
+      "kind": "entity",
+      "local_id": "finance:le_myfd76"
+    },
+    {
+      "canonical_id": "E078",
+      "kind": "entity",
+      "local_id": "finance:le_n16oo7"
+    },
+    {
+      "canonical_id": "E205",
+      "kind": "entity",
+      "local_id": "finance:le_n5mfp3"
+    },
+    {
+      "canonical_id": "E005",
+      "kind": "entity",
+      "local_id": "finance:le_nda12j"
+    },
+    {
+      "canonical_id": "E037",
+      "kind": "entity",
+      "local_id": "finance:le_ni3ulx"
+    },
+    {
+      "canonical_id": "E105",
+      "kind": "entity",
+      "local_id": "finance:le_nlqxsl"
+    },
+    {
+      "canonical_id": "E059",
+      "kind": "entity",
+      "local_id": "finance:le_nqzs3o"
+    },
+    {
+      "canonical_id": "E060",
+      "kind": "entity",
+      "local_id": "finance:le_nrbd7l"
+    },
+    {
+      "canonical_id": "E022",
+      "kind": "entity",
+      "local_id": "finance:le_nsuwt4"
+    },
+    {
+      "canonical_id": "E034",
+      "kind": "entity",
+      "local_id": "finance:le_nztegr"
+    },
+    {
+      "canonical_id": "E131",
+      "kind": "entity",
+      "local_id": "finance:le_o33cet"
+    },
+    {
+      "canonical_id": "E121",
+      "kind": "entity",
+      "local_id": "finance:le_odbrx1"
+    },
+    {
+      "canonical_id": "E201",
+      "kind": "entity",
+      "local_id": "finance:le_ogfc8m"
+    },
+    {
+      "canonical_id": "E002",
+      "kind": "entity",
+      "local_id": "finance:le_oir1vq"
+    },
+    {
+      "canonical_id": "E206",
+      "kind": "entity",
+      "local_id": "finance:le_ojakb6"
+    },
+    {
+      "canonical_id": "E114",
+      "kind": "entity",
+      "local_id": "finance:le_osx2yn"
+    },
+    {
+      "canonical_id": "E112",
+      "kind": "entity",
+      "local_id": "finance:le_ovdkx0"
+    },
+    {
+      "canonical_id": "E135",
+      "kind": "entity",
+      "local_id": "finance:le_oy6x2d"
+    },
+    {
+      "canonical_id": "E109",
+      "kind": "entity",
+      "local_id": "finance:le_oy8g18"
+    },
+    {
+      "canonical_id": "E142",
+      "kind": "entity",
+      "local_id": "finance:le_p08buq"
+    },
+    {
+      "canonical_id": "E072",
+      "kind": "entity",
+      "local_id": "finance:le_p52335"
+    },
+    {
+      "canonical_id": "E010",
+      "kind": "entity",
+      "local_id": "finance:le_pd7056"
+    },
+    {
+      "canonical_id": "E089",
+      "kind": "entity",
+      "local_id": "finance:le_picm0a"
+    },
+    {
+      "canonical_id": "E110",
+      "kind": "entity",
+      "local_id": "finance:le_pq2bkj"
+    },
+    {
+      "canonical_id": "E119",
+      "kind": "entity",
+      "local_id": "finance:le_psxikv"
+    },
+    {
+      "canonical_id": "E092",
+      "kind": "entity",
+      "local_id": "finance:le_pwxb1w"
+    },
+    {
+      "canonical_id": "E012",
+      "kind": "entity",
+      "local_id": "finance:le_q0q9cl"
+    },
+    {
+      "canonical_id": "E058",
+      "kind": "entity",
+      "local_id": "finance:le_qgnsq3"
+    },
+    {
+      "canonical_id": "E191",
+      "kind": "entity",
+      "local_id": "finance:le_ql1lu5"
+    },
+    {
+      "canonical_id": "E169",
+      "kind": "entity",
+      "local_id": "finance:le_r9tfbi"
+    },
+    {
+      "canonical_id": "E080",
+      "kind": "entity",
+      "local_id": "finance:le_rhezej"
+    },
+    {
+      "canonical_id": "E190",
+      "kind": "entity",
+      "local_id": "finance:le_rok2c7"
+    },
+    {
+      "canonical_id": "E180",
+      "kind": "entity",
+      "local_id": "finance:le_rqoxg8"
+    },
+    {
+      "canonical_id": "E178",
+      "kind": "entity",
+      "local_id": "finance:le_rtjadb"
+    },
+    {
+      "canonical_id": "E029",
+      "kind": "entity",
+      "local_id": "finance:le_s1jcw5"
+    },
+    {
+      "canonical_id": "E023",
+      "kind": "entity",
+      "local_id": "finance:le_s3jop2"
+    },
+    {
+      "canonical_id": "E173",
+      "kind": "entity",
+      "local_id": "finance:le_sa8cpr"
+    },
+    {
+      "canonical_id": "E214",
+      "kind": "entity",
+      "local_id": "finance:le_sj25l9"
+    },
+    {
+      "canonical_id": "E196",
+      "kind": "entity",
+      "local_id": "finance:le_sjvvlt"
+    },
+    {
+      "canonical_id": "E013",
+      "kind": "entity",
+      "local_id": "finance:le_spe0wl"
+    },
+    {
+      "canonical_id": "E040",
+      "kind": "entity",
+      "local_id": "finance:le_sqwy5z"
+    },
+    {
+      "canonical_id": "E123",
+      "kind": "entity",
+      "local_id": "finance:le_stkhn3"
+    },
+    {
+      "canonical_id": "E009",
+      "kind": "entity",
+      "local_id": "finance:le_subvj3"
+    },
+    {
+      "canonical_id": "E077",
+      "kind": "entity",
+      "local_id": "finance:le_sxfpo6"
+    },
+    {
+      "canonical_id": "E068",
+      "kind": "entity",
+      "local_id": "finance:le_syogr1"
+    },
+    {
+      "canonical_id": "E210",
+      "kind": "entity",
+      "local_id": "finance:le_t1063u"
+    },
+    {
+      "canonical_id": "E069",
+      "kind": "entity",
+      "local_id": "finance:le_t8ofiq"
+    },
+    {
+      "canonical_id": "E049",
+      "kind": "entity",
+      "local_id": "finance:le_textdg"
+    },
+    {
+      "canonical_id": "E188",
+      "kind": "entity",
+      "local_id": "finance:le_tgaxtx"
+    },
+    {
+      "canonical_id": "E054",
+      "kind": "entity",
+      "local_id": "finance:le_tlf6h9"
+    },
+    {
+      "canonical_id": "E166",
+      "kind": "entity",
+      "local_id": "finance:le_tlhta2"
+    },
+    {
+      "canonical_id": "E193",
+      "kind": "entity",
+      "local_id": "finance:le_tq7gz9"
+    },
+    {
+      "canonical_id": "E098",
+      "kind": "entity",
+      "local_id": "finance:le_u8mwz5"
+    },
+    {
+      "canonical_id": "E076",
+      "kind": "entity",
+      "local_id": "finance:le_u8x8ly"
+    },
+    {
+      "canonical_id": "E215",
+      "kind": "entity",
+      "local_id": "finance:le_u9i9gj"
+    },
+    {
+      "canonical_id": "E168",
+      "kind": "entity",
+      "local_id": "finance:le_uhqt8k"
+    },
+    {
+      "canonical_id": "E044",
+      "kind": "entity",
+      "local_id": "finance:le_uhwi4s"
+    },
+    {
+      "canonical_id": "E146",
+      "kind": "entity",
+      "local_id": "finance:le_uix9kq"
+    },
+    {
+      "canonical_id": "E073",
+      "kind": "entity",
+      "local_id": "finance:le_uolt6o"
+    },
+    {
+      "canonical_id": "E115",
+      "kind": "entity",
+      "local_id": "finance:le_uoytjw"
+    },
+    {
+      "canonical_id": "E113",
+      "kind": "entity",
+      "local_id": "finance:le_uut0y8"
+    },
+    {
+      "canonical_id": "E172",
+      "kind": "entity",
+      "local_id": "finance:le_uuwn2n"
+    },
+    {
+      "canonical_id": "E015",
+      "kind": "entity",
+      "local_id": "finance:le_uv0wn9"
+    },
+    {
+      "canonical_id": "E185",
+      "kind": "entity",
+      "local_id": "finance:le_uz6q1p"
+    },
+    {
+      "canonical_id": "E083",
+      "kind": "entity",
+      "local_id": "finance:le_v2kvr2"
+    },
+    {
+      "canonical_id": "E198",
+      "kind": "entity",
+      "local_id": "finance:le_vc28sn"
+    },
+    {
+      "canonical_id": "E141",
+      "kind": "entity",
+      "local_id": "finance:le_vc7n4z"
+    },
+    {
+      "canonical_id": "E070",
+      "kind": "entity",
+      "local_id": "finance:le_veb1qb"
+    },
+    {
+      "canonical_id": "E085",
+      "kind": "entity",
+      "local_id": "finance:le_vkh406"
+    },
+    {
+      "canonical_id": "E103",
+      "kind": "entity",
+      "local_id": "finance:le_vpfvom"
+    },
+    {
+      "canonical_id": "E091",
+      "kind": "entity",
+      "local_id": "finance:le_vpjyk8"
+    },
+    {
+      "canonical_id": "E031",
+      "kind": "entity",
+      "local_id": "finance:le_vy19p5"
+    },
+    {
+      "canonical_id": "E108",
+      "kind": "entity",
+      "local_id": "finance:le_vzpd1f"
+    },
+    {
+      "canonical_id": "E019",
+      "kind": "entity",
+      "local_id": "finance:le_w0z5iu"
+    },
+    {
+      "canonical_id": "E138",
+      "kind": "entity",
+      "local_id": "finance:le_wadplc"
+    },
+    {
+      "canonical_id": "E200",
+      "kind": "entity",
+      "local_id": "finance:le_wh04ri"
+    },
+    {
+      "canonical_id": "E099",
+      "kind": "entity",
+      "local_id": "finance:le_wi3bwt"
+    },
+    {
+      "canonical_id": "E107",
+      "kind": "entity",
+      "local_id": "finance:le_wyj01x"
+    },
+    {
+      "canonical_id": "E158",
+      "kind": "entity",
+      "local_id": "finance:le_wzkmtp"
+    },
+    {
+      "canonical_id": "E014",
+      "kind": "entity",
+      "local_id": "finance:le_x9nnir"
+    },
+    {
+      "canonical_id": "E194",
+      "kind": "entity",
+      "local_id": "finance:le_xdcd27"
+    },
+    {
+      "canonical_id": "E139",
+      "kind": "entity",
+      "local_id": "finance:le_xjmz36"
+    },
+    {
+      "canonical_id": "E216",
+      "kind": "entity",
+      "local_id": "finance:le_xjnv0i"
+    },
+    {
+      "canonical_id": "E129",
+      "kind": "entity",
+      "local_id": "finance:le_xrbuw4"
+    },
+    {
+      "canonical_id": "E122",
+      "kind": "entity",
+      "local_id": "finance:le_xue78s"
+    },
+    {
+      "canonical_id": "E116",
+      "kind": "entity",
+      "local_id": "finance:le_xyj2ft"
+    },
+    {
+      "canonical_id": "E174",
+      "kind": "entity",
+      "local_id": "finance:le_y0ph65"
+    },
+    {
+      "canonical_id": "E007",
+      "kind": "entity",
+      "local_id": "finance:le_ydo3p5"
+    },
+    {
+      "canonical_id": "E159",
+      "kind": "entity",
+      "local_id": "finance:le_yfxb4y"
+    },
+    {
+      "canonical_id": "E088",
+      "kind": "entity",
+      "local_id": "finance:le_yvadpt"
+    },
+    {
+      "canonical_id": "E171",
+      "kind": "entity",
+      "local_id": "finance:le_z0njci"
+    },
+    {
+      "canonical_id": "E133",
+      "kind": "entity",
+      "local_id": "finance:le_z4drws"
+    },
+    {
+      "canonical_id": "E052",
+      "kind": "entity",
+      "local_id": "finance:le_zavepj"
+    },
+    {
+      "canonical_id": "E064",
+      "kind": "entity",
+      "local_id": "finance:le_zchndb"
+    },
+    {
+      "canonical_id": "E003",
+      "kind": "entity",
+      "local_id": "finance:le_zdp7ut"
+    },
+    {
+      "canonical_id": "E199",
+      "kind": "entity",
+      "local_id": "finance:le_zdpoqp"
+    },
+    {
+      "canonical_id": "E067",
+      "kind": "entity",
+      "local_id": "finance:le_zf45yp"
+    },
+    {
+      "canonical_id": "E020",
+      "kind": "entity",
+      "local_id": "finance:le_zk65tp"
+    },
+    {
+      "canonical_id": "E217",
+      "kind": "entity",
+      "local_id": "finance:le_zlx22y"
+    },
+    {
+      "canonical_id": "D053",
+      "kind": "financial_record",
+      "local_id": "finance:of_ay43tu"
+    },
+    {
+      "canonical_id": "D261",
+      "kind": "financial_record",
+      "local_id": "finance:of_bpukje"
+    },
+    {
+      "canonical_id": "D121",
+      "kind": "financial_record",
+      "local_id": "finance:of_c77l4h"
+    },
+    {
+      "canonical_id": "D148",
+      "kind": "financial_record",
+      "local_id": "finance:of_ceamf2"
+    },
+    {
+      "canonical_id": "D167",
+      "kind": "financial_record",
+      "local_id": "finance:of_d4taez"
+    },
+    {
+      "canonical_id": "D119",
+      "kind": "financial_record",
+      "local_id": "finance:of_ed74td"
+    },
+    {
+      "canonical_id": "D094",
+      "kind": "financial_record",
+      "local_id": "finance:of_en3580"
+    },
+    {
+      "canonical_id": "D027",
+      "kind": "financial_record",
+      "local_id": "finance:of_gg77gr"
+    },
+    {
+      "canonical_id": "D117",
+      "kind": "financial_record",
+      "local_id": "finance:of_ggtc8p"
+    },
+    {
+      "canonical_id": "D043",
+      "kind": "financial_record",
+      "local_id": "finance:of_gjms26"
+    },
+    {
+      "canonical_id": "D158",
+      "kind": "financial_record",
+      "local_id": "finance:of_gssrar"
+    },
+    {
+      "canonical_id": "D128",
+      "kind": "financial_record",
+      "local_id": "finance:of_gtupc4"
+    },
+    {
+      "canonical_id": "D047",
+      "kind": "financial_record",
+      "local_id": "finance:of_gu4ad1"
+    },
+    {
+      "canonical_id": "D149",
+      "kind": "financial_record",
+      "local_id": "finance:of_gw4upt"
+    },
+    {
+      "canonical_id": "D284",
+      "kind": "financial_record",
+      "local_id": "finance:of_igbn89"
+    },
+    {
+      "canonical_id": "D245",
+      "kind": "financial_record",
+      "local_id": "finance:of_md3mgm"
+    },
+    {
+      "canonical_id": "D084",
+      "kind": "financial_record",
+      "local_id": "finance:of_nm5tpz"
+    },
+    {
+      "canonical_id": "D238",
+      "kind": "financial_record",
+      "local_id": "finance:of_o5pusq"
+    },
+    {
+      "canonical_id": "D129",
+      "kind": "financial_record",
+      "local_id": "finance:of_qcm0rk"
+    },
+    {
+      "canonical_id": "D267",
+      "kind": "financial_record",
+      "local_id": "finance:of_qcvzp7"
+    },
+    {
+      "canonical_id": "D068",
+      "kind": "financial_record",
+      "local_id": "finance:of_qqiq2a"
+    },
+    {
+      "canonical_id": "D177",
+      "kind": "financial_record",
+      "local_id": "finance:of_rbk3d0"
+    },
+    {
+      "canonical_id": "D096",
+      "kind": "financial_record",
+      "local_id": "finance:of_slyiy5"
+    },
+    {
+      "canonical_id": "D243",
+      "kind": "financial_record",
+      "local_id": "finance:of_uip7n5"
+    },
+    {
+      "canonical_id": "D076",
+      "kind": "financial_record",
+      "local_id": "finance:of_vpaskn"
+    },
+    {
+      "canonical_id": "D098",
+      "kind": "financial_record",
+      "local_id": "finance:of_vxa5vv"
+    },
+    {
+      "canonical_id": "D118",
+      "kind": "financial_record",
+      "local_id": "finance:of_wd93yh"
+    },
+    {
+      "canonical_id": "D242",
+      "kind": "financial_record",
+      "local_id": "finance:of_wfn37a"
+    },
+    {
+      "canonical_id": "D254",
+      "kind": "financial_record",
+      "local_id": "finance:of_wogw2f"
+    },
+    {
+      "canonical_id": "D127",
+      "kind": "financial_record",
+      "local_id": "finance:of_xi31w2"
+    },
+    {
+      "canonical_id": "D272",
+      "kind": "financial_record",
+      "local_id": "finance:of_y0931o"
+    },
+    {
+      "canonical_id": "D103",
+      "kind": "financial_record",
+      "local_id": "finance:of_y9j266"
+    }
+  ],
+  "schema_version": "1.0.0"
+}

@@ -1,0 +1,35 @@
+{
+  "dataset_version": "0.2",
+  "environment_id": "dev_estuary_001",
+  "family": "temporal",
+  "files": {
+    "oracle/oracle_facts.json": "acaf0e33786c11516d1ae60d8766c27ed566c3dd2719ca499bbb5aa124dd72fb",
+    "private/generation.json": "7509d90893792bda97acf0878930d61eef1e15bf85dce3e1de62220d7c0fcdd0",
+    "private/id_map.json": "1e53f2adc1166d76d415ae1956ce2923d08ebe9bd0e95fc2e1bc073bdf1b0726",
+    "private/keys/dev_estuary_001_t01.json": "2ce59452ec39c8d6011f7d0ebe4a6cf0471a4390f26b140267df881d10426cc0",
+    "private/keys/dev_estuary_001_t02.json": "44ff59fdb798c0d07026c2d8c98fb2919114984913f954054951e72cfabc83dd",
+    "private/keys/dev_estuary_001_t03.json": "a3afe350a6ccfb9f66bd1ff2e96a76d552bc88e8d2bac3c05b976364c271db7f",
+    "private/world.json": "6d464bde0c89007ae032e170c0757ad53d5899c524410f8b6d3fb453b14a4c91",
+    "visible/crm.jsonl": "de1aeaa484c7932db9b1dcf4e017d22df7dde30d00e6a41edc5491c337ecf510",
+    "visible/finance.jsonl": "765cea12163ea0244d28fb0e3bc2d4743a62556a5272096801ad16a24d7bcf4e",
+    "visible/slack.jsonl": "2132a2531f731a4edd98163d820670a09cff91cf55c0bbd9e01d065f7d0c1f23",
+    "visible/tasks/dev_estuary_001_t01.json": "c39e3e0eb1b1a3485f554e5b0d6eb18abb407718a840085e324952c1b0d38f46",
+    "visible/tasks/dev_estuary_001_t02.json": "4c6e27ba74a927e407221aa2d548f682c06adade03d0d8786133f410ed453671",
+    "visible/tasks/dev_estuary_001_t03.json": "4bc343dc1d938f64d5062128472640952e0a9891115a1d4957125fd2ac59157a"
+  },
+  "generator": {
+    "background_records": 900,
+    "core_sha256": "23e0fbcce01aca1a1f8879336bde31c547e72330391b10319a8919fa7292d66f",
+    "family_label": "F3",
+    "seed_sha256": "023f46f3dcb0158714d3b32a0ca45fe0735809cd8fb870fec7d0f63f7509a8af",
+    "version": "datagen-1"
+  },
+  "schema_version": "1.0.0",
+  "split": "dev",
+  "task_ids": [
+    "dev_estuary_001_t01",
+    "dev_estuary_001_t02",
+    "dev_estuary_001_t03"
+  ],
+  "visible_record_count": 942
+}

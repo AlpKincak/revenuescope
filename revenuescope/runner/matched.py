@@ -148,7 +148,8 @@ def protocol(plan: MatchedPlan, prepared: dict) -> dict:
 
 def matched_manifest(plan: MatchedPlan, prepared: dict, *, batch_id: str, root: Path, git_commit: str,
                      created_at: str) -> dict:
-    dataset = json.loads((root / "data" / "manifest.json").read_text(encoding="utf-8"))
+    index = root / "data" / "manifest.json" if plan.protocol.dataset == "v0.1.1" else root / "index.json"
+    dataset = json.loads(index.read_text(encoding="utf-8"))
     proto = protocol(plan, prepared)
     manifest = draft_manifest(
         {**plan.as_schedule_plan(), "protocol": proto}, batch_id=batch_id, git_commit=git_commit,
