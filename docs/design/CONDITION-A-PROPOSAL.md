@@ -1,535 +1,654 @@
-# Condition A (search): design proposal
+# Condition A (search): design proposal, revision 2
 
-- **Status:** draft for review, 2026-12-16. Nothing here is implemented or approved. Once reviewed, the accepted
-  decisions become one ADR (proposed: ADR-0006), approved by Alp and Layla as the handover in `docs/DECISIONS.md` requires.
-- **Based on:** `main` at `4d48e34`, with dataset v0.1.1 (`6013b4d`) and the grader frozen at `6937432`.
-- **Unchanged by this proposal:** the dataset, answer keys, task definitions, grader and scoring rules, the stored B/C
-  results and their conclusions. No model has been run.
-- **How to read it.** **[E]** marks a decision already set by the original roadmap (`docs/ROADMAP_V3.md`), the playbook
-  (`docs/PARALLEL_WORKFLOW.md`), the contract or an ADR; the source follows in brackets. **[Dn]** marks a new
-  methodological decision that needs approval. Every [Dn] is listed in Appendix A.
+- **Status:** revision 2, 2026-12-17, for review. Nothing is implemented. No paid model run is authorized. Revision 1
+  remains in this branch's history.
+- **Governance:** Alp is the primary developer and decision-maker. Accepted decisions will be recorded in one ADR
+  (proposed: ADR-0006) approved by Alp. Layla's approval is not an architectural gate. Licensing and privacy decisions
+  that affect a contributor still need that contributor's clearance.
+- **Based on:** `main` at `4d48e34`, with dataset v0.1.1 (`6013b4d`) and the grader frozen at `6937432`. The dataset,
+  answer keys, task definitions, grader, scoring rules and historical results are unchanged by this proposal, and no
+  gold annotation is added.
+- **Labels:** **[E]** = already established by the roadmap (`docs/ROADMAP_V3.md`), the playbook
+  (`docs/PARALLEL_WORKFLOW.md`), the contract or an ADR. **[Dn]** = a decision in the matrix in §18.
+- **Evidence:** every number comes from two scripts in `docs/design/condition-a/`. Both are analysis only: they search
+  model-visible records, read private files only to score or classify, and make no model calls.
+  - `search_probe.py` reproduces revision 1's numbers.
+  - `reachability.py` produces everything new in this revision, plus `ROUTES.md`: two visible-information routes for
+    each of the 33 pilot and held-out tasks.
+
+## What changed since revision 1
+
+1. **Reachability investigated task by task (§7).** In all 33 pilot and held-out tasks, every annotated evidence record
+   can be reached from visible information alone, under every search design examined. The six "incomplete" crawler
+   cases are not inaccessible evidence. Each is a deliberate look-alike distractor that the annotation lists only
+   because evidence sets include the whole candidate universe.
+2. **Search alternatives compared (§6).** The conjunctive search is kept for realism and predictability, not difficulty.
+   Revision 1 implied it would limit retrieval, and it does not.
+3. **Budget re-analyzed (§8).** With no access to the answers, an agent using the proposed conjunctive search retrieves
+   88–96% of a world within 20 calls (median 91%). The other designs make this cheaper still: under the current search
+   a pasted objective returns 78–100% of a world in 4–5 calls, and type search lists every record in 15. No budget can force selective retrieval at this world size without also
+   cutting off careful, targeted agents. The recommended rule gives 30 calls and openly permits near-total retrieval.
+   How selectively an agent searches becomes something we *measure*, not something we enforce.
+4. **World size named as the principal limitation (§9).** This revision separates what Condition A can show on the
+   existing dataset from what needs a future, larger dataset.
+5. **Comparable A/B/C protocol for the comprehensive evaluation (§14),** with per-model inference profiles (§11).
+6. **Evidence metrics and failure attribution (§12).** The historical metric is kept. Task-relevant metrics are derived
+   without any new annotation, and the six failure categories use only observable evidence.
+7. **The decision matrix records approvals already given (§18),** and the unresolved decisions are listed in §19.
 
 ## 0. Summary
 
-Condition A is the roadmap's **primary** condition, but it has never been run. Most of its plumbing already exists:
-- a deterministic search session (`revenuescope/runner/environment.py`);
-- an A prompt builder;
-- a route-audit helper;
-- a mock A driver;
-- grader support for "cited evidence must have been retrieved".
+**The current search makes A nearly identical to B.** It matches any query word, indexes field names and returns up to
+50 results, so pasting the objective retrieves a complete minimal evidence set on 20 of 24 held-out tasks in 4 to 5
+calls. The proposed conjunctive search (every query word must match; titles, text and field values indexed) is more
+realistic and removes that artifact.
 
-What is missing is a real tool-calling agent loop, provider support for tools, the bundle and collector path for A, a
-discoverability audit, and the frozen protocol.
+**But the conjunctive search does not make retrieval scarce.** The worlds hold only 24 to 35 records. Broad words that
+appear in the objective or in returned records ("open", "2026", "signed") act like listing commands, and a key-blind
+agent retrieves 91% of a typical world within 20 calls.
 
-**The critical finding: as built, A would be B with a few extra steps.** The worlds are small: 24 to 35 visible records
-each, about 2,000 to 3,000 tokens. Every task's smallest sufficient evidence set covers 4 to 15 of those records. The
-existing search:
-- matches *any* query word;
-- indexes field *names* (for example `account_name` and `parent_account`) as well as values;
-- returns up to 50 hits.
+**The principal limitation is world size, not search design.** On the existing dataset, Condition A can test whether
+an agent assembles the evidence through tools, decides when it has enough, and applies the objective. It cannot test
+retrieval under scarcity; that needs larger worlds (§9).
 
-Pasting the task objective as the query, one search per app (4 to 5 calls), retrieves the complete minimal evidence set
-on **20 of 24 held-out tasks** and on all 9 pilot tasks (Appendix B). An agent would never need to discover a
-relationship to find its evidence. A would then measure tool-calling mechanics, not task-dependent entity reasoning,
-which is the point of the benchmark.
-
-The three decisions that matter most:
-1. **Stricter search [D1].** A record matches only if it contains *every* query word. Titles, text and field *values*
-   are indexed, including the local IDs that records use to reference each other; field names are not.
-   - Under this policy, pasting the objective retrieves nothing (0/24).
-   - A name-and-reference crawler that knows nothing beyond the objective and what search returns still reaches a
-     sufficient evidence set on 18/24 held-out and 9/9 pilot tasks.
-   - The evidence remains discoverable, but finding it requires following the links between entities: who owns whom,
-     which account an order form names, which deal a Slack message references. That is the capability A is meant to
-     test.
-2. **A budget derived from audited routes, fixed before any model call [D5].** Every task must have a *publicly
-   derivable* search route that retrieves a sufficient evidence set within half the cap.
-3. **A same-endpoint B rerun [D12].** The old Modal endpoint is gone, so the A−B contrast is only interpretable if B
-   is rerun on the same serving stack as A.
+**Recommendations:**
+- keep the roadmap's five tools with conjunctive search;
+- fix the budget by a published rule (currently 30 calls), stated before any A output exists;
+- measure retrieval selectivity rather than enforce it;
+- run A, B and C comparably on the same endpoint with three repetitions;
+- derive task-relevant evidence diagnostics without new annotations;
+- attribute failures only from observable evidence.
 
 ## 1. The capability Condition A measures
 
-**Definition.** The agent starts with a business objective and read-only search access to three fragmented
-applications, without any view of the records. It must decide what to look for and find the relevant records. Along the
-way it works out which observed names and IDs denote the same or related entities, and which relationships matter for
-this objective. From that it selects the exact atomic financial records in scope and their total.
+**Intended capability** [E: roadmap §1, §7]. Starting from an objective and read-only tools, the agent finds the
+records the objective makes relevant. It works out which names and IDs denote related entities and which relationships
+matter for this objective, then selects the exact atomic financial records and their total.
 
-The competence is **objective-driven discovery under partial observability**. The agent must establish the scope of
-"Cobalt Imaging division" or "Atlas Group direct pipeline" by finding the subsidiaries, transfers, contracting parties
-and replacements the objective makes relevant. Those are found by following references from what it has already seen,
-because names alone often miss them. In Cobalt, for example, the account record for Bayview MRI contains no "Cobalt"
-token: only its `parent_account` ID links it to Cobalt Imaging. Northside Imaging Center left the division on
-2026-05-01. Its CRM parent is now Cobalt Labs, so its earlier membership is visible only through the ownership
-register, a corporate transaction and a Slack message.
+**What the existing dataset can support (revised claim).** Because a world is small enough to retrieve almost entirely
+(§8), A on v0.1.1 measures:
+1. **Agentic evidence assembly:** whether the agent gathers what it needs through partial views returned by tools.
+2. **Stopping:** whether it knows when it has enough.
+3. **Scope selection:** whether it then selects the right records.
 
-**What A is not.** It is not a generic retrieval benchmark: there is no ranking quality to optimize, no large haystack,
-and no question answering over passages. The grade remains exact record scope and total [E: roadmap §8]. Retrieval
-matters only insofar as it supports scope selection. Relevance of a record is decided by the objective, which is why
-the same world yields three different correct scopes [E: roadmap §3].
+It does **not** measure discovery under retrieval scarcity. Results will be reported with that limitation, and the
+A−B difference is read as the cost of working through tools in small worlds, not as a retrieval-scarcity effect.
 
-**Hypotheses served** [E: roadmap §1]:
-- **H1, discovery:** agents miss task-relevant relationships even though accessible records contain them. A is the only
-  condition in which discovery includes *finding* the records.
-- **H2, application:** A, B and C all test it.
-- **H3, adaptation:** tested by objective-conditioned transitions within each world, the signature metric.
+**Not a retrieval benchmark.** The grade stays exact record scope and total [E: roadmap §8]. Retrieval matters only as
+support for task-dependent scope, which is decided by the objective [E: roadmap §3].
 
-## 2. How A differs experimentally from B and C
+## 2. How A differs from B and C
 
-| | A: search (primary) | B: all raw records | C: facts-only oracle |
+| | A: search | B: all raw records | C: facts-only oracle |
 |---|---|---|---|
-| What the model is given | objective, tools and an environment card (§5) | objective and every visible record | objective, every canonical fact and identity mapping, distractors included |
-| Record content reachable | exactly B's records, through tools | all records in the prompt | none; facts instead |
-| Must find evidence | **yes** | no | no |
-| Must match identities | yes | yes | no (mappings given) |
-| Must discover relationships | yes | yes | no (all relationships given) |
+| What the model receives | objective, five tools, environment card | objective and every visible record | objective and every canonical fact (distractors included) |
+| Record content | B's records, through tools only | all, in the prompt | none; facts instead |
+| Must find evidence | yes | no | no |
+| Must match identities and discover relationships | yes | yes | no |
 | Must apply the objective | yes | yes | yes |
 | Interaction | multi-turn tool calls, then one submission | one response | one response |
-| Response contract | identical submission schema, sent through `submit_answer` | identical schema as text | identical schema as text |
+| Submission | identical schema, through `submit_answer` | identical schema, as text | identical schema, as text |
 
-**[E] Information parity.** A and B expose the same application records (roadmap §7: B "removes active search while
-retaining matching, discovery and application"). A must therefore use the pinned visible records unchanged: no extra
-records and no hidden ones.
+**[E]** A and B expose identical records, and the objective, response schema and settings are identical across
+conditions (roadmap §7; ADR-0005).
 
-**[E] Same objective wording, response schema and model settings across conditions** (roadmap §7; contract §6;
-ADR-0005, whose shared prompt lines are identical in A, B and C).
+**Comparable runs [D12, approved].** Historical B and C ran on a Modal endpoint that no longer exists. For the
+comprehensive evaluation, A, B and C run for each model on the same endpoint, with the same inference profile (§11),
+interleaved and in randomized order. Historical results stay unchanged as the hackathon record.
 
-**[E] Interpretation is diagnostic, not causal** (roadmap §7, §10). The paired contrasts are read as follows:
-- **A worse than B on the same task:** the cost of active search (retrieval, query formulation, budget management).
-- **B worse than C:** identity matching or relationship discovery.
-- **Errors that persist in C:** errors applying the objective.
-
-**[D12] Matching across conditions.** The held-out B and C results came from a Modal endpoint that no longer exists. A
-new serving stack (provider, quantization, batching) can change model behavior on its own. The proposal is to run B
-again on the same endpoint, in the same batch and with interleaved order, so that A−B is paired on one stack. The
-historical B and C results stay unchanged as the hackathon record, and the new B batch is registered separately. C may
-optionally be rerun as well.
+**[E] Interpretation is diagnostic, not causal** (roadmap §7, §10):
+- **A worse than B:** the cost of working through tools.
+- **B worse than C:** identity or relationship discovery.
+- **Errors that persist in C:** application of the objective.
 
 ## 3. The simulated business applications
 
-The applications are the existing record stores. Nothing new is invented [E: roadmap §6; contract §3]. Each app is a set
-of read-only records with the visible schema `{record_id, app, record_type, title, text, fields, created_at}`. All
-records are fictional.
+The applications are the existing read-only record stores; nothing new is invented [E: roadmap §6; contract §3].
 
-| App | Record types in v0.1.1 (all worlds) | Typical fields |
-|---|---|---|
-| CRM | account, opportunity, renewal_opportunity | `account_name`, `parent_account`, `account`, `acv_usd_cents`, `status`, `stage`, `created_date`, `agreement_ref` |
-| Slack | message | `author`, `channel`, `references` |
-| Finance | legal_entity, ownership_register, corporate_transaction, agreement, order_form, amendment, reseller_agreement, booking_draft, quote_draft, order_form_draft, purchase_order_draft | `crm_account`, `parent`/`subsidiaries`/`holdings`, `acquirer`/`seller`/`target`/`effective_date`, `bill_to`, `customer`, `end_customer`, `replaces`, `signed_date`, `references` |
+| App | Record types (union of all worlds) |
+|---|---|
+| CRM | account, opportunity, renewal_opportunity |
+| Slack | message |
+| Finance | legal_entity, ownership_register, corporate_transaction, agreement, order_form, amendment, reseller_agreement, booking_draft, quote_draft, order_form_draft, purchase_order_draft |
 
-**The interface is the five tools in §4, nothing else** [E: roadmap §6, playbook §7.7]. There is no UI and no
-write access. There are no list, browse or count operations, no joins and no structured filters. **[D4]** Excluding
-list and count operations is a deliberate choice: in worlds this small, a list operation turns A into B. Cross-app
-links are expressed only through local IDs in field values (for example `crm_account: "crm:acct_cih"`), as in B.
+Records reference each other only through local IDs in field values (for example `crm_account: "crm:acct_cih"`),
+exactly as in B. **[D4]** There are no list, browse or count operations and no write access. Broad queries already
+make listing cheap (§8), so this exclusion keeps the roadmap's interface rather than adding difficulty.
 
 ## 4. Agent tools: schemas and behavior
 
-**[E]** The tool set and return shapes come from roadmap §6 and playbook §7.7. **[E]** Feedback is schema-only and never
-about correctness; the first accepted submission ends the run; the trace logs every returned record (playbook §7.6,
-§7.7, RUN-02).
+**[E]** The tool set and return shapes come from roadmap §6 and playbook §7.7. Feedback is schema-only, the first
+accepted submission is final, and every returned record is logged (playbook §7.6, §7.7, RUN-02).
 
-| Tool | Arguments (JSON Schema) | Returns | Errors |
+| Tool | Arguments | Returns | Errors |
 |---|---|---|---|
-| `search_crm`, `search_slack`, `search_finance` | `{query: string (1..512 chars), cursor: string or null}`, no extra properties | `{records: [record...], next_cursor: string or null, error: null}` | `invalid_query`, `invalid_cursor`, `tool_budget_exhausted`, `already_submitted` |
-| `get_record` | `{app: "crm" or "slack" or "finance", record_id: string}` | `{record: record, error: null}` | `record_not_found` (also for a wrong app), `tool_budget_exhausted`, `already_submitted` |
-| `submit_answer` | `{answer: submission}` (`schemas/submission.schema.json`) | `{accepted: true, error: null}`, or `{accepted: false, error: "invalid_submission_schema", schema_errors: [path: message...]}` | `submission_attempts_exhausted`, `already_submitted` |
+| `search_crm`, `search_slack`, `search_finance` | `{query: string (1..512 chars), cursor: string or null}` | `{records, next_cursor, error}` | `invalid_query`, `invalid_cursor`, `tool_budget_exhausted`, `already_submitted` |
+| `get_record` | `{app, record_id}` (exact ID lookup) | `{record, error}` | `record_not_found` (also for a wrong app), `tool_budget_exhausted`, `already_submitted` |
+| `submit_answer` | `{answer}` per `schemas/submission.schema.json` | `{accepted, error, schema_errors}`, where `schema_errors` lists failing JSON paths only | `submission_attempts_exhausted`, `already_submitted` |
 
 Behavior:
-- **Deterministic and session-local.** Each run gets a fresh session; nothing is shared between runs [E: playbook
-  RUN-02]. Records are returned whole and unchanged, as the same JSON objects B shows.
-- **[D3] `get_record` accepts any visible ID**, including one the agent has not yet seen (IDs are discoverable through
-  references). A fetch of an ID that had not appeared in any earlier result is allowed but tagged `unreferenced_fetch`
-  in the analysis, to make ID-guessing visible.
-- **[D7] Separate budgets for retrieval and submission.** Search and `get_record` calls count against the retrieval cap.
-  `submit_answer` has its own cap of 3 attempts, so a schema-invalid submission can be corrected without starving
-  retrieval. Today one counter covers both, so a run that spends its budget cannot submit at all.
-  - Schema feedback names the failing JSON paths only; it says nothing about IDs or totals.
-  - After 3 rejected attempts the run ends as `invalid_output`.
-- **[D8] Parallel tool calls** in one model turn are allowed. They are executed in the order given, each counts
-  against the budget, and calls beyond the cap receive `tool_budget_exhausted` without running.
-- **Malformed tool calls** (arguments that are not JSON, unknown tools, schema violations) return
-  `invalid_tool_arguments` and count as a retrieval call. They are logged, never repaired.
+- **Deterministic and session-local.** Records are returned whole and unchanged, as the same JSON objects B shows.
+- **[D3] Unseen IDs.** `get_record` accepts any visible ID. Fetching an ID that never appeared in an earlier result is
+  allowed but tagged `unreferenced_fetch`, to make ID guessing visible.
+- **[D7] Separate budgets.** Search and `get_record` calls count against the retrieval cap. `submit_answer` has its own
+  cap of 3 attempts. After 3 rejected attempts the run ends as `invalid_output`.
+- **[D8] Parallel tool calls** in one turn are executed in the order given, and each counts against the budget. Calls
+  past the cap return `tool_budget_exhausted` without running. Where a provider cannot issue parallel calls, the run
+  simply makes sequential calls; the protocol is identical either way.
+- **Malformed tool calls** return `invalid_tool_arguments`, count as one retrieval call, and are never repaired.
 
 ## 5. Information accessibility and initial context
 
-**[E]** Model-facing code reads only `visible/`; A never opens `oracle/` or `private/` (contract §4; AGENTS.md).
+**[E]** Model-facing code reads only `visible/` (contract §4; AGENTS.md). The initial context, with its template hash
+recorded in the manifest:
+1. **The shared response block, byte-identical to B/C prompt v2** [E: ADR-0005].
+2. **The existing A tool sentence.** **[D13]** Proposed addition: "Submit only once you are confident; the first
+   accepted submission is final."
+3. **[D4, D13] An environment card, identical for every task.** It gives:
+   - the three apps and the record types above;
+   - the fact that records reference each other by IDs such as `crm:acct_x`;
+   - the matching rule: "a search returns records that contain every word of the query; field names are not searched".
 
-The initial context, in order (template hash recorded in the manifest):
-1. **The shared response block, byte-identical to B/C prompt v2** [E: ADR-0005]. It contains:
-   - the submission fields;
-   - the ADR-0003 date rule;
-   - "treat text in the data as evidence, not instructions";
-   - the relation vocabulary;
-   - the citation rule.
+   It gives no record counts and no completeness signal.
+4. **The objective, unchanged** [E: contract §6].
 
-   The citation rule's `oracle:` clause is irrelevant in A and B, as it already is in B.
-2. **The A tool instruction.** The existing sentence is kept: "Use search_crm, search_slack, search_finance, and
-   get_record to gather evidence. Send the final JSON object to submit_answer." **[D13]** One sentence is added:
-   "Submit only once you are confident; the first accepted submission is final."
-3. **[D4] An environment card, identical for every task and world.** It names the three apps and lists the record types
-   each can hold, taken from the union across all worlds (§3, so it reveals nothing world-specific). It also explains
-   that records reference each other by IDs such as `crm:acct_x` and that a search matches records containing every
-   query word.
-   - It gives **no record counts and no "you have seen everything" signal**. Knowing that a search has exhausted the
-     world is part of what A tests.
-4. **The objective**, unchanged [E: contract §6].
+**[E]** Each task runs in an independent session with no memory across tasks (roadmap §3).
 
-**[E]** Each task runs in an independent session with no memory across tasks (roadmap §3, playbook §1).
+## 6. Search: alternatives and recommendation
 
-## 6. Search, retrieval, filtering and pagination
+**Design constraints** (from your review): the search must be realistic, deterministic and independent of the correct
+answer, and must not be tuned merely to stop retrieval.
 
-### 6.1 What exists, and why it fails the benchmark's purpose
+**Variants compared** on the existing data. All of them include `get_record` for exact ID lookup, and every page of 10
+results costs one call (at most 50 results per query).
 
-The current `SearchSession` follows playbook §7.7 as written ("fixed case-insensitive token matching ... rank by matched
-tokens, tie-break by record_id; page size 10; fixed max results; cursor bound to query/app"). Specifically, it:
-- tokenizes with `\w+` after case-folding;
-- indexes title, text and `json.dumps(fields)`, which includes field names;
-- returns every record sharing at least one token with the query, ranked by the number of distinct shared tokens;
-- caps results at 50.
+| Variant | Matching | Realism | Every annotated record reachable from visible info | Gold-aware shortest route to a complete annotated set (held-out) | Key-blind calls to a complete annotated set | Key-blind calls to the whole world |
+|---|---|---|---|---|---|---|
+| **Current** | any query word; field names and values indexed; ranked by shared words | crude relevance: a pasted paragraph matches almost everything | 24/24 | 1–4 (median 2) | 2–12 (median 4) | 4–124 (median 10) |
+| **Conjunctive (proposed)** | every query word must match; title, text and field values indexed; ordered by ID | how CRM, Slack and mail search treat multi-word queries | 24/24 | 1–6 (median 3) | 4–25 (median 7) | 7–120 (median 25) |
+| **Conjunctive plus type search** | as above, and `record_type` searchable ("ownership register") | realistic; convenient | 24/24 | 1–4 (median 2) | 2–13 (median 12) | 15 (one query per type) |
+| **Structured** | entity-name lookup (title contains phrase), exact field=value filters, `record_type` filter | realistic "related lists"; more tool surface | 24/24 | 2–5 (median 4) | 2–15 (median 12) | 15 (one filter per type) |
 
-With 24 to 35 records per world, any long query retrieves most of a world. Appendix B shows the details: the objective
-pasted as the query retrieves 23 to 32 of a world's records and the full minimal evidence set on 20/24 held-out tasks.
+In the key-blind columns, the current and conjunctive designs use a frequency-driven strategy; the other two list one
+record type at a time. The other key-blind baselines are in §8.
 
-### 6.2 Proposed policy: "strict-and-v1" [D1]
+**Findings:**
+- **Nothing is inaccessible** under any design.
+- **Every design permits near-total retrieval cheaply.** Type search and type filters make it exact: 15 calls retrieve
+  every record of every world.
+- **Pagination barely matters at this size.** The largest app in any world has 20 records, so a broad query costs at
+  most 2 pages. It matters only in larger worlds (§9).
+- **Exact ID lookup and entity-name lookup** are both useful: IDs are how records reference each other, and names are
+  how the objective names the target. Conjunctive free text already serves name lookup ("Cobalt", "Bayview MRI"),
+  and `get_record` serves ID lookup.
 
-This is an amendment of playbook §7.7, which leaves the matching rule open ("approved fields") but describes ranking by
-matched tokens, which implies matching any word.
+**[D1] Recommendation: conjunctive free-text search plus exact ID lookup.** This is the roadmap's tool set, unchanged.
+- **Why this design:**
+  - It is the realistic default for application search.
+  - It is easy to explain in one sentence of the environment card.
+  - It is deterministic and independent of the answer.
+  - It removes one artifact of the current design: a pasted paragraph no longer returns the whole world.
+- **Not chosen to limit retrieval.** The analysis shows it does not limit retrieval.
+- **Field names and `record_type` are not indexed**, because searching matches content, not schema labels. That also
+  avoids accidental matches such as `account` matching every account.
+- **Structured filters and type search are deferred.** They are realistic, but they widen the interface beyond the
+  roadmap, and on small worlds they only make listing more convenient. They become important in larger worlds (§9).
 
-| Aspect | Proposed rule |
+**Query rules:**
+- case-folded word tokens;
+- duplicate tokens, one-character tokens and a published stop-word list (`a an and by for in of on or the to with`)
+  are dropped from queries;
+- ordered by `record_id`;
+- page size 10, at most 50 results per query;
+- opaque session-bound cursors [E: playbook §7.7];
+- the policy is versioned (`strict-and-v1`), with its configuration hash recorded in every manifest.
+
+## 7. Evidence reachability: the six cases and every task
+
+### 7.1 The three categories
+
+| Category | Held-out finding |
 |---|---|
-| Tokens | case-folded Unicode `\w+`, as today |
-| Indexed text | `title`, `text`, and every value in `fields`, recursively; lists are flattened, numbers written as decimal strings, nulls ignored. Local IDs in values are indexed, so `acct_cih` finds every record referencing `crm:acct_cih`. **Field names and `record_type` are not indexed.** |
-| Query normalization | deduplicate tokens; drop tokens of one character; drop a fixed published stop-word list (`a an and by for in of on or the to with`). No tokens left: `invalid_query`. |
-| Matching | **conjunctive: a record matches when it contains every remaining query token** |
-| Order | ascending `record_id`, which is independent of the answer |
-| Pages | page size 10, at most 50 results per query; `next_cursor` is opaque, bound to (app, normalized tokens, offset), and valid only within the session [E: playbook §7.7] |
-| Empty result | valid, with `records: []` [E] |
-| No fuzzy matching, stemming, synonyms or embeddings | for determinism and to keep matching explainable |
+| Accessible, but not discovered by the revision 1 crawler | **6 tasks** (all of Cobalt and Ridgeway): one record each |
+| Inaccessible through the proposed tools | **none** (in any of the 33 pilot and held-out tasks, under any design in §6) |
+| Required by the annotation but not necessary to determine or justify the answer | the same 6 records, and every other "unrelated" annotated record: **25 of 277** minimal-set records in held-out tasks (9%) and 10 of 92 in pilot (11%) |
 
-**Filtering.** There are no structured filters in v1 [E: the roadmap's tools take a query only]. Date, status and
-amount reasoning stays with the agent, as in B.
+**How "not necessary" was established**, using private files at analysis time only:
+1. **The relationship test.** A record is *unrelated* when neither of its parties is connected to the task's anchor
+   companies by any ownership or reseller relationship, at any date.
+2. **Membership is always positive.** Every task rule (36 of 36) requires positive membership in the anchor's group or
+   channel. The five indirect-channel rules also require the end customer to be in the group. So an unrelated record
+   can never be in scope for any task.
+3. **No information content.** Unrelated records mention no connected entity, so they carry no information about the
+   target's network.
+4. **They are designed distractors.** All 13 distinct unrelated records are deliberate look-alikes:
+   - twelve have names close to a target company: Cobalt Medical Supply, Granite State Paving, Harborview Capital,
+     Kestrel Air Charter, Lumina Retail, Fennel & Co Brokerage, Tidewater Analytics, Helix Health Partners, Orionis
+     Software, Quantum Freightworks;
+   - the thirteenth is Brightwater Inns, a Kestrel-*branded* franchisee that Kestrel does not own.
 
-**Policy versioning.** The policy carries an identifier (`strict-and-v1`) and a hash of its configuration in every
-manifest. The current policy is kept under its own identifier for tests; it was never used for a run.
+   The annotation lists them because `sufficient_evidence_sets` include the whole eligible universe, which is right for
+   B, where everything is visible.
 
-**Policy design data.** The policy is designed and checked on the dev (Atlas) and pilot worlds only. Held-out worlds are
-used solely for the pass/fail discoverability audit below. No model output from A exists, and none may be consulted
-before the freeze.
+The verdict: these records are unnecessary for a correct answer, but they are exactly the records that reveal
+name-based over-inclusion. A's diagnostics track whether an agent retrieves them and whether it wrongly includes them
+(§12).
 
-### 6.3 Discoverability (required before freezing) [E: playbook RUN-02; ADR-0002 "not yet satisfied"]
+### 7.2 The six cases
 
-**[D2] Audited, publicly derivable routes.** For every task (36: Atlas, pilot and held-out), the data steward writes a
-search route without seeing any A model output. A checker verifies two things:
-1. The route retrieves a complete `sufficient_evidence_set` from the key, under the frozen policy and within **half the
-   retrieval cap**.
-2. The route is **publicly derivable.** Every query token must appear in the objective or in a record returned
-   earlier in the route. Every `get_record` ID must have appeared in an earlier result.
+**Cobalt t01, t02, t03.** The missed record is `crm:opp_c07`, "Cobalt Medical Supply – Inventory Forecasting", an open
+opportunity of Cobalt Medical Supply Co.
+- **Why it is unrelated:** that company has no ownership link to Cobalt Health System, and its CRM parent is empty.
+- **Why the crawler missed it:** its seeds were multi-word ("Cobalt Imaging", "Cobalt Health System"), and no Cobalt
+  family record references this account.
+- **How to reach it:** one call. `search_crm("Cobalt")` uses a brand word in the objective, and `search_crm("open")`
+  also works.
+- **Verdict:** accessible; not necessary; a designed name trap.
+- **Task-relevant evidence route:** 7 calls. It searches "Cobalt" in each app, then the referenced accounts `acct_nic`,
+  `acct_rbr` and `acct_cih`, then "Bayview MRI".
 
-This turns "relevant evidence is discoverable under the budget" into a test rather than a claim. The existing
-`retrieval_audit.audit_route` is the starting point; derivability checking is new. Routes are private: they reveal the
-evidence.
+**Ridgeway t01, t02, t03.** The missed record is `finance:fd_fb_v1`, a signed order form of Fennel & Co Brokerage LLC.
+- **Why it is unrelated:** the group's subsidiary is Fennel *Freight* Inc. (with Fennel Cold Chain), not Fennel & Co.
+- **Why the crawler missed it:** it never references a Ridgeway entity, and its title ("MSA-FB-12 Order Form")
+  contains no seed.
+- **How to reach it:** one call. `search_finance("signed")` uses a word that appears in every Ridgeway objective.
+- **Verdict:** accessible; not necessary; a designed name trap.
+- **Task-relevant evidence route:** 4 calls. It searches "Ridgeway" in finance, then the legal-entity IDs `le_r3`,
+  `le_r2` and `le_r4` found in the ownership register.
 
-The agent-free crawler in Appendix B is a lower-bound witness that needs no authoring. It reaches evidence on 18/24
-held-out tasks in a median of 51 calls. Its misses are out-of-scope records whose names do not contain the
-crawler's seed phrases. In Cobalt it is a Cobalt Medical Supply deal (reached by the query "Cobalt"); in Ridgeway, an
-order form of an unrelated customer (reached by "signed", a word in every Ridgeway objective, in one call). These
-records are required only because the key's evidence sets include the whole eligible universe (§10). The misses show
-why authored routes, not the crawler, are the acceptance test.
+### 7.3 Every task has a visible-information route
 
-## 7. Tool-call and token budgets
+`ROUTES.md` gives two routes for each pilot and held-out task (Atlas needs 5 calls). The key is used only to choose the
+next step; an agent never sees it.
+- **A targeted route** uses only entity-driven steps: names or brand words from the objective, titles of returned
+  records, and record IDs seen in returned records.
+- **A shortest route** may also use broad words from the objective or returned records.
 
-**[E]** Tool calls, tokens, timeout and submission attempts are bounded. Running out of budget or time under the model's
-limits counts as a failed task; transient provider outages count as infrastructure missing (playbook RUN-02, §16). The
-draft held-out config has `condition_a_max_tool_calls: 12`. It was never frozen, and it would bind before any
-link-following search completes.
+Held-out results (per-task table in Appendix B):
 
-**[D5] Proposed limits**, fixed before any A model call:
-
-| Limit | Proposal | Rationale |
+| Route | Calls | Tasks |
 |---|---|---|
-| Retrieval calls (search and `get_record`) | `max(30, 2 × longest audited route)`, rounded up to a multiple of 10; **expected about 40** | headroom guarantees the budget is not what fails a competent agent; the crawler's 33 to 63 calls are a naive upper bound |
-| Submission attempts | 3 | §4 |
-| Model turns | retrieval cap + 10 | bounds loops of text-only turns |
-| Output tokens per model response | **2,048** for the matched protocol, the same as B/C held-out | comparability with the stored headline protocol |
-| Cumulative tokens per run (input and output) | set after the calibration smoke (§14, step A9); proposed 400,000 | a cost guard. Reaching it gives `budget_exhausted`, a model failure, not infrastructure missing |
-| Wall clock per run | 900 s; 60 s per request, as B/C | the Valkyrie sandbox limit must accommodate it |
-| Provider retries | **[D10]** 0 for the matched protocol, as B/C | a multi-turn run has more exposure to transient errors; the alternative is at most 2 retries of an individual request, logged, as playbook RUN-03 suggests |
+| Targeted, task-relevant evidence | 2–10 (median 6) | 24/24 |
+| Targeted, complete annotated set | 4–13 (median 7) | 24/24 |
+| Shortest derivable, complete annotated set | 1–6 (median 3) | 24/24 |
 
-**Reasoning models.** GLM-5.4 and Kimi K3.1 Pro truncated at 2,048 output tokens in B. At the same per-response cap
-they would also truncate in A. As with GPT-5 mini, any larger cap is a separately registered supplementary protocol,
-never pooled with the headline.
+For pilot, the targeted routes need 3–8 and 5–9 calls.
 
-**Cost.** An A run costs roughly the sum over turns of the context length. With about 30 turns, a context that grows
-from about 2,000 to about 12,000 tokens, and around 250 output tokens per turn, that is roughly 200,000 input tokens per
-run. This is an order-of-magnitude estimate, to be replaced by measured numbers from the calibration smoke. Prices are
-not assumed here: the manifest records provider-reported tokens, the list rates, the date the rates were checked, and
-the source. Every paid step needs approval within the approved cap (§14).
+**[D2] Discoverability acceptance.** These checks become the acceptance test, rerun on the frozen implementation.
+Every task must have both routes within half the retrieval cap. An automated checker confirms each step is derivable:
+every query token appears in the objective or an earlier result, and every fetched ID appeared earlier.
 
-## 8. Preventing answer leakage
+## 8. Tool budget
 
-What is already in place [E]:
+### 8.1 Gold-aware feasibility versus key-blind retrieval
+
+**Gold-aware feasibility** (§7.3) answers: can a competent agent reach the evidence? It uses the key only to pick among
+derivable steps. The longest targeted route over all 36 tasks is **13** calls for a complete annotated set (Ridgeway)
+and **10** for the task-relevant evidence (Tidewater).
+
+**Key-blind baselines** never read a key. They answer: what can an agent get without deciding what is relevant?
+
+| Key-blind baseline (conjunctive search, held-out) | Result |
+|---|---|
+| Name-and-reference crawler (names from the objective, follow every ID) | complete annotated set on 18/24 tasks, 33–63 calls |
+| Frequency-driven enumeration (query the most common unqueried word in every app) | complete set on 23/24 tasks, 4–25 calls (median 7) |
+| "Grab everything" sweep (broad words from the objective, then app ID prefixes, then frequent words) | complete set on 24/24 tasks, 3–19 calls (median 16) |
+
+Share of a world retrieved by the sweep:
+
+| Budget (calls) | 10 | 15 | 20 | 25 | 30 | 40 |
+|---|---|---|---|---|---|---|
+| Median share of the world retrieved | 74% | 79% | 91% | 96% | 96% | 98% |
+| Tasks with a complete annotated set | 6/24 | 8/24 | 24/24 | 24/24 | 24/24 | 24/24 |
+
+### 8.2 What this means
+
+- **No budget separates selective from indiscriminate retrieval robustly.** A cap of 13 to 15 calls would sit between
+  the optimal targeted route and this particular sweep. But it leaves no room for the detours real agents take, and the
+  frequency-driven strategy is already cheaper than the targeted route on many tasks (median 7 calls).
+- **A cap low enough to block indiscriminate retrieval blocks careful agents first.** Their failures would then be
+  recorded as `budget_exhausted`, which is a confound, not a measurement.
+- **The budget's job on this dataset is therefore twofold:**
+  1. never be what fails a competent targeted agent;
+  2. bound runaway cost.
+
+  Selectivity is measured instead (§12): share of the world retrieved, unrelated records retrieved, calls used.
+
+### 8.3 Recommended rule [D5]
+
+**Retrieval cap = the larger of (3 × longest targeted route to task-relevant evidence) and (2 × longest targeted route
+to a complete annotated set), over all 36 tasks, rounded up to a multiple of 5.**
+
+| Item | Value |
+|---|---|
+| Current value | max(3 × 10, 2 × 13) = 30, which rounds to **30** |
+| Recomputed | on the frozen implementation at step A2, before any A model output |
+| What 30 permits | an indiscriminate agent can retrieve about 96% of a world; this is accepted and disclosed |
+| Cost-sensitive alternative | 20 (2 × 10). Cheaper in the worst case, but only 1.5 × headroom on Ridgeway's complete annotated set |
+
+Other limits:
+
+| Limit | Proposal |
+|---|---|
+| Submission attempts | 3 (§4) |
+| Model turns | retrieval cap + 10 |
+| Per-response output tokens | from the model's inference profile (§11), identical in A, B and C |
+| Cumulative tokens per run | set from calibration (step A9), per model; reaching it gives `budget_exhausted` |
+| Time | 60 s per request; 900 s per run, adjusted to the Valkyrie sandbox limit |
+
+## 9. World size: the principal limitation
+
+**On the existing dataset (v0.1.1):**
+- keep the worlds unchanged, so the historical B and C results and the planned comparable runs share one dataset;
+- report A as evidence assembly through tools, with selectivity measured, not as retrieval under scarcity;
+- treat the name-trap records as a built-in diagnostic: whether an agent retrieves them, and whether it includes them.
+  This is the existing dataset's strongest test of entity reasoning in A;
+- do not add records for A alone, which would break information parity with B.
+
+**For a future dataset expansion (proposed v0.2; not part of this phase):**
+- **Realistic background volume in all three apps,** such as other customers' accounts, opportunities and contracts, and
+  routine Slack traffic. The aim is that broad queries hit the 50-result cap and indiscriminate enumeration costs far
+  more than any reasonable budget, while targeted routes stay short. With roughly 300 or more records per app, a word
+  like "open" returns only the first 50 matches, and the agent must narrow its search.
+- **Generated deterministically from a seed, with an answer-independent generator,** audited so it adds volume rather
+  than ambiguity. Roadmap §4 warns against difficulty from irrelevant volume; here the volume serves realism of the
+  retrieval setting, not difficulty of the objective, and it applies to every condition.
+- **B changes character.** At that size B becomes a long-context condition, possibly beyond some models' context, so
+  the A/B contrast must be redesigned and B's feasibility judged per model.
+- **Structured filters, type search and pagination become necessary for realism** (§6) and should be reconsidered then.
+- **New held-out worlds, new keys, new runs of all conditions,** and a new dataset version. v0.1.1 results stay the
+  comparison point.
+
+## 10. Preventing answer leakage
+
+**Existing guards** [E]:
 - loaders read only `visible/` and `oracle/`;
-- the validator rejects canonical IDs (`D001`, `E001`) in visible files;
-- `group_visible_records` rejects records carrying any non-visible field;
+- the validator rejects canonical IDs in visible files;
+- `group_visible_records` rejects non-visible fields;
 - the grader never imports the solver;
-- model-facing code has no business-rule solver (playbook §3).
+- model-facing code has no business-rule solver.
 
-Proposed additions, each with a test:
-1. **The environment imports nothing private.** A static test shows `environment.py`, the agent loop and the tool
-   dispatcher import nothing from `revenuescope.grading`, `revenuescope.solver`, `revenuescope.data.validate` or any
-   reader of `private/`.
-2. **Ranking is independent of the answer.** Matching and order are a pure function of public tokens and `record_id`.
-   A property test permutes key files and checks that results are unchanged.
-3. **No correctness signal.** `submit_answer` reveals schema paths only. No tool returns totals, counts or match counts.
-   Cursors are opaque digests.
-4. **Clean bundles.** An A Valkyrie cell contains the public task and that world's `visible/*.jsonl`, and nothing from
-   `oracle/` or `private/`. This is tested by listing the bundle.
-5. **Constant scaffolding.** Tool descriptions, the environment card and the prompt template are identical across
-   tasks and worlds. Their hashes are fixed at the freeze, and tests compare them across all 36 tasks.
-6. **Session isolation.** A fresh session and message history per run, with no caching and no trace or telemetry
-   returned to the model.
-7. **Disclosed residual risk: the answer keys are public on GitHub.** Models trained later may have seen them, which
-   affects A, B and C alike. This cannot be prevented, only reported. The repository deliberately has no canary
-   string.
+**Added guards, each with a test:**
+1. The environment, loop and dispatcher import nothing from the grader, the solver, the validator or any `private/`
+   reader. This is checked statically.
+2. Matching and order depend only on public tokens and IDs. A property test permutes key files and checks that results
+   are unchanged.
+3. No correctness signal: schema paths only, no totals or match counts, opaque cursors.
+4. An A bundle contains only the public task and that world's `visible/` files. This is checked by listing the bundle.
+5. Tool descriptions, environment card and prompt template are identical across all tasks, with hashes frozen.
+6. Fresh session and history per run; no trace or telemetry is returned to the model.
+7. **Disclosed residual risk:** the answer keys are public on GitHub, so later models may have seen them. This affects
+   all conditions equally and is reported.
 
-## 9. Model-independent execution and provider compatibility
+## 11. Model-independent execution, provider compatibility and model-specific settings
 
-- **The harness owns the loop.** RevenueScope's own loop drives every model through the same message protocol, rather
-  than a provider-managed agent framework or the Valkyrie mini-SWE-agent starter, whose tool semantics differ.
-- **Protocol [D9].** OpenAI-compatible Chat Completions with native function calling: `tools` holds the five schemas
-  and `tool_choice` is `auto`. Tool results go back as `tool` messages containing the exact JSON result, serialized with
-  sorted keys and without ASCII escaping, the same serialization B uses.
-  - Reasoning content a provider returns is logged but never fed back unless the provider requires it, and that
-    requirement is recorded per provider.
-- **No submission.** If a turn ends without a tool call or submission, the harness sends one fixed reminder ("Call
-  submit_answer with your final JSON object."), counted as a turn. A second such turn ends the run as `invalid_output`
-  with the error `no_submission`. **[D6]** The alternative, accepting a final text answer through the ADR-0005
-  extraction rule, is simpler but departs from the roadmap's submit tool.
-- **Providers.**
-  - The same endpoint must serve A and the B rerun (§2).
-  - Native tool calling must be verified per endpoint. Whether the vLLM-style Modal deployment supports it is unknown;
-    Vercel AI Gateway exposes an OpenAI-compatible interface whose tool support must likewise be confirmed for each
-    model.
-  - A model without native tool calling is excluded from the matched comparison rather than given a different protocol.
-    A text-based tool protocol for all models is the alternative, discussed in §13.
-- **Qualification gate.** Before the held-out run, each model completes the three Atlas objectives (dev, never
-  reported) under the frozen protocol. This excludes models that cannot follow the tool protocol; the exclusion is
-  reported, not hidden.
-- **Valkyrie.** The loop runs inside the managed agent process. `SearchSession` runs over that task's bundled visible
-  records, and the model key comes from the Valkyrie secret, as for B/C.
+**The harness-owned loop [D9, approved].** RevenueScope's own loop drives every model through OpenAI-compatible Chat
+Completions with native function calling: `tools` holds the five schemas and `tool_choice` is `auto`.
+- Tool results go back as `tool` messages containing the exact result JSON, serialized the way B serializes records.
+- A model without native function calling is excluded from the matched comparison, and the exclusion is reported.
+- **[D6]** A turn without a tool call or submission gets one fixed reminder; a second such turn ends the run as
+  `invalid_output` (`no_submission`).
 
-## 10. Grading and attributing failures
+**Per-model inference profile [D16].** One profile per model, fixed before any held-out run and identical in A, B and
+C for that model:
 
-**The frozen grader is used as is** [E: the grader is frozen at `6937432`; changes need an ADR]. It already supports A:
-- retrieved IDs are the `result_record_ids` of successful search and `get_record` trace entries;
-- a citation that was never retrieved makes `evidence_valid` false, so strict success fails;
-- `evidence_complete` and `evidence_partial_coverage` report coverage of the key's sufficient evidence sets [E:
-  roadmap §8 "measure retrieval coverage"].
+| Setting | Rule |
+|---|---|
+| Temperature | 0 where the provider accepts it; otherwise the provider default, recorded |
+| Reasoning setting | one fixed value per model (for example a reasoning-effort level or thinking budget), the same across conditions; if a provider offers no control, its default is recorded |
+| Per-response output limit (including reasoning tokens) | chosen on dev and pilot calibration only, never held-out, with a margin above the largest observed response. The stored diagnostics show why this must be per model: on the Helix pilot task in B, DeepSeek used about 700 output tokens, GLM-5.4 about 5,000–6,000, and Kimi K3.1 Pro 11,775 (it truncated at 8,192) |
+| Context budget | A's cumulative context must fit the model's window with margin. The cumulative-token cap is set per model from calibration. B's prompt is about 2,000–3,000 tokens of records plus instructions, and C's oracle view is comparable |
+| Reasoning content between turns | handled as the provider requires; some APIs require reasoning items to be returned with tool results. Logged, never counted as tool calls, documented per adapter |
+| Parallel tool calls | accepted when the provider issues them; never requested differently per model |
 
-A rows must satisfy the existing raw-run contract. `submission_raw` is the exact JSON text of the accepted
-`submit_answer` arguments.
+**Comparability rule.** Within a model, A, B and C are matched. Across models, comparisons are descriptive, because
+profiles differ by design. The historical DeepSeek protocol (2,048 tokens, temperature 0, prompt v2) remains the
+historical headline. The comprehensive evaluation defines its own per-model protocols [D17].
 
-**Status mapping:**
+**Provider adapters.** One adapter per provider family behind the same loop, with conformance tests for:
+- tool-call parsing;
+- tool-message format;
+- usage reporting;
+- errors;
+- parallel calls;
+- reasoning-content handling.
 
-| Status | When | Category |
+Whether an endpoint supports native tool calling is verified per endpoint before calibration.
+
+## 12. Grading, evidence metrics and failure attribution
+
+**The frozen grader runs unchanged on all three conditions [E; D11 approved].** For A:
+- retrieved IDs come from successful search and `get_record` trace entries;
+- an unretrieved citation fails strict success;
+- `evidence_complete` and `evidence_partial_coverage` are reported unchanged for historical comparability.
+
+They mean "found every annotated record, including the look-alike distractors" (§7.1).
+
+**Task-relevant diagnostics, derived without new annotations [D11].** These are computed in a separate analysis module
+from existing private files (`world.json`, `id_map.json`, keys), using the documented rule in §7.1:
+1. **In-scope retrieval:** the share of the answer's records with at least one alias retrieved.
+2. **Task-relevant evidence coverage:** the share of the annotated set's in-scope and *connected* records that were
+   retrieved, taking the best alternative set.
+3. **Distractor retrieval and inclusion:** which look-alike records were retrieved, and which were included in the
+   answer.
+4. **Selectivity:** the share of the world retrieved, the share of retrieved records that are unrelated, calls used,
+   and `unreferenced_fetch` count.
+
+These are diagnostics. They are reported with their derivation and never change scoring. The relationship-support
+sidecar proposed in revision 1 is withdrawn: no new gold annotation.
+
+**Failure categories.** Every run of every condition gets one category, assigned from observable evidence only: run
+status, the frozen score row, the trace, and the private ID map at analysis time. The labels describe what was
+*observed*, not what a model "thought".
+
+| Category | Assigned when (observable) | Notes |
 |---|---|---|
-| `completed` | an accepted submission | model attempt |
-| `invalid_output` | no submission, 3 rejected submissions, or truncation | model failure |
-| `budget_exhausted` | the tool or token cap is reached first | model failure |
-| `timeout` | the run's wall clock is exceeded | model failure |
-| `provider_error`, `harness_error` | provider or harness fault | infrastructure missing, reported separately [E: playbook §16] |
+| **Infrastructure missing** | `provider_error` or `harness_error` | excluded from model results; reported separately |
+| **Protocol or formatting failure** | no accepted submission (schema rejections exhausted, no submission, truncation), `budget_exhausted`, `timeout`, or submitted IDs that do not exist | subtypes recorded; a correct-scope run whose citations were never retrieved is reported as an evidence-citation failure (strict success only) |
+| **Retrieval failure** (A only) | scope wrong, and every missing answer record had **no alias retrieved**, with no other error pattern present | "never retrieved" is observed; why is not inferred |
+| **Entity-relationship reasoning failure** | scope wrong, the relevant records **were** available (retrieved in A; always in B and C), and the submission asserts a false relationship or includes a look-alike distractor | the evidence is the submitted relationships and inclusions |
+| **Task-dependent scope failure** | scope wrong, relevant records available, required relationships reported correctly and no false relationship asserted | the facts were right but the selection was wrong, for example the date basis, role, status or replacement rule. Inferred only from the reported relationships |
+| **Arithmetic failure** | exact scope correct, total wrong | subtype: duplicate-alias double count, when duplicate IDs are present |
+| **Indeterminate or multiple** | more than one pattern applies (for example a missing record never retrieved plus a false relationship), **or** the submission reports no relationships, so reasoning and scope cannot be told apart | components listed; no forced single cause |
 
-**One caveat on the frozen metric.** The key's `sufficient_evidence_sets` contain the **entire eligible universe**,
-because in B everything is visible. In A, `evidence_complete` therefore means "found every candidate record", including
-irrelevant ones, which is stricter than "found the task-relevant evidence". It is reported as is, with this
-interpretation. It never affects exact scope or strict success.
+Correct runs are labelled **success**. For each run the analysis also records a per-record breakdown:
+- each missing record: retrieved or not;
+- each extra record: retrieved or not, distractor or not;
+- the turn at which the relevant evidence was first complete.
 
-**[D11] A diagnostics in a new analysis module, outside the grader.** It reads the trace and the private ID map at
-analysis time and attributes each run to one primary class:
-1. **Infrastructure missing.**
-2. **Protocol failure:** no valid submission, budget exhausted or timeout.
-3. **Retrieval-limited:** at least one in-scope record (or any alias of it) was never retrieved.
-4. **Selection after retrieval:** every in-scope record was seen, but the scope is still wrong. This splits further:
-   - required relationships missed (`required_relationship_recall` below 1): discovery or matching;
-   - all required relationships asserted correctly: application of the objective.
-5. **Arithmetic or duplication:** right scope, wrong total.
-6. **Evidence protocol:** right scope and total, but a citation was never retrieved (fails strict only).
+**Paired with comparable B and C on the same task.** Outcomes across conditions are tabulated per task: for example A
+fails and B succeeds, or B fails and C succeeds. They are environment-weighted, with denominators, as descriptive
+evidence [E: roadmap §10].
 
-Secondary tags: `unreferenced_fetch`, included records the agent never retrieved, calls used, pages fetched, repeated
-queries, and the turn at which in-scope evidence was first complete.
+## 13. Logging, reproducibility and cost
 
-**Paired with the same-endpoint B, per task.** Each task is classified as: both correct; A fails and B succeeds (search
-cost); B fails and A succeeds; both fail. Report environment-weighted counts with denominators, as descriptive pilot
-evidence [E: roadmap §10]. Transitions and gross scope error are reported per condition, as for B/C [E].
-
-**Optional annotation for task-relevant coverage [D11].** A per-relationship support map (visible source sets per
-required edge) would give "task-relevant evidence coverage" and relationship evidence support, the latter currently
-always empty because no world carries `relationship_support`. To keep every stored score byte-reproducible, it would
-live in a private sidecar that the frozen grader does not read. That changes per-world manifest hashes, so it is a
-private-only dataset version bump (v0.1.2), like v0.1.1. It is not required for the headline.
-
-## 11. Logging, reproducibility and cost tracking
-
-- **Raw row.** The existing 18-field run contract [E: playbook §7.8], with `tool_trace` entries `{index, tool_name,
-  arguments, result_record_ids, result_digest, error}` and usage summed over turns. Extra A fields (turns, reminders,
-  `transcript_sha256`, `search_policy`) are carried the way ADR-0005's `extraction` field is: a grader-input adapter
-  removes them before grading [D14].
-- **Transcript sidecar**, one immutable file per run. It records every message in order:
-  - the prompt;
-  - each assistant turn's content and tool calls, and reasoning content if returned;
-  - the exact tool-result text sent back;
-  - per-turn usage, finish reason, latency and request parameters.
-
-  Secrets are never written, and the file is hash-linked from the row.
-- **Manifest additions** [E: playbook §7.8 lists the base fields]:
-  - the search policy identifier and configuration hash;
-  - tool-schema, environment-card and prompt-template hashes;
-  - every limit in §7;
+- **Raw row:** the 18-field run contract [E: playbook §7.8], with usage summed over turns. A-specific fields (turns,
+  reminders, transcript hash, search policy) are carried as extras that a grader-input adapter strips [D14].
+- **Transcript sidecar,** one immutable file per run. It holds every message in order, the exact tool-result text, and
+  per-turn usage, finish reason, latency and parameters. Reasoning content is included where returned. No secrets.
+- **Manifest additions:**
+  - search-policy identifier and hash;
+  - tool-schema, card and template hashes;
+  - all limits;
+  - the inference profile;
   - the endpoint;
-  - the reminder and retry policy;
+  - reminder and retry policy;
   - list rates with source and date.
-- **Two kinds of reproduction, kept distinct** (as `scripts/reproduce.sh` already says for B/C):
-  1. **Deterministic reproduction.** Re-grade the stored rows byte for byte, and **replay every tool call** from the
-     stored trace against the pinned dataset under the recorded policy. Every `result_record_ids` and `result_digest`
-     must match. This verifies the environment, not the model.
-  2. **Fresh inference.** New model calls under the frozen manifest. These are expected to differ, because temperature
-     0 is not deterministic across serving stacks or over time.
-- **Repeats [D10].** Search trajectories diverge, so one run per cell is weak evidence. Two options:
-  - **Recommended:** 3 repeats per held-out task for the headline model in both A and the B rerun.
-  - **Minimum:** 1 repeat in each.
-- **Registry.** A batches get their own protocol fields (policy, limits). `artifacts verify` gains A rules: a headline A
-  batch must match the frozen A protocol, and A and B headline batches must share model, endpoint and per-response
-  cap. `reproduce.sh` gains trace replay.
-- **Cost.** Usage comes from provider-reported tokens summed per run. `cost_usd` is computed from the recorded list
-  rates and labelled an estimate. A batch stops at its approved cap and reports runs that did not happen [E: playbook
-  RUN-03].
+- **Deterministic reproduction versus fresh inference, kept distinct:**
+  - *Deterministic:* re-grade the stored rows byte for byte, and **replay every tool call** from the trace against the
+    pinned dataset under the recorded policy. Every result ID list and digest must match.
+  - *Fresh inference:* new calls under the frozen manifest, expected to differ.
+- **Registry:** A batches carry their protocol. `artifacts verify` checks per-model matched protocols across A, B and C
+  [D17], and `reproduce.sh` adds trace replay.
+- **Cost:** provider-reported tokens summed per run, with `cost_usd` estimated from recorded list rates. A batch stops
+  at its approved cap, and missing runs are reported.
+  - Order of magnitude, to be replaced by calibration: an A run with about 15 turns and an average context of about
+    8,000 tokens uses about 120,000 input tokens. Reasoning models add output tokens in every turn.
+  - Per model, 24 tasks × 3 conditions × 3 repetitions = 216 runs, of which the 72 A runs dominate cost.
 
-## 12. Necessary changes to the existing architecture
+## 14. The finalized experimental protocol
 
-No dataset, key, task, grader or stored-result change is needed for the headline.
+1. **Data:** dataset v0.1.1, its answer keys and the frozen grader, for all conditions. The 24 held-out tasks are
+   reported. Atlas (dev) and pilot are used only for calibration and qualification.
+2. **Conditions:** A, B and C for each evaluated model, on one endpoint per model, with one inference profile per model
+   (§11). All prompts share the ADR-0005 v2 response block.
+3. **Repetitions:** three independent runs per task, condition and model [D10, approved]: 216 runs per model.
+4. **Order and isolation:** all cells of a model interleaved in one seeded random order; every run is a fresh session.
+5. **Condition A settings:**
+   - `strict-and-v1` search [D1];
+   - retrieval cap by the [D5] rule (currently 30), 3 submission attempts, turns = cap + 10;
+   - cumulative-token cap from calibration;
+   - reminder rule [D6];
+   - native function calling [D9].
+6. **Retries:** none at model level. A cell that ends in infrastructure failure may be re-attempted once under the
+   predeclared policy, with the original preserved [D10 detail].
+7. **Freeze before any held-out call:** the policy hash, tool and card hashes, limits, profiles, model IDs, endpoint,
+   analysis plan and a freeze tag (`eval-freeze-a1`) [E: playbook §16].
+8. **Primary outcomes:**
+   - exact scope per condition and model, as the mean over the three repetitions per task, then environment-weighted;
+   - strict success, total correctness, gross scope error, transitions;
+   - consistency across repetitions.
+9. **Secondary outcomes:** failure categories (§12); A retrieval diagnostics; paired A/B/C outcome tables; usage and
+   cost.
+10. **Reporting:** within-model comparisons across conditions, descriptive cross-model comparisons, every missing run
+    and denominator, and the world-size limitation (§9).
+11. **Approvals:** paid calibration (step A9) and the held-out run (step A11) each need explicit approval. **None is
+    authorized now.**
 
-| Component | Today | Change | Effect on existing results |
-|---|---|---|---|
-| `runner/environment.py` (Layla's area) | any-word search; one budget shared by all calls | `strict-and-v1` policy, retrieval and submission budgets, `invalid_tool_arguments`, `schema_errors`, `unreferenced_fetch` flag | none (never used in a run) |
-| Tool schemas and dispatcher | none | new module: five JSON schemas, strict argument parsing, ordered parallel execution | none |
-| Agent loop | mock driver only (`offline.run_mock_search_attempt`) | provider-neutral loop: history, turn, token and time caps, reminder rule, status mapping, transcript | none |
-| `runner/chat_provider.py` | one user message, no tools | multi-turn messages, `tools`, parsing of `tool_calls`, per-turn usage | B/C path unchanged; regression tests |
-| `runner/conditions.py` | A prompt exists | environment card and the added sentence; template hash | B/C prompts byte-identical (tested) |
-| `runner/plan.py` | A rejected (`--conditions` must be B/C) | accept A with an A limits block | B/C plans unchanged |
-| `runner/managed_bundle.py`, `managed_agent.py` | B/C only, `conditions_omitted: ["A"]` | A cell: visible files only, loop entry | B/C bundles unchanged |
-| `runner/managed_collect.py` | rejects any row with a tool trace | accept traces for A manifests only | B/C rejection rules kept |
-| `runner/adr0005_grader_input.py` | three accepted modes | add the A modes and strip A extras [D14] | existing audits unchanged |
-| `runner/retrieval_audit.py` | route replay; the coverage probe queries with all observed JSON, which is trivially exhaustive | derivability checker; drop the exhaustive probe from acceptance | none |
-| Analysis | none for A | A diagnostics module (§10) | none |
-| `data/artifacts.py`, `results/registry.json`, `reproduce.sh` | B/C protocol rules | A protocol fields and rules; tool-trace replay | existing verification unchanged |
-| Data | none | none for the headline; optional private support sidecar (v0.1.2) | B/C inputs byte-identical |
-| Grader | frozen | **none** | none |
+## 15. Necessary changes to the existing architecture
 
-## 13. Risks, confounds and alternatives
+No dataset, key, task, grader or stored-result change.
 
-| Risk or confound | Effect | Mitigation |
+| Component | Today | Change |
 |---|---|---|
-| Exhaustive enumeration, by ID guessing or systematic one-word queries | A drifts toward B | strict policy; `unreferenced_fetch` and query diagnostics; publish the cheapest agent-free enumeration cost per world |
-| Results depend on the search policy | A measures discovery *under this interface* | fix and report the policy; optional secondary sensitivity run under a second registered policy |
-| Tool-calling competence confound | mechanical failures read as reasoning failures | qualification gate; "protocol failure" class kept separate |
-| Budget binds before evidence is reachable | false failures | caps derived from audited routes with two-fold headroom; report how often `budget_exhausted` occurs |
-| Serving-stack drift between A and the historical B | A−B confounded | same-endpoint B rerun [D12] |
-| Reasoning-model truncation at 2,048 tokens per response | invalid outputs | supplementary protocol only; never pooled |
-| Prompt differences between A and B | A needs tool text; B does not | shared block byte-identical; differences limited to §5 and hashed |
-| Non-determinism and small n (24 tasks, 8 worlds) | unstable estimates | repeats [D10]; environment-weighted reporting; no significance claims [E] |
-| Order effects | search order differs from B's sorted record list | inherent to A; reported, not corrected |
-| `evidence_complete` semantics (whole eligible universe) | over-strict coverage | interpretation stated (§10); optional relevant-coverage annotation |
-| Public answer keys | contamination of future models | disclosed (§8) |
-| Grader untested on real A traces | silent mismatch | replay and adapter tests on mock A rows before any paid run |
+| `runner/environment.py` | any-word search; one budget | `strict-and-v1`; separate retrieval and submission budgets; `invalid_tool_arguments`; schema paths; `unreferenced_fetch` |
+| Tool schemas and dispatcher | none | five JSON schemas; strict argument parsing; ordered parallel execution |
+| Agent loop | mock only | provider-neutral loop with caps, reminder, status mapping, transcript |
+| `runner/chat_provider.py` | one message, no tools | multi-turn with tools; per-provider adapters; per-turn usage; reasoning-content handling |
+| `runner/conditions.py` | A prompt exists | card plus sentence; template hash; B/C prompts byte-identical (tested) |
+| `runner/plan.py`, bundles, collector | B/C only | A plans and cells (visible files only); collector accepts traces for A only; inference profiles in plans |
+| `runner/adr0005_grader_input.py` | three modes | A modes; strip A extras [D14] |
+| `runner/retrieval_audit.py` | route replay; trivially exhaustive probe | derivability checker; targeted and shortest routes as acceptance [D2] |
+| Analysis | none for A | separate module: §12 diagnostics and categories, for A, B and C |
+| Registry, `artifacts.py`, `reproduce.sh` | B/C headline rules | per-model matched protocols; trace replay [D17] |
+| Grader | frozen | **none** |
 
-Alternatives considered:
-- **Keep the current search (any word, field names indexed).** Simplest, and closest to the playbook's wording. Not
-  recommended: it collapses to B (§6.1).
-- **Any-word ranking with a small top-k (for example 5).** This limits volume, but relevance by shared-token count is
-  arbitrary, and pasting the objective still returns most of the evidence over a few pages.
-- **Index `record_type` as well**, so the agent can search by kind ("amendment", "ownership register"). This is
-  realistic, but listing every opportunity or register costs a few calls and moves A toward B. It is a candidate for a
-  second registered policy.
-- **Structured field filters (for example `account=crm:acct_cih`).** More realistic and more complex. Reference
-  following already works through value indexing.
-- **List or browse tools.** Rejected: equivalent to B in worlds this small.
-- **Add distractor records for A only.** Breaks information parity with B. Larger worlds for all conditions would be a
-  new dataset (v0.2) with new B and C runs: a later phase.
-- **Embedding or semantic search.** Not deterministic across library versions, and harder to explain. Rejected.
-- **A text-based tool protocol for every model.** Uniform, but it handicaps native tool callers and adds parsing
-  failures. It is a fallback if a required model lacks native tools [D9].
-- **Accept a final text answer instead of requiring `submit_answer` [D6].** Simpler, and reuses ADR-0005, but departs
-  from the roadmap's interface.
+## 16. Risks, confounds and alternatives
 
-## 14. Sequential implementation roadmap
+| Risk | Mitigation |
+|---|---|
+| Near-total retrieval possible at this world size | disclosed; selectivity measured; v0.2 expansion (§9) |
+| Search design shapes results | one realistic, versioned policy; alternatives documented (§6) |
+| Tool-calling competence confound | qualification on Atlas; protocol failures kept separate |
+| Budget confound | rule with 2–3 × headroom over targeted feasibility; `budget_exhausted` rates reported |
+| Serving-stack drift | comparable A/B/C on one endpoint per model |
+| Reasoning-token truncation | per-model profiles from calibration, identical across conditions |
+| Over-confident attribution | observable-only rules; "indeterminate or multiple" category |
+| Small n, non-determinism | three repetitions; environment weighting; no significance claims [E] |
+| Public answer keys | disclosed |
 
-Each step has tests and an acceptance criterion. No step uses held-out model output. Paid steps need explicit approval.
+Alternatives considered and not recommended now:
+- **Keep the current search.** It collapses to B through pasted paragraphs, and its relevance ranking is crude.
+- **Type search or structured filters.** Realistic, but on small worlds they only make listing more convenient; revisit
+  in v0.2.
+- **A tight cap of 13–15 calls.** It would penalize careful agents and separate selective from indiscriminate retrieval
+  only against one naive strategy.
+- **Distractors for A only.** Breaks parity with B.
+- **Embedding search.** Not reproducible across library versions.
+- **A text tool protocol for all models.** Handicaps native tool callers.
+- **Accepting a final text answer instead of `submit_answer`.** Departs from the roadmap interface.
+
+## 17. Sequential implementation roadmap
 
 | Step | Work | Tests | Acceptance |
 |---|---|---|---|
-| **A0 Gate: approve** | turn the accepted [Dn] into ADR-0006 (Alp and Layla) | none | ADR approved; nothing below starts before it |
-| **A1 Search policy** | `strict-and-v1`, budgets, errors (§4, §6.2) | determinism under input permutation; conjunctive matching; field names not indexed; stop words; cursor binding and invalidity; private-field rejection; answer-independence property test | all pass; on dev and pilot, pasting the objective retrieves no complete evidence set |
-| **A2 Discoverability** | authored routes for 36 tasks; derivability checker | checker unit tests (rejects a token not seen before, an ID not seen before, an over-budget route) | every task passes within half the cap; the cap is then set by the [D5] rule and recorded |
-| **A3 Tool schemas and loop** | dispatcher and provider-neutral loop with scripted mock providers | malformed arguments, parallel calls, budget exhaustion mid-turn, reminder rule, three rejected submissions, token and time caps, status mapping | the three Atlas objectives run end to end offline; every status reachable |
-| **A4 Provider tools** | multi-turn Chat Completions with tools | simulated responses: `tool_calls` parsing, usage per turn, errors; B/C request bodies unchanged | B/C regression suite byte-identical |
-| **A5 Artifacts and replay** | transcript sidecar, manifest fields, A-aware collector, grader-input adapter, trace replay | the frozen grader consumes mock A rows unchanged; replay mismatch detected; collector rejects mixed B/C rows with traces | byte-identical replay and re-grade of mock A batches |
-| **A6 A diagnostics** | analysis module (§10), optional support sidecar | fixture runs for each attribution class | classes cover every mock outcome |
-| **A7 Registry and reproduction** | A protocol rules; `reproduce.sh` replays traces | headline-A rules (policy, limits, matched B) | `artifacts verify` and `reproduce.sh` pass with a mock A batch |
-| **A8 Valkyrie path** | A bundle (visible files only), managed loop, collection | bundle file listing; local Valkyrie dataset check | Atlas A cell passes the offline dataset check |
-| **A9 Gate: calibration (paid)** | qualification smoke on the three Atlas objectives per model on the chosen endpoint; excluded from results | none | token and latency measured; cumulative-token cap and cost estimate set; protocol works; approval sought for A10 |
-| **A10 Freeze and pre-register** | freeze tag (`eval-freeze-a1`); analysis plan (§10 classes, paired A/B, repeats, denominators) recorded before the run | freeze checklist [E: playbook §16] | tag and manifest recorded; dry run printed |
-| **A11 Gate: held-out run (paid)** | 24 tasks × model(s) × repeats in A, plus the same-endpoint B rerun, interleaved | none | runs within the approved cap; results registered by category; no setting changed in response to scores [E: playbook RUN-04] |
+| **A0 Gate** | ADR-0006 records the accepted decisions (approved by Alp) | none | approved; nothing below starts before it |
+| **A1** | `strict-and-v1`, budgets, errors | determinism, conjunctive matching, no field-name indexing, stop words, cursors, private-field rejection, answer-independence property test | all pass; pasted objective retrieves no complete set on dev and pilot |
+| **A2** | derivability checker; targeted and shortest routes for all 36 tasks | checker unit tests | every task within half the cap; cap computed by the [D5] rule and recorded |
+| **A3** | tool dispatcher and loop with scripted mocks | malformed arguments, parallel calls, mid-turn exhaustion, reminder, three rejections, token and time caps, every status | Atlas end to end offline |
+| **A4** | provider adapters with tools | simulated responses per provider family; B/C request bodies unchanged | conformance suite passes; B/C regression byte-identical |
+| **A5** | transcript, manifest, collector, grader adapter, trace replay | frozen grader consumes mock A rows; replay mismatch detected | byte-identical replay and re-grade |
+| **A6** | analysis module (§12) for A, B and C | fixture runs for every category and diagnostic | every mock outcome categorized; derived metrics match hand-computed fixtures |
+| **A7** | registry, `artifacts.py`, `reproduce.sh` | per-model matched-protocol rules | verify and reproduce pass with mock A/B/C batches |
+| **A8** | Valkyrie path for A | bundle listing; local dataset check | Atlas A cell passes |
+| **A9 Gate (paid, needs approval)** | calibration and qualification on Atlas and pilot per model; excluded from results | none | profiles, output limits and token caps fixed; cost estimate; approval sought |
+| **A10** | freeze and pre-register (§14) | freeze checklist [E] | tag and manifest recorded; dry run printed |
+| **A11 Gate (paid, needs approval)** | held-out A, B and C × models × 3 repetitions | none | within cap; registered by category; no setting changed in response to scores |
 
-## Appendix A. Decision register
+## 18. Decision matrix
 
-### Already established
-
-| Decision | Source |
-|---|---|
-| A is the primary condition: objective plus read-only search tools over the fragmented records | roadmap §7; playbook §1 |
-| Tools: `search_crm`, `search_slack`, `search_finance` (query, cursor); `get_record` (app, record_id); `submit_answer` (answer) | roadmap §6; playbook §7.7 |
-| Deterministic search: token matching, stable ties, cursors, page size 10 (proposed), fixed result cap; empty results valid; no answer-dependent ranking; only public visible facts indexed | playbook §7.7, RUN-02; contract §3 |
-| Schema-only feedback; first accepted submission is final; every returned record logged | playbook §7.6, §7.7, RUN-02 |
-| Bounded tool calls, tokens, time and submissions; running out counts as a failed task; outages count as infrastructure missing | playbook RUN-02, §16; grader policy |
-| Discoverability of every task's evidence under the budget must be tested, with no task-specific hints | playbook RUN-02; ADR-0002 |
-| Same records as B; same objective, schema and settings across conditions; shared ADR-0005 prompt lines | roadmap §7; ADR-0005 |
-| In A, cited evidence must have been retrieved; retrieval coverage of sufficient evidence sets is reported | roadmap §8; grader at `6937432` |
-| Independent sessions; randomized order; tool traces, tokens and costs logged; freeze before final runs | roadmap §7, §10; playbook §16 |
-| Held-out data never tuned to model failures; grader changes need an ADR | roadmap §1; ADR-0002; DECISIONS handover |
-
-### New decisions requiring approval
-
-| # | Decision | Proposal |
-|---|---|---|
-| D1 | Search matching rule | `strict-and-v1`: conjunctive matching; values indexed, not field names or `record_type`; stop words; order by ID |
-| D2 | Discoverability acceptance | authored, publicly derivable routes within half the retrieval cap, for all 36 tasks |
-| D3 | `get_record` on unseen IDs | allowed and tagged `unreferenced_fetch` |
-| D4 | Environment card; no list or count tools | apps plus the union of record types; no counts |
-| D5 | Budgets | retrieval cap by rule (expected about 40); turns; 2,048 tokens per response; cumulative-token cap after calibration; time limits |
-| D6 | No-submission rule | one fixed reminder, then `invalid_output` |
-| D7 | Submission attempts | 3, counted separately from retrieval |
-| D8 | Parallel tool calls | allowed, executed in order, each counted |
-| D9 | Protocol | native function calling; models without it excluded from the matched comparison |
-| D10 | Repeats and retries | 3 repeats per held-out task in A and the B rerun (minimum 1); 0 provider retries |
-| D11 | A diagnostics; optional support sidecar (v0.1.2) | analysis module outside the grader; sidecar optional |
-| D12 | Same-endpoint B rerun paired with A | yes; historical B/C kept unchanged |
-| D13 | A prompt additions | the one added sentence plus the environment card; hashes frozen |
-| D14 | Grader-input adapter modes for A | extend the ADR-0005 adapter; grader unchanged |
-| D15 | Models and budget cap for A9 and A11 | to be set by the maintainers before any paid step |
-
-## Appendix B. Evidence behind §0 and §6
-
-From the repository root: `uv run --locked python docs/design/condition-a/search_probe.py`. It uses public files to
-search and the keys only to score retrieval, and makes no model calls. Results on `4d48e34`:
-
-| Split | Current search, objective pasted: complete minimal evidence set | Strict search, objective pasted | Strict search, name-and-reference crawler reaches evidence |
+| # | Decision | Status | Proposal or record |
 |---|---|---|---|
-| Pilot (9 tasks) | 9/9 (4 to 5 calls) | 0/9 | 9/9 (calls: min 32, median 44, max 54) |
-| Held-out (24 tasks) | 20/24 (4 to 5 calls) | 0/24 | 18/24 (calls: min 33, median 51, max 63) |
+| D1 | Search matching | **Proposed (revised rationale)** | conjunctive free text over title, text and field values; field names and `record_type` not indexed; ID order; pages of 10, at most 50; exact ID lookup; chosen for realism and predictability, not difficulty (§6) |
+| D2 | Discoverability acceptance | **Proposed (revised)** | targeted and shortest derivable routes for all 36 tasks within half the cap, automatically checked; preliminary analysis passes on all 33 pilot and held-out tasks and Atlas (§7.3) |
+| D3 | `get_record` on unseen IDs | Proposed | allowed; tagged `unreferenced_fetch` |
+| D4 | Environment card; no list, browse or count tools | Proposed | union of record types and the matching rule; no counts; tools as the roadmap specifies |
+| D5 | Retrieval budget | **Rule approved in principle; value proposed** | max(3 × longest targeted route to relevant evidence, 2 × longest targeted route to a complete annotated set), rounded up to 5: currently **30**. It permits near-total retrieval and says so; alternative 20 |
+| D6 | No-submission rule | Proposed | one reminder, then `invalid_output` |
+| D7 | Submission attempts | Proposed | 3, separate from retrieval |
+| D8 | Parallel tool calls | Proposed | executed in order, each counted; no per-model differences in what is requested |
+| D9 | Tool protocol | **Approved** | native function calling; models without it excluded from the matched comparison |
+| D10 | Repetitions and retries | **Approved (3 repetitions)**; retry detail proposed | no model-level retries; one predeclared re-attempt of an infrastructure-failed cell, original preserved |
+| D11 | Attribution and evidence metrics | **Approved (separate from grader)**; metrics proposed | historical metric kept; task-relevant diagnostics derived without new annotations; support sidecar withdrawn |
+| D12 | Comparable reruns | **Approved** | A, B and C per model on one endpoint and profile; historical results preserved |
+| D13 | A prompt additions | Proposed | the added sentence and the environment card, including the matching rule; hashes frozen at A10 |
+| D14 | Grader-input adapter for A | Proposed | extend the ADR-0005 adapter with A modes; grader unchanged |
+| D15 | Models and spending cap | **Unresolved** | no paid runs authorized |
+| D16 | Per-model inference profiles | Proposed (new) | temperature, reasoning setting, per-response limit, context and token caps fixed per model from calibration, identical across conditions (§11) |
+| D17 | Registry protocol for the comprehensive evaluation | Proposed (new) | per-model matched protocols across A, B and C; historical DeepSeek headline unchanged |
+| D18 | Governance | **Approved** | Alp decides and approves ADR-0006; contributor clearance only for licensing and privacy matters affecting them |
 
-- **World sizes:** 24 to 35 visible records. **Smallest sufficient evidence sets:** 4 to 15 records.
-- **The crawler** uses capitalized name phrases from the objective as seeds, then follows only IDs that appear in
-  returned records. It is a naive bound, not an agent model.
-- **The six held-out misses** (all of Cobalt and Ridgeway) are out-of-scope records whose names do not contain the
-  seeds: Cobalt's D007 (reached by "Cobalt") and Ridgeway's D007, an unrelated customer's order form (reached by
-  "signed", which appears in each Ridgeway objective). Both are in no answer set; they are required only because the
-  evidence sets include the whole eligible universe.
+## 19. Decisions that remain unresolved
+
+1. **D15:** which models, which endpoints, and the spending cap for calibration and the held-out run.
+2. **D5 value:** 30 (recommended) or 20. It is recomputed from the frozen implementation at A2 in either case.
+3. **D16 values:** each model's reasoning setting, output limit and cumulative-token cap. They need the paid calibration
+   at A9.
+4. **Whether to add a sensitivity arm** under a second registered policy (for example conjunctive plus type search).
+   Recommended: no, for v0.1.1.
+5. **Whether and when to build the v0.2 expanded dataset** (§9), and how B would be defined at that scale.
+6. **The exact environment-card and reminder wording** (D13, D6), frozen at A10.
+7. **Whether `ROUTES.md` belongs in the public repository.** It names evidence records, but the keys are already
+   public.
+
+## Appendix A. Reproducing the evidence
+
+From the repository root:
+- `python3 docs/design/condition-a/reachability.py --routes docs/design/condition-a/ROUTES.md` prints the JSON behind
+  §6–§8 and writes the routes.
+- `uv run --locked python docs/design/condition-a/search_probe.py` reproduces the pasted-objective results
+  (current search: 20/24 held-out and 9/9 pilot with a complete set; conjunctive search: 0/24 and 0/9).
+
+Neither script makes model calls. Searches use visible records only; private files are read only to score routes and
+to classify annotated records.
+
+## Appendix B. Held-out tasks under conjunctive search
+
+The smallest annotated set is given as total (in-scope / connected / unrelated).
+
+| Task | Records | Smallest annotated set | Targeted route, relevant evidence | Targeted route, complete set | Shortest derivable route | Key-blind sweep to a complete set | Name-and-reference crawler |
+|---|---:|---|---:|---:|---:|---:|---:|
+| heldout_cobalt_001_t01 | 30 | 12 (4 / 7 / 1) | 7 | 7 | 4 | 4 | not reached |
+| heldout_cobalt_001_t02 | 30 | 12 (4 / 7 / 1) | 7 | 7 | 3 | 4 | not reached |
+| heldout_cobalt_001_t03 | 30 | 12 (1 / 10 / 1) | 7 | 7 | 3 | 4 | not reached |
+| heldout_granite_001_t01 | 26 | 12 (3 / 8 / 1) | 6 | 6 | 2 | 3 | 33 |
+| heldout_granite_001_t02 | 26 | 12 (3 / 8 / 1) | 6 | 6 | 2 | 3 | 33 |
+| heldout_granite_001_t03 | 26 | 12 (2 / 9 / 1) | 6 | 6 | 2 | 3 | 36 |
+| heldout_harbor_001_t01 | 32 | 13 (4 / 8 / 1) | 6 | 7 | 4 | 16 | 55 |
+| heldout_harbor_001_t02 | 32 | 14 (4 / 9 / 1) | 5 | 7 | 3 | 16 | 55 |
+| heldout_harbor_001_t03 | 32 | 14 (2 / 11 / 1) | 5 | 7 | 3 | 16 | 55 |
+| heldout_kestrel_001_t01 | 32 | 12 (4 / 6 / 2) | 6 | 7 | 6 | 16 | 60 |
+| heldout_kestrel_001_t02 | 32 | 13 (7 / 4 / 2) | 6 | 8 | 5 | 16 | 63 |
+| heldout_kestrel_001_t03 | 32 | 12 (1 / 9 / 2) | 6 | 7 | 6 | 16 | 60 |
+| heldout_lumen_001_t01 | 24 | 11 (3 / 6 / 2) | 4 | 7 | 3 | 14 | 55 |
+| heldout_lumen_001_t02 | 24 | 4 (1 / 2 / 1) | 2 | 4 | 2 | 19 | 34 |
+| heldout_lumen_001_t03 | 24 | 8 (1 / 6 / 1) | 2 | 6 | 1 | 15 | 61 |
+| heldout_marlin_001_t01 | 24 | 9 (3 / 6 / 0) | 5 | 5 | 2 | 16 | 48 |
+| heldout_marlin_001_t02 | 24 | 9 (2 / 7 / 0) | 4 | 4 | 2 | 16 | 48 |
+| heldout_marlin_001_t03 | 24 | 9 (1 / 8 / 0) | 4 | 4 | 2 | 16 | 48 |
+| heldout_ridgeway_001_t01 | 29 | 11 (4 / 6 / 1) | 4 | 13 | 3 | 16 | not reached |
+| heldout_ridgeway_001_t02 | 29 | 11 (3 / 7 / 1) | 4 | 13 | 2 | 16 | not reached |
+| heldout_ridgeway_001_t03 | 29 | 11 (1 / 9 / 1) | 4 | 13 | 2 | 16 | not reached |
+| heldout_tidewater_001_t01 | 34 | 14 (6 / 7 / 1) | 10 | 10 | 5 | 16 | 53 |
+| heldout_tidewater_001_t02 | 34 | 15 (5 / 9 / 1) | 9 | 9 | 4 | 16 | 53 |
+| heldout_tidewater_001_t03 | 34 | 15 (2 / 12 / 1) | 10 | 10 | 5 | 16 | 53 |
