@@ -1,0 +1,35 @@
+{
+  "dataset_version": "0.2",
+  "environment_id": "dev_brookline_001",
+  "family": "commercial",
+  "files": {
+    "oracle/oracle_facts.json": "b31fa2297eb8c60e47b3c0d4254c18da1f9a409cbd41f2511d533766cbcb41df",
+    "private/generation.json": "c2da3be1c96435817178479b54ea29a37957046d6d5d8e1bb79e3cd3fa1b8199",
+    "private/id_map.json": "464abb917acc819cc42293b16a6673d6a88eca95bb7b07668bf593faabfde00d",
+    "private/keys/dev_brookline_001_t01.json": "ea67cdad5237638e3c98aff2880515b2dc2b2c9f92d43ba77aee30e26bdb9b03",
+    "private/keys/dev_brookline_001_t02.json": "94821f2fc8e8f76384ea4ac46887f62a9a29cf3ab4dd6156428cae83653f25ea",
+    "private/keys/dev_brookline_001_t03.json": "1150aa1ab5b39601a35ab4c80ce9dc9aa7d72e30e8d18ad23a78d5f498d2a819",
+    "private/world.json": "420d7807ec5c419caab19233bc484bf6f36de3273244c0a8f8025ab0aa182852",
+    "visible/crm.jsonl": "514998d186d5805d45eba2ecbba818c4e45a12d3f55458444572437ea867ce64",
+    "visible/finance.jsonl": "05c80b0f6c8dfeefd65431eadbb096596bad6dea78611bbf84af1babe8390a78",
+    "visible/slack.jsonl": "c179b49d269fd862f8d45cd79d800886eb27cb2316daf965c3011800981ada78",
+    "visible/tasks/dev_brookline_001_t01.json": "4f9e9cb89b9086c0ad3b1d797e9f271a8a2f63ea76f2f3ddd062151fb28f5f9e",
+    "visible/tasks/dev_brookline_001_t02.json": "19b4264c4d2a251de39e031aaed359857b8962dc90253f61f412c5e57027ee73",
+    "visible/tasks/dev_brookline_001_t03.json": "17bc0400a6b96b9dac6deec9c4bfb8676cc042d1461f2dce03864397314608f5"
+  },
+  "generator": {
+    "background_records": 150,
+    "core_sha256": "dfdbf0209a608ac4ebe602becc3729eb13b1d3c0354c136fb71c7626d9e0e0ec",
+    "family_label": "F1",
+    "seed_sha256": "1ddb6f747aff9c01437cc820d122e390823508358f54ae88911df7aeffe0720c",
+    "version": "datagen-1"
+  },
+  "schema_version": "1.0.0",
+  "split": "dev",
+  "task_ids": [
+    "dev_brookline_001_t01",
+    "dev_brookline_001_t02",
+    "dev_brookline_001_t03"
+  ],
+  "visible_record_count": 249
+}

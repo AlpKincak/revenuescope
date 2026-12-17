@@ -1,0 +1,2550 @@
+{
+  "description": "Three-level healthcare group with a shared-services purchasing company, a reseller-billed deal, a managed but independent practice and a minority-stake look-alike.",
+  "entities": [
+    {
+      "entity_type": "company",
+      "id": "E001",
+      "name": "Amber Systems Inc."
+    },
+    {
+      "entity_type": "company",
+      "id": "E002",
+      "name": "Crestview Software Inc."
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E003",
+      "name": "MSA-3849 Compliance Monitor"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E004",
+      "name": "MSA-1992 Capacity Planner"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E005",
+      "name": "MSA-6097 Procurement Hub"
+    },
+    {
+      "entity_type": "company",
+      "id": "E006",
+      "name": "Crestview Networks Corp."
+    },
+    {
+      "entity_type": "company",
+      "id": "E007",
+      "name": "Kingsbury Transport Corp."
+    },
+    {
+      "entity_type": "company",
+      "id": "E008",
+      "name": "Millbrook Hotels Corp."
+    },
+    {
+      "entity_type": "company",
+      "id": "E009",
+      "name": "Brookline North Clinic LLC"
+    },
+    {
+      "entity_type": "company",
+      "id": "E010",
+      "name": "Carrow Health Supply Inc."
+    },
+    {
+      "entity_type": "company",
+      "id": "E011",
+      "name": "Crestview Media LLC"
+    },
+    {
+      "entity_type": "company",
+      "id": "E012",
+      "name": "Alder Omaha Leisure Corp."
+    },
+    {
+      "entity_type": "company",
+      "id": "E013",
+      "name": "Aspen Training Corp."
+    },
+    {
+      "entity_type": "company",
+      "id": "E014",
+      "name": "Timberline Fabrication LLC"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E015",
+      "name": "MSA-1252 Field Service Planner"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E016",
+      "name": "MSA-9055 Data Platform Seats"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E017",
+      "name": "MSA-3005 Loyalty Insights"
+    },
+    {
+      "entity_type": "company",
+      "id": "E018",
+      "name": "Brookline Health Partners Inc."
+    },
+    {
+      "entity_type": "company",
+      "id": "E019",
+      "name": "Evergreen Clinics Corp."
+    },
+    {
+      "entity_type": "company",
+      "id": "E020",
+      "name": "Brookline Dental Group Inc."
+    },
+    {
+      "entity_type": "company",
+      "id": "E021",
+      "name": "Birch Health Corp."
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E022",
+      "name": "MSA-3089 Store Ops Suite"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E023",
+      "name": "MSA-1783 Revenue Planner"
+    },
+    {
+      "entity_type": "company",
+      "id": "E024",
+      "name": "Thornbury Stores Inc."
+    },
+    {
+      "entity_type": "company",
+      "id": "E025",
+      "name": "Brookline Imaging Center LLC"
+    },
+    {
+      "entity_type": "company",
+      "id": "E026",
+      "name": "Silverline Outfitters LLC"
+    },
+    {
+      "entity_type": "company",
+      "id": "E027",
+      "name": "Millbrook Dining Corp."
+    },
+    {
+      "entity_type": "company",
+      "id": "E028",
+      "name": "Silverline Homes Corp."
+    },
+    {
+      "entity_type": "company",
+      "id": "E029",
+      "name": "Crestview Entertainment Inc."
+    },
+    {
+      "entity_type": "company",
+      "id": "E030",
+      "name": "Amber Market Corp."
+    },
+    {
+      "entity_type": "company",
+      "id": "E031",
+      "name": "Stonebridge Stores Inc."
+    },
+    {
+      "entity_type": "company",
+      "id": "E032",
+      "name": "Brookline South Clinic LLC"
+    },
+    {
+      "entity_type": "company",
+      "id": "E033",
+      "name": "Millbrook Hospitality LLC"
+    },
+    {
+      "entity_type": "company",
+      "id": "E034",
+      "name": "Amber Outfitters Inc."
+    },
+    {
+      "entity_type": "company",
+      "id": "E035",
+      "name": "Brookline Veterinary Hospital Inc."
+    },
+    {
+      "entity_type": "company",
+      "id": "E036",
+      "name": "Millbrook Restaurants LLC"
+    },
+    {
+      "entity_type": "company",
+      "id": "E037",
+      "name": "Dalton Institute Corp."
+    },
+    {
+      "entity_type": "company",
+      "id": "E038",
+      "name": "Elmhurst College LLC"
+    },
+    {
+      "entity_type": "company",
+      "id": "E039",
+      "name": "Silverline Engineering LLC"
+    },
+    {
+      "entity_type": "company",
+      "id": "E040",
+      "name": "Alder Hotels Corp."
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E041",
+      "name": "MSA-8175 Supplier Risk"
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E042",
+      "name": "MSA-8347 Claims Triage"
+    },
+    {
+      "entity_type": "company",
+      "id": "E043",
+      "name": "Silverline Builders Corp."
+    },
+    {
+      "entity_type": "company",
+      "id": "E044",
+      "name": "Ridgefield Family Practice PC"
+    },
+    {
+      "entity_type": "company",
+      "id": "E045",
+      "name": "Lakeshore College Corp."
+    },
+    {
+      "entity_type": "company",
+      "id": "E046",
+      "name": "Alder Denver Hotels LLC"
+    },
+    {
+      "entity_type": "company",
+      "id": "E047",
+      "name": "Crestview Publishing Corp."
+    },
+    {
+      "entity_type": "company",
+      "id": "E048",
+      "name": "Brookline Clinics LLC"
+    },
+    {
+      "entity_type": "company",
+      "id": "E049",
+      "name": "Greystone Health Inc."
+    },
+    {
+      "entity_type": "company",
+      "id": "E050",
+      "name": "Silverline Contracting Inc."
+    },
+    {
+      "entity_type": "company",
+      "id": "E051",
+      "name": "Carlisle Education Trust Corp."
+    },
+    {
+      "entity_type": "company",
+      "id": "E052",
+      "name": "Copperleaf Systems Corp."
+    },
+    {
+      "entity_type": "company",
+      "id": "E053",
+      "name": "Silverline Civil LLC"
+    },
+    {
+      "entity_type": "company",
+      "id": "E054",
+      "name": "Amber Pharmacy LLC"
+    },
+    {
+      "entity_type": "company",
+      "id": "E055",
+      "name": "Calder Metals Inc."
+    },
+    {
+      "entity_type": "company",
+      "id": "E056",
+      "name": "Crestview Studios LLC"
+    },
+    {
+      "entity_type": "company",
+      "id": "E057",
+      "name": "Ironbridge Builders Inc."
+    },
+    {
+      "entity_type": "company",
+      "id": "E058",
+      "name": "Marigold Data LLC"
+    },
+    {
+      "entity_type": "company",
+      "id": "E059",
+      "name": "Crestview Data LLC"
+    },
+    {
+      "entity_type": "company",
+      "id": "E060",
+      "name": "Brookline Shared Services LLC"
+    },
+    {
+      "entity_type": "company",
+      "id": "E061",
+      "name": "Aspen Schools Inc."
+    },
+    {
+      "entity_type": "agreement",
+      "id": "E062",
+      "name": "MSA-4589 Pricing Engine"
+    },
+    {
+      "entity_type": "company",
+      "id": "E063",
+      "name": "Aspen Learning Inc."
+    }
+  ],
+  "environment_id": "dev_brookline_001",
+  "financial_records": [
+    {
+      "agreement_id": "E022",
+      "contracting_party_id": "E007",
+      "created_date": "2025-08-24",
+      "end_customer_id": "E007",
+      "id": "D001",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2025-09-08",
+      "valid_to": "2026-09-08",
+      "value_usd_cents": 2000000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E029",
+      "created_date": "2025-07-17",
+      "end_customer_id": "E029",
+      "id": "D002",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 5600000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E027",
+      "created_date": "2026-05-23",
+      "end_customer_id": "E027",
+      "id": "D003",
+      "record_type": "opportunity",
+      "status": "closed_lost",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 11000000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E035",
+      "created_date": "2026-06-18",
+      "end_customer_id": "E035",
+      "id": "D004",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 2950000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E001",
+      "created_date": "2026-04-08",
+      "end_customer_id": "E001",
+      "id": "D005",
+      "record_type": "opportunity",
+      "status": "closed_won",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 1050000
+    },
+    {
+      "agreement_id": "E062",
+      "contracting_party_id": "E024",
+      "created_date": "2026-09-26",
+      "end_customer_id": "E024",
+      "id": "D006",
+      "record_type": "renewal",
+      "status": "open",
+      "valid_from": "2027-09-30",
+      "valid_to": "2028-09-29",
+      "value_usd_cents": 3600000
+    },
+    {
+      "agreement_id": "E042",
+      "contracting_party_id": "E036",
+      "created_date": "2025-06-30",
+      "end_customer_id": "E036",
+      "id": "D007",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2025-08-05",
+      "valid_to": "2026-08-05",
+      "value_usd_cents": 16300000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E060",
+      "created_date": "2026-05-12",
+      "end_customer_id": "E009",
+      "id": "D008",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 8400000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E026",
+      "created_date": "2026-07-19",
+      "end_customer_id": "E026",
+      "id": "D009",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 1000000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E060",
+      "created_date": "2026-07-15",
+      "end_customer_id": "E060",
+      "id": "D010",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 3800000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E052",
+      "created_date": "2026-02-01",
+      "end_customer_id": "E051",
+      "id": "D011",
+      "record_type": "opportunity",
+      "status": "closed_won",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 30050000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E011",
+      "created_date": "2025-10-25",
+      "end_customer_id": "E011",
+      "id": "D012",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 13450000
+    },
+    {
+      "agreement_id": "E022",
+      "contracting_party_id": "E007",
+      "created_date": "2025-10-20",
+      "end_customer_id": "E007",
+      "id": "D013",
+      "record_type": "amendment",
+      "status": "signed",
+      "valid_from": "2025-10-30",
+      "valid_to": "2026-09-08",
+      "value_usd_cents": 2200000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E001",
+      "created_date": "2026-02-14",
+      "end_customer_id": "E001",
+      "id": "D014",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 3500000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E043",
+      "created_date": "2026-04-14",
+      "end_customer_id": "E043",
+      "id": "D015",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 32150000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E030",
+      "created_date": "2026-03-27",
+      "end_customer_id": "E030",
+      "id": "D016",
+      "record_type": "opportunity",
+      "status": "closed_lost",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 1000000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E028",
+      "created_date": "2026-01-08",
+      "end_customer_id": "E028",
+      "id": "D017",
+      "record_type": "opportunity",
+      "status": "closed_won",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 6000000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E052",
+      "created_date": "2026-04-04",
+      "end_customer_id": "E037",
+      "id": "D018",
+      "record_type": "opportunity",
+      "status": "closed_lost",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 26300000
+    },
+    {
+      "agreement_id": "E017",
+      "contracting_party_id": "E039",
+      "created_date": "2026-08-09",
+      "end_customer_id": "E039",
+      "id": "D019",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2026-09-02",
+      "valid_to": "2029-09-01",
+      "value_usd_cents": 6600000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E032",
+      "created_date": "2026-06-03",
+      "end_customer_id": "E032",
+      "id": "D020",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 4650000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E048",
+      "created_date": "2026-03-02",
+      "end_customer_id": "E048",
+      "id": "D021",
+      "record_type": "opportunity",
+      "status": "closed_won",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 5500000
+    },
+    {
+      "agreement_id": "E005",
+      "contracting_party_id": "E045",
+      "created_date": "2025-09-20",
+      "end_customer_id": "E045",
+      "id": "D022",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2025-10-05",
+      "valid_to": "2027-10-05",
+      "value_usd_cents": 6550000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E039",
+      "created_date": "2026-05-31",
+      "end_customer_id": "E039",
+      "id": "D023",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 900000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E046",
+      "created_date": "2025-10-30",
+      "end_customer_id": "E046",
+      "id": "D024",
+      "record_type": "opportunity",
+      "status": "closed_won",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 17550000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E053",
+      "created_date": "2026-06-08",
+      "end_customer_id": "E053",
+      "id": "D025",
+      "record_type": "opportunity",
+      "status": "closed_won",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 18800000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E049",
+      "created_date": "2025-10-05",
+      "end_customer_id": "E049",
+      "id": "D026",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 32150000
+    },
+    {
+      "agreement_id": "E004",
+      "contracting_party_id": "E019",
+      "created_date": "2026-10-01",
+      "end_customer_id": "E019",
+      "id": "D027",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2026-11-08",
+      "valid_to": "2027-11-08",
+      "value_usd_cents": 15400000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E060",
+      "created_date": "2026-06-25",
+      "end_customer_id": "E044",
+      "id": "D028",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 5750000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E043",
+      "created_date": "2026-01-28",
+      "end_customer_id": "E043",
+      "id": "D029",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 2350000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E002",
+      "created_date": "2026-02-03",
+      "end_customer_id": "E002",
+      "id": "D030",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 8400000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E020",
+      "created_date": "2026-05-28",
+      "end_customer_id": "E020",
+      "id": "D031",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 7100000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E034",
+      "created_date": "2025-10-26",
+      "end_customer_id": "E034",
+      "id": "D032",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 13450000
+    },
+    {
+      "agreement_id": "E023",
+      "contracting_party_id": "E057",
+      "created_date": "2025-05-04",
+      "end_customer_id": "E057",
+      "id": "D033",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2025-05-23",
+      "valid_to": "2026-05-23",
+      "value_usd_cents": 3550000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E059",
+      "created_date": "2026-08-12",
+      "end_customer_id": "E059",
+      "id": "D034",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 16450000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E039",
+      "created_date": "2026-03-25",
+      "end_customer_id": "E039",
+      "id": "D035",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 6400000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E007",
+      "created_date": "2026-08-05",
+      "end_customer_id": "E007",
+      "id": "D036",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 17550000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E061",
+      "created_date": "2026-05-11",
+      "end_customer_id": "E061",
+      "id": "D037",
+      "record_type": "opportunity",
+      "status": "closed_lost",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 16450000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E050",
+      "created_date": "2026-02-15",
+      "end_customer_id": "E050",
+      "id": "D038",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 1450000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E040",
+      "created_date": "2026-03-22",
+      "end_customer_id": "E040",
+      "id": "D039",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 2500000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E007",
+      "created_date": "2026-04-20",
+      "end_customer_id": "E007",
+      "id": "D040",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 8400000
+    },
+    {
+      "agreement_id": "E005",
+      "contracting_party_id": "E045",
+      "created_date": "2026-09-26",
+      "end_customer_id": "E045",
+      "id": "D041",
+      "record_type": "renewal",
+      "status": "open",
+      "valid_from": "2027-10-05",
+      "valid_to": "2028-10-04",
+      "value_usd_cents": 12300000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E021",
+      "created_date": "2025-12-31",
+      "end_customer_id": "E021",
+      "id": "D042",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 30050000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E047",
+      "created_date": "2026-05-13",
+      "end_customer_id": "E047",
+      "id": "D043",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 2500000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E060",
+      "created_date": "2026-02-10",
+      "end_customer_id": "E032",
+      "id": "D044",
+      "record_type": "opportunity",
+      "status": "closed_lost",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 4100000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E012",
+      "created_date": "2026-07-10",
+      "end_customer_id": "E012",
+      "id": "D045",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 11750000
+    },
+    {
+      "agreement_id": "E003",
+      "contracting_party_id": "E050",
+      "created_date": "2026-05-29",
+      "end_customer_id": "E050",
+      "id": "D046",
+      "record_type": "renewal",
+      "status": "open",
+      "valid_from": "2026-10-23",
+      "valid_to": "2027-10-23",
+      "value_usd_cents": 16150000
+    },
+    {
+      "agreement_id": "E016",
+      "contracting_party_id": "E014",
+      "created_date": "2025-02-21",
+      "end_customer_id": "E014",
+      "id": "D047",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2025-03-06",
+      "valid_to": "2026-03-06",
+      "value_usd_cents": 38100000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E010",
+      "created_date": "2026-04-20",
+      "end_customer_id": "E025",
+      "id": "D048",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 6200000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E052",
+      "created_date": "2026-02-25",
+      "end_customer_id": "E038",
+      "id": "D049",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 9600000
+    },
+    {
+      "agreement_id": "E023",
+      "contracting_party_id": "E057",
+      "created_date": "2025-09-09",
+      "end_customer_id": "E057",
+      "id": "D050",
+      "record_type": "amendment",
+      "status": "signed",
+      "valid_from": "2025-09-19",
+      "valid_to": "2026-05-23",
+      "value_usd_cents": 700000
+    },
+    {
+      "agreement_id": "E062",
+      "contracting_party_id": "E024",
+      "created_date": "2025-11-26",
+      "end_customer_id": "E024",
+      "id": "D051",
+      "record_type": "amendment",
+      "status": "signed",
+      "valid_from": "2025-12-08",
+      "valid_to": "2027-09-30",
+      "value_usd_cents": 5150000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E050",
+      "created_date": "2026-04-22",
+      "end_customer_id": "E050",
+      "id": "D052",
+      "record_type": "opportunity",
+      "status": "closed_lost",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 6400000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E026",
+      "created_date": "2025-08-06",
+      "end_customer_id": "E026",
+      "id": "D053",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 16450000
+    },
+    {
+      "agreement_id": "E015",
+      "contracting_party_id": "E043",
+      "created_date": "2026-03-14",
+      "end_customer_id": "E043",
+      "id": "D054",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2026-04-02",
+      "valid_to": "2029-04-01",
+      "value_usd_cents": 5250000
+    },
+    {
+      "agreement_id": "E017",
+      "contracting_party_id": "E039",
+      "created_date": "2028-02-25",
+      "end_customer_id": "E039",
+      "id": "D055",
+      "record_type": "amendment",
+      "status": "signed",
+      "valid_from": "2028-03-06",
+      "valid_to": "2029-09-01",
+      "value_usd_cents": 9700000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E053",
+      "created_date": "2025-11-03",
+      "end_customer_id": "E053",
+      "id": "D056",
+      "record_type": "opportunity",
+      "status": "closed_won",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 14350000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E033",
+      "created_date": "2026-01-05",
+      "end_customer_id": "E033",
+      "id": "D057",
+      "record_type": "opportunity",
+      "status": "closed_won",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 1050000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E037",
+      "created_date": "2026-09-01",
+      "end_customer_id": "E037",
+      "id": "D058",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 13450000
+    },
+    {
+      "agreement_id": "E041",
+      "contracting_party_id": "E001",
+      "created_date": "2025-06-24",
+      "end_customer_id": "E001",
+      "id": "D059",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2025-07-30",
+      "valid_to": "2026-07-30",
+      "value_usd_cents": 19300000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E063",
+      "created_date": "2026-01-26",
+      "end_customer_id": "E063",
+      "id": "D060",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 1800000
+    },
+    {
+      "agreement_id": "E005",
+      "contracting_party_id": "E045",
+      "created_date": "2026-01-18",
+      "end_customer_id": "E045",
+      "id": "D061",
+      "record_type": "amendment",
+      "status": "signed",
+      "valid_from": "2026-01-30",
+      "valid_to": "2027-10-05",
+      "value_usd_cents": 7950000
+    },
+    {
+      "agreement_id": "E062",
+      "contracting_party_id": "E024",
+      "created_date": "2025-09-15",
+      "end_customer_id": "E024",
+      "id": "D062",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2025-09-30",
+      "valid_to": "2027-09-30",
+      "value_usd_cents": 3000000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E036",
+      "created_date": "2025-07-09",
+      "end_customer_id": "E036",
+      "id": "D063",
+      "record_type": "opportunity",
+      "status": "closed_won",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 800000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E036",
+      "created_date": "2026-09-27",
+      "end_customer_id": "E036",
+      "id": "D064",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 1050000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E006",
+      "created_date": "2025-07-19",
+      "end_customer_id": "E006",
+      "id": "D065",
+      "record_type": "opportunity",
+      "status": "closed_lost",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 4300000
+    },
+    {
+      "agreement_id": "E003",
+      "contracting_party_id": "E050",
+      "created_date": "2025-09-13",
+      "end_customer_id": "E050",
+      "id": "D066",
+      "record_type": "contract_version",
+      "status": "signed",
+      "valid_from": "2025-10-23",
+      "valid_to": "2026-10-23",
+      "value_usd_cents": 15400000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E054",
+      "created_date": "2026-07-06",
+      "end_customer_id": "E054",
+      "id": "D067",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 14350000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E018",
+      "created_date": "2026-08-04",
+      "end_customer_id": "E018",
+      "id": "D068",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 12000000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E009",
+      "created_date": "2026-08-21",
+      "end_customer_id": "E009",
+      "id": "D069",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 3350000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E055",
+      "created_date": "2026-03-23",
+      "end_customer_id": "E055",
+      "id": "D070",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 1300000
+    },
+    {
+      "agreement_id": null,
+      "contracting_party_id": "E007",
+      "created_date": "2026-05-13",
+      "end_customer_id": "E007",
+      "id": "D071",
+      "record_type": "opportunity",
+      "status": "open",
+      "valid_from": null,
+      "valid_to": null,
+      "value_usd_cents": 2850000
+    },
+    {
+      "agreement_id": "E015",
+      "contracting_party_id": "E043",
+      "created_date": "2026-09-07",
+      "end_customer_id": "E043",
+      "id": "D072",
+      "record_type": "amendment",
+      "status": "signed",
+      "valid_from": "2026-09-17",
+      "valid_to": "2029-04-01",
+      "value_usd_cents": 2850000
+    }
+  ],
+  "relationships": [
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E001",
+      "target_id": "D005",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E001",
+      "target_id": "D014",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E001",
+      "target_id": "D059",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E002",
+      "target_id": "D030",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E006",
+      "target_id": "D065",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E007",
+      "target_id": "D001",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E007",
+      "target_id": "D013",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E007",
+      "target_id": "D036",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E007",
+      "target_id": "D040",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E007",
+      "target_id": "D071",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E009",
+      "target_id": "D069",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E010",
+      "target_id": "D048",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E011",
+      "target_id": "D012",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E012",
+      "target_id": "D045",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E014",
+      "target_id": "D047",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E018",
+      "target_id": "D068",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E019",
+      "target_id": "D027",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E020",
+      "target_id": "D031",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E021",
+      "target_id": "D042",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E024",
+      "target_id": "D006",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E024",
+      "target_id": "D051",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E024",
+      "target_id": "D062",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E026",
+      "target_id": "D009",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E026",
+      "target_id": "D053",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E027",
+      "target_id": "D003",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E028",
+      "target_id": "D017",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E029",
+      "target_id": "D002",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E030",
+      "target_id": "D016",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E032",
+      "target_id": "D020",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E033",
+      "target_id": "D057",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E034",
+      "target_id": "D032",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E035",
+      "target_id": "D004",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E036",
+      "target_id": "D007",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E036",
+      "target_id": "D063",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E036",
+      "target_id": "D064",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E037",
+      "target_id": "D058",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E039",
+      "target_id": "D019",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E039",
+      "target_id": "D023",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E039",
+      "target_id": "D035",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E039",
+      "target_id": "D055",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E040",
+      "target_id": "D039",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E043",
+      "target_id": "D015",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E043",
+      "target_id": "D029",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E043",
+      "target_id": "D054",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E043",
+      "target_id": "D072",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E045",
+      "target_id": "D022",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E045",
+      "target_id": "D041",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E045",
+      "target_id": "D061",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E046",
+      "target_id": "D024",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E047",
+      "target_id": "D043",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E048",
+      "target_id": "D021",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E049",
+      "target_id": "D026",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E050",
+      "target_id": "D038",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E050",
+      "target_id": "D046",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E050",
+      "target_id": "D052",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E050",
+      "target_id": "D066",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E052",
+      "target_id": "D011",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E052",
+      "target_id": "D018",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E052",
+      "target_id": "D049",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E053",
+      "target_id": "D025",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E053",
+      "target_id": "D056",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E054",
+      "target_id": "D067",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E055",
+      "target_id": "D070",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E057",
+      "target_id": "D033",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E057",
+      "target_id": "D050",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E059",
+      "target_id": "D034",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E060",
+      "target_id": "D008",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E060",
+      "target_id": "D010",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E060",
+      "target_id": "D028",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E060",
+      "target_id": "D044",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E061",
+      "target_id": "D037",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "contracting_party_of",
+      "source_id": "E063",
+      "target_id": "D060",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D001",
+      "target_id": "E022",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D006",
+      "target_id": "E062",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D007",
+      "target_id": "E042",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D013",
+      "target_id": "E022",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D019",
+      "target_id": "E017",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D022",
+      "target_id": "E005",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D027",
+      "target_id": "E004",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D033",
+      "target_id": "E023",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D041",
+      "target_id": "E005",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D046",
+      "target_id": "E003",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D047",
+      "target_id": "E016",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D050",
+      "target_id": "E023",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D051",
+      "target_id": "E062",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D054",
+      "target_id": "E015",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D055",
+      "target_id": "E017",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D059",
+      "target_id": "E041",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D061",
+      "target_id": "E005",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D062",
+      "target_id": "E062",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D066",
+      "target_id": "E003",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "covered_by",
+      "source_id": "D072",
+      "target_id": "E015",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E001",
+      "target_id": "D005",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E001",
+      "target_id": "D014",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E001",
+      "target_id": "D059",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E002",
+      "target_id": "D030",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E006",
+      "target_id": "D065",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E007",
+      "target_id": "D001",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E007",
+      "target_id": "D013",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E007",
+      "target_id": "D036",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E007",
+      "target_id": "D040",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E007",
+      "target_id": "D071",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E009",
+      "target_id": "D008",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E009",
+      "target_id": "D069",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E011",
+      "target_id": "D012",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E012",
+      "target_id": "D045",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E014",
+      "target_id": "D047",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E018",
+      "target_id": "D068",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E019",
+      "target_id": "D027",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E020",
+      "target_id": "D031",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E021",
+      "target_id": "D042",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E024",
+      "target_id": "D006",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E024",
+      "target_id": "D051",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E024",
+      "target_id": "D062",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E025",
+      "target_id": "D048",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E026",
+      "target_id": "D009",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E026",
+      "target_id": "D053",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E027",
+      "target_id": "D003",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E028",
+      "target_id": "D017",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E029",
+      "target_id": "D002",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E030",
+      "target_id": "D016",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E032",
+      "target_id": "D020",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E032",
+      "target_id": "D044",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E033",
+      "target_id": "D057",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E034",
+      "target_id": "D032",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E035",
+      "target_id": "D004",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E036",
+      "target_id": "D007",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E036",
+      "target_id": "D063",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E036",
+      "target_id": "D064",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E037",
+      "target_id": "D018",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E037",
+      "target_id": "D058",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E038",
+      "target_id": "D049",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E039",
+      "target_id": "D019",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E039",
+      "target_id": "D023",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E039",
+      "target_id": "D035",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E039",
+      "target_id": "D055",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E040",
+      "target_id": "D039",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E043",
+      "target_id": "D015",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E043",
+      "target_id": "D029",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E043",
+      "target_id": "D054",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E043",
+      "target_id": "D072",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E044",
+      "target_id": "D028",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E045",
+      "target_id": "D022",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E045",
+      "target_id": "D041",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E045",
+      "target_id": "D061",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E046",
+      "target_id": "D024",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E047",
+      "target_id": "D043",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E048",
+      "target_id": "D021",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E049",
+      "target_id": "D026",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E050",
+      "target_id": "D038",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E050",
+      "target_id": "D046",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E050",
+      "target_id": "D052",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E050",
+      "target_id": "D066",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E051",
+      "target_id": "D011",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E053",
+      "target_id": "D025",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E053",
+      "target_id": "D056",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E054",
+      "target_id": "D067",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E055",
+      "target_id": "D070",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E057",
+      "target_id": "D033",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E057",
+      "target_id": "D050",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E059",
+      "target_id": "D034",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E060",
+      "target_id": "D010",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E061",
+      "target_id": "D037",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "end_customer_of",
+      "source_id": "E063",
+      "target_id": "D060",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E002",
+      "target_id": "E006",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E006",
+      "target_id": "E059",
+      "valid_from": null,
+      "valid_to": "2026-03-24"
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E018",
+      "target_id": "E025",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E018",
+      "target_id": "E048",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E018",
+      "target_id": "E060",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E029",
+      "target_id": "E011",
+      "valid_from": null,
+      "valid_to": "2025-12-17"
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E030",
+      "target_id": "E034",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E031",
+      "target_id": "E054",
+      "valid_from": "2025-12-13",
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E034",
+      "target_id": "E054",
+      "valid_from": null,
+      "valid_to": "2025-12-13"
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E036",
+      "target_id": "E008",
+      "valid_from": "2026-06-01",
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E036",
+      "target_id": "E027",
+      "valid_from": "2025-08-07",
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E036",
+      "target_id": "E033",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E043",
+      "target_id": "E028",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E043",
+      "target_id": "E039",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E043",
+      "target_id": "E050",
+      "valid_from": "2025-07-03",
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E043",
+      "target_id": "E053",
+      "valid_from": "2026-04-05",
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E047",
+      "target_id": "E029",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E047",
+      "target_id": "E056",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E048",
+      "target_id": "E009",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E048",
+      "target_id": "E032",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E056",
+      "target_id": "E011",
+      "valid_from": "2025-12-17",
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E063",
+      "target_id": "E013",
+      "valid_from": "2026-05-09",
+      "valid_to": null
+    },
+    {
+      "relation_type": "owns",
+      "source_id": "E063",
+      "target_id": "E061",
+      "valid_from": "2026-03-26",
+      "valid_to": null
+    },
+    {
+      "relation_type": "reseller_for",
+      "source_id": "E010",
+      "target_id": "E025",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "reseller_for",
+      "source_id": "E052",
+      "target_id": "E037",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "reseller_for",
+      "source_id": "E052",
+      "target_id": "E038",
+      "valid_from": "2025-05-20",
+      "valid_to": null
+    },
+    {
+      "relation_type": "reseller_for",
+      "source_id": "E052",
+      "target_id": "E051",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "reseller_for",
+      "source_id": "E058",
+      "target_id": "E055",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "supersedes",
+      "source_id": "D051",
+      "target_id": "D062",
+      "valid_from": "2025-12-08",
+      "valid_to": null
+    },
+    {
+      "relation_type": "supersedes",
+      "source_id": "D061",
+      "target_id": "D022",
+      "valid_from": "2026-01-30",
+      "valid_to": null
+    }
+  ],
+  "schema_version": "1.0.0",
+  "split": "dev",
+  "title": "Brookline Health Partners (v0.2 development, hierarchy and roles)"
+}

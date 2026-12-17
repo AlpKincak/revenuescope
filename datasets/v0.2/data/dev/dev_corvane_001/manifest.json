@@ -1,0 +1,35 @@
+{
+  "dataset_version": "0.2",
+  "environment_id": "dev_corvane_001",
+  "family": "commercial",
+  "files": {
+    "oracle/oracle_facts.json": "98677715af9a452d12f6b20f2365ca686c6dc746cdf74d1c32ebcbcaf5c45194",
+    "private/generation.json": "26805c45605b631a6796e41352bcc46ecbd821785fbb5334084485bddf2fd884",
+    "private/id_map.json": "9b48ef7e4d0fa077bdd90ed53fd47ae548935ee801025a55f870256a9768a397",
+    "private/keys/dev_corvane_001_t01.json": "74fc01d81dd66f08d71afd8fa480e79b2e0cde73ed24cb1c25cb750041f5ab26",
+    "private/keys/dev_corvane_001_t02.json": "7cb0d36da789450c98c85c6a5990dafaa90cfb121a8550cbd1f5b19911b7a8e5",
+    "private/keys/dev_corvane_001_t03.json": "3d9cca939f7389108b9ed02850083aa077cc742fe61ecd39866dfb5186ee1206",
+    "private/world.json": "fd92437f411c5e28c1d1c4fbafd84c90aba32af31a6b3a7c96cf9385b8b0e992",
+    "visible/crm.jsonl": "32c39c0b08df95fa19ca3c2347d428767b0c3cc85b53be9bd2321f69b18212fe",
+    "visible/finance.jsonl": "4214d9575bad3bc9d1489dfeedc01fb1d0756c983e259d3465d031ce71a319a8",
+    "visible/slack.jsonl": "6aa28d399a4ae60d3fd0629ac965bc025fdc6ae9833370aa6695b42b42bfce4f",
+    "visible/tasks/dev_corvane_001_t01.json": "224627f154d168ff33f3aa1dfc5d600a34d3d4ee02bd9ca04cf202d74bfd517b",
+    "visible/tasks/dev_corvane_001_t02.json": "6a62e17b2784142f88bb39b57cb335bc966eba77226a638e38fde57d29990937",
+    "visible/tasks/dev_corvane_001_t03.json": "8a07541d8d7944e0b67353537c120bc2a62294f47d5c43edabb257b3cb147674"
+  },
+  "generator": {
+    "background_records": 900,
+    "core_sha256": "d8aa302c7820c6b856abbc42be10dc1eb0d3f475bd1ddf30ae9cabddcb5e9122",
+    "family_label": "F5",
+    "seed_sha256": "be44278e14bbb3fe91367da0e0987731e4973cb5ef099fe795fb16f8c04a26e8",
+    "version": "datagen-1"
+  },
+  "schema_version": "1.0.0",
+  "split": "dev",
+  "task_ids": [
+    "dev_corvane_001_t01",
+    "dev_corvane_001_t02",
+    "dev_corvane_001_t03"
+  ],
+  "visible_record_count": 954
+}

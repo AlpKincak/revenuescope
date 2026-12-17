@@ -1,0 +1,6602 @@
+{
+  "core_family": "F3",
+  "core_keys": [
+    "bcs",
+    "efr",
+    "elh",
+    "emi",
+    "ewh",
+    "gpt",
+    "lhh",
+    "mrx",
+    "p1",
+    "p10",
+    "p11",
+    "p12",
+    "p13",
+    "p14",
+    "p15",
+    "p2",
+    "p3",
+    "p4",
+    "p5",
+    "p6",
+    "p7",
+    "p8",
+    "p9",
+    "tcl"
+  ],
+  "environment_id": "dev_estuary_001",
+  "key_to_canonical": {
+    "bcs": "E013",
+    "bga104": "E061",
+    "bga150": "E106",
+    "bga173": "E056",
+    "bga178": "E026",
+    "bga184": "E161",
+    "bga206": "E100",
+    "bga213": "E028",
+    "bga238": "E065",
+    "bga27": "E145",
+    "bga286": "E074",
+    "bga308": "E094",
+    "bga312": "E148",
+    "bga338": "E079",
+    "bga36": "E212",
+    "bga366": "E047",
+    "bga375": "E163",
+    "bga382": "E053",
+    "bga387": "E202",
+    "bga39": "E137",
+    "bga402": "E156",
+    "bga408": "E081",
+    "bga418": "E118",
+    "bga429": "E066",
+    "bga443": "E104",
+    "bga449": "E090",
+    "bga467": "E154",
+    "bga70": "E150",
+    "bga78": "E097",
+    "bga81": "E027",
+    "bga84": "E006",
+    "bga87": "E071",
+    "bga92": "E101",
+    "bgc1": "E131",
+    "bgc10": "E091",
+    "bgc100": "E110",
+    "bgc106": "E007",
+    "bgc108": "E208",
+    "bgc109": "E160",
+    "bgc110": "E045",
+    "bgc116": "E049",
+    "bgc119": "E214",
+    "bgc12": "E014",
+    "bgc120": "E191",
+    "bgc123": "E052",
+    "bgc126": "E060",
+    "bgc128": "E178",
+    "bgc129": "E112",
+    "bgc132": "E067",
+    "bgc133": "E092",
+    "bgc134": "E218",
+    "bgc135": "E010",
+    "bgc136": "E070",
+    "bgc137": "E120",
+    "bgc14": "E122",
+    "bgc147": "E169",
+    "bgc15": "E149",
+    "bgc152": "E138",
+    "bgc154": "E093",
+    "bgc158": "E171",
+    "bgc16": "E188",
+    "bgc161": "E083",
+    "bgc162": "E183",
+    "bgc163": "E072",
+    "bgc166": "E134",
+    "bgc168": "E102",
+    "bgc17": "E057",
+    "bgc171": "E192",
+    "bgc175": "E113",
+    "bgc18": "E062",
+    "bgc180": "E162",
+    "bgc186": "E082",
+    "bgc187": "E128",
+    "bgc188": "E130",
+    "bgc189": "E206",
+    "bgc19": "E144",
+    "bgc198": "E036",
+    "bgc2": "E034",
+    "bgc200": "E088",
+    "bgc201": "E055",
+    "bgc202": "E121",
+    "bgc203": "E046",
+    "bgc204": "E142",
+    "bgc205": "E051",
+    "bgc216": "E200",
+    "bgc217": "E177",
+    "bgc219": "E174",
+    "bgc220": "E172",
+    "bgc223": "E221",
+    "bgc226": "E086",
+    "bgc228": "E168",
+    "bgc231": "E193",
+    "bgc235": "E095",
+    "bgc240": "E204",
+    "bgc244": "E068",
+    "bgc246": "E182",
+    "bgc247": "E185",
+    "bgc250": "E111",
+    "bgc253": "E219",
+    "bgc256": "E031",
+    "bgc257": "E140",
+    "bgc260": "E199",
+    "bgc262": "E153",
+    "bgc265": "E197",
+    "bgc266": "E119",
+    "bgc268": "E127",
+    "bgc271": "E170",
+    "bgc273": "E107",
+    "bgc274": "E139",
+    "bgc276": "E008",
+    "bgc279": "E011",
+    "bgc282": "E116",
+    "bgc283": "E129",
+    "bgc284": "E042",
+    "bgc292": "E099",
+    "bgc293": "E048",
+    "bgc296": "E210",
+    "bgc299": "E001",
+    "bgc30": "E043",
+    "bgc301": "E190",
+    "bgc302": "E035",
+    "bgc303": "E146",
+    "bgc304": "E077",
+    "bgc31": "E209",
+    "bgc314": "E213",
+    "bgc316": "E017",
+    "bgc318": "E194",
+    "bgc32": "E135",
+    "bgc320": "E016",
+    "bgc324": "E115",
+    "bgc325": "E180",
+    "bgc328": "E054",
+    "bgc33": "E024",
+    "bgc330": "E078",
+    "bgc333": "E147",
+    "bgc335": "E176",
+    "bgc336": "E015",
+    "bgc341": "E059",
+    "bgc344": "E159",
+    "bgc347": "E108",
+    "bgc348": "E133",
+    "bgc351": "E064",
+    "bgc354": "E089",
+    "bgc355": "E143",
+    "bgc358": "E002",
+    "bgc360": "E141",
+    "bgc362": "E123",
+    "bgc368": "E063",
+    "bgc370": "E215",
+    "bgc371": "E039",
+    "bgc372": "E211",
+    "bgc373": "E114",
+    "bgc384": "E032",
+    "bgc391": "E020",
+    "bgc394": "E018",
+    "bgc395": "E166",
+    "bgc396": "E186",
+    "bgc399": "E009",
+    "bgc400": "E044",
+    "bgc401": "E165",
+    "bgc410": "E025",
+    "bgc411": "E158",
+    "bgc414": "E164",
+    "bgc416": "E157",
+    "bgc421": "E198",
+    "bgc423": "E023",
+    "bgc425": "E167",
+    "bgc427": "E132",
+    "bgc431": "E125",
+    "bgc433": "E216",
+    "bgc434": "E021",
+    "bgc435": "E103",
+    "bgc44": "E187",
+    "bgc440": "E195",
+    "bgc445": "E136",
+    "bgc447": "E019",
+    "bgc45": "E189",
+    "bgc451": "E084",
+    "bgc453": "E085",
+    "bgc457": "E012",
+    "bgc460": "E126",
+    "bgc464": "E029",
+    "bgc469": "E033",
+    "bgc472": "E175",
+    "bgc473": "E207",
+    "bgc475": "E105",
+    "bgc476": "E098",
+    "bgc478": "E003",
+    "bgc48": "E022",
+    "bgc481": "E041",
+    "bgc49": "E179",
+    "bgc5": "E220",
+    "bgc50": "E076",
+    "bgc51": "E201",
+    "bgc55": "E117",
+    "bgc56": "E173",
+    "bgc57": "E030",
+    "bgc58": "E037",
+    "bgc6": "E152",
+    "bgc62": "E050",
+    "bgc63": "E196",
+    "bgc64": "E004",
+    "bgc68": "E217",
+    "bgc73": "E184",
+    "bgc75": "E005",
+    "bgc77": "E151",
+    "bgc8": "E087",
+    "bgc80": "E040",
+    "bgc83": "E205",
+    "bgc86": "E075",
+    "bgc91": "E069",
+    "bgc96": "E058",
+    "bgc97": "E203",
+    "bgf105": "D267",
+    "bgf151": "D027",
+    "bgf174": "D149",
+    "bgf179": "D245",
+    "bgf185": "D047",
+    "bgf207": "D261",
+    "bgf214": "D096",
+    "bgf239": "D167",
+    "bgf28": "D121",
+    "bgf287": "D103",
+    "bgf309": "D177",
+    "bgf313": "D243",
+    "bgf339": "D254",
+    "bgf367": "D098",
+    "bgf37": "D119",
+    "bgf376": "D068",
+    "bgf383": "D043",
+    "bgf388": "D076",
+    "bgf40": "D117",
+    "bgf403": "D129",
+    "bgf409": "D127",
+    "bgf419": "D158",
+    "bgf430": "D094",
+    "bgf444": "D272",
+    "bgf450": "D242",
+    "bgf468": "D148",
+    "bgf71": "D053",
+    "bgf79": "D284",
+    "bgf82": "D238",
+    "bgf85": "D084",
+    "bgf88": "D128",
+    "bgf93": "D118",
+    "bgm288": "D058",
+    "bgm389": "D075",
+    "bgm420": "D131",
+    "bgm72": "D211",
+    "bgm89": "D195",
+    "bgm94": "D263",
+    "bgo101": "D180",
+    "bgo102": "D113",
+    "bgo103": "D091",
+    "bgo107": "D100",
+    "bgo11": "D247",
+    "bgo111": "D248",
+    "bgo112": "D114",
+    "bgo113": "D067",
+    "bgo114": "D251",
+    "bgo115": "D164",
+    "bgo117": "D036",
+    "bgo118": "D275",
+    "bgo121": "D190",
+    "bgo122": "D033",
+    "bgo124": "D122",
+    "bgo125": "D008",
+    "bgo127": "D062",
+    "bgo13": "D159",
+    "bgo130": "D250",
+    "bgo131": "D170",
+    "bgo138": "D080",
+    "bgo139": "D197",
+    "bgo140": "D034",
+    "bgo141": "D077",
+    "bgo142": "D030",
+    "bgo143": "D209",
+    "bgo144": "D132",
+    "bgo145": "D124",
+    "bgo146": "D226",
+    "bgo148": "D135",
+    "bgo149": "D115",
+    "bgo153": "D039",
+    "bgo155": "D210",
+    "bgo156": "D074",
+    "bgo157": "D259",
+    "bgo159": "D255",
+    "bgo160": "D208",
+    "bgo164": "D277",
+    "bgo165": "D063",
+    "bgo167": "D089",
+    "bgo169": "D020",
+    "bgo170": "D012",
+    "bgo172": "D203",
+    "bgo176": "D278",
+    "bgo177": "D165",
+    "bgo181": "D235",
+    "bgo182": "D144",
+    "bgo183": "D097",
+    "bgo190": "D038",
+    "bgo191": "D234",
+    "bgo192": "D060",
+    "bgo193": "D125",
+    "bgo194": "D081",
+    "bgo195": "D003",
+    "bgo196": "D246",
+    "bgo197": "D184",
+    "bgo199": "D022",
+    "bgo20": "D282",
+    "bgo208": "D252",
+    "bgo209": "D120",
+    "bgo21": "D059",
+    "bgo210": "D151",
+    "bgo211": "D156",
+    "bgo212": "D031",
+    "bgo215": "D231",
+    "bgo218": "D253",
+    "bgo22": "D106",
+    "bgo221": "D269",
+    "bgo222": "D056",
+    "bgo224": "D141",
+    "bgo225": "D111",
+    "bgo227": "D050",
+    "bgo229": "D011",
+    "bgo23": "D224",
+    "bgo230": "D157",
+    "bgo232": "D249",
+    "bgo233": "D029",
+    "bgo234": "D201",
+    "bgo236": "D173",
+    "bgo237": "D126",
+    "bgo24": "D223",
+    "bgo241": "D052",
+    "bgo242": "D078",
+    "bgo243": "D087",
+    "bgo245": "D090",
+    "bgo248": "D065",
+    "bgo249": "D266",
+    "bgo25": "D061",
+    "bgo251": "D026",
+    "bgo252": "D218",
+    "bgo254": "D229",
+    "bgo255": "D083",
+    "bgo258": "D260",
+    "bgo259": "D274",
+    "bgo26": "D199",
+    "bgo261": "D205",
+    "bgo263": "D134",
+    "bgo264": "D228",
+    "bgo267": "D163",
+    "bgo269": "D179",
+    "bgo270": "D057",
+    "bgo272": "D172",
+    "bgo275": "D279",
+    "bgo277": "D171",
+    "bgo278": "D032",
+    "bgo280": "D070",
+    "bgo281": "D001",
+    "bgo285": "D204",
+    "bgo289": "D110",
+    "bgo290": "D283",
+    "bgo291": "D154",
+    "bgo294": "D191",
+    "bgo295": "D273",
+    "bgo297": "D257",
+    "bgo298": "D010",
+    "bgo3": "D016",
+    "bgo300": "D145",
+    "bgo305": "D214",
+    "bgo306": "D215",
+    "bgo307": "D150",
+    "bgo310": "D099",
+    "bgo311": "D017",
+    "bgo315": "D225",
+    "bgo317": "D232",
+    "bgo319": "D133",
+    "bgo321": "D105",
+    "bgo322": "D107",
+    "bgo323": "D015",
+    "bgo326": "D143",
+    "bgo327": "D256",
+    "bgo329": "D268",
+    "bgo331": "D013",
+    "bgo332": "D112",
+    "bgo334": "D140",
+    "bgo337": "D227",
+    "bgo34": "D093",
+    "bgo340": "D155",
+    "bgo342": "D104",
+    "bgo343": "D240",
+    "bgo345": "D046",
+    "bgo346": "D271",
+    "bgo349": "D102",
+    "bgo35": "D025",
+    "bgo350": "D217",
+    "bgo352": "D236",
+    "bgo353": "D037",
+    "bgo356": "D244",
+    "bgo357": "D147",
+    "bgo359": "D086",
+    "bgo361": "D035",
+    "bgo363": "D041",
+    "bgo364": "D152",
+    "bgo365": "D024",
+    "bgo369": "D192",
+    "bgo374": "D187",
+    "bgo377": "D285",
+    "bgo378": "D280",
+    "bgo379": "D023",
+    "bgo38": "D051",
+    "bgo380": "D188",
+    "bgo381": "D002",
+    "bgo385": "D178",
+    "bgo386": "D168",
+    "bgo392": "D045",
+    "bgo393": "D262",
+    "bgo397": "D221",
+    "bgo398": "D079",
+    "bgo4": "D281",
+    "bgo404": "D160",
+    "bgo405": "D082",
+    "bgo406": "D181",
+    "bgo407": "D101",
+    "bgo41": "D049",
+    "bgo412": "D021",
+    "bgo413": "D142",
+    "bgo415": "D009",
+    "bgo417": "D071",
+    "bgo42": "D219",
+    "bgo422": "D073",
+    "bgo424": "D028",
+    "bgo426": "D189",
+    "bgo428": "D092",
+    "bgo43": "D066",
+    "bgo432": "D166",
+    "bgo436": "D072",
+    "bgo437": "D095",
+    "bgo438": "D085",
+    "bgo439": "D212",
+    "bgo441": "D216",
+    "bgo442": "D146",
+    "bgo446": "D222",
+    "bgo448": "D040",
+    "bgo452": "D054",
+    "bgo454": "D220",
+    "bgo455": "D108",
+    "bgo456": "D136",
+    "bgo458": "D186",
+    "bgo459": "D088",
+    "bgo46": "D239",
+    "bgo461": "D185",
+    "bgo462": "D230",
+    "bgo463": "D042",
+    "bgo465": "D182",
+    "bgo466": "D237",
+    "bgo47": "D183",
+    "bgo470": "D005",
+    "bgo471": "D019",
+    "bgo474": "D194",
+    "bgo477": "D207",
+    "bgo479": "D270",
+    "bgo480": "D014",
+    "bgo482": "D169",
+    "bgo52": "D004",
+    "bgo53": "D139",
+    "bgo54": "D193",
+    "bgo59": "D123",
+    "bgo60": "D258",
+    "bgo61": "D176",
+    "bgo65": "D116",
+    "bgo66": "D137",
+    "bgo67": "D233",
+    "bgo69": "D153",
+    "bgo7": "D200",
+    "bgo74": "D138",
+    "bgo76": "D264",
+    "bgo9": "D055",
+    "bgo98": "D130",
+    "bgo99": "D161",
+    "bgr29": "D007",
+    "bgr390": "D018",
+    "bgr90": "D109",
+    "bgr95": "D175",
+    "efr": "E038",
+    "elh": "E124",
+    "emi": "E109",
+    "ewh": "E096",
+    "gpt": "E181",
+    "lhh": "E155",
+    "mrx": "E080",
+    "p1": "D241",
+    "p10": "D048",
+    "p11": "D006",
+    "p12": "D206",
+    "p13": "D276",
+    "p14": "D213",
+    "p15": "D069",
+    "p2": "D202",
+    "p3": "D174",
+    "p4": "D064",
+    "p5": "D162",
+    "p6": "D196",
+    "p7": "D198",
+    "p8": "D265",
+    "p9": "D044",
+    "tcl": "E073"
+  },
+  "origin": {
+    "crm:acct_a1vzue": "background",
+    "crm:acct_a4hw40": "background",
+    "crm:acct_a69dlb": "background",
+    "crm:acct_acn2i6": "background",
+    "crm:acct_akslvt": "background",
+    "crm:acct_al2zk9": "background",
+    "crm:acct_az533g": "background",
+    "crm:acct_b52h3b": "background",
+    "crm:acct_b98jsj": "background",
+    "crm:acct_ba7iax": "background",
+    "crm:acct_bh3zib": "background",
+    "crm:acct_bn3x43": "background",
+    "crm:acct_bnyk4o": "background",
+    "crm:acct_bv9ocd": "background",
+    "crm:acct_c0mi2f": "background",
+    "crm:acct_c6b1nm": "background",
+    "crm:acct_c8xyj8": "background",
+    "crm:acct_c923s4": "background",
+    "crm:acct_cess8p": "core",
+    "crm:acct_ckh7xp": "background",
+    "crm:acct_cqg6u6": "background",
+    "crm:acct_d1m62m": "background",
+    "crm:acct_d3czqv": "background",
+    "crm:acct_d9g3wx": "background",
+    "crm:acct_desf3n": "background",
+    "crm:acct_dhynx7": "background",
+    "crm:acct_dosmjh": "background",
+    "crm:acct_dqeynv": "background",
+    "crm:acct_dsda2s": "core",
+    "crm:acct_du17fo": "background",
+    "crm:acct_dupyk3": "background",
+    "crm:acct_dwb5qh": "background",
+    "crm:acct_e4p93o": "background",
+    "crm:acct_e8jy2s": "background",
+    "crm:acct_eaqe08": "background",
+    "crm:acct_ek8lpz": "background",
+    "crm:acct_ewt6zg": "background",
+    "crm:acct_f2v4na": "background",
+    "crm:acct_fhocz2": "background",
+    "crm:acct_fimz5h": "background",
+    "crm:acct_fm9oqz": "background",
+    "crm:acct_fp9itx": "background",
+    "crm:acct_fqrttf": "background",
+    "crm:acct_ft4e1y": "background",
+    "crm:acct_fwnkdw": "core",
+    "crm:acct_g09nwq": "background",
+    "crm:acct_gjkh47": "background",
+    "crm:acct_gnntaw": "background",
+    "crm:acct_gq2rai": "background",
+    "crm:acct_gt55dp": "background",
+    "crm:acct_gxj3a4": "background",
+    "crm:acct_h8vq26": "background",
+    "crm:acct_hdirvb": "background",
+    "crm:acct_hl4sg5": "background",
+    "crm:acct_hmxks6": "background",
+    "crm:acct_hq6bt3": "background",
+    "crm:acct_htytxc": "background",
+    "crm:acct_hu8xt6": "background",
+    "crm:acct_hvi6q2": "background",
+    "crm:acct_hwz9uw": "background",
+    "crm:acct_hxhlcj": "background",
+    "crm:acct_i2ao5i": "background",
+    "crm:acct_ijrccm": "background",
+    "crm:acct_isjkho": "background",
+    "crm:acct_iuekco": "background",
+    "crm:acct_iwftf8": "background",
+    "crm:acct_j2m6gz": "background",
+    "crm:acct_jfpvvj": "background",
+    "crm:acct_jqvy0c": "background",
+    "crm:acct_jug9jo": "core",
+    "crm:acct_jx539b": "background",
+    "crm:acct_kl7esj": "background",
+    "crm:acct_kmtlfk": "background",
+    "crm:acct_l5cpew": "background",
+    "crm:acct_laqhru": "core",
+    "crm:acct_lq14k9": "background",
+    "crm:acct_ls6bhh": "background",
+    "crm:acct_lt1s68": "background",
+    "crm:acct_lw0a4v": "background",
+    "crm:acct_m14jiw": "background",
+    "crm:acct_m2omv1": "background",
+    "crm:acct_mljq1v": "background",
+    "crm:acct_mq9zbs": "background",
+    "crm:acct_mrx0f6": "background",
+    "crm:acct_mskfnm": "background",
+    "crm:acct_mwvm9f": "background",
+    "crm:acct_mx1s9q": "background",
+    "crm:acct_n0jwlc": "background",
+    "crm:acct_nbup1h": "background",
+    "crm:acct_nc8t5c": "background",
+    "crm:acct_ndfq24": "background",
+    "crm:acct_nihnpa": "background",
+    "crm:acct_nmokr8": "background",
+    "crm:acct_nmyyw2": "background",
+    "crm:acct_noqgrk": "background",
+    "crm:acct_npcvyz": "background",
+    "crm:acct_nvalfr": "background",
+    "crm:acct_oav9zq": "background",
+    "crm:acct_ofj8mc": "background",
+    "crm:acct_oi1i2w": "background",
+    "crm:acct_om6yhc": "background",
+    "crm:acct_ooqgew": "background",
+    "crm:acct_oq7bna": "background",
+    "crm:acct_oscjw7": "background",
+    "crm:acct_oxjz0d": "background",
+    "crm:acct_p01twx": "background",
+    "crm:acct_p2mn42": "background",
+    "crm:acct_p66gtl": "background",
+    "crm:acct_p6yq1n": "background",
+    "crm:acct_p8bbrm": "background",
+    "crm:acct_p9qn8q": "background",
+    "crm:acct_pett9d": "background",
+    "crm:acct_pii52s": "background",
+    "crm:acct_pldfn8": "background",
+    "crm:acct_ptalgx": "background",
+    "crm:acct_pvq2ik": "background",
+    "crm:acct_pwcdcw": "background",
+    "crm:acct_pwo3l8": "background",
+    "crm:acct_qax3n9": "background",
+    "crm:acct_qibztl": "background",
+    "crm:acct_qoq2cp": "background",
+    "crm:acct_r07nko": "background",
+    "crm:acct_r1rguy": "background",
+    "crm:acct_r7986h": "background",
+    "crm:acct_r8qa5m": "background",
+    "crm:acct_r9lnl5": "background",
+    "crm:acct_remtwa": "background",
+    "crm:acct_rl8qzo": "background",
+    "crm:acct_rosvpb": "background",
+    "crm:acct_roxznm": "background",
+    "crm:acct_rq77oh": "background",
+    "crm:acct_rxq6ju": "background",
+    "crm:acct_rz6e50": "core",
+    "crm:acct_s4hdq5": "background",
+    "crm:acct_s9jpmm": "background",
+    "crm:acct_sjddha": "background",
+    "crm:acct_so7ic2": "background",
+    "crm:acct_sql961": "background",
+    "crm:acct_ss0db5": "background",
+    "crm:acct_ss9xi2": "background",
+    "crm:acct_t0pfju": "background",
+    "crm:acct_t18z52": "background",
+    "crm:acct_t1tc4d": "background",
+    "crm:acct_t5huj0": "background",
+    "crm:acct_t9q78c": "background",
+    "crm:acct_tdkx8t": "background",
+    "crm:acct_tinf8h": "background",
+    "crm:acct_tm98wf": "core",
+    "crm:acct_trv6ln": "background",
+    "crm:acct_tuf1d4": "background",
+    "crm:acct_u3gbsi": "background",
+    "crm:acct_u530kz": "background",
+    "crm:acct_uhuoob": "background",
+    "crm:acct_uigan1": "background",
+    "crm:acct_uj6nbb": "background",
+    "crm:acct_ums6m5": "background",
+    "crm:acct_unvpzu": "background",
+    "crm:acct_uqtxok": "background",
+    "crm:acct_v1pbh9": "background",
+    "crm:acct_v2qag1": "background",
+    "crm:acct_v4oqir": "background",
+    "crm:acct_v7eghy": "background",
+    "crm:acct_va5ybk": "background",
+    "crm:acct_vbipm1": "background",
+    "crm:acct_vc783f": "background",
+    "crm:acct_vgtvoh": "background",
+    "crm:acct_viczui": "background",
+    "crm:acct_vvwjz7": "background",
+    "crm:acct_vznvra": "background",
+    "crm:acct_w1ilec": "background",
+    "crm:acct_w4f7yj": "background",
+    "crm:acct_w4lvxu": "background",
+    "crm:acct_w4yvey": "background",
+    "crm:acct_w93c99": "background",
+    "crm:acct_wa8lcd": "background",
+    "crm:acct_waoagp": "background",
+    "crm:acct_wpc2xo": "core",
+    "crm:acct_wt5p85": "background",
+    "crm:acct_wy02ed": "background",
+    "crm:acct_x3c7va": "background",
+    "crm:acct_x8bxc1": "background",
+    "crm:acct_xg6ix7": "background",
+    "crm:acct_xgni8a": "background",
+    "crm:acct_xgnpn6": "background",
+    "crm:acct_xpqo3b": "background",
+    "crm:acct_y86z46": "background",
+    "crm:acct_ygsx0f": "background",
+    "crm:acct_yl40aq": "background",
+    "crm:acct_yo0m3t": "background",
+    "crm:acct_z2ot08": "background",
+    "crm:acct_z7dxpr": "background",
+    "crm:acct_z93f84": "background",
+    "crm:acct_zhmr57": "background",
+    "crm:acct_zn2i36": "background",
+    "crm:acct_zsf2wr": "background",
+    "crm:acct_zvxvgb": "background",
+    "crm:acct_zx56xi": "background",
+    "crm:acct_zxrdwr": "core",
+    "crm:acct_zymknw": "background",
+    "crm:opp_a1yxgw": "background",
+    "crm:opp_ahbs3k": "background",
+    "crm:opp_akj6x9": "background",
+    "crm:opp_anlajp": "background",
+    "crm:opp_aog7d6": "background",
+    "crm:opp_ardnbm": "background",
+    "crm:opp_at59ej": "background",
+    "crm:opp_b6qg6t": "background",
+    "crm:opp_b98o0m": "background",
+    "crm:opp_becdyk": "core",
+    "crm:opp_bhm1wc": "background",
+    "crm:opp_bid4jg": "background",
+    "crm:opp_bpraeh": "background",
+    "crm:opp_bwroxf": "background",
+    "crm:opp_c24ofr": "core",
+    "crm:opp_c96nj1": "background",
+    "crm:opp_cd4w9x": "background",
+    "crm:opp_cgl4ai": "background",
+    "crm:opp_cmqbq3": "background",
+    "crm:opp_corgi2": "background",
+    "crm:opp_ctyukd": "background",
+    "crm:opp_cvbjr0": "background",
+    "crm:opp_d1vug4": "background",
+    "crm:opp_d6bowl": "background",
+    "crm:opp_d7ad0l": "background",
+    "crm:opp_dexbkg": "background",
+    "crm:opp_dir75j": "background",
+    "crm:opp_diuizr": "background",
+    "crm:opp_dqcalc": "background",
+    "crm:opp_drihqm": "background",
+    "crm:opp_dsnxou": "background",
+    "crm:opp_dt7vzw": "background",
+    "crm:opp_dty32i": "background",
+    "crm:opp_du9xi2": "background",
+    "crm:opp_dyivv8": "core",
+    "crm:opp_e18tfo": "background",
+    "crm:opp_e1q2yx": "background",
+    "crm:opp_e389v3": "background",
+    "crm:opp_e51l82": "background",
+    "crm:opp_e6reij": "core",
+    "crm:opp_e7rksa": "background",
+    "crm:opp_eie4d3": "background",
+    "crm:opp_eny6sl": "background",
+    "crm:opp_epkugj": "core",
+    "crm:opp_eqhv94": "background",
+    "crm:opp_er52cb": "background",
+    "crm:opp_etw5wm": "background",
+    "crm:opp_evnwas": "background",
+    "crm:opp_ey1kdq": "background",
+    "crm:opp_f0rzzz": "background",
+    "crm:opp_f12qn3": "background",
+    "crm:opp_f5z6dh": "background",
+    "crm:opp_f9eq3e": "background",
+    "crm:opp_fm524f": "background",
+    "crm:opp_fqlhrc": "background",
+    "crm:opp_ftrkzn": "background",
+    "crm:opp_fvmp3e": "background",
+    "crm:opp_g9athk": "background",
+    "crm:opp_gh5gba": "background",
+    "crm:opp_gl99hu": "background",
+    "crm:opp_gn3jvx": "background",
+    "crm:opp_gooeol": "core",
+    "crm:opp_gwipx2": "background",
+    "crm:opp_gxbfcp": "background",
+    "crm:opp_gz87ob": "background",
+    "crm:opp_h0dymm": "background",
+    "crm:opp_h9s65h": "background",
+    "crm:opp_hdhr3a": "background",
+    "crm:opp_he0jhd": "background",
+    "crm:opp_hhjq5w": "background",
+    "crm:opp_hiyvcv": "background",
+    "crm:opp_hlzji9": "background",
+    "crm:opp_hrbkby": "background",
+    "crm:opp_hrtnc0": "background",
+    "crm:opp_hw6up0": "background",
+    "crm:opp_i101ys": "background",
+    "crm:opp_i3ko6d": "background",
+    "crm:opp_i6cz1a": "background",
+    "crm:opp_i7rsz1": "background",
+    "crm:opp_ian6x9": "background",
+    "crm:opp_ibwj5p": "background",
+    "crm:opp_ijgqcm": "background",
+    "crm:opp_iu85ei": "background",
+    "crm:opp_iyuqj2": "background",
+    "crm:opp_izjtue": "background",
+    "crm:opp_j063ql": "background",
+    "crm:opp_j4dilu": "background",
+    "crm:opp_jaqoso": "background",
+    "crm:opp_jdxsfw": "background",
+    "crm:opp_jfm608": "background",
+    "crm:opp_jl79n5": "background",
+    "crm:opp_jlac22": "background",
+    "crm:opp_jliidz": "background",
+    "crm:opp_jmwsau": "background",
+    "crm:opp_jn101z": "core",
+    "crm:opp_jpqtjb": "background",
+    "crm:opp_jsaf40": "background",
+    "crm:opp_jt7369": "background",
+    "crm:opp_jxge00": "background",
+    "crm:opp_jyhuh0": "background",
+    "crm:opp_k2or1c": "background",
+    "crm:opp_kbovjy": "background",
+    "crm:opp_kd3g2k": "background",
+    "crm:opp_kfa34h": "core",
+    "crm:opp_kguh19": "background",
+    "crm:opp_ki0gwp": "background",
+    "crm:opp_kj7z0e": "background",
+    "crm:opp_kkfusy": "background",
+    "crm:opp_klubg9": "background",
+    "crm:opp_kmpx17": "background",
+    "crm:opp_kxe9zu": "background",
+    "crm:opp_kxk5go": "background",
+    "crm:opp_kxpf5k": "background",
+    "crm:opp_l1orxi": "background",
+    "crm:opp_l44j7p": "core",
+    "crm:opp_l4oxfc": "background",
+    "crm:opp_l4uvbw": "background",
+    "crm:opp_l7apok": "background",
+    "crm:opp_lc4rrg": "background",
+    "crm:opp_lf7wk6": "background",
+    "crm:opp_llg1yj": "core",
+    "crm:opp_losdsa": "background",
+    "crm:opp_lslqeo": "background",
+    "crm:opp_lultbp": "background",
+    "crm:opp_lum2a3": "background",
+    "crm:opp_lvlhsd": "background",
+    "crm:opp_m7mhtp": "background",
+    "crm:opp_m9vu3q": "background",
+    "crm:opp_mbfc9g": "background",
+    "crm:opp_mfeds5": "background",
+    "crm:opp_mgu1tk": "background",
+    "crm:opp_mmmhxs": "core",
+    "crm:opp_msmmlf": "background",
+    "crm:opp_my7nnu": "background",
+    "crm:opp_n1udw8": "background",
+    "crm:opp_n526pj": "background",
+    "crm:opp_n917bs": "background",
+    "crm:opp_nd2483": "background",
+    "crm:opp_nm3hhq": "background",
+    "crm:opp_nnw1wt": "background",
+    "crm:opp_ntlkvy": "background",
+    "crm:opp_nzdvt1": "background",
+    "crm:opp_o35ui6": "background",
+    "crm:opp_occphc": "background",
+    "crm:opp_ogos9m": "background",
+    "crm:opp_op0yg4": "background",
+    "crm:opp_oqxuto": "background",
+    "crm:opp_osnovg": "background",
+    "crm:opp_p0lsu2": "background",
+    "crm:opp_p7safs": "background",
+    "crm:opp_pd5idp": "background",
+    "crm:opp_pdhpx1": "background",
+    "crm:opp_pggtq1": "background",
+    "crm:opp_pn5giq": "background",
+    "crm:opp_ppgtpi": "background",
+    "crm:opp_q0iiz1": "background",
+    "crm:opp_q6c6wo": "background",
+    "crm:opp_qnm33m": "background",
+    "crm:opp_qs2nc0": "background",
+    "crm:opp_qtyxwc": "background",
+    "crm:opp_qv2xsp": "background",
+    "crm:opp_qv6w0q": "background",
+    "crm:opp_r3itsj": "background",
+    "crm:opp_r71abk": "background",
+    "crm:opp_rcaad2": "background",
+    "crm:opp_rcxdfo": "background",
+    "crm:opp_rdbped": "background",
+    "crm:opp_rdwqxa": "background",
+    "crm:opp_ro2lti": "background",
+    "crm:opp_ro87yt": "background",
+    "crm:opp_rqe6ke": "background",
+    "crm:opp_rqzq5m": "background",
+    "crm:opp_s1ltlh": "background",
+    "crm:opp_sacgju": "background",
+    "crm:opp_scvhn7": "background",
+    "crm:opp_sg2kxg": "background",
+    "crm:opp_sgv3ag": "background",
+    "crm:opp_skd13w": "background",
+    "crm:opp_skwpuh": "background",
+    "crm:opp_sn61e6": "background",
+    "crm:opp_son4i5": "background",
+    "crm:opp_sqbufg": "background",
+    "crm:opp_sqefxf": "background",
+    "crm:opp_syw6ue": "background",
+    "crm:opp_sz0vzt": "core",
+    "crm:opp_szkrw3": "background",
+    "crm:opp_t68vcj": "background",
+    "crm:opp_tcpyi9": "background",
+    "crm:opp_te6z8z": "background",
+    "crm:opp_teablk": "background",
+    "crm:opp_tfk6ay": "background",
+    "crm:opp_tkyuqd": "background",
+    "crm:opp_tm04ja": "background",
+    "crm:opp_tnbkit": "background",
+    "crm:opp_tsbmbk": "background",
+    "crm:opp_tuvssw": "background",
+    "crm:opp_tw7y8b": "background",
+    "crm:opp_twrsae": "core",
+    "crm:opp_u7f08p": "background",
+    "crm:opp_u90tiw": "background",
+    "crm:opp_u9ercj": "background",
+    "crm:opp_ucu865": "core",
+    "crm:opp_uflt1p": "background",
+    "crm:opp_uhmzl2": "background",
+    "crm:opp_ujplnr": "background",
+    "crm:opp_ul2hqm": "background",
+    "crm:opp_ul8ahx": "core",
+    "crm:opp_um96pj": "background",
+    "crm:opp_up4hqt": "background",
+    "crm:opp_uzkaz2": "background",
+    "crm:opp_v2j8dy": "background",
+    "crm:opp_v4xeyb": "background",
+    "crm:opp_vj35vs": "background",
+    "crm:opp_vmqomb": "background",
+    "crm:opp_vq89si": "background",
+    "crm:opp_vvibkb": "background",
+    "crm:opp_w47a0h": "background",
+    "crm:opp_w829s0": "background",
+    "crm:opp_wg3h0x": "background",
+    "crm:opp_wnvs15": "background",
+    "crm:opp_wpi60q": "background",
+    "crm:opp_ws7unw": "background",
+    "crm:opp_wshs7o": "background",
+    "crm:opp_ww5lq6": "background",
+    "crm:opp_wxle5x": "background",
+    "crm:opp_x05ono": "background",
+    "crm:opp_xfnhz9": "background",
+    "crm:opp_xh0lh0": "background",
+    "crm:opp_xin1dw": "background",
+    "crm:opp_xnr130": "background",
+    "crm:opp_xrpz3z": "background",
+    "crm:opp_y0kcrn": "background",
+    "crm:opp_yfraoy": "background",
+    "crm:opp_ygq7rk": "background",
+    "crm:opp_yibpf3": "background",
+    "crm:opp_yjhgsr": "background",
+    "crm:opp_ykb9l5": "background",
+    "crm:opp_yld0wj": "background",
+    "crm:opp_yle1bb": "background",
+    "crm:opp_yrhllq": "background",
+    "crm:opp_yyzth0": "background",
+    "crm:opp_z2y4az": "background",
+    "crm:opp_z6wyq1": "background",
+    "crm:opp_z7p1uc": "background",
+    "crm:opp_zbjq4q": "background",
+    "crm:opp_zkz0he": "background",
+    "crm:opp_zn0cwt": "background",
+    "crm:opp_znlkuj": "background",
+    "crm:opp_zpawzw": "background",
+    "crm:opp_zs80vd": "background",
+    "crm:opp_zshz8r": "background",
+    "crm:opp_zydxxt": "background",
+    "crm:opp_zym8m2": "background",
+    "crm:opp_zymtqr": "background",
+    "crm:opp_zzo0m7": "background",
+    "finance:agr_c5nbud": "background",
+    "finance:agr_cbdns4": "background",
+    "finance:agr_co8387": "background",
+    "finance:agr_drphce": "background",
+    "finance:agr_fi41h4": "background",
+    "finance:agr_g77res": "background",
+    "finance:agr_ghy7uj": "background",
+    "finance:agr_gky0nm": "background",
+    "finance:agr_ic4vv2": "background",
+    "finance:agr_ijb6d3": "background",
+    "finance:agr_jtqvvk": "background",
+    "finance:agr_lbr0jb": "background",
+    "finance:agr_lwn4y3": "background",
+    "finance:agr_m7s9vm": "background",
+    "finance:agr_mg2o3l": "background",
+    "finance:agr_mpm8vk": "background",
+    "finance:agr_mq9xd2": "background",
+    "finance:agr_ndsmx8": "background",
+    "finance:agr_ojgt42": "background",
+    "finance:agr_p0bo16": "background",
+    "finance:agr_ppr4rr": "background",
+    "finance:agr_s68d03": "background",
+    "finance:agr_s6kg3l": "background",
+    "finance:agr_sodv5p": "background",
+    "finance:agr_sqrmyn": "background",
+    "finance:agr_un80wr": "background",
+    "finance:agr_vbvb7e": "background",
+    "finance:agr_vef2e7": "background",
+    "finance:agr_xah3to": "background",
+    "finance:agr_y7qzaf": "background",
+    "finance:agr_yc229o": "background",
+    "finance:agr_yib71i": "background",
+    "finance:am_g0n97v": "background",
+    "finance:am_jk8az9": "background",
+    "finance:am_k93h6v": "background",
+    "finance:am_lu418c": "background",
+    "finance:am_ouapvg": "background",
+    "finance:am_vqoqzg": "background",
+    "finance:bk_a2bvfl": "background",
+    "finance:bk_b05yzo": "background",
+    "finance:bk_b2sbzi": "background",
+    "finance:bk_bgdw65": "background",
+    "finance:bk_cluoge": "background",
+    "finance:bk_ecjpfd": "background",
+    "finance:bk_ei73vr": "background",
+    "finance:bk_eri6tk": "background",
+    "finance:bk_f3ayf1": "background",
+    "finance:bk_f5yjxw": "background",
+    "finance:bk_f79fw3": "background",
+    "finance:bk_ffjll8": "background",
+    "finance:bk_ffll1m": "background",
+    "finance:bk_fm8x94": "background",
+    "finance:bk_frr3zp": "background",
+    "finance:bk_g3j1en": "background",
+    "finance:bk_g442qn": "background",
+    "finance:bk_guy3ew": "background",
+    "finance:bk_gw79fx": "core",
+    "finance:bk_h8nc4h": "core",
+    "finance:bk_hgkh5z": "background",
+    "finance:bk_i22k7n": "background",
+    "finance:bk_idqmu9": "background",
+    "finance:bk_in9ci1": "background",
+    "finance:bk_ithybw": "background",
+    "finance:bk_j8z8an": "background",
+    "finance:bk_jj6jf2": "background",
+    "finance:bk_joqqsc": "background",
+    "finance:bk_js4xav": "background",
+    "finance:bk_jyx3ns": "background",
+    "finance:bk_k00fqm": "background",
+    "finance:bk_kzt72s": "background",
+    "finance:bk_l5tgib": "background",
+    "finance:bk_lktoyz": "core",
+    "finance:bk_lqhv0c": "background",
+    "finance:bk_m3n9i9": "core",
+    "finance:bk_mdoutb": "background",
+    "finance:bk_nocw2z": "background",
+    "finance:bk_nrzie7": "background",
+    "finance:bk_nsr1eh": "background",
+    "finance:bk_o27f02": "background",
+    "finance:bk_og96f1": "background",
+    "finance:bk_otf4yz": "background",
+    "finance:bk_owd42j": "background",
+    "finance:bk_p0zvf8": "background",
+    "finance:bk_p7ryni": "background",
+    "finance:bk_pbphia": "core",
+    "finance:bk_pwti1w": "background",
+    "finance:bk_q4y6q4": "background",
+    "finance:bk_qw9o4p": "background",
+    "finance:bk_r6gze1": "background",
+    "finance:bk_rdgua8": "background",
+    "finance:bk_rf31dw": "background",
+    "finance:bk_rk9y7d": "background",
+    "finance:bk_rraqrq": "background",
+    "finance:bk_rrn5mt": "background",
+    "finance:bk_s9ax19": "background",
+    "finance:bk_saqfwc": "background",
+    "finance:bk_sbpl1t": "background",
+    "finance:bk_sia702": "background",
+    "finance:bk_t3pfv0": "background",
+    "finance:bk_tfwqo6": "background",
+    "finance:bk_th4ms8": "background",
+    "finance:bk_topelf": "background",
+    "finance:bk_uh77qx": "background",
+    "finance:bk_uman74": "background",
+    "finance:bk_v31o3a": "background",
+    "finance:bk_v9ylev": "core",
+    "finance:bk_vfvljd": "core",
+    "finance:bk_vk3rma": "background",
+    "finance:bk_w5ewg0": "background",
+    "finance:bk_wb4a3t": "background",
+    "finance:bk_wd7e9o": "background",
+    "finance:bk_wmuczz": "background",
+    "finance:bk_x0cwc7": "background",
+    "finance:bk_x82ylc": "background",
+    "finance:bk_xc7z0x": "background",
+    "finance:bk_xcz4r5": "background",
+    "finance:bk_xq8wmo": "background",
+    "finance:bk_xw29rr": "background",
+    "finance:bk_xwjctb": "background",
+    "finance:bk_y7rr6l": "background",
+    "finance:bk_ypxwh5": "background",
+    "finance:bk_yymtfp": "background",
+    "finance:bk_z861wj": "background",
+    "finance:bk_zw54m4": "background",
+    "finance:frn_nbde94": "background",
+    "finance:frn_w638og": "background",
+    "finance:frn_xnce2y": "background",
+    "finance:frn_zse0cv": "background",
+    "finance:le_a1zb98": "background",
+    "finance:le_aaj6j9": "background",
+    "finance:le_acmsqp": "core",
+    "finance:le_akruy3": "background",
+    "finance:le_aksapo": "background",
+    "finance:le_asiy1m": "background",
+    "finance:le_atsr1k": "background",
+    "finance:le_awejdk": "background",
+    "finance:le_axg4ie": "background",
+    "finance:le_bhgebg": "background",
+    "finance:le_bntya9": "core",
+    "finance:le_bv5h32": "background",
+    "finance:le_bvehd8": "core",
+    "finance:le_cdhnw5": "background",
+    "finance:le_cg7veb": "background",
+    "finance:le_ch0fjp": "background",
+    "finance:le_cm3c0i": "background",
+    "finance:le_cnzb5a": "background",
+    "finance:le_ctefww": "background",
+    "finance:le_cu2eal": "background",
+    "finance:le_cze7e9": "background",
+    "finance:le_czvtcx": "background",
+    "finance:le_d3lakm": "background",
+    "finance:le_d6t3qj": "background",
+    "finance:le_da78li": "background",
+    "finance:le_daoc7l": "background",
+    "finance:le_dcpnog": "background",
+    "finance:le_dddt20": "background",
+    "finance:le_dgwmag": "background",
+    "finance:le_dkuf8z": "background",
+    "finance:le_dld8zv": "background",
+    "finance:le_ds00vd": "background",
+    "finance:le_dxqq4z": "background",
+    "finance:le_e3qh2b": "background",
+    "finance:le_e6avh2": "background",
+    "finance:le_e70hiw": "background",
+    "finance:le_eaysuw": "background",
+    "finance:le_ecxul8": "background",
+    "finance:le_f4eehp": "background",
+    "finance:le_f5go6v": "background",
+    "finance:le_faoid1": "background",
+    "finance:le_fd5rmg": "background",
+    "finance:le_frar5s": "background",
+    "finance:le_ftd3yn": "background",
+    "finance:le_g2kwh7": "background",
+    "finance:le_gg6ty5": "background",
+    "finance:le_gq4lkt": "background",
+    "finance:le_gxds0q": "background",
+    "finance:le_h8l2w5": "background",
+    "finance:le_hbktij": "background",
+    "finance:le_hc623e": "background",
+    "finance:le_he36pk": "background",
+    "finance:le_hkfof9": "core",
+    "finance:le_hteocp": "background",
+    "finance:le_htpq71": "background",
+    "finance:le_i1t5lw": "background",
+    "finance:le_i2wmxx": "background",
+    "finance:le_i7nbo8": "background",
+    "finance:le_i99tnn": "background",
+    "finance:le_il1zpj": "background",
+    "finance:le_iyouja": "background",
+    "finance:le_j7621a": "background",
+    "finance:le_j77rgq": "background",
+    "finance:le_jcx3wr": "background",
+    "finance:le_jpp8iw": "background",
+    "finance:le_js51fe": "background",
+    "finance:le_jua67h": "background",
+    "finance:le_k8yyyu": "background",
+    "finance:le_kant1e": "background",
+    "finance:le_kaww5u": "background",
+    "finance:le_kbp0tu": "core",
+    "finance:le_kl9glv": "background",
+    "finance:le_kvvlku": "background",
+    "finance:le_kyi66u": "background",
+    "finance:le_l4qg78": "background",
+    "finance:le_l5gqf7": "background",
+    "finance:le_lg0xyu": "background",
+    "finance:le_lininu": "background",
+    "finance:le_lmsoig": "background",
+    "finance:le_lobpn0": "background",
+    "finance:le_lp74k7": "background",
+    "finance:le_luw771": "background",
+    "finance:le_m3hw24": "background",
+    "finance:le_m5k5xu": "background",
+    "finance:le_m8rtb1": "background",
+    "finance:le_m9v2hr": "background",
+    "finance:le_mfijqt": "background",
+    "finance:le_mps91t": "background",
+    "finance:le_mwu4f7": "background",
+    "finance:le_mxjmcy": "background",
+    "finance:le_myfd76": "background",
+    "finance:le_n16oo7": "background",
+    "finance:le_n5mfp3": "background",
+    "finance:le_nda12j": "background",
+    "finance:le_ni3ulx": "background",
+    "finance:le_nlqxsl": "background",
+    "finance:le_nqzs3o": "background",
+    "finance:le_nrbd7l": "background",
+    "finance:le_nsuwt4": "background",
+    "finance:le_nztegr": "background",
+    "finance:le_o33cet": "background",
+    "finance:le_odbrx1": "background",
+    "finance:le_ogfc8m": "background",
+    "finance:le_oir1vq": "background",
+    "finance:le_ojakb6": "background",
+    "finance:le_osx2yn": "background",
+    "finance:le_ovdkx0": "background",
+    "finance:le_oy6x2d": "background",
+    "finance:le_oy8g18": "core",
+    "finance:le_p08buq": "background",
+    "finance:le_p52335": "background",
+    "finance:le_pd7056": "background",
+    "finance:le_picm0a": "background",
+    "finance:le_pq2bkj": "background",
+    "finance:le_psxikv": "background",
+    "finance:le_pwxb1w": "background",
+    "finance:le_q0q9cl": "background",
+    "finance:le_qgnsq3": "background",
+    "finance:le_ql1lu5": "background",
+    "finance:le_r9tfbi": "background",
+    "finance:le_rhezej": "core",
+    "finance:le_rok2c7": "background",
+    "finance:le_rqoxg8": "background",
+    "finance:le_rtjadb": "background",
+    "finance:le_s1jcw5": "background",
+    "finance:le_s3jop2": "background",
+    "finance:le_sa8cpr": "background",
+    "finance:le_sj25l9": "background",
+    "finance:le_sjvvlt": "background",
+    "finance:le_spe0wl": "core",
+    "finance:le_sqwy5z": "background",
+    "finance:le_stkhn3": "background",
+    "finance:le_subvj3": "background",
+    "finance:le_sxfpo6": "background",
+    "finance:le_syogr1": "background",
+    "finance:le_t1063u": "background",
+    "finance:le_t8ofiq": "background",
+    "finance:le_textdg": "background",
+    "finance:le_tgaxtx": "background",
+    "finance:le_tlf6h9": "background",
+    "finance:le_tlhta2": "background",
+    "finance:le_tq7gz9": "background",
+    "finance:le_u8mwz5": "background",
+    "finance:le_u8x8ly": "background",
+    "finance:le_u9i9gj": "background",
+    "finance:le_uhqt8k": "background",
+    "finance:le_uhwi4s": "background",
+    "finance:le_uix9kq": "background",
+    "finance:le_uolt6o": "core",
+    "finance:le_uoytjw": "background",
+    "finance:le_uut0y8": "background",
+    "finance:le_uuwn2n": "background",
+    "finance:le_uv0wn9": "background",
+    "finance:le_uz6q1p": "background",
+    "finance:le_v2kvr2": "background",
+    "finance:le_vc28sn": "background",
+    "finance:le_vc7n4z": "background",
+    "finance:le_veb1qb": "background",
+    "finance:le_vkh406": "background",
+    "finance:le_vpfvom": "background",
+    "finance:le_vpjyk8": "background",
+    "finance:le_vy19p5": "background",
+    "finance:le_vzpd1f": "background",
+    "finance:le_w0z5iu": "background",
+    "finance:le_wadplc": "background",
+    "finance:le_wh04ri": "background",
+    "finance:le_wi3bwt": "background",
+    "finance:le_wyj01x": "background",
+    "finance:le_wzkmtp": "background",
+    "finance:le_x9nnir": "background",
+    "finance:le_xdcd27": "background",
+    "finance:le_xjmz36": "background",
+    "finance:le_xjnv0i": "background",
+    "finance:le_xrbuw4": "background",
+    "finance:le_xue78s": "background",
+    "finance:le_xyj2ft": "background",
+    "finance:le_y0ph65": "background",
+    "finance:le_ydo3p5": "background",
+    "finance:le_yfxb4y": "background",
+    "finance:le_yvadpt": "background",
+    "finance:le_z0njci": "background",
+    "finance:le_z4drws": "background",
+    "finance:le_zavepj": "background",
+    "finance:le_zchndb": "background",
+    "finance:le_zdp7ut": "background",
+    "finance:le_zdpoqp": "background",
+    "finance:le_zf45yp": "background",
+    "finance:le_zk65tp": "background",
+    "finance:le_zlx22y": "background",
+    "finance:ncn_adlgyk": "background",
+    "finance:ncn_g2wqtg": "background",
+    "finance:ncn_miug3i": "background",
+    "finance:ncn_okxgr6": "background",
+    "finance:ncn_p0x5f2": "background",
+    "finance:ncn_skpct3": "background",
+    "finance:ncn_sx2h5p": "background",
+    "finance:ncn_uhe252": "background",
+    "finance:ncn_zu7prb": "background",
+    "finance:of_ay43tu": "background",
+    "finance:of_bpukje": "background",
+    "finance:of_c77l4h": "background",
+    "finance:of_ceamf2": "background",
+    "finance:of_d4taez": "background",
+    "finance:of_ed74td": "background",
+    "finance:of_en3580": "background",
+    "finance:of_gg77gr": "background",
+    "finance:of_ggtc8p": "background",
+    "finance:of_gjms26": "background",
+    "finance:of_gssrar": "background",
+    "finance:of_gtupc4": "background",
+    "finance:of_gu4ad1": "background",
+    "finance:of_gw4upt": "background",
+    "finance:of_igbn89": "background",
+    "finance:of_md3mgm": "background",
+    "finance:of_nm5tpz": "background",
+    "finance:of_o5pusq": "background",
+    "finance:of_qcm0rk": "background",
+    "finance:of_qcvzp7": "background",
+    "finance:of_qqiq2a": "background",
+    "finance:of_rbk3d0": "background",
+    "finance:of_slyiy5": "background",
+    "finance:of_uip7n5": "background",
+    "finance:of_vpaskn": "background",
+    "finance:of_vxa5vv": "background",
+    "finance:of_wd93yh": "background",
+    "finance:of_wfn37a": "background",
+    "finance:of_wogw2f": "background",
+    "finance:of_xi31w2": "background",
+    "finance:of_y0931o": "background",
+    "finance:of_y9j266": "background",
+    "finance:reg_argz4k": "background",
+    "finance:reg_eirb07": "background",
+    "finance:reg_gii0pz": "background",
+    "finance:reg_gy0gr2": "background",
+    "finance:reg_hcjhs1": "background",
+    "finance:reg_hw05b3": "background",
+    "finance:reg_i9glm3": "background",
+    "finance:reg_j2uuqy": "background",
+    "finance:reg_jtd56o": "background",
+    "finance:reg_m5rl8i": "background",
+    "finance:reg_mehqh3": "background",
+    "finance:reg_nastez": "background",
+    "finance:reg_ofeq1y": "background",
+    "finance:reg_qy1svj": "background",
+    "finance:reg_sqwjiy": "background",
+    "finance:reg_trvdve": "background",
+    "finance:reg_upwkxw": "background",
+    "finance:reg_usiktk": "background",
+    "finance:reg_xheouw": "background",
+    "finance:reg_yeczj8": "core",
+    "finance:reg_z8mfxd": "background",
+    "finance:rsl_bv5s83": "background",
+    "finance:rsl_dog4qt": "background",
+    "finance:rsl_feluf0": "background",
+    "finance:rsl_g0jc4c": "background",
+    "finance:rsl_jqy1dr": "background",
+    "finance:rsl_l1scum": "background",
+    "finance:rsl_n9q9xd": "background",
+    "finance:rsl_o9nzb4": "background",
+    "finance:rsl_t8xj4q": "background",
+    "finance:rsl_tvgl35": "background",
+    "finance:rsl_ufwvoj": "background",
+    "finance:rsl_uyq8yj": "background",
+    "finance:rsl_wad477": "background",
+    "finance:rsl_yg9d5z": "background",
+    "finance:rsl_yk7h5k": "background",
+    "finance:rsl_zqd8z0": "background",
+    "finance:txn_bfcovq": "core",
+    "finance:txn_c4akst": "background",
+    "finance:txn_crbqef": "background",
+    "finance:txn_eph3bn": "background",
+    "finance:txn_fild9t": "background",
+    "finance:txn_gpienf": "background",
+    "finance:txn_h4wmoh": "background",
+    "finance:txn_i6v9g7": "background",
+    "finance:txn_mzwdje": "background",
+    "finance:txn_oh2kcn": "background",
+    "finance:txn_q1jqcv": "background",
+    "finance:txn_s77j0s": "background",
+    "finance:txn_tbawnv": "background",
+    "finance:txn_tpvsai": "core",
+    "finance:txn_v03hsu": "background",
+    "finance:txn_wi23s0": "background",
+    "finance:txn_ws7udk": "background",
+    "finance:txn_xcpeli": "core",
+    "finance:txn_y10xn0": "background",
+    "finance:txn_z3qrne": "core",
+    "finance:txn_zyz6km": "background",
+    "slack:msg_ah0fak": "background",
+    "slack:msg_ar0gr5": "background",
+    "slack:msg_b6zn5m": "background",
+    "slack:msg_biia5d": "background",
+    "slack:msg_btkkuv": "background",
+    "slack:msg_bwqej5": "background",
+    "slack:msg_cb785s": "background",
+    "slack:msg_dbw11u": "background",
+    "slack:msg_dh45vw": "background",
+    "slack:msg_e4kxbw": "background",
+    "slack:msg_ejzvdy": "background",
+    "slack:msg_em3136": "background",
+    "slack:msg_epc6v7": "background",
+    "slack:msg_gm1sga": "background",
+    "slack:msg_h0db7z": "background",
+    "slack:msg_h9hze8": "background",
+    "slack:msg_hasaci": "background",
+    "slack:msg_hb0cp8": "background",
+    "slack:msg_icwpic": "background",
+    "slack:msg_ile6hd": "background",
+    "slack:msg_jbphn6": "background",
+    "slack:msg_jc3et1": "background",
+    "slack:msg_jrcbkl": "background",
+    "slack:msg_kelrag": "background",
+    "slack:msg_kqcd1y": "background",
+    "slack:msg_kvdl5k": "background",
+    "slack:msg_l0lmq1": "background",
+    "slack:msg_l1cisl": "background",
+    "slack:msg_lo145f": "background",
+    "slack:msg_lzvadq": "background",
+    "slack:msg_munxnd": "background",
+    "slack:msg_nfkt4m": "background",
+    "slack:msg_o2t6ht": "background",
+    "slack:msg_o5pfac": "background",
+    "slack:msg_o7sodh": "background",
+    "slack:msg_ochbpi": "core",
+    "slack:msg_oelw72": "background",
+    "slack:msg_oukrbe": "background",
+    "slack:msg_p7ne52": "background",
+    "slack:msg_p9crkp": "background",
+    "slack:msg_pfi0iu": "background",
+    "slack:msg_ppqizm": "background",
+    "slack:msg_qrs9c0": "background",
+    "slack:msg_r1iqzt": "background",
+    "slack:msg_rlgzqm": "background",
+    "slack:msg_rnk9gi": "core",
+    "slack:msg_rq0hn8": "background",
+    "slack:msg_rznhce": "background",
+    "slack:msg_s0z2rr": "background",
+    "slack:msg_s4cbvx": "background",
+    "slack:msg_sh7xtk": "background",
+    "slack:msg_svkvs9": "background",
+    "slack:msg_thv3o9": "background",
+    "slack:msg_ttwwsc": "background",
+    "slack:msg_tysndd": "background",
+    "slack:msg_uchufy": "background",
+    "slack:msg_ucw6c8": "background",
+    "slack:msg_uhxe1n": "background",
+    "slack:msg_ukkmsc": "background",
+    "slack:msg_uksjt7": "background",
+    "slack:msg_uoyexb": "background",
+    "slack:msg_vfid02": "background",
+    "slack:msg_vh120i": "core",
+    "slack:msg_x5mxzd": "background",
+    "slack:msg_xmyev2": "background",
+    "slack:msg_xplspt": "background",
+    "slack:msg_y2hwex": "background",
+    "slack:msg_ynp9qy": "core",
+    "slack:msg_z4021j": "background",
+    "slack:msg_z990z7": "background",
+    "slack:msg_zen28r": "background",
+    "slack:msg_zlptdd": "core"
+  },
+  "provenance": [
+    [
+      [
+        "identity",
+        "E005"
+      ],
+      [
+        [
+          "finance:le_nda12j"
+        ]
+      ]
+    ],
+    [
+      [
+        "identity",
+        "E009"
+      ],
+      [
+        [
+          "finance:le_subvj3"
+        ],
+        [
+          "finance:ncn_miug3i"
+        ]
+      ]
+    ],
+    [
+      [
+        "identity",
+        "E011"
+      ],
+      [
+        [
+          "finance:ncn_p0x5f2"
+        ]
+      ]
+    ],
+    [
+      [
+        "identity",
+        "E015"
+      ],
+      [
+        [
+          "finance:ncn_uhe252"
+        ]
+      ]
+    ],
+    [
+      [
+        "identity",
+        "E020"
+      ],
+      [
+        [
+          "finance:le_zk65tp"
+        ]
+      ]
+    ],
+    [
+      [
+        "identity",
+        "E034"
+      ],
+      [
+        [
+          "finance:le_nztegr"
+        ]
+      ]
+    ],
+    [
+      [
+        "identity",
+        "E041"
+      ],
+      [
+        [
+          "finance:le_cnzb5a"
+        ]
+      ]
+    ],
+    [
+      [
+        "identity",
+        "E045"
+      ],
+      [
+        [
+          "finance:ncn_okxgr6"
+        ]
+      ]
+    ],
+    [
+      [
+        "identity",
+        "E054"
+      ],
+      [
+        [
+          "finance:ncn_sx2h5p"
+        ]
+      ]
+    ],
+    [
+      [
+        "identity",
+        "E076"
+      ],
+      [
+        [
+          "finance:le_u8x8ly"
+        ]
+      ]
+    ],
+    [
+      [
+        "identity",
+        "E091"
+      ],
+      [
+        [
+          "finance:le_vpjyk8"
+        ]
+      ]
+    ],
+    [
+      [
+        "identity",
+        "E159"
+      ],
+      [
+        [
+          "finance:le_yfxb4y"
+        ],
+        [
+          "finance:ncn_g2wqtg"
+        ]
+      ]
+    ],
+    [
+      [
+        "identity",
+        "E168"
+      ],
+      [
+        [
+          "finance:le_uhqt8k"
+        ]
+      ]
+    ],
+    [
+      [
+        "identity",
+        "E169"
+      ],
+      [
+        [
+          "finance:le_r9tfbi"
+        ]
+      ]
+    ],
+    [
+      [
+        "identity",
+        "E184"
+      ],
+      [
+        [
+          "finance:ncn_zu7prb"
+        ]
+      ]
+    ],
+    [
+      [
+        "identity",
+        "E210"
+      ],
+      [
+        [
+          "finance:ncn_adlgyk"
+        ]
+      ]
+    ],
+    [
+      [
+        "identity",
+        "E217"
+      ],
+      [
+        [
+          "finance:ncn_skpct3"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E009",
+        "E044",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_z8mfxd"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E009",
+        "E165",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_z8mfxd"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E018",
+        "E166",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_ofeq1y"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E022",
+        "E179",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_qy1svj"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E037",
+        "E030",
+        "2026-07-09",
+        null
+      ],
+      [
+        [
+          "finance:txn_ws7udk"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E038",
+        "E073",
+        "2026-04-15",
+        null
+      ],
+      [
+        [
+          "finance:txn_bfcovq"
+        ],
+        [
+          "slack:msg_ochbpi"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E038",
+        "E155",
+        "2026-05-01",
+        null
+      ],
+      [
+        [
+          "finance:txn_xcpeli"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E043",
+        "E024",
+        "2026-06-04",
+        null
+      ],
+      [
+        [
+          "finance:txn_q1jqcv"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E043",
+        "E135",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_xheouw"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E043",
+        "E209",
+        "2025-09-14",
+        null
+      ],
+      [
+        [
+          "finance:txn_oh2kcn"
+        ],
+        [
+          "slack:msg_pfi0iu"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E050",
+        "E196",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_j2uuqy"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E055",
+        "E046",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_hw05b3"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E067",
+        "E010",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_upwkxw"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E067",
+        "E070",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_upwkxw"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E067",
+        "E092",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_upwkxw"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E067",
+        "E218",
+        "2025-12-02",
+        null
+      ],
+      [
+        [
+          "finance:txn_gpienf"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E082",
+        "E128",
+        "2026-03-17",
+        null
+      ],
+      [
+        [
+          "finance:txn_tbawnv"
+        ],
+        [
+          "slack:msg_ukkmsc"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E082",
+        "E130",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_eirb07"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E082",
+        "E206",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_eirb07"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E083",
+        "E183",
+        "2025-10-08",
+        null
+      ],
+      [
+        [
+          "finance:txn_crbqef"
+        ],
+        [
+          "slack:msg_svkvs9"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E088",
+        "E055",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_hw05b3"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E088",
+        "E121",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_hw05b3"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E088",
+        "E142",
+        "2026-04-20",
+        null
+      ],
+      [
+        [
+          "finance:txn_wi23s0"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E096",
+        "E155",
+        null,
+        "2026-05-01"
+      ],
+      [
+        [
+          "finance:reg_yeczj8",
+          "finance:txn_xcpeli"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E116",
+        "E042",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_gii0pz"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E116",
+        "E129",
+        "2026-07-07",
+        null
+      ],
+      [
+        [
+          "finance:txn_c4akst"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E117",
+        "E037",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_argz4k"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E117",
+        "E173",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_argz4k"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E121",
+        "E051",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_hw05b3"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E122",
+        "E057",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_m5rl8i"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E122",
+        "E062",
+        "2026-08-04",
+        null
+      ],
+      [
+        [
+          "finance:txn_y10xn0"
+        ],
+        [
+          "slack:msg_ttwwsc"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E122",
+        "E149",
+        "2025-09-25",
+        null
+      ],
+      [
+        [
+          "finance:txn_v03hsu"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E122",
+        "E188",
+        "2025-11-08",
+        null
+      ],
+      [
+        [
+          "finance:txn_i6v9g7"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E124",
+        "E038",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_yeczj8"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E124",
+        "E080",
+        "2026-08-01",
+        null
+      ],
+      [
+        [
+          "finance:txn_tpvsai"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E124",
+        "E096",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_yeczj8"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E124",
+        "E181",
+        null,
+        "2026-06-30"
+      ],
+      [
+        [
+          "finance:reg_yeczj8",
+          "finance:txn_z3qrne"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E173",
+        "E030",
+        null,
+        "2026-07-09"
+      ],
+      [
+        [
+          "finance:reg_argz4k",
+          "finance:txn_ws7udk"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E176",
+        "E015",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_i9glm3"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E179",
+        "E076",
+        null,
+        "2025-11-28"
+      ],
+      [
+        [
+          "finance:txn_fild9t"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E187",
+        "E189",
+        "2026-06-16",
+        null
+      ],
+      [
+        [
+          "finance:txn_s77j0s"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E188",
+        "E144",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_m5rl8i"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E190",
+        "E035",
+        "2025-11-09",
+        null
+      ],
+      [
+        [
+          "finance:txn_h4wmoh"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E190",
+        "E077",
+        "2026-04-13",
+        null
+      ],
+      [
+        [
+          "finance:txn_eph3bn"
+        ],
+        [
+          "slack:msg_kqcd1y"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E190",
+        "E146",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_gy0gr2"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E196",
+        "E004",
+        null,
+        "2025-11-14"
+      ],
+      [
+        [
+          "finance:txn_zyz6km"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E200",
+        "E177",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_trvdve"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E201",
+        "E076",
+        "2025-11-28",
+        null
+      ],
+      [
+        [
+          "finance:txn_fild9t"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E208",
+        "E045",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_mehqh3"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E208",
+        "E160",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_mehqh3"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E215",
+        "E039",
+        "2025-11-06",
+        null
+      ],
+      [
+        [
+          "finance:txn_mzwdje"
+        ],
+        [
+          "slack:msg_qrs9c0"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E215",
+        "E211",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_usiktk"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E216",
+        "E021",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_hcjhs1"
+        ]
+      ]
+    ],
+    [
+      [
+        "owns",
+        "E216",
+        "E103",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:reg_hcjhs1"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D001"
+      ],
+      [
+        [
+          "crm:opp_hrbkby"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D002"
+      ],
+      [
+        [
+          "crm:opp_op0yg4"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D003"
+      ],
+      [
+        [
+          "crm:opp_dqcalc"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D004"
+      ],
+      [
+        [
+          "crm:opp_jl79n5"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D005"
+      ],
+      [
+        [
+          "crm:opp_my7nnu"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D006"
+      ],
+      [
+        [
+          "crm:opp_jn101z"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D007"
+      ],
+      [
+        [
+          "crm:opp_ijgqcm"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D008"
+      ],
+      [
+        [
+          "crm:opp_jyhuh0"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D009"
+      ],
+      [
+        [
+          "crm:opp_rdwqxa"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D010"
+      ],
+      [
+        [
+          "crm:opp_f5z6dh"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D011"
+      ],
+      [
+        [
+          "crm:opp_hiyvcv"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D012"
+      ],
+      [
+        [
+          "crm:opp_rcxdfo"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D013"
+      ],
+      [
+        [
+          "crm:opp_hhjq5w"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D014"
+      ],
+      [
+        [
+          "crm:opp_bhm1wc"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D015"
+      ],
+      [
+        [
+          "crm:opp_pggtq1"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D016"
+      ],
+      [
+        [
+          "crm:opp_tuvssw"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D017"
+      ],
+      [
+        [
+          "crm:opp_nzdvt1"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D018"
+      ],
+      [
+        [
+          "crm:opp_um96pj"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D019"
+      ],
+      [
+        [
+          "crm:opp_kd3g2k"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D020"
+      ],
+      [
+        [
+          "crm:opp_jliidz"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D021"
+      ],
+      [
+        [
+          "crm:opp_ro87yt"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D022"
+      ],
+      [
+        [
+          "crm:opp_lvlhsd"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D023"
+      ],
+      [
+        [
+          "crm:opp_uflt1p"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D024"
+      ],
+      [
+        [
+          "crm:opp_d1vug4"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D025"
+      ],
+      [
+        [
+          "crm:opp_p0lsu2"
+        ],
+        [
+          "crm:opp_zpawzw"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D026"
+      ],
+      [
+        [
+          "crm:opp_bwroxf"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D027"
+      ],
+      [
+        [
+          "finance:of_gg77gr"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D028"
+      ],
+      [
+        [
+          "crm:opp_uhmzl2"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D029"
+      ],
+      [
+        [
+          "crm:opp_d6bowl"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D030"
+      ],
+      [
+        [
+          "crm:opp_zzo0m7"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D031"
+      ],
+      [
+        [
+          "crm:opp_lslqeo"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D032"
+      ],
+      [
+        [
+          "crm:opp_i7rsz1"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D033"
+      ],
+      [
+        [
+          "crm:opp_e18tfo"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D034"
+      ],
+      [
+        [
+          "crm:opp_kmpx17"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D035"
+      ],
+      [
+        [
+          "crm:opp_corgi2"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D036"
+      ],
+      [
+        [
+          "crm:opp_xfnhz9"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D037"
+      ],
+      [
+        [
+          "crm:opp_gxbfcp"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D038"
+      ],
+      [
+        [
+          "crm:opp_s1ltlh"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D039"
+      ],
+      [
+        [
+          "crm:opp_ki0gwp"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D040"
+      ],
+      [
+        [
+          "crm:opp_hlzji9"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D041"
+      ],
+      [
+        [
+          "crm:opp_gz87ob"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D042"
+      ],
+      [
+        [
+          "crm:opp_w829s0"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D043"
+      ],
+      [
+        [
+          "finance:of_gjms26"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D044"
+      ],
+      [
+        [
+          "crm:opp_c24ofr"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D045"
+      ],
+      [
+        [
+          "crm:opp_skwpuh"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D046"
+      ],
+      [
+        [
+          "crm:opp_rqe6ke"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D047"
+      ],
+      [
+        [
+          "finance:of_gu4ad1"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D048"
+      ],
+      [
+        [
+          "crm:opp_dyivv8"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D049"
+      ],
+      [
+        [
+          "crm:opp_uzkaz2"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D050"
+      ],
+      [
+        [
+          "crm:opp_ibwj5p"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D051"
+      ],
+      [
+        [
+          "crm:opp_iyuqj2"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D052"
+      ],
+      [
+        [
+          "crm:opp_ntlkvy"
+        ],
+        [
+          "crm:opp_sn61e6"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D053"
+      ],
+      [
+        [
+          "finance:of_ay43tu"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D054"
+      ],
+      [
+        [
+          "crm:opp_eie4d3"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D055"
+      ],
+      [
+        [
+          "crm:opp_pd5idp"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D056"
+      ],
+      [
+        [
+          "crm:opp_du9xi2"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D057"
+      ],
+      [
+        [
+          "crm:opp_h9s65h"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D058"
+      ],
+      [
+        [
+          "finance:am_vqoqzg"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D059"
+      ],
+      [
+        [
+          "crm:opp_lum2a3"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D060"
+      ],
+      [
+        [
+          "crm:opp_mfeds5"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D061"
+      ],
+      [
+        [
+          "crm:opp_fm524f"
+        ],
+        [
+          "crm:opp_ftrkzn"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D062"
+      ],
+      [
+        [
+          "crm:opp_qnm33m"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D063"
+      ],
+      [
+        [
+          "crm:opp_skd13w"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D064"
+      ],
+      [
+        [
+          "crm:opp_ul8ahx"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D065"
+      ],
+      [
+        [
+          "crm:opp_ardnbm"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D066"
+      ],
+      [
+        [
+          "crm:opp_jmwsau"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D067"
+      ],
+      [
+        [
+          "crm:opp_p7safs"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D068"
+      ],
+      [
+        [
+          "finance:of_qqiq2a"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D069"
+      ],
+      [
+        [
+          "crm:opp_twrsae"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D070"
+      ],
+      [
+        [
+          "crm:opp_kkfusy"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D071"
+      ],
+      [
+        [
+          "crm:opp_son4i5"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D072"
+      ],
+      [
+        [
+          "crm:opp_v2j8dy"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D073"
+      ],
+      [
+        [
+          "crm:opp_syw6ue"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D074"
+      ],
+      [
+        [
+          "crm:opp_pdhpx1"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D075"
+      ],
+      [
+        [
+          "finance:am_lu418c"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D076"
+      ],
+      [
+        [
+          "finance:of_vpaskn"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D077"
+      ],
+      [
+        [
+          "crm:opp_yrhllq"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D078"
+      ],
+      [
+        [
+          "crm:opp_xin1dw"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D079"
+      ],
+      [
+        [
+          "crm:opp_jxge00"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D080"
+      ],
+      [
+        [
+          "crm:opp_d7ad0l"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D081"
+      ],
+      [
+        [
+          "crm:opp_sqefxf"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D082"
+      ],
+      [
+        [
+          "crm:opp_f12qn3"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D083"
+      ],
+      [
+        [
+          "crm:opp_nd2483"
+        ],
+        [
+          "crm:opp_wxle5x"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D084"
+      ],
+      [
+        [
+          "finance:of_nm5tpz"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D085"
+      ],
+      [
+        [
+          "crm:opp_ahbs3k"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D086"
+      ],
+      [
+        [
+          "crm:opp_ujplnr"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D087"
+      ],
+      [
+        [
+          "crm:opp_i3ko6d"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D088"
+      ],
+      [
+        [
+          "crm:opp_gwipx2"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D089"
+      ],
+      [
+        [
+          "crm:opp_zym8m2"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D090"
+      ],
+      [
+        [
+          "crm:opp_izjtue"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D091"
+      ],
+      [
+        [
+          "crm:opp_mbfc9g"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D092"
+      ],
+      [
+        [
+          "crm:opp_e51l82"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D093"
+      ],
+      [
+        [
+          "crm:opp_znlkuj"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D094"
+      ],
+      [
+        [
+          "finance:of_en3580"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D095"
+      ],
+      [
+        [
+          "crm:opp_yibpf3"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D096"
+      ],
+      [
+        [
+          "finance:of_slyiy5"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D097"
+      ],
+      [
+        [
+          "crm:opp_g9athk"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D098"
+      ],
+      [
+        [
+          "finance:of_vxa5vv"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D099"
+      ],
+      [
+        [
+          "crm:opp_b6qg6t"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D100"
+      ],
+      [
+        [
+          "crm:opp_ws7unw"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D101"
+      ],
+      [
+        [
+          "crm:opp_vq89si"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D102"
+      ],
+      [
+        [
+          "crm:opp_u90tiw"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D103"
+      ],
+      [
+        [
+          "finance:of_y9j266"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D104"
+      ],
+      [
+        [
+          "crm:opp_diuizr"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D105"
+      ],
+      [
+        [
+          "crm:opp_te6z8z"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D106"
+      ],
+      [
+        [
+          "crm:opp_u7f08p"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D107"
+      ],
+      [
+        [
+          "crm:opp_mgu1tk"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D108"
+      ],
+      [
+        [
+          "crm:opp_at59ej"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D109"
+      ],
+      [
+        [
+          "crm:opp_aog7d6"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D110"
+      ],
+      [
+        [
+          "crm:opp_a1yxgw"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D111"
+      ],
+      [
+        [
+          "crm:opp_kxpf5k"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D112"
+      ],
+      [
+        [
+          "crm:opp_l1orxi"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D113"
+      ],
+      [
+        [
+          "crm:opp_bid4jg"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D114"
+      ],
+      [
+        [
+          "crm:opp_z2y4az"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D115"
+      ],
+      [
+        [
+          "crm:opp_oqxuto"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D116"
+      ],
+      [
+        [
+          "crm:opp_tcpyi9"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D117"
+      ],
+      [
+        [
+          "finance:of_ggtc8p"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D118"
+      ],
+      [
+        [
+          "finance:of_wd93yh"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D119"
+      ],
+      [
+        [
+          "finance:of_ed74td"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D120"
+      ],
+      [
+        [
+          "crm:opp_jlac22"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D121"
+      ],
+      [
+        [
+          "finance:of_c77l4h"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D122"
+      ],
+      [
+        [
+          "crm:opp_he0jhd"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D123"
+      ],
+      [
+        [
+          "crm:opp_e389v3"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D124"
+      ],
+      [
+        [
+          "crm:opp_h0dymm"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D125"
+      ],
+      [
+        [
+          "crm:opp_t68vcj"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D126"
+      ],
+      [
+        [
+          "crm:opp_yyzth0"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D127"
+      ],
+      [
+        [
+          "finance:of_xi31w2"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D128"
+      ],
+      [
+        [
+          "finance:of_gtupc4"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D129"
+      ],
+      [
+        [
+          "finance:of_qcm0rk"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D130"
+      ],
+      [
+        [
+          "crm:opp_lc4rrg"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D131"
+      ],
+      [
+        [
+          "finance:am_ouapvg"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D132"
+      ],
+      [
+        [
+          "crm:opp_r71abk"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D133"
+      ],
+      [
+        [
+          "crm:opp_i101ys"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D134"
+      ],
+      [
+        [
+          "crm:opp_kguh19"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D135"
+      ],
+      [
+        [
+          "crm:opp_klubg9"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D136"
+      ],
+      [
+        [
+          "crm:opp_u9ercj"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D137"
+      ],
+      [
+        [
+          "crm:opp_jaqoso"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D138"
+      ],
+      [
+        [
+          "crm:opp_n526pj"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D139"
+      ],
+      [
+        [
+          "crm:opp_jsaf40"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D140"
+      ],
+      [
+        [
+          "crm:opp_q0iiz1"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D141"
+      ],
+      [
+        [
+          "crm:opp_qs2nc0"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D142"
+      ],
+      [
+        [
+          "crm:opp_dsnxou"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D143"
+      ],
+      [
+        [
+          "crm:opp_w47a0h"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D144"
+      ],
+      [
+        [
+          "crm:opp_ww5lq6"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D145"
+      ],
+      [
+        [
+          "crm:opp_yfraoy"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D146"
+      ],
+      [
+        [
+          "crm:opp_vvibkb"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D147"
+      ],
+      [
+        [
+          "crm:opp_tw7y8b"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D148"
+      ],
+      [
+        [
+          "finance:of_ceamf2"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D149"
+      ],
+      [
+        [
+          "finance:of_gw4upt"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D150"
+      ],
+      [
+        [
+          "crm:opp_rqzq5m"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D151"
+      ],
+      [
+        [
+          "crm:opp_wnvs15"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D152"
+      ],
+      [
+        [
+          "crm:opp_f9eq3e"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D153"
+      ],
+      [
+        [
+          "crm:opp_sacgju"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D154"
+      ],
+      [
+        [
+          "crm:opp_qv6w0q"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D155"
+      ],
+      [
+        [
+          "crm:opp_lultbp"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D156"
+      ],
+      [
+        [
+          "crm:opp_gl99hu"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D157"
+      ],
+      [
+        [
+          "crm:opp_teablk"
+        ],
+        [
+          "crm:opp_tkyuqd"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D158"
+      ],
+      [
+        [
+          "finance:of_gssrar"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D159"
+      ],
+      [
+        [
+          "crm:opp_wshs7o"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D160"
+      ],
+      [
+        [
+          "crm:opp_i6cz1a"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D161"
+      ],
+      [
+        [
+          "crm:opp_tsbmbk"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D162"
+      ],
+      [
+        [
+          "crm:opp_epkugj"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D163"
+      ],
+      [
+        [
+          "crm:opp_tfk6ay"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D164"
+      ],
+      [
+        [
+          "crm:opp_f0rzzz"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D165"
+      ],
+      [
+        [
+          "crm:opp_wg3h0x"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D166"
+      ],
+      [
+        [
+          "crm:opp_z7p1uc"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D167"
+      ],
+      [
+        [
+          "finance:of_d4taez"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D168"
+      ],
+      [
+        [
+          "crm:opp_n1udw8"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D169"
+      ],
+      [
+        [
+          "crm:opp_rcaad2"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D170"
+      ],
+      [
+        [
+          "crm:opp_q6c6wo"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D171"
+      ],
+      [
+        [
+          "crm:opp_msmmlf"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D172"
+      ],
+      [
+        [
+          "crm:opp_hw6up0"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D173"
+      ],
+      [
+        [
+          "crm:opp_sg2kxg"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D174"
+      ],
+      [
+        [
+          "crm:opp_e6reij"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D175"
+      ],
+      [
+        [
+          "crm:opp_sqbufg"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D176"
+      ],
+      [
+        [
+          "crm:opp_ykb9l5"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D177"
+      ],
+      [
+        [
+          "finance:of_rbk3d0"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D178"
+      ],
+      [
+        [
+          "crm:opp_yjhgsr"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D179"
+      ],
+      [
+        [
+          "crm:opp_kxk5go"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D180"
+      ],
+      [
+        [
+          "crm:opp_jdxsfw"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D181"
+      ],
+      [
+        [
+          "crm:opp_o35ui6"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D182"
+      ],
+      [
+        [
+          "crm:opp_eny6sl"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D183"
+      ],
+      [
+        [
+          "crm:opp_nm3hhq"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D184"
+      ],
+      [
+        [
+          "crm:opp_drihqm"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D185"
+      ],
+      [
+        [
+          "crm:opp_szkrw3"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D186"
+      ],
+      [
+        [
+          "crm:opp_etw5wm"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D187"
+      ],
+      [
+        [
+          "crm:opp_pn5giq"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D188"
+      ],
+      [
+        [
+          "crm:opp_zn0cwt"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D189"
+      ],
+      [
+        [
+          "crm:opp_l7apok"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D190"
+      ],
+      [
+        [
+          "crm:opp_m9vu3q"
+        ],
+        [
+          "crm:opp_x05ono"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D191"
+      ],
+      [
+        [
+          "crm:opp_scvhn7"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D192"
+      ],
+      [
+        [
+          "crm:opp_anlajp"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D193"
+      ],
+      [
+        [
+          "crm:opp_ro2lti"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D194"
+      ],
+      [
+        [
+          "crm:opp_lf7wk6"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D195"
+      ],
+      [
+        [
+          "finance:am_k93h6v"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D196"
+      ],
+      [
+        [
+          "crm:opp_becdyk"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D197"
+      ],
+      [
+        [
+          "crm:opp_akj6x9"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D198"
+      ],
+      [
+        [
+          "crm:opp_gooeol"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D199"
+      ],
+      [
+        [
+          "crm:opp_ctyukd"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D200"
+      ],
+      [
+        [
+          "crm:opp_e7rksa"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D201"
+      ],
+      [
+        [
+          "crm:opp_b98o0m"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D202"
+      ],
+      [
+        [
+          "crm:opp_llg1yj"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D203"
+      ],
+      [
+        [
+          "crm:opp_zydxxt"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D204"
+      ],
+      [
+        [
+          "crm:opp_hrtnc0"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D205"
+      ],
+      [
+        [
+          "crm:opp_losdsa"
+        ],
+        [
+          "crm:opp_yle1bb"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D206"
+      ],
+      [
+        [
+          "crm:opp_l44j7p"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D207"
+      ],
+      [
+        [
+          "crm:opp_m7mhtp"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D208"
+      ],
+      [
+        [
+          "crm:opp_cvbjr0"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D209"
+      ],
+      [
+        [
+          "crm:opp_c96nj1"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D210"
+      ],
+      [
+        [
+          "crm:opp_qv2xsp"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D211"
+      ],
+      [
+        [
+          "finance:am_jk8az9"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D212"
+      ],
+      [
+        [
+          "crm:opp_evnwas"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D213"
+      ],
+      [
+        [
+          "crm:opp_sz0vzt"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D214"
+      ],
+      [
+        [
+          "crm:opp_up4hqt"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D215"
+      ],
+      [
+        [
+          "crm:opp_zbjq4q"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D216"
+      ],
+      [
+        [
+          "crm:opp_y0kcrn"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D217"
+      ],
+      [
+        [
+          "crm:opp_zs80vd"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D218"
+      ],
+      [
+        [
+          "crm:opp_iu85ei"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D219"
+      ],
+      [
+        [
+          "crm:opp_jt7369"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D220"
+      ],
+      [
+        [
+          "crm:opp_cmqbq3"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D221"
+      ],
+      [
+        [
+          "crm:opp_fqlhrc"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D222"
+      ],
+      [
+        [
+          "crm:opp_kxe9zu"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D223"
+      ],
+      [
+        [
+          "crm:opp_ogos9m"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D224"
+      ],
+      [
+        [
+          "crm:opp_fvmp3e"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D225"
+      ],
+      [
+        [
+          "crm:opp_xnr130"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D226"
+      ],
+      [
+        [
+          "crm:opp_e1q2yx"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D227"
+      ],
+      [
+        [
+          "crm:opp_vmqomb"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D228"
+      ],
+      [
+        [
+          "crm:opp_r3itsj"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D229"
+      ],
+      [
+        [
+          "crm:opp_v4xeyb"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D230"
+      ],
+      [
+        [
+          "crm:opp_k2or1c"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D231"
+      ],
+      [
+        [
+          "crm:opp_bpraeh"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D232"
+      ],
+      [
+        [
+          "crm:opp_tnbkit"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D233"
+      ],
+      [
+        [
+          "crm:opp_dt7vzw"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D234"
+      ],
+      [
+        [
+          "crm:opp_j063ql"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D235"
+      ],
+      [
+        [
+          "crm:opp_ul2hqm"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D236"
+      ],
+      [
+        [
+          "crm:opp_jfm608"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D237"
+      ],
+      [
+        [
+          "crm:opp_ppgtpi"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D238"
+      ],
+      [
+        [
+          "finance:of_o5pusq"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D239"
+      ],
+      [
+        [
+          "crm:opp_j4dilu"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D240"
+      ],
+      [
+        [
+          "crm:opp_kj7z0e"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D241"
+      ],
+      [
+        [
+          "crm:opp_mmmhxs"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D242"
+      ],
+      [
+        [
+          "finance:of_wfn37a"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D243"
+      ],
+      [
+        [
+          "finance:of_uip7n5"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D244"
+      ],
+      [
+        [
+          "crm:opp_rdbped"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D245"
+      ],
+      [
+        [
+          "finance:of_md3mgm"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D246"
+      ],
+      [
+        [
+          "crm:opp_ian6x9"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D247"
+      ],
+      [
+        [
+          "crm:opp_nnw1wt"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D248"
+      ],
+      [
+        [
+          "crm:opp_er52cb"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D249"
+      ],
+      [
+        [
+          "crm:opp_eqhv94"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D250"
+      ],
+      [
+        [
+          "crm:opp_dexbkg"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D251"
+      ],
+      [
+        [
+          "crm:opp_vj35vs"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D252"
+      ],
+      [
+        [
+          "crm:opp_xrpz3z"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D253"
+      ],
+      [
+        [
+          "crm:opp_cgl4ai"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D254"
+      ],
+      [
+        [
+          "finance:of_wogw2f"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D255"
+      ],
+      [
+        [
+          "crm:opp_hdhr3a"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D256"
+      ],
+      [
+        [
+          "crm:opp_sgv3ag"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D257"
+      ],
+      [
+        [
+          "crm:opp_l4uvbw"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D258"
+      ],
+      [
+        [
+          "crm:opp_l4oxfc"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D259"
+      ],
+      [
+        [
+          "crm:opp_gn3jvx"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D260"
+      ],
+      [
+        [
+          "crm:opp_tm04ja"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D261"
+      ],
+      [
+        [
+          "finance:of_bpukje"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D262"
+      ],
+      [
+        [
+          "crm:opp_dty32i"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D263"
+      ],
+      [
+        [
+          "finance:am_g0n97v"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D264"
+      ],
+      [
+        [
+          "crm:opp_ey1kdq"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D265"
+      ],
+      [
+        [
+          "crm:opp_kfa34h"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D266"
+      ],
+      [
+        [
+          "crm:opp_kbovjy"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D267"
+      ],
+      [
+        [
+          "finance:of_qcvzp7"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D268"
+      ],
+      [
+        [
+          "crm:opp_wpi60q"
+        ],
+        [
+          "crm:opp_zymtqr"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D269"
+      ],
+      [
+        [
+          "crm:opp_ygq7rk"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D270"
+      ],
+      [
+        [
+          "crm:opp_cd4w9x"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D271"
+      ],
+      [
+        [
+          "crm:opp_zshz8r"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D272"
+      ],
+      [
+        [
+          "finance:of_y0931o"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D273"
+      ],
+      [
+        [
+          "crm:opp_xh0lh0"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D274"
+      ],
+      [
+        [
+          "crm:opp_dir75j"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D275"
+      ],
+      [
+        [
+          "crm:opp_jpqtjb"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D276"
+      ],
+      [
+        [
+          "crm:opp_ucu865"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D277"
+      ],
+      [
+        [
+          "crm:opp_occphc"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D278"
+      ],
+      [
+        [
+          "crm:opp_n917bs"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D279"
+      ],
+      [
+        [
+          "crm:opp_gh5gba"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D280"
+      ],
+      [
+        [
+          "crm:opp_osnovg"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D281"
+      ],
+      [
+        [
+          "crm:opp_qtyxwc"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D282"
+      ],
+      [
+        [
+          "crm:opp_zkz0he"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D283"
+      ],
+      [
+        [
+          "crm:opp_yld0wj"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D284"
+      ],
+      [
+        [
+          "finance:of_igbn89"
+        ]
+      ]
+    ],
+    [
+      [
+        "record",
+        "D285"
+      ],
+      [
+        [
+          "crm:opp_z6wyq1"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E025",
+        "E158",
+        null,
+        "2026-11-19"
+      ],
+      [
+        [
+          "finance:rsl_g0jc4c"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E025",
+        "E164",
+        "2025-09-17",
+        null
+      ],
+      [
+        [
+          "finance:rsl_g0jc4c"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E031",
+        "E140",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:rsl_zqd8z0"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E031",
+        "E153",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:rsl_zqd8z0"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E031",
+        "E199",
+        "2025-05-19",
+        null
+      ],
+      [
+        [
+          "finance:rsl_zqd8z0"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E089",
+        "E002",
+        "2025-08-22",
+        null
+      ],
+      [
+        [
+          "finance:rsl_n9q9xd"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E089",
+        "E141",
+        "2026-06-09",
+        null
+      ],
+      [
+        [
+          "finance:rsl_n9q9xd"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E089",
+        "E143",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:rsl_n9q9xd"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E099",
+        "E001",
+        "2026-01-27",
+        "2027-01-28"
+      ],
+      [
+        [
+          "finance:rsl_uyq8yj"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E099",
+        "E048",
+        "2026-01-22",
+        null
+      ],
+      [
+        [
+          "finance:rsl_uyq8yj"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E099",
+        "E210",
+        "2025-08-15",
+        null
+      ],
+      [
+        [
+          "finance:rsl_uyq8yj"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E105",
+        "E003",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:rsl_l1scum"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E105",
+        "E041",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:rsl_l1scum"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E105",
+        "E098",
+        null,
+        "2026-12-29"
+      ],
+      [
+        [
+          "finance:rsl_l1scum"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E107",
+        "E008",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:rsl_feluf0"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E107",
+        "E139",
+        "2025-08-15",
+        "2027-06-06"
+      ],
+      [
+        [
+          "finance:rsl_feluf0"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E108",
+        "E064",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:rsl_tvgl35"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E108",
+        "E133",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:rsl_tvgl35"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E115",
+        "E180",
+        "2026-04-02",
+        null
+      ],
+      [
+        [
+          "finance:rsl_dog4qt"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E131",
+        "E034",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:rsl_yk7h5k"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E174",
+        "E086",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:rsl_t8xj4q"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E174",
+        "E172",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:rsl_t8xj4q"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E174",
+        "E221",
+        "2025-06-12",
+        null
+      ],
+      [
+        [
+          "finance:rsl_t8xj4q"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E175",
+        "E207",
+        "2025-09-25",
+        null
+      ],
+      [
+        [
+          "finance:rsl_o9nzb4"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E178",
+        "E112",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:rsl_jqy1dr"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E182",
+        "E111",
+        "2025-08-21",
+        null
+      ],
+      [
+        [
+          "finance:rsl_bv5s83"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E182",
+        "E185",
+        null,
+        "2027-07-12"
+      ],
+      [
+        [
+          "finance:rsl_bv5s83"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E182",
+        "E219",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:rsl_bv5s83"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E197",
+        "E119",
+        "2026-05-15",
+        "2027-01-27"
+      ],
+      [
+        [
+          "finance:rsl_ufwvoj"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E197",
+        "E127",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:rsl_ufwvoj"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E197",
+        "E170",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:rsl_ufwvoj"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E214",
+        "E052",
+        "2025-12-20",
+        null
+      ],
+      [
+        [
+          "finance:rsl_wad477"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E214",
+        "E060",
+        "2026-01-09",
+        null
+      ],
+      [
+        [
+          "finance:rsl_wad477"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E214",
+        "E191",
+        "2025-06-28",
+        null
+      ],
+      [
+        [
+          "finance:rsl_wad477"
+        ]
+      ]
+    ],
+    [
+      [
+        "reseller_for",
+        "E220",
+        "E152",
+        null,
+        null
+      ],
+      [
+        [
+          "finance:rsl_yg9d5z"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D008"
+      ],
+      [
+        [
+          "finance:bk_cluoge"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D010"
+      ],
+      [
+        [
+          "finance:bk_tfwqo6"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D014"
+      ],
+      [
+        [
+          "finance:bk_i22k7n"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D016"
+      ],
+      [
+        [
+          "finance:bk_uman74"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D021"
+      ],
+      [
+        [
+          "finance:bk_rf31dw"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D032"
+      ],
+      [
+        [
+          "finance:bk_jyx3ns"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D035"
+      ],
+      [
+        [
+          "finance:bk_nocw2z"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D037"
+      ],
+      [
+        [
+          "finance:bk_yymtfp"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D050"
+      ],
+      [
+        [
+          "finance:bk_y7rr6l"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D057"
+      ],
+      [
+        [
+          "finance:bk_topelf"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D065"
+      ],
+      [
+        [
+          "finance:bk_x82ylc"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D083"
+      ],
+      [
+        [
+          "finance:bk_x0cwc7"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D086"
+      ],
+      [
+        [
+          "finance:bk_l5tgib"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D102"
+      ],
+      [
+        [
+          "finance:bk_uh77qx"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D111"
+      ],
+      [
+        [
+          "finance:bk_ypxwh5"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D142"
+      ],
+      [
+        [
+          "finance:bk_b2sbzi"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D145"
+      ],
+      [
+        [
+          "finance:bk_js4xav"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D147"
+      ],
+      [
+        [
+          "finance:bk_ffjll8"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D163"
+      ],
+      [
+        [
+          "finance:bk_z861wj"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D170"
+      ],
+      [
+        [
+          "finance:bk_eri6tk"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D172"
+      ],
+      [
+        [
+          "finance:bk_g3j1en"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D179"
+      ],
+      [
+        [
+          "finance:bk_ithybw"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D191"
+      ],
+      [
+        [
+          "finance:bk_f5yjxw"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D194"
+      ],
+      [
+        [
+          "finance:bk_k00fqm"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D200"
+      ],
+      [
+        [
+          "finance:bk_v31o3a"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D205"
+      ],
+      [
+        [
+          "finance:bk_rrn5mt"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D207"
+      ],
+      [
+        [
+          "finance:bk_o27f02"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D228"
+      ],
+      [
+        [
+          "finance:bk_lqhv0c"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D229"
+      ],
+      [
+        [
+          "finance:bk_wb4a3t"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D244"
+      ],
+      [
+        [
+          "finance:bk_xcz4r5"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D256"
+      ],
+      [
+        [
+          "finance:bk_joqqsc"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D257"
+      ],
+      [
+        [
+          "finance:bk_in9ci1"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D260"
+      ],
+      [
+        [
+          "finance:bk_ffll1m"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D266"
+      ],
+      [
+        [
+          "finance:bk_xw29rr"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D269"
+      ],
+      [
+        [
+          "finance:bk_kzt72s"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D270"
+      ],
+      [
+        [
+          "finance:bk_otf4yz"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D273"
+      ],
+      [
+        [
+          "finance:bk_saqfwc"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D274"
+      ],
+      [
+        [
+          "finance:bk_q4y6q4"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D279"
+      ],
+      [
+        [
+          "finance:bk_p0zvf8"
+        ]
+      ]
+    ],
+    [
+      [
+        "role",
+        "D281"
+      ],
+      [
+        [
+          "finance:bk_xwjctb"
+        ]
+      ]
+    ],
+    [
+      [
+        "supersedes",
+        "D131",
+        "D158",
+        "2025-06-03",
+        null
+      ],
+      [
+        [
+          "finance:am_ouapvg"
+        ]
+      ]
+    ],
+    [
+      [
+        "supersedes",
+        "D195",
+        "D128",
+        "2026-05-11",
+        null
+      ],
+      [
+        [
+          "finance:am_k93h6v"
+        ]
+      ]
+    ],
+    [
+      [
+        "supersedes",
+        "D211",
+        "D053",
+        "2026-06-30",
+        null
+      ],
+      [
+        [
+          "finance:am_jk8az9"
+        ]
+      ]
+    ],
+    [
+      [
+        "supersedes",
+        "D263",
+        "D118",
+        "2026-01-29",
+        null
+      ],
+      [
+        [
+          "finance:am_g0n97v"
+        ]
+      ]
+    ]
+  ]
+}

@@ -62,8 +62,10 @@ def _check_pin(root: Path, plan: MatchedPlan, dataset_commit: str) -> None:
         raise ValueError("Specify the full dataset commit")
     if check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip() != dataset_commit:
         raise ValueError("Dataset checkout does not match the dataset commit")
-    worlds = {("fixtures/atlas" if plan.split == "dev" else f"data/{plan.split}/{t.rsplit('_t', 1)[0]}") for t in plan.task_ids}
-    paths = ["data/manifest.json"] + [f"{w}/{part}" for w in sorted(worlds) for part in ("visible", "oracle")]
+    names = {t.rsplit("_t", 1)[0] for t in plan.task_ids}
+    worlds = {("fixtures/atlas" if name == "dev_atlas_001" else f"data/{plan.split}/{name}") for name in names}
+    index = "data/manifest.json" if plan.protocol.dataset == "v0.1.1" else "index.json"   # v0.2: the dataset index
+    paths = [index] + [f"{w}/{part}" for w in sorted(worlds) for part in ("visible", "oracle")]
     if check_output(["git", "-C", str(root), "status", "--porcelain", "--", *paths], text=True):
         raise ValueError("Model inputs differ from the pinned dataset commit")
 

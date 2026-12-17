@@ -1,0 +1,230 @@
+{
+  "eligible_record_ids": [
+    "D001",
+    "D002",
+    "D005",
+    "D006",
+    "D009",
+    "D012",
+    "D014",
+    "D016",
+    "D017",
+    "D019",
+    "D020",
+    "D023",
+    "D027",
+    "D028",
+    "D029",
+    "D030",
+    "D032",
+    "D033",
+    "D038",
+    "D040",
+    "D043",
+    "D044",
+    "D045",
+    "D048",
+    "D051",
+    "D055",
+    "D059",
+    "D060"
+  ],
+  "eligible_universe_usd_cents": 327400000,
+  "environment_id": "dev_pinemoor_001",
+  "hand_check": {
+    "author": "Claude (authoring agent); hand answer written before the solver ran",
+    "evidence_derivation": "provenance (ADR-0007 P-4)",
+    "independent_review": "none yet (no human practitioner review)",
+    "solver_agrees": true
+  },
+  "included_canonical_ids": [
+    "D005",
+    "D009",
+    "D020",
+    "D028",
+    "D055"
+  ],
+  "optional_relationships": [
+    {
+      "relation_type": "supersedes",
+      "source_id": "D017",
+      "target_id": "D016",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "relation_type": "supersedes",
+      "source_id": "D043",
+      "target_id": "D029",
+      "valid_from": null,
+      "valid_to": null
+    }
+  ],
+  "oracle_sufficient_evidence_sets": [
+    [
+      "oracle:rec_d001",
+      "oracle:rec_d002",
+      "oracle:rec_d005",
+      "oracle:rec_d006",
+      "oracle:rec_d009",
+      "oracle:rec_d012",
+      "oracle:rec_d014",
+      "oracle:rec_d016",
+      "oracle:rec_d017",
+      "oracle:rec_d019",
+      "oracle:rec_d020",
+      "oracle:rec_d023",
+      "oracle:rec_d027",
+      "oracle:rec_d028",
+      "oracle:rec_d029",
+      "oracle:rec_d030",
+      "oracle:rec_d032",
+      "oracle:rec_d033",
+      "oracle:rec_d038",
+      "oracle:rec_d040",
+      "oracle:rec_d043",
+      "oracle:rec_d044",
+      "oracle:rec_d045",
+      "oracle:rec_d048",
+      "oracle:rec_d051",
+      "oracle:rec_d055",
+      "oracle:rec_d059",
+      "oracle:rec_d060",
+      "oracle:rel_d017_supersedes_d016",
+      "oracle:rel_d043_supersedes_d029",
+      "oracle:rel_d055_supersedes_d023",
+      "oracle:rel_e004_owns_e029",
+      "oracle:rel_e011_owns_e032",
+      "oracle:rel_e015_owns_e051",
+      "oracle:rel_e017_owns_e006",
+      "oracle:rel_e017_owns_e014",
+      "oracle:rel_e020_owns_e023",
+      "oracle:rel_e025_owns_e008",
+      "oracle:rel_e025_owns_e012",
+      "oracle:rel_e029_owns_e002",
+      "oracle:rel_e032_owns_e049",
+      "oracle:rel_e033_owns_e015",
+      "oracle:rel_e033_owns_e044",
+      "oracle:rel_e043_owns_e040",
+      "oracle:rel_e044_owns_e051",
+      "oracle:rel_e050_owns_e049"
+    ]
+  ],
+  "rationale": "Hotels: of1 is replaced by am2 from 2026-09-01; am1 stays; am3 is a draft. Resorts: of2 expires on 2026-10-01 (exclusive) and of3 starts that day. Dining: of4 and am5 count; am4 is cancelled. The franchise and Leisure Centres are outside the group.",
+  "required_relationship_groups": [
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E025",
+            "target_id": "E008",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Pinemoor Hotels Group plc owns Pinemoor Dining Ltd",
+      "requirement_id": "R1"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "owns",
+            "source_id": "E025",
+            "target_id": "E012",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "Pinemoor Hotels Group plc owns Pinemoor Resorts Ltd",
+      "requirement_id": "R2"
+    },
+    {
+      "alternatives": [
+        [
+          {
+            "relation_type": "supersedes",
+            "source_id": "D055",
+            "target_id": "D023",
+            "valid_from": null,
+            "valid_to": null
+          }
+        ]
+      ],
+      "description": "D055 supersedes D023",
+      "requirement_id": "R3"
+    }
+  ],
+  "rule_spec": {
+    "predicate": {
+      "all": [
+        {
+          "in_scope": {
+            "anchor": "E025",
+            "as_of": "reporting_date",
+            "role": "end_customer"
+          }
+        },
+        {
+          "active_on": "reporting_date"
+        },
+        {
+          "not": {
+            "superseded_on": "reporting_date"
+          }
+        }
+      ]
+    },
+    "record_types": [
+      "contract_version",
+      "amendment"
+    ],
+    "status_in": [
+      "signed"
+    ]
+  },
+  "schema_version": "1.0.0",
+  "sufficient_evidence_sets": [
+    [
+      "crm:opp_ayx4m8",
+      "crm:opp_gezgir",
+      "crm:opp_i51a3n",
+      "finance:am_g3ngrs",
+      "finance:am_i4x7td",
+      "finance:am_j0m01o",
+      "finance:am_joayos",
+      "finance:am_w292rw",
+      "finance:am_wdru8j",
+      "finance:am_xmc037",
+      "finance:of_bru92l",
+      "finance:of_kiqzx9",
+      "finance:of_w01b18",
+      "finance:of_ytd3sb",
+      "finance:reg_af3jwq",
+      "finance:txn_s6xrms"
+    ],
+    [
+      "crm:opp_ayx4m8",
+      "crm:opp_gezgir",
+      "crm:opp_i51a3n",
+      "finance:am_g3ngrs",
+      "finance:am_i4x7td",
+      "finance:am_j0m01o",
+      "finance:am_joayos",
+      "finance:am_w292rw",
+      "finance:am_wdru8j",
+      "finance:am_xmc037",
+      "finance:of_bru92l",
+      "finance:of_kiqzx9",
+      "finance:of_w01b18",
+      "finance:of_ytd3sb",
+      "finance:reg_af3jwq",
+      "slack:msg_xumxq0"
+    ]
+  ],
+  "task_id": "dev_pinemoor_001_t02",
+  "total_usd_cents": 60300000
+}

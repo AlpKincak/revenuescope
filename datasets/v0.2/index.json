@@ -1,0 +1,59 @@
+{
+  "dataset_hash": "70268a6de48f683f47813776978b72c4ae10eb746ba0e6b961ed2507eedd756b",
+  "dataset_version": "0.2",
+  "environments": [
+    {
+      "difficulties": {
+        "dev_brookline_001_t01": 1,
+        "dev_brookline_001_t02": 3,
+        "dev_brookline_001_t03": 4
+      },
+      "environment_id": "dev_brookline_001",
+      "family": "commercial",
+      "family_label": "F1",
+      "manifest_sha256": "d63807a02b3f8ea08a1b9c148a391091d8f141a5278d95448ac9d9d178559dc1",
+      "split": "dev",
+      "visible_records": 249
+    },
+    {
+      "difficulties": {
+        "dev_corvane_001_t01": 2,
+        "dev_corvane_001_t02": 3,
+        "dev_corvane_001_t03": 4
+      },
+      "environment_id": "dev_corvane_001",
+      "family": "commercial",
+      "family_label": "F5",
+      "manifest_sha256": "ad58916eb463842fe6384db44b200d79704b6cdb62e9dc4cc54a71629e6b024c",
+      "split": "dev",
+      "visible_records": 954
+    },
+    {
+      "difficulties": {
+        "dev_estuary_001_t01": 1,
+        "dev_estuary_001_t02": 3,
+        "dev_estuary_001_t03": 4
+      },
+      "environment_id": "dev_estuary_001",
+      "family": "temporal",
+      "family_label": "F3",
+      "manifest_sha256": "38b3ea2917d6c7645e774ce481848c2ff820d9969b3dd8909c3c7e9fb7a59d62",
+      "split": "dev",
+      "visible_records": 942
+    },
+    {
+      "difficulties": {
+        "dev_pinemoor_001_t01": 2,
+        "dev_pinemoor_001_t02": 3,
+        "dev_pinemoor_001_t03": 4
+      },
+      "environment_id": "dev_pinemoor_001",
+      "family": "contracts",
+      "family_label": "F4",
+      "manifest_sha256": "5f8fb151d9aa8c979b48ae5edd5e485a0101766d6b1a467d3c3d3d01db8260e5",
+      "split": "dev",
+      "visible_records": 211
+    }
+  ],
+  "generator_version": "datagen-1"
+}

@@ -1,0 +1,18 @@
+{
+  "allowed_record_types": [
+    "contract_version",
+    "amendment",
+    "renewal"
+  ],
+  "currency": "USD",
+  "date_basis": "current_as_of",
+  "difficulty": 3,
+  "environment_id": "dev_pinemoor_001",
+  "family": "contracts",
+  "metric": "open_pipeline_acv",
+  "objective": "Report the Pinemoor group's committed ACV on the reporting date: signed order forms and signed amendments in effect on the reporting date, under agreements whose customer is a Pinemoor group company on the reporting date. Committed ACV is the annual value of SIGNED order forms and SIGNED amendments in effect on the reporting date: a document is in effect when effective_from is on or before the reporting date and effective_to is after it (effective_to is exclusive). A replacement amendment replaces the document it names from the amendment's effective_from, and the replaced document no longer counts from that date; incremental amendments add to the agreement. Draft and cancelled documents do not count, and renewal opportunities are pipeline, not committed ACV. Metric: committed ACV in USD cents. 'Pinemoor group' means Pinemoor Hotels Group plc and every company it controls (owns more than 50% of) directly or indirectly; the finance ownership registers and corporate transactions are the system of record for ownership, and an acquisition counts from and including its completion date. Franchisees that use the Pinemoor brand are independently owned and are not group companies. A document or renewal belongs to the company named as the customer of its agreement. Reporting date 2026-10-01.",
+  "pair_group_id": "dev_pinemoor_001",
+  "reporting_date": "2026-10-01",
+  "schema_version": "1.0.0",
+  "task_id": "dev_pinemoor_001_t02"
+}
