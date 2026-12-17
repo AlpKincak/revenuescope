@@ -44,6 +44,10 @@ dataset, gold key, task definition, scoring rule, grader or stated conclusion ch
 - **Branch protection on `main`** (applied after this merge): pull requests and the CI check `test` are required, and branches must be up to date.
   Force-pushes and deletion are blocked, and conversations must be resolved. Only merge commits are allowed.
 
+- **Condition A protocol approved (ADR-0006):** conjunctive search, route-based reachability acceptance, a 30-call
+  retrieval budget, native function calling, three repetitions, comparable A/B/C runs, per-model inference profiles
+  and observable failure attribution. The dataset is described as a small public test set. Models and spending remain
+  to be approved; no paid inference is authorized.
 - **Housekeeping (after #6):**
   - corrected the standalone dataset test count in `docs/DATASET.md` (it said 24; there were 28 at the tag and 43 now);
   - corrected the #3 entry above: the Cobalt t03/R4 item was resolved in dataset v0.1.1, not left open;
