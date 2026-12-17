@@ -1,14 +1,51 @@
 # Releases
 
-## Unreleased
-- This public repository becomes the primary development repository. The Cornell repository is kept as an archive.
-- Current documentation no longer contains absolute local paths, NetIDs or obsolete infrastructure endpoints. Git
-  history is unchanged.
-- The README and dataset card state that the answer keys are public and the benchmark is a public test set.
+## Unreleased: repository consolidation (2026-12-16)
+
+The work after the hackathon, merged with merge commits so every contributor's commits and authorship are kept. No
+dataset, gold key, task definition, scoring rule, grader or stated conclusion changed, and no new model run was made.
+
+- **This repository is the primary one.** The Cornell GitHub Enterprise repository is kept as an archive and receives
+  no further changes. Tag `v0.1-hackathon` was published to this repository.
+- **#1 Full CI.** CI sets the data roots so no test skips silently, lists any skip (`-rs`), and runs
+  `scripts/reproduce.sh` on every push and pull request.
+- **#2 Runner records (Layla).** Layla's seven commits add:
+  - the hosted held-out run record and its offline replay check;
+  - the GLM-5.4 and Kimi K3.1 Pro held-out records;
+  - the 8,192- and 16,384-token diagnostics;
+  - the opt-in Vercel AI Gateway runner and the GPT-5 mini records.
+- **#3 Review records.** The REVIEW-01 blind-solve and defect review, frozen before any model run. Its one open item
+  (Cobalt t03/R4) awaits adjudication and was not acted on.
+- **#4 Stored artifacts and registry.** The RUN-04 batches are published. Every result is registered, with its category,
+  settings and hashes, in `results/registry.json`, which `python -m revenuescope.data.artifacts verify` and
+  `scripts/reproduce.sh` check.
+  - The GLM and Kimi held-out batches are **incomplete**: all runs truncated at 2,048 tokens. They are run status only and
+    not comparative results.
+  - The six cap probes are **diagnostic** and the Gateway check is **smoke**; all are excluded from results.
+  - GPT-5 mini stays **supplementary**, with its deviations listed.
+  - **Redaction:** six GLM/Kimi manifests are published with `provider_endpoint` redacted, because it named an unpublished
+    endpoint in a former contributor's workspace. Each redaction is recorded with the original's SHA-256, and the batches
+    re-grade byte for byte. See `results/README.md`.
+  - **Not published:** a third-party price-list snapshot from the handoff.
+- **#5 Runner endpoint configuration.** `managed_bundle` takes its model endpoint from `--base-url` or
+  `REVENUESCOPE_PROVIDER_BASE_URL` instead of a hard-coded Modal URL. Manifests record the endpoint as before, and
+  continuing from a calibration still requires its recorded endpoint.
+- **#6 Documentation and hygiene:**
+  - current documentation contains no absolute local paths, NetIDs or private infrastructure endpoints; Git history is
+    unchanged;
+  - the README and dataset card state that the answer keys are public and the benchmark is a public test set;
+  - the README no longer claims that the hackathon's Valkyrie starter (`my-agent`, the pinned mini-SWE-agent source,
+    `run-eval.sh`, setup scripts) is included, since it never was, and documents the live-run entry points that are;
+  - banners mark the write-up, demo script and status page as hackathon-time documents;
+  - added these release notes and `handoffs/README.md`.
+- **Tests:** 251 pass with the data roots set, none skipped. That is 224 at `v0.1-hackathon`, plus 1 runner, 14 registry
+  and 12 endpoint-configuration tests.
+- **Branch protection on `main`** (applied after this merge): pull requests and the CI check `test` are required, and branches must be up to date.
+  Force-pushes and deletion are blocked, and conversations must be resolved. Only merge commits are allowed.
 
 ## v0.1-hackathon — 2026-12-05
 Tag `v0.1-hackathon` points to commit `873c21f`, the state of this repository at the hackathon deadline
-(18:00 ET, 2026-12-05). The tag was added on 2026-12-07 without changing any commit.
+(18:00 ET, 2026-12-05). The tag was created on 2026-12-07 and published on 2026-12-16, without changing any commit.
 
 **Contents**
 - **Dataset v0.1.1** (tag `dataset-candidate-v0.1.1`):
@@ -33,7 +70,7 @@ Held-out exact record set:
 
 - DeepSeek temporal tasks: 3/9 in B and 1/9 in C.
 - GPT-5 mini had the correct total on 23/24 tasks.
-- GLM-5.4 and Kimi K3.1 Pro returned no usable output at the matched 2,048-token cap. Their raw outputs were not part of this release.
+- GLM-5.4 and Kimi K3.1 Pro returned no usable output at the matched 2,048-token cap. Their raw outputs were not part of this release; they were added later as incomplete runs (#4).
 
 **Known limitations at release**
 - One fully matched model.
