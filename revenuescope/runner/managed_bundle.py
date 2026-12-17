@@ -1,13 +1,22 @@
-"""Prepare a local managed Valkyrie B/C bundle."""
+"""Prepare a local managed Valkyrie B/C bundle.
+
+The model endpoint is configuration, not code: pass ``--base-url`` or set ``REVENUESCOPE_PROVIDER_BASE_URL`` (the same
+variable the live smoke uses). Every manifest records the endpoint its batch used in ``provider_endpoint``. Continuing
+from a calibration requires the endpoint that the calibration manifest recorded, so historical manifests keep their
+meaning.
+"""
 
 import argparse
 import hashlib
 import json
+import os
 import re
+from collections.abc import Mapping
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 from subprocess import check_output, run
+from urllib.parse import urlsplit
 
 from .conditions import (
     ADR_0003_DATE_INSTRUCTION, ADR_0005_PROMPT_INSTRUCTION, PROMPT_V2_INSTRUCTIONS, RELATION_TYPES,
@@ -23,7 +32,7 @@ from .schedule import draft_manifest
 
 
 _AGENT_NAME = "revenuescope-helix-smoke"
-_BASE_URL = "https://lmc378--ep-deepseek-v4-1-flash-server.us-west.modal.direct/v1"
+PROVIDER_BASE_URL_ENV = "REVENUESCOPE_PROVIDER_BASE_URL"
 _MODEL = "deepseek-ai/DeepSeek-V4.1-Flash"
 _TASK = "pilot_helix_001_t02"
 _HELIX_INPUTS = ("data/pilot/pilot_helix_001/visible", "data/pilot/pilot_helix_001/oracle")
@@ -45,6 +54,25 @@ defaults:
   model: {type: str, required: true}
 """
 _VERIFIER_DETAILS = '{"status":"success","scores":{"transport_only":{"value":0}}}'
+
+
+def resolve_base_url(base_url: str | None = None, environ: Mapping[str, str] | None = None) -> str:
+    """Return the OpenAI-compatible model base URL from ``base_url`` or ``REVENUESCOPE_PROVIDER_BASE_URL``.
+
+    No endpoint is built in. The value must be an https URL without credentials, query or fragment.
+    """
+    env = os.environ if environ is None else environ
+    value = (base_url if base_url is not None else env.get(PROVIDER_BASE_URL_ENV)) or ""
+    value = value.strip()
+    if not value:
+        raise ValueError(f"Set {PROVIDER_BASE_URL_ENV} or pass --base-url: no model endpoint is built in")
+    parts = urlsplit(value)
+    if (
+        parts.scheme != "https" or not parts.hostname or parts.username or parts.password
+        or parts.query or parts.fragment
+    ):
+        raise ValueError("The model base URL must be an https:// URL without credentials, query or fragment")
+    return value.rstrip("/")
 
 
 def _write(root: Path, relative: str, content: str) -> None:
@@ -89,7 +117,9 @@ def _check_v2_citations(rows: list[dict], helix: Path) -> None:
         raise ValueError("Prompt v2 Helix check failed: " + ". ".join(errors))
 
 
-def _verified_calibration(directory: Path, plan: dict, dataset_commit: str, *, prompt_v2: bool, root: Path) -> dict:
+def _verified_calibration(
+    directory: Path, plan: dict, dataset_commit: str, *, prompt_v2: bool, root: Path, base_url: str,
+) -> dict:
     manifest = strict_json_loads((directory / "manifest.json").read_bytes())
     receipt = strict_json_loads((directory / "receipt.json").read_bytes())
     if (
@@ -100,7 +130,7 @@ def _verified_calibration(directory: Path, plan: dict, dataset_commit: str, *, p
         or manifest["dataset_commit"] != dataset_commit
         or manifest["task_ids"] != [_TASK] or sorted(manifest["conditions"]) != ["B", "C"]
         or manifest["model_ids"] != plan["model_ids"]
-        or manifest["provider_endpoint"] != _BASE_URL + "/chat/completions"
+        or manifest["provider_endpoint"] != base_url + "/chat/completions"
         or manifest["execution"] != plan["execution"]
         or any(manifest["limits"][key] != plan["limits"][key] for key in (
             "max_output_tokens", "max_tool_calls", "timeout_seconds",
@@ -146,6 +176,7 @@ def build_bundle(
     pilot_after_calibration: Path | None = None,
     heldout_after_calibration: Path | None = None,
     prompt_v2: bool = False,
+    base_url: str | None = None,
 ) -> dict:
     pilot = pilot_after_calibration is not None
     heldout = heldout_after_calibration is not None
@@ -178,13 +209,14 @@ def build_bundle(
     head = check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
     if head != dataset_commit:
         raise ValueError("Dataset checkout does not match the candidate commit")
+    base_url = resolve_base_url(base_url)
     calibration_dir = pilot_after_calibration or heldout_after_calibration
     if calibration_dir is not None:
         calibration_commit = dataset_commit
         if heldout:
             calibration_commit = _pinned_helix_calibration_commit(root, dataset_commit, calibration_dir)
         calibration_manifest = _verified_calibration(
-            calibration_dir, plan, calibration_commit, prompt_v2=prompt_v2, root=root,
+            calibration_dir, plan, calibration_commit, prompt_v2=prompt_v2, root=root, base_url=base_url,
         )
         if pilot and len(plan["task_ids"]) != 9:
             raise ValueError("The promoted pilot must contain the nine configured pilot tasks")
@@ -217,7 +249,7 @@ def build_bundle(
     for name in (*_BUNDLE_MODULES, "managed_agent.py"):
         code_hash.update(name.encode() + b"\0" + (module_root / name).read_bytes())
     provenance = {
-        "provider_endpoint": _BASE_URL + "/chat/completions",
+        "provider_endpoint": base_url + "/chat/completions",
         "prompt_template_sha256": {
             condition: prompt_template_hash(condition, policy=policy, prompt_v2=prompt_v2)
             for condition in ("B", "C")
@@ -350,7 +382,7 @@ COPY smoke-cell.json /workspace/smoke-cell.json
 """)
         _write(task, "environment/smoke-cell.json", json.dumps({
             "task": asdict(attempt.task), "condition": condition, "prompt": attempt.prompt,
-            "base_url": _BASE_URL, "manifest": manifest,
+            "base_url": base_url, "manifest": manifest,
         }, ensure_ascii=False, sort_keys=True) + "\n")
         _write(task, "tests/Dockerfile", f"FROM {_PINNED_IMAGE}\nCOPY test.sh /tests/test.sh\n")
         _write(task, "tests/test.sh", f"""#!/bin/sh
@@ -374,6 +406,10 @@ def main() -> None:
     parser.add_argument("--batch-id", required=True)
     parser.add_argument("--request-ceiling-cents", type=int, required=True)
     parser.add_argument("--prompt-v2", action="store_true")
+    parser.add_argument(
+        "--base-url", default=None,
+        help=f"OpenAI-compatible model base URL (default: ${PROVIDER_BASE_URL_ENV})",
+    )
     calibration = parser.add_mutually_exclusive_group()
     calibration.add_argument("--calibration", action="store_true")
     calibration.add_argument("--json-calibration", action="store_true")
@@ -388,7 +424,7 @@ def main() -> None:
         calibration=args.calibration, json_calibration=args.json_calibration,
         pilot_after_calibration=args.pilot_after_calibration,
         heldout_after_calibration=args.heldout_after_calibration,
-        prompt_v2=args.prompt_v2,
+        prompt_v2=args.prompt_v2, base_url=args.base_url,
     )
     count = plan["logical_run_count"] if args.pilot_after_calibration or args.heldout_after_calibration else 2
     print(f"Prepared {count} local cells at {args.output}. No files were uploaded.")
