@@ -1,0 +1,42 @@
+{
+  "change_policy": "frozen: any substantive change to worlds, keys, objectives or this protocol makes a new dataset version with a new commitment; this record is never edited",
+  "confidential_dataset_hash": "adac526c1f05963907c82925a98403386b1fedb84284439ed0661f808237b195",
+  "confidential_index_sha256": "b1de570759e1bd7867dfb476b0e550925a2d9c17b366452d6bb7065765f2b7a2",
+  "dataset": "v0.2",
+  "development_dataset_hash": "640ea209bd5f460f36e615558187c739becf05e6ab762107187f523ef7fcaa1c",
+  "frozen_on": "2026-12-17",
+  "generator": {
+    "public_commit": "58192c31cdec4765260a110c9cd36f053eab96b4",
+    "version": "datagen-1"
+  },
+  "max_retrieval_calls": 50,
+  "protocol_sha256": "2fa91a992e8984a1e75195a49db8aeda856c22820256d05c4a66d700bc2a3831",
+  "provenance": "The cores, objectives and hand answers of the calibration and evaluation worlds were written by Claude models (Anthropic) acting as authoring agents in Claude Code, so their contents passed through Anthropic's API while they were written; the background records come from the seeded generator. The worlds are therefore not unseen by Anthropic, and contamination cannot be ruled out, above all for Anthropic models. Results must state this.",
+  "record_format": "tables-v1",
+  "release_policy": "confidential until the first v0.2 report is published and either 12 months have passed or a successor set exists (docs/RELEASES.md)",
+  "search_policy": "strict-and-v2",
+  "splits": {
+    "dev": {
+      "tasks": 12,
+      "worlds": 4
+    },
+    "heldout": {
+      "tasks": 60,
+      "worlds": 20
+    },
+    "pilot": {
+      "tasks": 12,
+      "worlds": 4
+    }
+  },
+  "status": "frozen",
+  "validation": {
+    "answer_keys": "AI-authored (Claude); the authoring agents report writing each before the reference solver ran (not independently verifiable)",
+    "deterministic_solver": "agrees with every key; the full v0.2 check suite passes on every world",
+    "human_domain_expert_review": "pending; stratified sample and packets prepared (docs/v02/REVIEW.md)",
+    "independent_blind_review": "not run (AI blind review of confidential worlds needs separate approval)",
+    "longest_focused_route": 23,
+    "required_wording": "automatically validated, AI-authored; human expert review pending",
+    "worlds_passing_checks": "24/24"
+  }
+}

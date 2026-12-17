@@ -97,6 +97,7 @@ optional.
 | traps | wrong record sets among related candidates with exactly the correct total (target: at least 80% of non-control tasks) |
 | shortcuts | status-only, brand-name, largest-k, first-k by visible ID, canonical ID or creation time must not reproduce an answer; visible-ID order (random token, within the rule's record types) must not predict membership: per task \|z\| ≤ 3.5, combined over worlds \|z\| ≤ 3 |
 | style parity | every core record type appears in the background with the same field sets; text-length ratio reported |
+| table parity (`tables-v1`) | every table of the v0.2 record format (application, record type, set of keys) that holds a core record also holds background records, so grouping singles out nothing (ADR-0007, A1) |
 | reachability (P-7) | focused, derivable routes of at most 25 calls; cap = ceil5(2 × longest route) over calibration and evaluation tasks; key-blind sweep completion reported |
 
 **Regeneration rule:** a world that fails is regenerated with the next seed (or a revised core) before any model sees

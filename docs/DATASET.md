@@ -1,4 +1,87 @@
-# RevenueScope dataset card — v0.1.1 (pinned candidate: tag dataset-candidate-v0.1.1, ADR-0002)
+# RevenueScope dataset cards
+
+Two dataset versions, versioned separately (ADR-0007, P-1):
+- **v0.2**: the current evaluation set, frozen 2026-12-17;
+- **v0.1.1**: the public legacy benchmark, unchanged; its card follows.
+
+---
+
+# v0.2 (frozen 2026-12-17; ADR-0007 with amendments A1–A6)
+
+**Status:** frozen. The commitment is in [`datasets/v0.2/COMMITMENT.md`](../datasets/v0.2/COMMITMENT.md) and
+[`datasets/v0.2/freeze.json`](../datasets/v0.2/freeze.json). Any substantive change makes a new version.
+
+**Composition:**
+
+| Split | Worlds | Tasks | Records per world | Where |
+|---|---:|---:|---|---|
+| development (`dev`) | 4 | 12 | 211–954 | public: `datasets/v0.2/data/dev/` |
+| calibration (`pilot`) | 4 | 12 | 1,151–1,178 | confidential store |
+| evaluation (`heldout`) | 20 | 60 | 1,129–1,187 (median 1,163) | confidential store |
+
+**Families and difficulty:**
+- Families: F1 hierarchy and roles; F2 channel and distribution; F3 temporal ownership and control; F4 contracts and
+  commitments; F5 identity and records.
+- Evaluation: four worlds per family. Difficulty levels 1–4 cover 8 / 12 / 20 / 20 tasks.
+- Every world has three objectives whose answers differ, one of them a control objective.
+- Semantics: [docs/v02/SEMANTICS.md](v02/SEMANTICS.md).
+
+**How it was built** ([docs/v02/GENERATOR.md](v02/GENERATOR.md)):
+- **Cores:** each world has a small hand-authored core: companies, ownership and channel structure, financial
+  records, decoys, three objectives with hand answers. A seeded background generator adds about 1,100 records that
+  never connect to the core.
+- **Text:** all record text comes from deterministic templates (P-8).
+- **Authors:** the cores, objectives and hand answers were written by Claude models acting as authoring agents.
+- **IDs:** canonical and visible IDs are random tokens, so their order says nothing.
+
+**What models see:**
+- the objective;
+- in A, five tools over the visible records;
+- in B, every visible record;
+- in C, the resolved facts.
+
+All three use the `tables-v1` rendering ([docs/v02/RECORD_FORMAT.md](v02/RECORD_FORMAT.md)). The largest B prompt is
+88.7k tokens (o200k) to 114k (Mistral-Nemo). Execution limits: [docs/v02/BUDGETS.md](v02/BUDGETS.md).
+
+**Provenance and contamination:**
+- The confidential worlds were authored with Claude, and their contents passed through Anthropic's API during
+  authoring.
+- They are **not** claimed to be unseen by Anthropic. Contamination risk cannot be excluded, above all for Anthropic
+  models, and every v0.2 result must carry this note.
+- Public development worlds and the generator code are public, and later models may be trained on them.
+
+**Validation status** (four kinds, reported separately; [docs/v02/REVIEW.md](v02/REVIEW.md)):
+
+| Kind | Status |
+|---|---|
+| AI-authored answer keys | All 84. The authoring agents report writing each hand answer before the reference solver ran; this order cannot be verified independently. |
+| Deterministic validation | The reference solver agrees with every key. The 8-check suite passes on 28/28 worlds: validator, sufficiency, contrast, misreadings with wording lint, equal-dollar traps (57/62 non-control evaluation and calibration tasks), shortcut baselines, ID-order test (combined z = −0.67), style parity, table parity. Every Condition A focused route is derivable in at most 23 calls. |
+| Independent blind review | Not run. AI blind review of confidential worlds needs separate approval. |
+| Human domain-expert review | **Pending.** A stratified 15-task sample and blind packets are prepared in the confidential store. |
+
+Required wording until the human review is complete: "automatically validated, AI-authored; human expert review
+pending". Never "expert-validated".
+
+**Known limitations:**
+- Fictional, English-only, USD, one company's applications per world; the rules are those of SEMANTICS.md.
+- In 13 of 24 confidential worlds, the hand-authored group's ownership registers are longer than background ones
+  (about 690 against 190 characters; a style warning, not a failure).
+  - This marks the group, but the objective already names that group.
+  - It does not separate the group's members from the decoys inside it.
+- The key-blind sweep completes the relevant evidence on 23 of 72 tasks at the 50-call cap (the one-third target is
+  a heuristic).
+- Models with a context window that cannot hold B plus their output limit cannot take part in the matched design.
+
+**Access and release:**
+- Confidential worlds, keys and seeds are kept in a local store with an access log and encrypted backups
+  ([docs/v02/CONFIDENTIALITY.md](v02/CONFIDENTIALITY.md)).
+- They stay private until the first v0.2 report is published and either 12 months have passed or a successor set
+  exists ([docs/RELEASES.md](RELEASES.md)).
+- On release they must hash to the commitment.
+
+---
+
+# v0.1.1 dataset card (pinned candidate: tag dataset-candidate-v0.1.1, ADR-0002)
 
 **Scale and status.** A small, public test set: 12 fictional worlds of 22–35 visible records each, 36 tasks, with the
 answer keys published. It is not a large-scale or sparse retrieval benchmark (ADR-0006).

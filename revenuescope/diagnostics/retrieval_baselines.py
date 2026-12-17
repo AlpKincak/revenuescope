@@ -19,8 +19,10 @@ from revenuescope.runner.tools import ToolEnvironment
 from .worlds import APPS, LOCAL_ID
 
 
-def sweep(records: list[dict], objective: str, budget: int, policy: SearchPolicy = STRICT_AND_V1) -> set[str]:
-    env = ToolEnvironment(records, policy=policy, max_retrieval_calls=budget)
+def sweep(records: list[dict], objective: str, budget: int, policy: SearchPolicy = STRICT_AND_V1, *,
+          env: ToolEnvironment | None = None) -> set[str]:
+    """``env`` (a json-format environment) lets a caller read the calls afterwards from ``env.trace``."""
+    env = env or ToolEnvironment(records, policy=policy, max_retrieval_calls=budget)
     by_id = {r["record_id"]: r for r in records}
     seen, queried = set(), set()
     plan = sorted(t for t in tokens(objective) if t.isdigit() and len(t) == 4)
@@ -51,10 +53,11 @@ def sweep(records: list[dict], objective: str, budget: int, policy: SearchPolicy
     return seen
 
 
-def crawler(records: list[dict], objective: str, budget: int, policy: SearchPolicy = STRICT_AND_V1) -> set[str]:
+def crawler(records: list[dict], objective: str, budget: int, policy: SearchPolicy = STRICT_AND_V1, *,
+            env: ToolEnvironment | None = None) -> set[str]:
     from .reachability import seed_phrases
 
-    env = ToolEnvironment(records, policy=policy, max_retrieval_calls=budget)
+    env = env or ToolEnvironment(records, policy=policy, max_retrieval_calls=budget)
     by_id = {r["record_id"]: r for r in records}
     seen, queued, queue = set(), set(), deque()
     for name in seed_phrases(objective):

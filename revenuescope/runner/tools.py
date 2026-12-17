@@ -24,6 +24,7 @@ from importlib.resources import files
 
 from jsonschema import Draft202012Validator
 
+from .encoding import TOOL_RESULTS_NOTE, check_format, result_records
 from .extraction import strict_json_loads
 from .records import SUBMISSION_VALIDATOR, valid_submission
 from .search import STRICT_AND_V1, SearchIndex, SearchPolicy, query_terms
@@ -94,18 +95,24 @@ def _paging(policy: SearchPolicy, *, card: bool) -> str:
             "pass next_cursor for the next page until no cursor is returned.")
 
 
+def _format_note(record_format: str) -> str:
+    return "" if check_format(record_format) == "json" else f" {TOOL_RESULTS_NOTE}"
+
+
 def tool_specs(max_retrieval_calls: int = RETRIEVAL_BUDGET, policy: SearchPolicy = STRICT_AND_V1,
-               app_contents: dict | None = None) -> list[dict]:
+               app_contents: dict | None = None, record_format: str = "json") -> list[dict]:
     """OpenAI-compatible function definitions. Identical for every task and world of a dataset version
     (ADR-0006, D4/D13). The defaults give the v0.1.1 definitions exactly."""
     contents = app_contents or _APP_CONTENTS
+    note = _format_note(record_format)
     descriptions = {
         f"search_{app}": (
             f"Search the {app} application ({contents[app]}). Returns the records that contain every word of "
-            f"the query; field names are not searched. {_paging(policy, card=False)}"
+            f"the query; field names are not searched. {_paging(policy, card=False)}{note}"
         ) for app in APPS
     }
-    descriptions["get_record"] = "Fetch one record by its exact ID (for example crm:acct_x) from the named application."
+    descriptions["get_record"] = ("Fetch one record by its exact ID (for example crm:acct_x) from the named application."
+                                  + note)
     descriptions[SUBMIT_TOOL] = (
         "Submit your final answer. The first accepted submission is final. Only the answer's format is checked; "
         f"there is no feedback on correctness. At most {SUBMISSION_ATTEMPTS} attempts; available even after the "
@@ -118,13 +125,13 @@ def tool_specs(max_retrieval_calls: int = RETRIEVAL_BUDGET, policy: SearchPolicy
 
 
 def tool_specs_sha256(max_retrieval_calls: int = RETRIEVAL_BUDGET, policy: SearchPolicy = STRICT_AND_V1,
-                      app_contents: dict | None = None) -> str:
-    specs = tool_specs(max_retrieval_calls, policy, app_contents)
+                      app_contents: dict | None = None, record_format: str = "json") -> str:
+    specs = tool_specs(max_retrieval_calls, policy, app_contents, record_format)
     return hashlib.sha256(json.dumps(specs, sort_keys=True).encode("utf-8")).hexdigest()
 
 
 def environment_card(max_retrieval_calls: int = RETRIEVAL_BUDGET, policy: SearchPolicy = STRICT_AND_V1,
-                     app_contents: dict | None = None) -> str:
+                     app_contents: dict | None = None, record_format: str = "json") -> str:
     """The fixed description of the simulated applications shown in every Condition A prompt of a dataset version
     (ADR-0006, D4). The defaults give the v0.1.1 card exactly."""
     contents = app_contents or _APP_CONTENTS
@@ -134,7 +141,7 @@ def environment_card(max_retrieval_calls: int = RETRIEVAL_BUDGET, policy: Search
         f"{apps}\n"
         "Records refer to each other by IDs such as crm:acct_x or finance:le_x; get_record fetches a record by its ID. "
         "A search returns the records that contain every word of the query; field names are not searched. "
-        f"{_paging(policy, card=True)} "
+        f"{_paging(policy, card=True)}{_format_note(record_format)} "
         f"You have {max_retrieval_calls} search or get_record calls in total; submit_answer remains available after "
         "they are spent."
     )
@@ -181,9 +188,11 @@ class ToolEnvironment:
         policy: SearchPolicy = STRICT_AND_V1,
         max_retrieval_calls: int = RETRIEVAL_BUDGET,
         max_submissions: int = SUBMISSION_ATTEMPTS,
+        record_format: str = "json",
     ):
         if any(type(limit) is not int or limit < 1 for limit in (max_retrieval_calls, max_submissions)):
             raise ValueError("Tool budgets must be positive integers")
+        self.record_format = check_format(record_format)
         self.policy = policy
         self.max_retrieval_calls = max_retrieval_calls
         self.max_submissions = max_submissions
@@ -275,14 +284,14 @@ class ToolEnvironment:
             return self._record(tool, traced, result, (), "retrieval", False)
         if tool == "get_record":
             record = self._apps[parsed["app"]].get(parsed["record_id"])
-            if record is None:
-                return self._record(tool, traced, {"record": None, "error": "record_not_found"}, (), "retrieval", True)
-            result = {"record": deepcopy(record), "error": None}
-            return self._record(tool, traced, result, (parsed["record_id"],), "retrieval", True)
+            found = [] if record is None else [deepcopy(record)]
+            result = {**result_records(found, self.record_format, single=True),
+                      "error": None if found else "record_not_found"}
+            return self._record(tool, traced, result, (parsed["record_id"],) if found else (), "retrieval", True)
         return self._search(tool, traced, SEARCH_TOOLS[tool], parsed["query"], parsed.get("cursor"))
 
     def _search(self, tool: str, traced: dict, app: str, query: str, cursor: object) -> dict:
-        empty = {"records": [], "next_cursor": None}
+        empty = {**result_records([], self.record_format), "next_cursor": None}
         terms = query_terms(query, self.policy)
         if terms is None:
             return self._record(tool, traced, {**empty, "error": "invalid_query"}, (), "retrieval", True)
@@ -300,7 +309,8 @@ class ToolEnvironment:
             position = (app, terms, end)
             next_cursor = _digest([app, sorted(terms), end])
             self._cursors[next_cursor] = position
-        result = {"records": [deepcopy(self._apps[app][rid]) for rid in page], "next_cursor": next_cursor, "error": None}
+        records = [deepcopy(self._apps[app][rid]) for rid in page]
+        result = {**result_records(records, self.record_format), "next_cursor": next_cursor, "error": None}
         return self._record(tool, traced, result, page, "retrieval", True)
 
     def _record(self, tool, traced, result, record_ids, counted, executed, *, over_budget=False) -> dict:

@@ -19,6 +19,7 @@ def _json_bytes(value: object) -> bytes:
 
 def prepare_batch_inputs(
     plan: dict, root: Path, *, policy: SubmissionPolicy = "strict-json", prompt_v2: bool = False,
+    record_format: str = "json",
 ) -> dict:
     split = plan["split"]
     prepared = {}
@@ -42,7 +43,8 @@ def prepare_batch_inputs(
             }
         for condition, view in views[environment_id].items():
             builder = build_condition_b if condition == "B" else build_condition_c
-            prepared[task_id, condition] = builder(task, view, policy=policy, prompt_v2=prompt_v2)
+            prepared[task_id, condition] = builder(task, view, policy=policy, prompt_v2=prompt_v2,
+                                                   record_format=record_format)
     return prepared
 
 

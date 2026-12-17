@@ -88,8 +88,29 @@ dataset, gold key, task definition, scoring rule, grader or stated conclusion ch
   - the core lint;
   - the aggregates-only commitment tool;
   - the protocol cap moved to the P-7 candidate value of 50;
-  - 24 confidential worlds built, validated and backed up privately; the commitment is held pending the
-    world-size decision.
+  - 24 confidential worlds built, validated and backed up privately; the commitment was held until the world-size
+    decision (now frozen, below).
+- **v0.2 frozen (ADR-0007, amendments A1–A6):**
+  - **Record format:** the `tables-v1` record format for A's tool results and the B and C prompts. It is lossless,
+    checked by deterministic tests, and makes B about 45% and C about 53% smaller. v0.1.1 keeps its rendering byte
+    for byte.
+  - **World size:** the about-1,160-record worlds are kept. The largest B prompt is 88.7k tokens under o200k,
+    measured with local tokenizers.
+  - **Limits:**
+    - the 50-call cap is final;
+    - per-tokenizer request maxima and profile floors are published: cumulative input 3.5M tokens per A run, output
+      16,384 per request, a declared context window, and a wall clock of at least 60 × the request timeout;
+    - a context guard ends A runs before an oversized request (`docs/v02/BUDGETS.md`).
+  - **Freeze:**
+    - the commitment is published in `datasets/v0.2/COMMITMENT.md` and `datasets/v0.2/freeze.json`, together with the
+      protocol and development hashes;
+    - tests fail if the protocol or the development set changes;
+    - provenance: the confidential worlds were authored with Claude, and contamination risk is stated.
+  - **Review and plans:**
+    - stratified review sample and blind packets prepared inside the confidential store;
+    - check 8 (table parity);
+    - measured cost estimates and the staged Phase 4 calibration plan (`docs/v02/CALIBRATION_PLAN.md`).
+  - No paid inference has run.
 - **Valkyrie infrastructure re-attempts (ADR-0006, D10):**
   - `matched_retry.py` plans, bundles and merges one re-attempt for provider and harness failures and missing cells;
     model outcomes are never retried, whether or not they are correct;

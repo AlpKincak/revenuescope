@@ -31,7 +31,9 @@ PLAN = {
     "condition_a": {"search_policy": "strict-and-v2", "max_retrieval_calls": CAP, "max_submissions": 3},
     "prompt": {"submission_policy": "adr-0005", "prompt_v2": True},
     "profiles": [{"profile_id": "careful-1", "model_id": "sim/careful", "provider": "openai-compatible",
-                  "base_url": "https://sim.invalid/v1", "max_output_tokens": 2048, "temperature": 0}],
+                  "base_url": "https://sim.invalid/v1", "max_output_tokens": 16384, "temperature": 0,
+                  "context_window_tokens": 200000, "cumulative_input_token_cap": 3500000,
+                  "cumulative_token_cap": 4500000, "run_timeout_seconds": 3600}],
 }
 
 
