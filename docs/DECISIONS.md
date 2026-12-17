@@ -13,6 +13,7 @@ Full records live in `decisions/`.
 | [ADR-0004](../decisions/ADR-0004.md) | Required relationships must be objective-relevant; oracle evidence must be sufficient (Codex F1/F2) | PROPOSED | Alp |
 | [ADR-0005](../decisions/ADR-0005.md) | Submission envelope and calibration | APPROVED (Alp, 2026-12-05) | Layla |
 | [ADR-0006](../decisions/ADR-0006.md) | Condition A (search) and the comparable A/B/C evaluation protocol | ACCEPTED (Alp, 2026-12-17) | Alp |
+| [ADR-0007](../decisions/ADR-0007.md) | v0.2 expanded dataset, confidential split, Condition A for large worlds | ACCEPTED (Alp, 2026-12-17) | Alp |
 
 ## Handover 2026-12-05 ~16:05 — Luc → Alp (grading operated by Codex)
 Luc left after handing off GRD work (grader frozen at origin/luc/grading 6937432). Verified by Alp's agent on a clean checkout combined with v0.1.1: 149/149 tests (REVENUESCOPE_DATA_ROOT set), no solver import in grading/analysis, mock regrade byte-identical.

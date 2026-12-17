@@ -66,6 +66,14 @@ dataset, gold key, task definition, scoring rule, grader or stated conclusion ch
   - an end-to-end offline test of 54 cells across two simulated models, A/B/C and three repetitions;
   - operator guide `docs/CONDITION_A.md`.
   - No model has been run in Condition A; no paid inference is authorized.
+- **v0.2 approved (ADR-0007):**
+  - a separately versioned expansion: 60 confidential evaluation, 12 calibration and 12 public development tasks;
+  - five families, and difficulty 8/12/20/20;
+  - `strict-and-v2` search without the 50-result limit;
+  - a route-based budget rule;
+  - confidential storage with a commitment and release policy.
+  - Semantics boundaries are documented before any generation (`docs/v02/SEMANTICS.md`).
+  - v0.1.1 stays frozen as the public legacy benchmark. No paid inference is authorized.
 - **Valkyrie infrastructure re-attempts (ADR-0006, D10):**
   - `matched_retry.py` plans, bundles and merges one re-attempt for provider and harness failures and missing cells;
     model outcomes are never retried, whether or not they are correct;

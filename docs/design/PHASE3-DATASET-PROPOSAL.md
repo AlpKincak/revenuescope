@@ -1,7 +1,8 @@
 # Phase 3: dataset expansion and validation plan (proposal for review)
 
-- **Status:** proposal, 2026-12-17. Nothing here is generated, approved or run. No confidential data exists yet. No
-  methodology change takes effect until approved, and no paid inference is authorized.
+- **Status:** **approved 2026-12-17.** The decisions are recorded in [ADR-0007](../../decisions/ADR-0007.md), which takes
+  precedence where the two differ; semantics boundaries are in [docs/v02/SEMANTICS.md](../v02/SEMANTICS.md). No paid
+  inference is authorized.
 - **Based on:** `main` at `5bc8067`. The Valkyrie retry path (PR #12) is complete.
 - **Evidence:** every number below comes from three scripts in `docs/design/phase3/`. All are analysis only: no model
   calls, nothing written to the dataset.
