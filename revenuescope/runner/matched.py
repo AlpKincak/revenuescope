@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
 
-from .agent_loop import LoopLimits, TRANSCRIPT_SCHEMA, canonical, run_condition_a, sha256_text
+from .agent_loop import LoopLimits, canonical, run_condition_a, sha256_text, single_turn_transcript
 from .attempt_store import AttemptStore, write_immutable
 from .conditions import PreparedCondition, build_condition_a, condition_a_template_hash, prompt_template_hash
 from .inference import InferenceProfile
@@ -160,25 +160,6 @@ def matched_manifest(plan: MatchedPlan, prepared: dict, *, batch_id: str, root: 
 def schedule(plan: MatchedPlan, batch_id: str) -> list[ScheduledRun]:
     return schedule_runs(plan.as_schedule_plan(), batch_id=batch_id, seed=plan.schedule_seed,
                          repetitions=plan.repetitions)
-
-
-def single_turn_transcript(row: dict, provider: SingleTurnProvider, profile: InferenceProfile,
-                           prepared: PreparedCondition) -> dict:
-    turn = provider.turn
-    messages = list(provider.messages) + ([turn.message] if turn is not None and turn.message else [])
-    return {
-        "schema": TRANSCRIPT_SCHEMA, "run_id": row["run_id"], "attempt_index": row["attempt_index"],
-        "batch_id": row["batch_id"], "condition": row["condition"], "task_id": row["task_id"],
-        "model_id": row["model_id"], "status": row["status"], "error": row["error"], "provider": profile.provider,
-        "inference_profile": profile.to_dict(), "inference_profile_sha256": profile.sha256,
-        "prompt_sha256": sha256_text(prepared.prompt),
-        "turns": [] if turn is None else [{
-            "index": 0, "input_tokens": turn.input_tokens, "output_tokens": turn.output_tokens,
-            "elapsed_ms": turn.elapsed_ms, "cost_usd": turn.cost_usd, "finish_reason": turn.finish_reason,
-            "reasoning": turn.reasoning, "tool_call_ids": [c.call_id for c in turn.tool_calls], "trace_indexes": [],
-        }],
-        "messages": messages, "raw_row_sha256": sha256_text(canonical(row)),
-    }
 
 
 def _transcript_path(store_root: Path, run_id: str, attempt: int) -> Path:
