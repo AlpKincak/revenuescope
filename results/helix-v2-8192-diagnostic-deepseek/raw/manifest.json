@@ -1,0 +1,67 @@
+{
+  "adr_0003_date_instruction": "Leave valid_from/valid_to null to mean the relationship holds on the reporting date; give dates only for specific ownership start/end dates.",
+  "adr_0005_prompt_instruction": "Return only the JSON object, with no Markdown fences.",
+  "batch_id": "helix-v2-8192-diagnostic-deepseek",
+  "conditions": [
+    "B"
+  ],
+  "config_hash": "7c3f475cd4f89f3f2f23a407c349d76378efb27f72da75e9825f53c6001b456a",
+  "created_at": "2026-12-05T22:13:44.063205+00:00",
+  "dataset_commit": "d9da2a6ddf5a37134be490134a01e53abffeeab9",
+  "dataset_hash": "67a1f217992784ec91561b7f8af1ac206c35fbf92604226ae498849f8eec0283",
+  "dataset_version": "0.1.0",
+  "diagnostic": true,
+  "diagnostic_baseline_output_tokens": 2048,
+  "diagnostic_reference_batch": "helix-adr0005-prompt-v2-check",
+  "excluded_from_results": true,
+  "execution": {
+    "condition_a_max_tool_calls": 12,
+    "max_provider_retries": 0,
+    "provider_seed": null,
+    "schedule_seed": 20261205,
+    "smoke_task_id": "pilot_helix_001_t02",
+    "temperature": 0
+  },
+  "git_commit": "fc6d050f4f119827b6b71b6050207ea7f9192038",
+  "limits": {
+    "budget_usd_cents": 5000,
+    "max_output_tokens": 8192,
+    "max_tool_calls": 0,
+    "timeout_seconds": 60
+  },
+  "max_provider_retries": 0,
+  "mode": "valkyrie-adr0005-calibration",
+  "model_ids": [
+    "deepseek-ai/DeepSeek-V4.1-Flash"
+  ],
+  "planned_cells": [
+    {
+      "condition": "B",
+      "model_id": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "repeat_index": 0,
+      "task_id": "pilot_helix_001_t02"
+    }
+  ],
+  "prompt_template_sha256": {
+    "B": "57219852665dc2e5acc3f0aea0472570298714068b0e1a7500ac7952fc27f91d"
+  },
+  "prompt_v2_instructions": [
+    "Use these relation_type values exactly, with this direction: owns (parent company -> subsidiary company); reseller_for (reseller or distributor company -> customer company); end_customer_of (company that deploys -> financial record); contracting_party_of (company that signs and pays -> financial record); covered_by (financial record -> agreement); supersedes (newer record -> the record it replaces).",
+    "In evidence_record_ids and supporting_record_ids, cite source IDs exactly as they appear in the supplied data; for resolved business facts, cite their oracle: fact IDs."
+  ],
+  "prompt_version": "v2",
+  "provider_endpoint": "https://lmc378--ep-deepseek-v4-1-flash-server.us-west.modal.direct/v1/chat/completions",
+  "rendered_prompt_sha256": {
+    "B": "a9e636b17ce111f9b085df00074c9264c5f03185f53064a39d3cf0bcd217edee"
+  },
+  "repetitions": 1,
+  "response_format": null,
+  "runner_source_sha256": "8b4e2c3c9be064dcef00e06d7aa0db2bc21f59f3c0ace8c371bfbf9ecaa0a27c",
+  "schema_version": "1.0.0",
+  "seed": 20261205,
+  "split": "pilot",
+  "submission_policy": "adr-0005",
+  "task_ids": [
+    "pilot_helix_001_t02"
+  ]
+}

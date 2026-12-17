@@ -1,0 +1,495 @@
+{
+  "schema_version": 1,
+  "description": "Every stored experimental artifact under results/, with its category, identifiers, settings, SHA-256 hashes, redactions and provenance links. Verified by `python -m revenuescope.data.artifacts verify`. See results/README.md.",
+  "categories": {
+    "headline": "Matched protocol (prompt v2, dataset v0.1.1, 2,048 output tokens, temperature 0, no retries). The only batches eligible for headline model comparisons.",
+    "pilot": "Pilot split under frozen prompt v1. Reported separately.",
+    "supplementary": "Valid benchmark run whose settings deviate from the matched protocol. Reported separately with its deviations; never pooled with or ranked against headline batches.",
+    "incomplete": "Ran under the matched protocol but produced no scorable outputs or omitted conditions. Reported as run status only, never as model accuracy.",
+    "diagnostic": "Parameter probe outside the benchmark protocol. Excluded from all results and comparisons.",
+    "smoke": "Pipeline or provider check. Excluded from all results.",
+    "calibration": "Pre-run calibration check. Excluded from results."
+  },
+  "batches": [
+    {
+      "dir": "adr0005-pilot-18",
+      "batch_id": "adr0005-pilot-18",
+      "category": "pilot",
+      "models": [
+        "deepseek-ai/DeepSeek-V4.1-Flash"
+      ],
+      "split": "pilot",
+      "conditions": [
+        "B",
+        "C"
+      ],
+      "rows": 18,
+      "dataset_version": "0.1.0",
+      "dataset_commit": "d9da2a6ddf5a37134be490134a01e53abffeeab9",
+      "max_output_tokens": 2048,
+      "temperature": 0,
+      "prompt_version": null,
+      "excluded_from_results": false,
+      "valkyrie_run_id": "9a204ac2-3f2d-42f2-b7cd-805f418d8204",
+      "provider": "Modal (hackathon endpoint)",
+      "regrade": true,
+      "stored_scores": true,
+      "source": "first committed in 2e47339",
+      "note": "Nine pilot tasks, B and C, frozen prompt v1. Relationship (B) and evidence (C) metrics are not interpretable for this batch; see docs/REPORT.md section 6.1.",
+      "audited_manifest": {
+        "serialization": "json-sorted-compact-newline",
+        "sha256": "3ae40d73e9565250b58ac328122be1c970cb15fa577b2211cfdc6d449f7d8b58",
+        "note": "The stored extraction audit was computed from a sorted, compact serialization of this manifest. The committed manifest holds the same JSON in a different byte form. Both files are unchanged from the v0.1-hackathon release; the link is recomputed by `artifacts verify`."
+      },
+      "files": {
+        "extraction-audit.json": "ffb7f7f426200310f29aa3666fe25516aa216f02273e7d0a12dcc75d45ccd27d",
+        "raw/manifest.json": "60183b874059ea0518bcc6a7c29a499f5c4553ea8af0b602ead3125830d59041",
+        "raw/raw.jsonl": "cbb822591600f03e212d1dcc53e5ac5da96f94fa7c86ffcf899c589f4a38a245",
+        "scores.jsonl": "c2d8fea01ce681c05c8fbaaffd7d8e65d65952436fe65341b5d27b174a02225d"
+      }
+    },
+    {
+      "dir": "adr0005-heldout-v011-v2-bc",
+      "batch_id": "adr0005-heldout-v011-v2-bc",
+      "category": "headline",
+      "models": [
+        "deepseek-ai/DeepSeek-V4.1-Flash"
+      ],
+      "split": "heldout",
+      "conditions": [
+        "B",
+        "C"
+      ],
+      "rows": 48,
+      "dataset_version": "0.1.1",
+      "dataset_commit": "6013b4d6e9a0027767c81a3f69ae7fc8ffad7ddf",
+      "max_output_tokens": 2048,
+      "temperature": 0,
+      "prompt_version": "v2",
+      "excluded_from_results": false,
+      "valkyrie_run_id": "544bb746-4924-47da-b3b5-0ea7a3b83aae",
+      "provider": "Modal (hackathon endpoint)",
+      "regrade": true,
+      "stored_scores": true,
+      "source": "first committed in 311c371",
+      "note": "The headline batch of the hackathon release. One B output (Marlin t01) reached the output cap and is kept as invalid_output. raw/receipt.json added from the RUN-04 handoff; the handoff's copy of the manifest is a pretty-printed re-serialization of the committed manifest (parsed JSON identical) and was not stored, see results/provenance/run-04-handoff/PROVENANCE.md.",
+      "files": {
+        "extraction-audit.json": "0de774f4bce0944a9d4c5bff86b64c8d23cf6f6c694a2019df01f46ede38ee0e",
+        "raw/manifest.json": "ccd308e6c8ce7a354ccd3a4deebff88b213dbf83da443bc4c2551e84cfa5e455",
+        "raw/raw.jsonl": "5e5c1581f0d76856268eb33f63cccd4322694d923ffcc900fff75156aa10eeaa",
+        "raw/receipt.json": "00bdbff881f47c9464b2410040d8fd2089f1277adedf13b7255fb4e27e4503f2",
+        "scores.jsonl": "78f8e035af48a1a12b2be733e85d61beba2a45b4d464a33d5fced83696261214"
+      }
+    },
+    {
+      "dir": "vercel-gpt5mini-heldout-b",
+      "batch_id": "vercel-gpt5mini-heldout-b",
+      "category": "supplementary",
+      "models": [
+        "openai/gpt-5-mini"
+      ],
+      "split": "heldout",
+      "conditions": [
+        "B"
+      ],
+      "rows": 24,
+      "dataset_version": "0.1.1",
+      "dataset_commit": "6013b4d6e9a0027767c81a3f69ae7fc8ffad7ddf",
+      "max_output_tokens": 8192,
+      "temperature": null,
+      "prompt_version": "v2",
+      "excluded_from_results": false,
+      "valkyrie_run_id": "86f03816-61d2-4ebd-b9b0-b9fbd93dd465",
+      "provider": "Vercel AI Gateway",
+      "regrade": true,
+      "stored_scores": true,
+      "source": "first committed in 873c21f",
+      "deviations": [
+        "condition B only (A and C not run)",
+        "max_output_tokens 8192 instead of 2048",
+        "provider-default temperature instead of 0",
+        "Vercel AI Gateway instead of the Modal endpoint"
+      ],
+      "note": "Responses used 3,263-6,394 output tokens, so the matched 2,048-token cap would have truncated every one. raw/receipt.json added from the RUN-04 handoff.",
+      "files": {
+        "extraction-audit.json": "01ed8450688eef4b72b207b740b397bc0083054792d07738dfa72f14d0fc0d4c",
+        "raw/manifest.json": "3b9bf28acadc4cfa08f43a062af5837afe81d0af3e61a2d9e9c043e9cef9d227",
+        "raw/raw.jsonl": "3093bc4088893393e1477190fc65deeedcbe5c77fbe6805093f3725a12b62d32",
+        "raw/receipt.json": "c3c47c1a3c793388cedbdafa8df419bb4ee0f0acc28c6a35012d9fea5c46b8d8",
+        "scores.jsonl": "7b950a6f518bb9b5d3009e63d84d7c3203abb37921d7a76fa1c5b0583febda33"
+      }
+    },
+    {
+      "dir": "adr0005-heldout-glm54-b",
+      "batch_id": "adr0005-heldout-glm54-b",
+      "category": "incomplete",
+      "models": [
+        "zai-org/GLM-5.4"
+      ],
+      "split": "heldout",
+      "conditions": [
+        "B"
+      ],
+      "rows": 24,
+      "dataset_version": "0.1.1",
+      "dataset_commit": "6013b4d6e9a0027767c81a3f69ae7fc8ffad7ddf",
+      "max_output_tokens": 2048,
+      "temperature": 0,
+      "prompt_version": "v2",
+      "excluded_from_results": false,
+      "valkyrie_run_id": "95793b76-7d45-473c-a3a0-902088c4c1f2",
+      "provider": "Modal (hackathon endpoint)",
+      "regrade": true,
+      "stored_scores": true,
+      "source": "Layla's RUN-04 handoff ZIP (received 2026-12-05); published with one manifest field redacted (see redactions)",
+      "reason": "All 24 responses reached the matched 2,048-token output cap (finish_reason length); no scorable submission. Only condition B was run. Report as run status only, never as model accuracy.",
+      "redactions": [
+        {
+          "file": "raw/manifest.json",
+          "field": "provider_endpoint",
+          "replacement": "[redacted: hackathon Modal endpoint, not published]",
+          "original_sha256": "3ec9fe7880708aaa4a213f6c69685e6a0acc69ad17f1085ae05f3d89703bbe45",
+          "reason": "The original value is the URL of a model endpoint in a former contributor's Modal workspace and has never been published. Only this field differs from the original file. The raw outputs and scores are unchanged and re-grade byte for byte; the stored extraction audit records the original manifest's SHA-256. The original file is retained privately by the maintainer."
+        }
+      ],
+      "files": {
+        "extraction-audit.json": "cbafae97c59d295964a6631658615be8368ba83ebcb66828c4624bdcb9d98a49",
+        "raw/manifest.json": "6bbc20341ccc5c45972b40a117b005b7bab0ab4277d34bc1a3727e1217f3ed6b",
+        "raw/raw.jsonl": "873c6e5d06c1177e6940b03946f875a5c965330dc4643c32d1deadee52122309",
+        "raw/receipt.json": "659a9b99f256441b35249795cdb87e4b5e7fa6f9ce657ea1423b61a6785f103f",
+        "scores.jsonl": "0b9faa27ff2d5103ce47e47467c435f0799064203b8915483a0078c485671f74"
+      }
+    },
+    {
+      "dir": "adr0005-heldout-kimi31-b",
+      "batch_id": "adr0005-heldout-kimi31-b",
+      "category": "incomplete",
+      "models": [
+        "moonshotai/Kimi-K3.1-Pro"
+      ],
+      "split": "heldout",
+      "conditions": [
+        "B"
+      ],
+      "rows": 24,
+      "dataset_version": "0.1.1",
+      "dataset_commit": "6013b4d6e9a0027767c81a3f69ae7fc8ffad7ddf",
+      "max_output_tokens": 2048,
+      "temperature": 0,
+      "prompt_version": "v2",
+      "excluded_from_results": false,
+      "valkyrie_run_id": "a7fcfc15-f977-4173-9ccd-eb2dff10b4d8",
+      "provider": "Modal (hackathon endpoint)",
+      "regrade": true,
+      "stored_scores": true,
+      "source": "Layla's RUN-04 handoff ZIP (received 2026-12-05); published with one manifest field redacted (see redactions)",
+      "reason": "All 24 responses reached the matched 2,048-token output cap (finish_reason length); no scorable submission. Only condition B was run. Report as run status only, never as model accuracy.",
+      "redactions": [
+        {
+          "file": "raw/manifest.json",
+          "field": "provider_endpoint",
+          "replacement": "[redacted: hackathon Modal endpoint, not published]",
+          "original_sha256": "2c1d47fd97e31ffd057f69a3bab329e629779c2c6a6c1d98a1408420677063a4",
+          "reason": "The original value is the URL of a model endpoint in a former contributor's Modal workspace and has never been published. Only this field differs from the original file. The raw outputs and scores are unchanged and re-grade byte for byte; the stored extraction audit records the original manifest's SHA-256. The original file is retained privately by the maintainer."
+        }
+      ],
+      "files": {
+        "extraction-audit.json": "7b3c4b4f7647bd3ae01eab9ee52109dd53e4da555eeb7d14b497eb1a5f0a4990",
+        "raw/manifest.json": "b0815cad29d71ac10006e24456dac0745679c523a72624e74d47e62e35d79c33",
+        "raw/raw.jsonl": "75eed7dac871e38fc325d7eafa12344de3e898ee13d18d988bd0bd9ca7230af0",
+        "raw/receipt.json": "feade45d52a406f4e4af998ce834f28da241092598ae0ac390f68b82f118b814",
+        "scores.jsonl": "f0b986806967560d4640c7aec3b4a501065a826bd8f8f91009b4d69ed509bb68"
+      }
+    },
+    {
+      "dir": "helix-v2-8192-diagnostic-deepseek",
+      "batch_id": "helix-v2-8192-diagnostic-deepseek",
+      "category": "diagnostic",
+      "models": [
+        "deepseek-ai/DeepSeek-V4.1-Flash"
+      ],
+      "split": "pilot",
+      "conditions": [
+        "B"
+      ],
+      "rows": 1,
+      "dataset_version": "0.1.0",
+      "dataset_commit": "d9da2a6ddf5a37134be490134a01e53abffeeab9",
+      "max_output_tokens": 8192,
+      "temperature": 0,
+      "prompt_version": "v2",
+      "excluded_from_results": true,
+      "valkyrie_run_id": "5deb948b-3a8f-4f71-94fc-3d683821c3f4",
+      "provider": "Modal (hackathon endpoint)",
+      "regrade": true,
+      "stored_scores": true,
+      "source": "Layla's RUN-04 handoff ZIP (received 2026-12-05); published verbatim",
+      "note": "Parameter probe: one pilot task (Helix t02, condition B) at a raised output cap, run to see whether truncation explains the GLM/Kimi held-out results. Dataset v0.1.0, whose pilot inputs and keys are identical to v0.1.1 (only the manifest version stamp differs).",
+      "files": {
+        "extraction-audit.json": "50281fd4794253bd7041ceb7337ae4b6771e57fa306c9d4a965da0d2f03f9dda",
+        "raw/manifest.json": "351847d3b05ee1e667ad39a161b9dddd09b4f36c56f31c7f9ac03fba90193bf1",
+        "raw/raw.jsonl": "aab8791d36d6aab70ae52571fefa3e6d1ab14e1eb7ce06609cd1b8bcfb04d26c",
+        "raw/receipt.json": "ebf4eb91b154548e2317cbd2c2a3277af2669f5321b488df4ece8357e50c0ce2",
+        "scores.jsonl": "2f7b4797548a6115a464878a4283812f9134ab5ba1f53294ff64db3fde757b09"
+      }
+    },
+    {
+      "dir": "helix-v2-8192-diagnostic-glm54",
+      "batch_id": "helix-v2-8192-diagnostic-glm54",
+      "category": "diagnostic",
+      "models": [
+        "zai-org/GLM-5.4"
+      ],
+      "split": "pilot",
+      "conditions": [
+        "B"
+      ],
+      "rows": 1,
+      "dataset_version": "0.1.0",
+      "dataset_commit": "d9da2a6ddf5a37134be490134a01e53abffeeab9",
+      "max_output_tokens": 8192,
+      "temperature": 0,
+      "prompt_version": "v2",
+      "excluded_from_results": true,
+      "valkyrie_run_id": "6553ae18-eb7d-44e5-864b-a05f0ee7716a",
+      "provider": "Modal (hackathon endpoint)",
+      "regrade": true,
+      "stored_scores": true,
+      "source": "Layla's RUN-04 handoff ZIP (received 2026-12-05); published with one manifest field redacted (see redactions)",
+      "note": "Parameter probe: one pilot task (Helix t02, condition B) at a raised output cap, run to see whether truncation explains the GLM/Kimi held-out results. Dataset v0.1.0, whose pilot inputs and keys are identical to v0.1.1 (only the manifest version stamp differs).",
+      "redactions": [
+        {
+          "file": "raw/manifest.json",
+          "field": "provider_endpoint",
+          "replacement": "[redacted: hackathon Modal endpoint, not published]",
+          "original_sha256": "916454451d5b9326f333895a4628715b9f70e094fe4afd821d4791be1735f29d",
+          "reason": "The original value is the URL of a model endpoint in a former contributor's Modal workspace and has never been published. Only this field differs from the original file. The raw outputs and scores are unchanged and re-grade byte for byte; the stored extraction audit records the original manifest's SHA-256. The original file is retained privately by the maintainer."
+        }
+      ],
+      "files": {
+        "extraction-audit.json": "506101ffdc7d23b0402ac878e34a3551e3b2ab99f354cc3db8590ccea44c0732",
+        "raw/manifest.json": "9195a754d7de5c0ad4e0111ad3de2b6cf6e13021eee93bd397d3510bf2ff0007",
+        "raw/raw.jsonl": "dedce8810f960352f041b72b38036fdb48e7d89baaf2d9d753ab363d17095089",
+        "raw/receipt.json": "c1f9a53cded5d404f42fbde8b2d2f09db5453eee1c9944103673c16b3b46c7ff",
+        "scores.jsonl": "cb7bc06756491d6e7cc350979da2c1f710f7904082f8ae96448d4a6c2ec92c11"
+      }
+    },
+    {
+      "dir": "helix-v2-8192-diagnostic-kimi31",
+      "batch_id": "helix-v2-8192-diagnostic-kimi31",
+      "category": "diagnostic",
+      "models": [
+        "moonshotai/Kimi-K3.1-Pro"
+      ],
+      "split": "pilot",
+      "conditions": [
+        "B"
+      ],
+      "rows": 1,
+      "dataset_version": "0.1.0",
+      "dataset_commit": "d9da2a6ddf5a37134be490134a01e53abffeeab9",
+      "max_output_tokens": 8192,
+      "temperature": 0,
+      "prompt_version": "v2",
+      "excluded_from_results": true,
+      "valkyrie_run_id": "ade5102e-7966-487f-9a38-c767b622cfd5",
+      "provider": "Modal (hackathon endpoint)",
+      "regrade": true,
+      "stored_scores": true,
+      "source": "Layla's RUN-04 handoff ZIP (received 2026-12-05); published with one manifest field redacted (see redactions)",
+      "note": "Parameter probe: one pilot task (Helix t02, condition B) at a raised output cap, run to see whether truncation explains the GLM/Kimi held-out results. Dataset v0.1.0, whose pilot inputs and keys are identical to v0.1.1 (only the manifest version stamp differs).",
+      "redactions": [
+        {
+          "file": "raw/manifest.json",
+          "field": "provider_endpoint",
+          "replacement": "[redacted: hackathon Modal endpoint, not published]",
+          "original_sha256": "ab1f042aab60fef266c4e67b7b56250eec1da09d98b2c801a650bc3f99bf5fe7",
+          "reason": "The original value is the URL of a model endpoint in a former contributor's Modal workspace and has never been published. Only this field differs from the original file. The raw outputs and scores are unchanged and re-grade byte for byte; the stored extraction audit records the original manifest's SHA-256. The original file is retained privately by the maintainer."
+        }
+      ],
+      "files": {
+        "extraction-audit.json": "2719c196778139f8fa19e340877424314e9ddee17964b74d9bdb6a451fae5252",
+        "raw/manifest.json": "477340d6f8e43ae70bd1c817b3087e8011e46a3396bbf4d849b413502fd2af29",
+        "raw/raw.jsonl": "b3948b5ee5bb625531a3093f8d5429ff4c49202b23849daa69962981fdf2af9e",
+        "raw/receipt.json": "70f5e4cd39848408df29eb009c9ea64de5cd45139a9a4ddaf887fd39a201aa1b",
+        "scores.jsonl": "af889cdd78dfd11683de0d8fbd596d17cbc0b2a67e5dbe260975ca098f9c9fbd"
+      }
+    },
+    {
+      "dir": "helix-v2-16384-diagnostic-deepseek",
+      "batch_id": "helix-v2-16384-diagnostic-deepseek",
+      "category": "diagnostic",
+      "models": [
+        "deepseek-ai/DeepSeek-V4.1-Flash"
+      ],
+      "split": "pilot",
+      "conditions": [
+        "B"
+      ],
+      "rows": 1,
+      "dataset_version": "0.1.0",
+      "dataset_commit": "d9da2a6ddf5a37134be490134a01e53abffeeab9",
+      "max_output_tokens": 16384,
+      "temperature": 0,
+      "prompt_version": "v2",
+      "excluded_from_results": true,
+      "valkyrie_run_id": "ac78deb2-5600-43a7-b12d-84bf10036680",
+      "provider": "Modal (hackathon endpoint)",
+      "regrade": true,
+      "stored_scores": true,
+      "source": "Layla's RUN-04 handoff ZIP (received 2026-12-05); published verbatim",
+      "note": "Parameter probe: one pilot task (Helix t02, condition B) at a raised output cap, run to see whether truncation explains the GLM/Kimi held-out results. Dataset v0.1.0, whose pilot inputs and keys are identical to v0.1.1 (only the manifest version stamp differs).",
+      "files": {
+        "extraction-audit.json": "1e7565ae7af4754a13ded24c308299cd79731448b6978a92a94b55de2b9a9f95",
+        "raw/manifest.json": "eeb0328a1fb6b781fbd85bc7ba02031593ebd4a0acf8133dbd45896882ed3175",
+        "raw/raw.jsonl": "09bfcc6d57df5cc9ed988333de46a5161442dc787a682703eae66781ffc0b91b",
+        "raw/receipt.json": "96a18af73a60657a2eecb4f1c9a62be5bbfc5d10edacd02fa53f19ae18c2b6b4",
+        "scores.jsonl": "2271f33f84cbb0885fed8d757649921302c0fef992f6b648dae2b80df709ae43"
+      }
+    },
+    {
+      "dir": "helix-v2-16384-diagnostic-glm54",
+      "batch_id": "helix-v2-16384-diagnostic-glm54",
+      "category": "diagnostic",
+      "models": [
+        "zai-org/GLM-5.4"
+      ],
+      "split": "pilot",
+      "conditions": [
+        "B"
+      ],
+      "rows": 1,
+      "dataset_version": "0.1.0",
+      "dataset_commit": "d9da2a6ddf5a37134be490134a01e53abffeeab9",
+      "max_output_tokens": 16384,
+      "temperature": 0,
+      "prompt_version": "v2",
+      "excluded_from_results": true,
+      "valkyrie_run_id": "608e0214-b749-4f71-97f5-6f8024179dc0",
+      "provider": "Modal (hackathon endpoint)",
+      "regrade": true,
+      "stored_scores": true,
+      "source": "Layla's RUN-04 handoff ZIP (received 2026-12-05); published with one manifest field redacted (see redactions)",
+      "note": "Parameter probe: one pilot task (Helix t02, condition B) at a raised output cap, run to see whether truncation explains the GLM/Kimi held-out results. Dataset v0.1.0, whose pilot inputs and keys are identical to v0.1.1 (only the manifest version stamp differs).",
+      "redactions": [
+        {
+          "file": "raw/manifest.json",
+          "field": "provider_endpoint",
+          "replacement": "[redacted: hackathon Modal endpoint, not published]",
+          "original_sha256": "5c39e0d410efa6b8faf9cd9b188f651267e6278e33a429beec46a49930352324",
+          "reason": "The original value is the URL of a model endpoint in a former contributor's Modal workspace and has never been published. Only this field differs from the original file. The raw outputs and scores are unchanged and re-grade byte for byte; the stored extraction audit records the original manifest's SHA-256. The original file is retained privately by the maintainer."
+        }
+      ],
+      "files": {
+        "extraction-audit.json": "1e6001a59b892fe6d0610c776b4df49289592abb8bbb893d58a97250bef7ecbe",
+        "raw/manifest.json": "ccaacc6397d0a548ab006329f8f0143434299e2987cb2cd1899af7f7fd2fb258",
+        "raw/raw.jsonl": "45f8e7d66a430d8bf4c0ea328e5f48d748d5a3b97e9afbf965cca48738e11750",
+        "raw/receipt.json": "383d2457367c2efed3c2c4e448a27bf0ed6d2890ec3337093f9991517b1bccce",
+        "scores.jsonl": "713db8e456b0b5124de8eea137c05ad2c120e0b42ccbba3815340f6eccd9be08"
+      }
+    },
+    {
+      "dir": "helix-v2-16384-diagnostic-kimi31",
+      "batch_id": "helix-v2-16384-diagnostic-kimi31",
+      "category": "diagnostic",
+      "models": [
+        "moonshotai/Kimi-K3.1-Pro"
+      ],
+      "split": "pilot",
+      "conditions": [
+        "B"
+      ],
+      "rows": 1,
+      "dataset_version": "0.1.0",
+      "dataset_commit": "d9da2a6ddf5a37134be490134a01e53abffeeab9",
+      "max_output_tokens": 16384,
+      "temperature": 0,
+      "prompt_version": "v2",
+      "excluded_from_results": true,
+      "valkyrie_run_id": "2f824027-4427-4bea-bb26-71a010a7c18b",
+      "provider": "Modal (hackathon endpoint)",
+      "regrade": true,
+      "stored_scores": true,
+      "source": "Layla's RUN-04 handoff ZIP (received 2026-12-05); published with one manifest field redacted (see redactions)",
+      "note": "Parameter probe: one pilot task (Helix t02, condition B) at a raised output cap, run to see whether truncation explains the GLM/Kimi held-out results. Dataset v0.1.0, whose pilot inputs and keys are identical to v0.1.1 (only the manifest version stamp differs).",
+      "redactions": [
+        {
+          "file": "raw/manifest.json",
+          "field": "provider_endpoint",
+          "replacement": "[redacted: hackathon Modal endpoint, not published]",
+          "original_sha256": "04f463daf125387f13260fa6e23a2b50b8e1fb562527699c9acb5ada262e81b2",
+          "reason": "The original value is the URL of a model endpoint in a former contributor's Modal workspace and has never been published. Only this field differs from the original file. The raw outputs and scores are unchanged and re-grade byte for byte; the stored extraction audit records the original manifest's SHA-256. The original file is retained privately by the maintainer."
+        }
+      ],
+      "files": {
+        "extraction-audit.json": "b8257907ace30ee8717b6ccec9b37770d0e5160dbcda7c2dfacd5b1eaa4c83f5",
+        "raw/manifest.json": "f7f4283d5d15b14f916ad05dcb60cb92c7e30198a9e5228b55f765db5d91e65c",
+        "raw/raw.jsonl": "8b26c6b1504cce9f962a50fb60e4d3f33a02950d67023b9d3f68ab5ffdc8a44a",
+        "raw/receipt.json": "42d0421e4ff576d6352484d3156fdc866c2bebd7e4b53d594cab356144e1a525",
+        "scores.jsonl": "73af7059fd75cc18b615e17ec5f336811c35320661d9155f3b6e11b64f39cf9c"
+      }
+    },
+    {
+      "dir": "vercel-gpt5mini-helix-smoke",
+      "batch_id": "vercel-gpt5mini-helix-smoke",
+      "category": "smoke",
+      "models": [
+        "openai/gpt-5-mini"
+      ],
+      "split": "pilot",
+      "conditions": [
+        "B"
+      ],
+      "rows": 1,
+      "dataset_version": "0.1.0",
+      "dataset_commit": "d9da2a6ddf5a37134be490134a01e53abffeeab9",
+      "max_output_tokens": 8192,
+      "temperature": null,
+      "prompt_version": "v2",
+      "excluded_from_results": true,
+      "valkyrie_run_id": "11da21be-0ff5-4c87-b46a-a8b7ae7e5ae5",
+      "provider": "Vercel AI Gateway",
+      "regrade": true,
+      "stored_scores": false,
+      "source": "Layla's RUN-04 handoff ZIP (received 2026-12-05); published verbatim",
+      "note": "Gateway connectivity check on Helix t02, condition B, before the GPT-5 mini batch. No stored scores; re-graded only to check grader compatibility.",
+      "files": {
+        "raw/manifest.json": "48b32178b7a6f0ef341448d0dfb6c03d2f5eb9ae6fe582104d4fa92b34ea7412",
+        "raw/raw.jsonl": "ab78d80d60e55b28e88da90982e46c487619a2c4b44a4e26284bb62865c37480",
+        "raw/receipt.json": "afa34987e803b4dc77e70ac69d79fcad6bf90a1242f594cd8254d22aa3e36658"
+      }
+    }
+  ],
+  "other_entries": [
+    {
+      "dir": "helix-adr0005-calibration-approved",
+      "category": "calibration",
+      "note": "Scores, report and note only. Raw outputs and manifest were never committed (Valkyrie run d3cd38b0), so this batch cannot be re-graded from this repository."
+    },
+    {
+      "dir": "helix-adr0005-prompt-v2-check",
+      "category": "calibration",
+      "note": "Scores, report and note only. Raw outputs and manifest were never committed (Valkyrie run b65fb9e3), so this batch cannot be re-graded from this repository."
+    },
+    {
+      "dir": "valk-helix-t02-smoke",
+      "category": "smoke",
+      "note": "Note only (Valkyrie run 8c592991): the original fenced-JSON smoke that motivated ADR-0005. No raw outputs committed."
+    },
+    {
+      "dir": "analysis",
+      "category": null,
+      "note": "Structural analysis without any model output (equal-total trap counts)."
+    },
+    {
+      "dir": "baselines",
+      "category": null,
+      "note": "Name-match baseline answers (no model)."
+    },
+    {
+      "dir": "provenance",
+      "category": null,
+      "note": "Provenance records for artifacts received outside Git (RUN-04 handoff). The handoff's third-party price list is not published."
+    }
+  ]
+}
