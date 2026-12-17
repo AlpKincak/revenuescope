@@ -156,6 +156,22 @@ def _check_matched(tag: str, d: Path, b: dict, manifest: dict, rows: list[dict],
                 "profiles": {m: (profiles.get(m) or {}).get("sha256") for m in manifest.get("model_ids", [])}}
     if b.get("protocol") != expected:
         errors.append(f"{tag}: registry protocol does not match the manifest's matched protocol")
+    # D10: at most one infrastructure re-attempt per cell; model outcomes are never re-attempted.
+    receipt_path = d / "raw" / "receipt.json"
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8")) if receipt_path.is_file() else {}
+    retried_missing = {r for r, v in (receipt.get("retried") or {}).items() if v.get("original") == "missing"}
+    attempts_by_run: dict[str, list[dict]] = {}
+    for row in rows:
+        attempts_by_run.setdefault(row["run_id"], []).append(row)
+    for run_id, attempts in sorted(attempts_by_run.items()):
+        attempts.sort(key=lambda r: r["attempt_index"])
+        indexes = [a["attempt_index"] for a in attempts]
+        if indexes not in ([0], [0, 1], [1]):
+            errors.append(f"{tag}: {run_id} has attempts {indexes}; at most one re-attempt is allowed")
+        if indexes == [1] and run_id not in retried_missing:
+            errors.append(f"{tag}: {run_id} has a re-attempt without an original attempt or a recorded missing cell")
+        if any(a["status"] not in ("provider_error", "harness_error") for a in attempts[:-1]):
+            errors.append(f"{tag}: {run_id} was re-attempted after a model outcome")
     transcripts = d / "raw" / "transcripts.jsonl"
     if not transcripts.is_file():
         errors.append(f"{tag}: matched batches must store raw/transcripts.jsonl")

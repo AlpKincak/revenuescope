@@ -12,11 +12,15 @@ import json
 import os
 from pathlib import Path
 
-from revenuescope.runner.agent_loop import LoopLimits, run_condition_a, single_turn_transcript
+from datetime import datetime, timezone
+
+from revenuescope.runner.agent_loop import (
+    TRANSCRIPT_SCHEMA, LoopLimits, canonical, run_condition_a, sha256_text, single_turn_transcript,
+)
 from revenuescope.runner.attempt_store import write_immutable
 from revenuescope.runner.conditions import PreparedCondition, PublicTask
 from revenuescope.runner.inference import InferenceProfile
-from revenuescope.runner.records import run_condition_attempt
+from revenuescope.runner.records import RAW_VALIDATOR, run_condition_attempt
 from revenuescope.runner.search import STRICT_AND_V1
 from revenuescope.runner.tool_client import ChatCompletionsClient, SingleTurnProvider
 
@@ -28,9 +32,39 @@ def _sha(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def harness_error_record(cell: dict, profile: InferenceProfile, attempt: int, exc: BaseException) -> tuple[dict, dict]:
+    """An explicit infrastructure-failure row for an unexpected harness exception (never a model outcome)."""
+    now = datetime.now(timezone.utc).isoformat()
+    task = cell["task"]
+    row = {
+        "schema_version": "1.0.0", "run_id": cell["run_id"], "attempt_index": attempt, "batch_id": cell["batch_id"],
+        "environment_id": task["environment_id"], "task_id": task["task_id"], "pair_group_id": task["pair_group_id"],
+        "condition": cell["condition"], "model_id": cell["model_id"], "repeat_index": cell["repeat_index"],
+        "status": "harness_error", "started_at": now, "finished_at": now, "submission_raw": None,
+        "submission_parsed": None, "tool_trace": [],
+        "usage": {"input_tokens": None, "output_tokens": None, "tool_calls": 0, "elapsed_ms": None, "cost_usd": None,
+                  "finish_reason": None},
+        "error": f"{type(exc).__name__}: {exc}"[:500],
+    }
+    if cell["condition"] != "A":
+        row["extraction"] = None
+    RAW_VALIDATOR.validate(row)
+    transcript = {
+        "schema": TRANSCRIPT_SCHEMA, "run_id": row["run_id"], "attempt_index": attempt, "batch_id": row["batch_id"],
+        "condition": row["condition"], "task_id": row["task_id"], "model_id": row["model_id"], "status": row["status"],
+        "error": row["error"], "provider": profile.provider, "inference_profile": profile.to_dict(),
+        "inference_profile_sha256": profile.sha256, "prompt_sha256": cell["prompt_sha256"], "turns": [], "messages": [],
+        "raw_row_sha256": sha256_text(canonical(row)),
+    }
+    return row, transcript
+
+
 def run_cell(cell: dict, *, model: str, api_key: str | None, output: Path, transport=None) -> dict:
     if cell.get("schema") != CELL_SCHEMA:
         raise ValueError("Unknown cell format")
+    attempt = cell.get("attempt_index", 0)
+    if attempt not in (0, 1):
+        raise ValueError("A cell is attempt 0 or its single infrastructure re-attempt (1)")
     if model != cell["model_id"]:
         raise ValueError("The selected model does not match this cell")
     profile = InferenceProfile.from_dict(cell["profile"])
@@ -45,19 +79,22 @@ def run_cell(cell: dict, *, model: str, api_key: str | None, output: Path, trans
         claim.write("Reserved one cell execution\n")
         claim.flush()
         os.fsync(claim.fileno())
-    client = ChatCompletionsClient(profile, api_key=api_key, transport=transport)
     prepared = PreparedCondition(cell["condition"], PublicTask(**cell["task"]), cell["prompt"], "adr-0005")
-    if cell["condition"] == "A":
-        limits = LoopLimits.for_profile(profile, max_retrieval_calls=cell["limits"]["max_retrieval_calls"])
-        row, transcript = run_condition_a(
-            prepared, cell["visible_records"], client, batch_id=cell["batch_id"], model_id=model, profile=profile,
-            limits=limits, repeat_index=cell["repeat_index"],
-        )
-    else:
-        provider = SingleTurnProvider(client)
-        row = run_condition_attempt(provider, prepared, batch_id=cell["batch_id"], model_id=model,
-                                    repeat_index=cell["repeat_index"])
-        transcript = single_turn_transcript(row, provider, profile, prepared)
+    try:
+        client = ChatCompletionsClient(profile, api_key=api_key, transport=transport)
+        if cell["condition"] == "A":
+            limits = LoopLimits.for_profile(profile, max_retrieval_calls=cell["limits"]["max_retrieval_calls"])
+            row, transcript = run_condition_a(
+                prepared, cell["visible_records"], client, batch_id=cell["batch_id"], model_id=model, profile=profile,
+                limits=limits, repeat_index=cell["repeat_index"], attempt_index=attempt,
+            )
+        else:
+            provider = SingleTurnProvider(client)
+            row = run_condition_attempt(provider, prepared, batch_id=cell["batch_id"], model_id=model,
+                                        repeat_index=cell["repeat_index"], attempt_index=attempt)
+            transcript = single_turn_transcript(row, provider, profile, prepared)
+    except Exception as exc:  # an unexpected harness failure: recorded explicitly as infrastructure
+        row, transcript = harness_error_record(cell, profile, attempt, exc)
     if row["run_id"] != cell["run_id"]:
         raise ValueError("The produced run ID does not match the cell")
     write_immutable(output / "raw.jsonl", (json.dumps(row, sort_keys=True) + "\n").encode("utf-8"))

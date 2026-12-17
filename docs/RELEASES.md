@@ -66,6 +66,13 @@ dataset, gold key, task definition, scoring rule, grader or stated conclusion ch
   - an end-to-end offline test of 54 cells across two simulated models, A/B/C and three repetitions;
   - operator guide `docs/CONDITION_A.md`.
   - No model has been run in Condition A; no paid inference is authorized.
+- **Valkyrie infrastructure re-attempts (ADR-0006, D10):**
+  - `matched_retry.py` plans, bundles and merges one re-attempt for provider and harness failures and missing cells;
+    model outcomes are never retried, whether or not they are correct;
+  - the agent records unexpected exceptions as `harness_error`;
+  - the collector honors attempt indexes;
+  - `artifacts verify` enforces the re-attempt rule;
+  - simulated end-to-end tests cover every failure kind.
 - **Housekeeping (after #6):**
   - corrected the standalone dataset test count in `docs/DATASET.md` (it said 24; there were 28 at the tag and 43 now);
   - corrected the #3 entry above: the Cobalt t03/R4 item was resolved in dataset v0.1.1, not left open;
