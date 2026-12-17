@@ -168,7 +168,31 @@ Rough input volume per model for the evaluation:
 - about 2.4 million input tokens in total (median case), and up to about 11 million if agents use most of their budget
   one call at a time.
 
-## 6. Limitations and risks
+## 6. Infrastructure re-attempts on Valkyrie (ADR-0006, D10)
+
+**Eligible, exactly once:**
+- a `provider_error` row (a provider failure or a per-request timeout);
+- a `harness_error` row (the agent records any unexpected exception this way);
+- a cell that produced no artifact at all.
+
+**Never re-attempted:** model outcomes (`completed`, including wrong answers, `invalid_output`, `budget_exhausted`,
+`timeout`).
+
+```bash
+python -m revenuescope.runner.matched_retry plan   --bundle B --batch C            # eligible cells, and why others are not
+python -m revenuescope.runner.matched_retry bundle --bundle B --batch C --dataset-root . --output R
+#   run R on Valkyrie (paid; needs approval), then collect it with matched_collect into RC
+python -m revenuescope.runner.matched_retry merge  --batch C --retry-batch RC --output M
+```
+
+- **The retry bundle** copies the original cells, changing only `attempt_index` to 1, and refuses to build on different
+  runner source or a different dataset commit.
+- **Merging** rejects any re-attempt for a cell that is not an infrastructure failure, and keeps every original attempt.
+- **Grading:** the grader input grades each cell's terminal attempt.
+- **Registry:** `artifacts verify` rejects a second re-attempt, a re-attempt after a model outcome, and a re-attempt
+  without its original. A lone re-attempt is allowed only when the original is recorded as missing.
+
+## 7. Limitations and risks
 
 - **Small worlds** (22–35 records). A does not test retrieval under scarcity, and the A−B difference reflects working
   through tools. Larger worlds are deferred until A is verified (ADR-0006).
@@ -179,5 +203,4 @@ Rough input volume per model for the evaluation:
   endpoint must still pass the paid qualification step.
 - **Attribution limits.** Categories rest on observable evidence. When relationships are not reported, the category is
   "indeterminate or multiple" by design.
-- **Infrastructure re-attempts** (D10) are implemented for offline batches. For Valkyrie batches, a re-attempt is a new
-  bundle for the affected cells and must be added before evaluation.
+- **Infrastructure re-attempts** (D10) are implemented for offline and Valkyrie batches (§7).

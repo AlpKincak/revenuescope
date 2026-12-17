@@ -69,21 +69,8 @@ def _check_pin(root: Path, plan: MatchedPlan, dataset_commit: str) -> None:
         raise ValueError("Model inputs differ from the pinned dataset commit")
 
 
-def build_matched_bundle(plan: MatchedPlan, root: Path, destination: Path, *, batch_id: str, dataset_commit: str,
-                         secret_name: str, created_at: str | None = None) -> dict:
-    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,62}", secret_name):
-        raise ValueError("Name the Valkyrie secret that holds the model key (lowercase letters, digits, hyphens)")
-    _check_pin(root, plan, dataset_commit)
-    if destination.exists():
-        raise ValueError("The bundle destination must not exist yet")
-    prepared = prepare_inputs(plan, root)
+def write_agent(destination: Path, agent_name: str, secret_name: str) -> Path:
     module_root = Path(__file__).resolve().parent
-    git_commit = check_output(["git", "-C", str(module_root), "rev-parse", "HEAD"], text=True).strip()
-    manifest = matched_manifest(plan, prepared, batch_id=batch_id, root=root, git_commit=git_commit,
-                                created_at=created_at or datetime.now(timezone.utc).isoformat())
-    manifest.update(dataset_commit=dataset_commit, runner_source_sha256=runner_source_sha256(),
-                    model_secret_name=secret_name, cells={})
-    agent_name = f"revenuescope-matched-{slug(batch_id)}"[:63]
     agent = destination / "agent" / agent_name
     _write(agent / "contract.yaml", f"""name: {agent_name}
 install_cmd: ""
@@ -102,26 +89,13 @@ defaults:
     _write(agent / "revenuescope/__init__.py", "")
     for name in BUNDLE_MODULES:
         _write(agent / "revenuescope/runner" / name, (module_root / name).read_text(encoding="utf-8"))
-    manifest_sha = None
-    for run in schedule(plan, batch_id):
-        item, records = prepared[run.task_id, run.condition]
-        profile = plan.profile(run.model_id)
-        name = cell_name(run.task_id, run.model_id, run.condition, run.repeat_index)
-        cell = {
-            "schema": CELL_SCHEMA, "batch_id": batch_id, "run_id": run.run_id, "task": asdict(item.task),
-            "model_id": run.model_id, "condition": run.condition, "repeat_index": run.repeat_index,
-            "prompt": item.prompt, "prompt_sha256": sha256_text(item.prompt),
-            "profile": profile.to_dict(), "profile_sha256": profile.sha256, "limits": dict(LIMITS),
-            "search_policy_sha256": STRICT_AND_V1.sha256,
-            "visible_records": records if run.condition == "A" else None,
-        }
-        cell_text = json.dumps(cell, ensure_ascii=False, sort_keys=True) + "\n"
-        manifest["cells"][run.run_id] = {"dataset": slug(run.model_id), "cell": name,
-                                         "cell_sha256": sha256_text(json.dumps(cell, sort_keys=True))}
-        task = destination / "datasets" / slug(run.model_id) / name
-        timeout = profile.run_timeout_seconds + 60 if run.condition == "A" else profile.request_timeout_seconds + 60
-        _write(task / "instruction.md", "Run the prepared RevenueScope matched cell at `/workspace/cell.json`.\n")
-        _write(task / "task.toml", f"""schema_version = "1.3"
+    return agent
+
+
+def write_task(task: Path, name: str, cell: dict, timeout_seconds: int) -> None:
+    """One Harbor task folder for one cell."""
+    _write(task / "instruction.md", "Run the prepared RevenueScope matched cell at `/workspace/cell.json`.\n")
+    _write(task / "task.toml", f"""schema_version = "1.3"
 
 [task]
 name = "team16/{name}"
@@ -130,7 +104,7 @@ name = "team16/{name}"
 verifier_result_file = "details.json"
 
 [agent]
-timeout_sec = {float(timeout)}
+timeout_sec = {float(timeout_seconds)}
 
 [environment]
 cpus = 1.0
@@ -146,25 +120,67 @@ cpus = 1.0
 memory_mb = 512
 storage_mb = 1024
 """)
-        _write(task / "environment/Dockerfile", f"FROM {PINNED_IMAGE}\nRUN pip install --no-cache-dir jsonschema==4.26.0\n"
-                                                "WORKDIR /workspace\nCOPY cell.json /workspace/cell.json\n")
-        _write(task / "environment/cell.json", cell_text)
-        _write(task / "tests/Dockerfile", f"FROM {PINNED_IMAGE}\nCOPY test.sh /tests/test.sh\n")
-        _write(task / "tests/test.sh", "#!/bin/sh\nset -eu\nmkdir -p /logs/verifier\n"
-                                       "# Neutral transport result, not a benchmark score: rows are graded offline.\n"
-                                       f"printf '%s\\n' '{_VERIFIER_DETAILS}' > /logs/verifier/details.json\n"
-                                       "printf '%s\\n' '{\"reward\":0,\"transport_only\":0}' > /logs/verifier/reward.json\n")
-        (task / "tests/test.sh").chmod(0o755)
+    _write(task / "environment/Dockerfile", f"FROM {PINNED_IMAGE}\nRUN pip install --no-cache-dir jsonschema==4.26.0\n"
+                                            "WORKDIR /workspace\nCOPY cell.json /workspace/cell.json\n")
+    _write(task / "environment/cell.json", json.dumps(cell, ensure_ascii=False, sort_keys=True) + "\n")
+    _write(task / "tests/Dockerfile", f"FROM {PINNED_IMAGE}\nCOPY test.sh /tests/test.sh\n")
+    _write(task / "tests/test.sh", "#!/bin/sh\nset -eu\nmkdir -p /logs/verifier\n"
+                                   "# Neutral transport result, not a benchmark score: rows are graded offline.\n"
+                                   f"printf '%s\\n' '{_VERIFIER_DETAILS}' > /logs/verifier/details.json\n"
+                                   "printf '%s\\n' '{\"reward\":0,\"transport_only\":0}' > /logs/verifier/reward.json\n")
+    (task / "tests/test.sh").chmod(0o755)
+
+
+def write_dataset_files(data: Path) -> None:
+    _write(data / "score_types.json", json.dumps({"transport_only": {
+        "unit": "count", "description": "Placeholder; the raw rows are graded offline by the frozen grader"}}) + "\n")
+    _write(data / "metric.py", "import argparse\nfrom pathlib import Path\n\nparser = argparse.ArgumentParser()\n"
+                               "parser.add_argument(\"-i\", required=True)\nparser.add_argument(\"-o\", type=Path, required=True)\n"
+                               "args = parser.parse_args()\nargs.o.write_text('{\"transport_only\":0}', encoding=\"utf-8\")\n")
+    _write(data / "harbor.yaml", "datasets:\n  - path: .\nmetrics:\n  - type: uv-script\n    kwargs:\n      script_path: metric.py\n")
+    _write(data / "samples/details.json", _VERIFIER_DETAILS + "\n")
+    _write(data / "samples/reward.json", '{"reward":0,"transport_only":0}\n')
+
+
+def cell_timeout(cell: dict) -> int:
+    profile = cell["profile"]
+    return profile["run_timeout_seconds"] + 60 if cell["condition"] == "A" else profile["request_timeout_seconds"] + 60
+
+
+def build_matched_bundle(plan: MatchedPlan, root: Path, destination: Path, *, batch_id: str, dataset_commit: str,
+                         secret_name: str, created_at: str | None = None) -> dict:
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,62}", secret_name):
+        raise ValueError("Name the Valkyrie secret that holds the model key (lowercase letters, digits, hyphens)")
+    _check_pin(root, plan, dataset_commit)
+    if destination.exists():
+        raise ValueError("The bundle destination must not exist yet")
+    prepared = prepare_inputs(plan, root)
+    module_root = Path(__file__).resolve().parent
+    git_commit = check_output(["git", "-C", str(module_root), "rev-parse", "HEAD"], text=True).strip()
+    manifest = matched_manifest(plan, prepared, batch_id=batch_id, root=root, git_commit=git_commit,
+                                created_at=created_at or datetime.now(timezone.utc).isoformat())
+    manifest.update(dataset_commit=dataset_commit, runner_source_sha256=runner_source_sha256(),
+                    model_secret_name=secret_name, cells={})
+    agent_name = f"revenuescope-matched-{slug(batch_id)}"[:63]
+    manifest["agent_name"] = agent_name
+    write_agent(destination, agent_name, secret_name)
+    for run in schedule(plan, batch_id):
+        item, records = prepared[run.task_id, run.condition]
+        profile = plan.profile(run.model_id)
+        name = cell_name(run.task_id, run.model_id, run.condition, run.repeat_index)
+        cell = {
+            "schema": CELL_SCHEMA, "batch_id": batch_id, "run_id": run.run_id, "task": asdict(item.task),
+            "model_id": run.model_id, "condition": run.condition, "repeat_index": run.repeat_index,
+            "attempt_index": 0, "prompt": item.prompt, "prompt_sha256": sha256_text(item.prompt),
+            "profile": profile.to_dict(), "profile_sha256": profile.sha256, "limits": dict(LIMITS),
+            "search_policy_sha256": STRICT_AND_V1.sha256,
+            "visible_records": records if run.condition == "A" else None,
+        }
+        manifest["cells"][run.run_id] = {"dataset": slug(run.model_id), "cell": name, "attempt_index": 0,
+                                         "cell_sha256": sha256_text(json.dumps(cell, sort_keys=True))}
+        write_task(destination / "datasets" / slug(run.model_id) / name, name, cell, cell_timeout(cell))
     for model in plan.model_ids:
-        data = destination / "datasets" / slug(model)
-        _write(data / "score_types.json", json.dumps({"transport_only": {
-            "unit": "count", "description": "Placeholder; the raw rows are graded offline by the frozen grader"}}) + "\n")
-        _write(data / "metric.py", "import argparse\nfrom pathlib import Path\n\nparser = argparse.ArgumentParser()\n"
-                                   "parser.add_argument(\"-i\", required=True)\nparser.add_argument(\"-o\", type=Path, required=True)\n"
-                                   "args = parser.parse_args()\nargs.o.write_text('{\"transport_only\":0}', encoding=\"utf-8\")\n")
-        _write(data / "harbor.yaml", "datasets:\n  - path: .\nmetrics:\n  - type: uv-script\n    kwargs:\n      script_path: metric.py\n")
-        _write(data / "samples/details.json", _VERIFIER_DETAILS + "\n")
-        _write(data / "samples/reward.json", '{"reward":0,"transport_only":0}\n')
+        write_dataset_files(destination / "datasets" / slug(model))
     _write(destination / "manifest.json", json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     return manifest
 

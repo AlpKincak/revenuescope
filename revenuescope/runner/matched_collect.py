@@ -37,7 +37,7 @@ def _verify_cell(run_id: str, expected: dict, manifest: dict, scope: Path, root:
         raise ValueError(f"{run_id}: expected exactly one raw row")
     row = strict_json_loads(lines[0])
     RAW_VALIDATOR.validate(row)
-    if row["run_id"] != run_id or row["batch_id"] != manifest["batch_id"] or row["attempt_index"] != 0:
+    if row["run_id"] != run_id or row["batch_id"] != manifest["batch_id"] or row["attempt_index"] != expected.get("attempt_index", 0):
         raise ValueError(f"{run_id}: row identity does not match the manifest")
     transcript_bytes = (scope / "transcript.json").read_bytes()
     transcript = strict_json_loads(transcript_bytes)
