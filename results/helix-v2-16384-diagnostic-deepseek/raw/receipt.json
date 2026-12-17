@@ -1,0 +1,14 @@
+{
+  "batch_id": "helix-v2-16384-diagnostic-deepseek",
+  "diagnostic": true,
+  "responses": [
+    {
+      "condition": "B",
+      "elapsed_ms": 1998,
+      "extraction": "bare",
+      "finish_reason": "stop",
+      "status": "completed"
+    }
+  ],
+  "task_id": "pilot_helix_001_t02"
+}

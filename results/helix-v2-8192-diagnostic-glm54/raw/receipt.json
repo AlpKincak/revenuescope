@@ -1,0 +1,14 @@
+{
+  "batch_id": "helix-v2-8192-diagnostic-glm54",
+  "diagnostic": true,
+  "responses": [
+    {
+      "condition": "B",
+      "elapsed_ms": 6755,
+      "extraction": "bare",
+      "finish_reason": "stop",
+      "status": "completed"
+    }
+  ],
+  "task_id": "pilot_helix_001_t02"
+}

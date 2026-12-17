@@ -1,0 +1,201 @@
+{
+  "batch_complete": true,
+  "batch_id": "adr0005-heldout-glm54-b",
+  "collected_rows": 24,
+  "expected_rows": 24,
+  "missing_cells": [],
+  "responses": [
+    {
+      "condition": "B",
+      "elapsed_ms": 3951,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_cobalt_001_t01"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 3629,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_cobalt_001_t02"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 3096,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_cobalt_001_t03"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 3674,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_granite_001_t01"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 4382,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_granite_001_t02"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 3799,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_granite_001_t03"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 3193,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_harbor_001_t01"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 3339,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_harbor_001_t02"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 4623,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_harbor_001_t03"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 4099,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_kestrel_001_t01"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 3693,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_kestrel_001_t02"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 3059,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_kestrel_001_t03"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 3050,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_lumen_001_t01"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 3982,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_lumen_001_t02"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 4662,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_lumen_001_t03"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 3717,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_marlin_001_t01"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 4021,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_marlin_001_t02"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 2883,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_marlin_001_t03"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 3293,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_ridgeway_001_t01"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 3876,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_ridgeway_001_t02"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 3104,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_ridgeway_001_t03"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 3107,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_tidewater_001_t01"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 3969,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_tidewater_001_t02"
+    },
+    {
+      "condition": "B",
+      "elapsed_ms": 3848,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output",
+      "task_id": "heldout_tidewater_001_t03"
+    }
+  ]
+}

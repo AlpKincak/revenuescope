@@ -1,0 +1,14 @@
+{
+  "batch_id": "helix-v2-8192-diagnostic-kimi31",
+  "diagnostic": true,
+  "responses": [
+    {
+      "condition": "B",
+      "elapsed_ms": 33540,
+      "extraction": null,
+      "finish_reason": "length",
+      "status": "invalid_output"
+    }
+  ],
+  "task_id": "pilot_helix_001_t02"
+}

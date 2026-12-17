@@ -1,0 +1,13 @@
+{
+  "batch_id": "vercel-gpt5mini-helix-smoke",
+  "responses": [
+    {
+      "condition": "B",
+      "elapsed_ms": 41251,
+      "extraction": "bare",
+      "finish_reason": "stop",
+      "status": "completed"
+    }
+  ],
+  "task_id": "pilot_helix_001_t02"
+}

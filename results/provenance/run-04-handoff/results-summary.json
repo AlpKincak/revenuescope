@@ -1,0 +1,77 @@
+{
+  "deepseek-heldout": {
+    "B": {
+      "exact_scope": 12,
+      "rows": 24,
+      "strict": 12
+    },
+    "C": {
+      "exact_scope": 11,
+      "rows": 24,
+      "strict": 11
+    }
+  },
+  "diagnostic-16384-deepseek": {
+    "B": {
+      "exact_scope": 1,
+      "rows": 1,
+      "strict": 1
+    }
+  },
+  "diagnostic-16384-glm54": {
+    "B": {
+      "exact_scope": 0,
+      "rows": 1,
+      "strict": 0
+    }
+  },
+  "diagnostic-16384-kimi31": {
+    "B": {
+      "exact_scope": 0,
+      "rows": 1,
+      "strict": 0
+    }
+  },
+  "diagnostic-8192-deepseek": {
+    "B": {
+      "exact_scope": 1,
+      "rows": 1,
+      "strict": 1
+    }
+  },
+  "diagnostic-8192-glm54": {
+    "B": {
+      "exact_scope": 0,
+      "rows": 1,
+      "strict": 0
+    }
+  },
+  "diagnostic-8192-kimi31": {
+    "B": {
+      "exact_scope": 0,
+      "rows": 1,
+      "strict": 0
+    }
+  },
+  "glm54-heldout": {
+    "B": {
+      "exact_scope": 0,
+      "rows": 24,
+      "strict": 0
+    }
+  },
+  "gpt5mini-heldout": {
+    "B": {
+      "exact_scope": 12,
+      "rows": 24,
+      "strict": 12
+    }
+  },
+  "kimi31-heldout": {
+    "B": {
+      "exact_scope": 0,
+      "rows": 24,
+      "strict": 0
+    }
+  }
+}
