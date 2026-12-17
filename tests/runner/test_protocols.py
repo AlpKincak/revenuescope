@@ -77,7 +77,12 @@ def test_plans_select_their_dataset_protocol():
     legacy = load_plan({**base, "condition_a": {"search_policy": "strict-and-v1", "max_retrieval_calls": 30, "max_submissions": 3}})
     assert legacy.protocol is LEGACY
     cap = load_protocol("v0.2").max_retrieval_calls
-    v02 = load_plan({**base, "dataset": "v0.2",
+    v02_profile = {**base["profiles"][0], "max_output_tokens": 16384, "context_window_tokens": 200000,
+                   "cumulative_input_token_cap": 3500000, "cumulative_token_cap": 4500000, "run_timeout_seconds": 3600}
+    with pytest.raises(ValueError, match="must set context_window_tokens"):
+        load_plan({**base, "dataset": "v0.2",
+                   "condition_a": {"search_policy": "strict-and-v2", "max_retrieval_calls": cap, "max_submissions": 3}})
+    v02 = load_plan({**base, "dataset": "v0.2", "profiles": [v02_profile],
                      "condition_a": {"search_policy": "strict-and-v2", "max_retrieval_calls": cap, "max_submissions": 3}})
     assert v02.protocol.dataset == "v0.2" and v02.as_schedule_plan()["limits"]["max_retrieval_calls"] == cap
     with pytest.raises(ValueError, match="v0.2 protocol fixes"):

@@ -79,3 +79,12 @@ def test_single_turn_adapter_for_b_and_c():
     result = provider.run("prompt text")
     assert result.submission_raw == '{"a":1}' and result.finish_reason == "stop" and result.input_tokens == 11
     assert provider.messages == [{"role": "user", "content": "prompt text"}]
+
+
+def test_cache_reads_and_reasoning_tokens_are_recorded_when_reported():
+    usage = {"prompt_tokens": 1000, "completion_tokens": 300, "prompt_tokens_details": {"cached_tokens": 900},
+             "completion_tokens_details": {"reasoning_tokens": 250}}
+    turn = client(lambda body: response({"role": "assistant", "content": "x"}, "stop", usage)).complete([], [])
+    assert (turn.input_tokens, turn.cached_input_tokens, turn.reasoning_tokens) == (1000, 900, 250)
+    plain = client(lambda body: response({"role": "assistant", "content": "x"}, "stop")).complete([], [])
+    assert plain.cached_input_tokens is None and plain.reasoning_tokens is None

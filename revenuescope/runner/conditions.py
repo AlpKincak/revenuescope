@@ -1,12 +1,11 @@
 """Build offline B/C prompts from model-visible inputs."""
 
 import hashlib
-import json
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Literal
 
-from .visible import group_visible_records
+from .encoding import FACTS_NOTE, RECORDS_NOTE, check_format, render_facts, render_records
 
 _ORACLE_FIELDS = {
     "entities": {"id", "name", "entity_type"},
@@ -73,13 +72,21 @@ def _response_instructions(policy: SubmissionPolicy, *, prompt_v2: bool) -> str:
     return "\n".join((base, *PROMPT_V2_INSTRUCTIONS)) if prompt_v2 else base
 
 
-def _render_prompt(objective: str, condition: str, data: str, policy: SubmissionPolicy, *, prompt_v2: bool) -> str:
+_FORMAT_NOTES = {"B": RECORDS_NOTE, "C": FACTS_NOTE}
+
+
+def _render_prompt(objective: str, condition: str, data: str, policy: SubmissionPolicy, *, prompt_v2: bool,
+                   record_format: str = "json") -> str:
+    """``record_format`` "json" gives the v0.1.1 prompt exactly; "tables-v1" adds one fixed line describing tables."""
     instructions = _response_instructions(policy, prompt_v2=prompt_v2)
-    return f"{instructions}\n\nObjective:\n{objective}\n\n{_CONTEXT_LABELS[condition]}:\n{data}"
+    note = "" if check_format(record_format) == "json" else f"{_FORMAT_NOTES[condition]}\n"
+    return f"{instructions}\n\nObjective:\n{objective}\n\n{_CONTEXT_LABELS[condition]}:\n{note}{data}"
 
 
-def prompt_template_hash(condition: str, *, policy: SubmissionPolicy = "strict-json", prompt_v2: bool = False) -> str:
-    template = _render_prompt("{objective}", condition, "{context_json}", policy, prompt_v2=prompt_v2)
+def prompt_template_hash(condition: str, *, policy: SubmissionPolicy = "strict-json", prompt_v2: bool = False,
+                         record_format: str = "json") -> str:
+    template = _render_prompt("{objective}", condition, "{context_json}", policy, prompt_v2=prompt_v2,
+                              record_format=record_format)
     return hashlib.sha256(template.encode("utf-8")).hexdigest()
 
 
@@ -120,20 +127,17 @@ def condition_a_template_hash(
 
 def build_condition_b(
     task: PublicTask, visible_records: Iterable[Mapping[str, object]], *,
-    policy: SubmissionPolicy = "strict-json", prompt_v2: bool = False,
+    policy: SubmissionPolicy = "strict-json", prompt_v2: bool = False, record_format: str = "json",
 ) -> PreparedCondition:
     """Supply rendered application records without an active search interface."""
-    ordered = [
-        {"app": app, "records": [records[record_id] for record_id in sorted(records)]}
-        for app, records in group_visible_records(visible_records).items()
-    ]
-    data = json.dumps(ordered, sort_keys=True, ensure_ascii=False, allow_nan=False)
-    return PreparedCondition("B", task, _render_prompt(task.objective, "B", data, policy, prompt_v2=prompt_v2), policy)
+    data = render_records(visible_records, record_format)
+    prompt = _render_prompt(task.objective, "B", data, policy, prompt_v2=prompt_v2, record_format=record_format)
+    return PreparedCondition("B", task, prompt, policy)
 
 
 def build_condition_c(
     task: PublicTask, oracle_facts: Mapping[str, object], *,
-    policy: SubmissionPolicy = "strict-json", prompt_v2: bool = False,
+    policy: SubmissionPolicy = "strict-json", prompt_v2: bool = False, record_format: str = "json",
 ) -> PreparedCondition:
     """Supply the exported factual view with observable oracle source IDs."""
     if oracle_facts.keys() != _ORACLE_FIELDS.keys() | _ORACLE_METADATA:
@@ -167,5 +171,6 @@ def build_condition_c(
                 seen_ids.add(record_id)
             if any(type(value) not in (str, int, type(None)) for value in facts.values()):
                 raise ValueError(f"Oracle facts must be scalar values: {group}")
-    data = json.dumps(oracle_facts, sort_keys=True, ensure_ascii=False, allow_nan=False)
-    return PreparedCondition("C", task, _render_prompt(task.objective, "C", data, policy, prompt_v2=prompt_v2), policy)
+    data = render_facts(oracle_facts, record_format)
+    prompt = _render_prompt(task.objective, "C", data, policy, prompt_v2=prompt_v2, record_format=record_format)
+    return PreparedCondition("C", task, prompt, policy)

@@ -58,7 +58,8 @@ def _verify_cell(run_id: str, expected: dict, manifest: dict, scope: Path, root:
         protocol = protocol_from_config(manifest.get("dataset_protocol"))
         mismatches = replay_trace(row, worlds[env], policy=protocol.policy,
                                   max_retrieval_calls=manifest["limits"]["max_retrieval_calls"],
-                                  max_submissions=manifest["limits"]["max_submissions"])
+                                  max_submissions=manifest["limits"]["max_submissions"],
+                                  record_format=protocol.record_format)
         if mismatches:
             raise ValueError(f"{run_id}: tool trace does not replay: {mismatches[:3]}")
     elif "extraction" not in row:

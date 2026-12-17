@@ -1,0 +1,1813 @@
+{
+  "assistant_tokens_per_turn": 200,
+  "message_overhead": 4,
+  "note": "Aggregates only (min/median/max over worlds) from python -m revenuescope.diagnostics.token_budget with local tokenizers (tiktoken o200k_base and cl100k_base; Hugging Face tokenizer files of DeepSeek-V3, Qwen2.5, GLM-4.5 and Mistral-Nemo). 'chars' is the character count. No data was sent anywhere. Claude, Gemini and Kimi tokenizers are not public, so counts for those models are estimates.",
+  "sets": {
+    "alternative considered: background 950 (confidential, 24 worlds, not adopted)": {
+      "condition_a_turns": {
+        "cl100k_base": {
+          "base_request_max": 2029,
+          "crawler_mean_turn_median": 516,
+          "sweep_last_request_max": 63825,
+          "sweep_mean_turn_max": 1238,
+          "sweep_mean_turn_median": 1136
+        },
+        "deepseek-v3": {
+          "base_request_max": 2044,
+          "crawler_mean_turn_median": 537,
+          "sweep_last_request_max": 66810,
+          "sweep_mean_turn_max": 1297,
+          "sweep_mean_turn_median": 1192
+        },
+        "glm-4.5": {
+          "base_request_max": 2028,
+          "crawler_mean_turn_median": 518,
+          "sweep_last_request_max": 64571,
+          "sweep_mean_turn_max": 1253,
+          "sweep_mean_turn_median": 1152
+        },
+        "mistral-nemo": {
+          "base_request_max": 2091,
+          "crawler_mean_turn_median": 580,
+          "sweep_last_request_max": 79210,
+          "sweep_mean_turn_max": 1545,
+          "sweep_mean_turn_median": 1411
+        },
+        "o200k_base": {
+          "base_request_max": 2016,
+          "crawler_mean_turn_median": 517,
+          "sweep_last_request_max": 63389,
+          "sweep_mean_turn_max": 1230,
+          "sweep_mean_turn_median": 1125
+        },
+        "qwen2.5": {
+          "base_request_max": 2066,
+          "crawler_mean_turn_median": 551,
+          "sweep_last_request_max": 74385,
+          "sweep_mean_turn_max": 1449,
+          "sweep_mean_turn_median": 1328
+        }
+      },
+      "summary": {
+        "formats": {
+          "json": {
+            "condition_a_cumulative_input": {
+              "chars": {
+                "crawler": {
+                  "max": 5276094,
+                  "median": 4306769,
+                  "min": 3920467
+                },
+                "largest_pages": {
+                  "max": 23236065,
+                  "median": 21702562,
+                  "min": 19184265
+                },
+                "sweep": {
+                  "max": 9539214,
+                  "median": 9410675,
+                  "min": 9217951
+                }
+              },
+              "cl100k_base": {
+                "crawler": {
+                  "max": 1653881,
+                  "median": 1297030,
+                  "min": 1146573
+                },
+                "largest_pages": {
+                  "max": 8256300,
+                  "median": 7383382,
+                  "min": 6458475
+                },
+                "sweep": {
+                  "max": 3155678,
+                  "median": 3103741,
+                  "min": 2933450
+                }
+              },
+              "deepseek-v3": {
+                "crawler": {
+                  "max": 1685231,
+                  "median": 1327516,
+                  "min": 1179904
+                },
+                "largest_pages": {
+                  "max": 8372775,
+                  "median": 7590442,
+                  "min": 6634665
+                },
+                "sweep": {
+                  "max": 3248457,
+                  "median": 3191009,
+                  "min": 3033032
+                }
+              },
+              "glm-4.5": {
+                "crawler": {
+                  "max": 1664810,
+                  "median": 1300787,
+                  "min": 1150867
+                },
+                "largest_pages": {
+                  "max": 8242440,
+                  "median": 7382520,
+                  "min": 6463650
+                },
+                "sweep": {
+                  "max": 3184189,
+                  "median": 3131326,
+                  "min": 2957102
+                }
+              },
+              "mistral-nemo": {
+                "crawler": {
+                  "max": 1864157,
+                  "median": 1413880,
+                  "min": 1259095
+                },
+                "largest_pages": {
+                  "max": 9537525,
+                  "median": 8738295,
+                  "min": 7606035
+                },
+                "sweep": {
+                  "max": 3674656,
+                  "median": 3603574,
+                  "min": 3372712
+                }
+              },
+              "o200k_base": {
+                "crawler": {
+                  "max": 1635808,
+                  "median": 1286149,
+                  "min": 1144527
+                },
+                "largest_pages": {
+                  "max": 8162370,
+                  "median": 7316580,
+                  "min": 6425100
+                },
+                "sweep": {
+                  "max": 3135759,
+                  "median": 3077812,
+                  "min": 2916608
+                }
+              },
+              "qwen2.5": {
+                "crawler": {
+                  "max": 1787895,
+                  "median": 1372738,
+                  "min": 1211944
+                },
+                "largest_pages": {
+                  "max": 8999730,
+                  "median": 8083950,
+                  "min": 7086570
+                },
+                "sweep": {
+                  "max": 3516613,
+                  "median": 3450864,
+                  "min": 3235218
+                }
+              }
+            },
+            "condition_a_last_request": {
+              "chars": {
+                "max": 668214,
+                "median": 623648,
+                "min": 550449
+              },
+              "cl100k_base": {
+                "max": 237990,
+                "median": 212742,
+                "min": 185905
+              },
+              "deepseek-v3": {
+                "max": 241355,
+                "median": 218743,
+                "min": 191009
+              },
+              "glm-4.5": {
+                "max": 237589,
+                "median": 212717,
+                "min": 186055
+              },
+              "mistral-nemo": {
+                "max": 275090,
+                "median": 251994,
+                "min": 219141
+              },
+              "o200k_base": {
+                "max": 235277,
+                "median": 210810,
+                "min": 184945
+              },
+              "qwen2.5": {
+                "max": 259518,
+                "median": 233035,
+                "min": 204087
+              }
+            },
+            "prompts": {
+              "A": {
+                "chars": {
+                  "max": 4007,
+                  "median": 3530,
+                  "min": 3230
+                },
+                "cl100k_base": {
+                  "max": 818,
+                  "median": 720,
+                  "min": 648
+                },
+                "deepseek-v3": {
+                  "max": 820,
+                  "median": 728,
+                  "min": 654
+                },
+                "glm-4.5": {
+                  "max": 817,
+                  "median": 720,
+                  "min": 648
+                },
+                "mistral-nemo": {
+                  "max": 855,
+                  "median": 748,
+                  "min": 668
+                },
+                "o200k_base": {
+                  "max": 804,
+                  "median": 712,
+                  "min": 643
+                },
+                "qwen2.5": {
+                  "max": 845,
+                  "median": 734,
+                  "min": 658
+                }
+              },
+              "B": {
+                "chars": {
+                  "max": 417404,
+                  "median": 401908,
+                  "min": 386580
+                },
+                "cl100k_base": {
+                  "max": 139487,
+                  "median": 134660,
+                  "min": 129427
+                },
+                "deepseek-v3": {
+                  "max": 144502,
+                  "median": 139791,
+                  "min": 134268
+                },
+                "glm-4.5": {
+                  "max": 139802,
+                  "median": 134954,
+                  "min": 129778
+                },
+                "mistral-nemo": {
+                  "max": 161589,
+                  "median": 155658,
+                  "min": 149430
+                },
+                "o200k_base": {
+                  "max": 138307,
+                  "median": 133731,
+                  "min": 128563
+                },
+                "qwen2.5": {
+                  "max": 153108,
+                  "median": 147060,
+                  "min": 141682
+                }
+              },
+              "C": {
+                "chars": {
+                  "max": 338462,
+                  "median": 326486,
+                  "min": 312364
+                },
+                "cl100k_base": {
+                  "max": 110445,
+                  "median": 106384,
+                  "min": 101659
+                },
+                "deepseek-v3": {
+                  "max": 119617,
+                  "median": 115254,
+                  "min": 110219
+                },
+                "glm-4.5": {
+                  "max": 113751,
+                  "median": 109500,
+                  "min": 104546
+                },
+                "mistral-nemo": {
+                  "max": 135052,
+                  "median": 129930,
+                  "min": 124092
+                },
+                "o200k_base": {
+                  "max": 110029,
+                  "median": 106028,
+                  "min": 101346
+                },
+                "qwen2.5": {
+                  "max": 126306,
+                  "median": 121527,
+                  "min": 115921
+                }
+              }
+            }
+          },
+          "tables-v1": {
+            "condition_a_cumulative_input": {
+              "chars": {
+                "crawler": {
+                  "max": 4418562,
+                  "median": 3826700,
+                  "min": 3501550
+                },
+                "largest_pages": {
+                  "max": 20655615,
+                  "median": 19179900,
+                  "min": 16724565
+                },
+                "sweep": {
+                  "max": 6816016,
+                  "median": 6717322,
+                  "min": 6483735
+                }
+              },
+              "cl100k_base": {
+                "crawler": {
+                  "max": 1332527,
+                  "median": 1081719,
+                  "min": 973488
+                },
+                "largest_pages": {
+                  "max": 7116615,
+                  "median": 6296310,
+                  "min": 5460240
+                },
+                "sweep": {
+                  "max": 2179091,
+                  "median": 2130417,
+                  "min": 1953999
+                }
+              },
+              "deepseek-v3": {
+                "crawler": {
+                  "max": 1378610,
+                  "median": 1119246,
+                  "min": 1017136
+                },
+                "largest_pages": {
+                  "max": 7291740,
+                  "median": 6541320,
+                  "min": 5669205
+                },
+                "sweep": {
+                  "max": 2283264,
+                  "median": 2225364,
+                  "min": 2041089
+                }
+              },
+              "glm-4.5": {
+                "crawler": {
+                  "max": 1343456,
+                  "median": 1084072,
+                  "min": 977782
+                },
+                "largest_pages": {
+                  "max": 7102755,
+                  "median": 6295448,
+                  "min": 5465415
+                },
+                "sweep": {
+                  "max": 2206404,
+                  "median": 2158168,
+                  "min": 1977651
+                }
+              },
+              "mistral-nemo": {
+                "crawler": {
+                  "max": 1549438,
+                  "median": 1209862,
+                  "min": 1090227
+                },
+                "largest_pages": {
+                  "max": 8453040,
+                  "median": 7695210,
+                  "min": 6635400
+                },
+                "sweep": {
+                  "max": 2683199,
+                  "median": 2621184,
+                  "min": 2373022
+                }
+              },
+              "o200k_base": {
+                "crawler": {
+                  "max": 1323113,
+                  "median": 1077821,
+                  "min": 973671
+                },
+                "largest_pages": {
+                  "max": 7033035,
+                  "median": 6238995,
+                  "min": 5440665
+                },
+                "sweep": {
+                  "max": 2166566,
+                  "median": 2107900,
+                  "min": 1940795
+                }
+              },
+              "qwen2.5": {
+                "crawler": {
+                  "max": 1466541,
+                  "median": 1156358,
+                  "min": 1038859
+                },
+                "largest_pages": {
+                  "max": 7860045,
+                  "median": 6996878,
+                  "min": 6088335
+                },
+                "sweep": {
+                  "max": 2531594,
+                  "median": 2478825,
+                  "min": 2255767
+                }
+              }
+            },
+            "condition_a_last_request": {
+              "chars": {
+                "max": 592609,
+                "median": 549718,
+                "min": 478344
+              },
+              "cl100k_base": {
+                "max": 204779,
+                "median": 181056,
+                "min": 156794
+              },
+              "deepseek-v3": {
+                "max": 209844,
+                "median": 188157,
+                "min": 162848
+              },
+              "glm-4.5": {
+                "max": 204378,
+                "median": 181031,
+                "min": 156944
+              },
+              "mistral-nemo": {
+                "max": 243479,
+                "median": 221584,
+                "min": 190830
+              },
+              "o200k_base": {
+                "max": 202366,
+                "median": 179400,
+                "min": 156234
+              },
+              "qwen2.5": {
+                "max": 226307,
+                "median": 201349,
+                "min": 174976
+              }
+            },
+            "prompts": {
+              "A": {
+                "chars": {
+                  "max": 4226,
+                  "median": 3748,
+                  "min": 3449
+                },
+                "cl100k_base": {
+                  "max": 865,
+                  "median": 766,
+                  "min": 695
+                },
+                "deepseek-v3": {
+                  "max": 867,
+                  "median": 774,
+                  "min": 701
+                },
+                "glm-4.5": {
+                  "max": 864,
+                  "median": 766,
+                  "min": 695
+                },
+                "mistral-nemo": {
+                  "max": 902,
+                  "median": 794,
+                  "min": 715
+                },
+                "o200k_base": {
+                  "max": 851,
+                  "median": 760,
+                  "min": 690
+                },
+                "qwen2.5": {
+                  "max": 892,
+                  "median": 781,
+                  "min": 705
+                }
+              },
+              "B": {
+                "chars": {
+                  "max": 230063,
+                  "median": 217962,
+                  "min": 207616
+                },
+                "cl100k_base": {
+                  "max": 78397,
+                  "median": 74706,
+                  "min": 71274
+                },
+                "deepseek-v3": {
+                  "max": 82714,
+                  "median": 79178,
+                  "min": 75504
+                },
+                "glm-4.5": {
+                  "max": 78712,
+                  "median": 75028,
+                  "min": 71625
+                },
+                "mistral-nemo": {
+                  "max": 99412,
+                  "median": 94542,
+                  "min": 90247
+                },
+                "o200k_base": {
+                  "max": 77297,
+                  "median": 73804,
+                  "min": 70566
+                },
+                "qwen2.5": {
+                  "max": 92018,
+                  "median": 87149,
+                  "min": 83529
+                }
+              },
+              "C": {
+                "chars": {
+                  "max": 160579,
+                  "median": 154918,
+                  "min": 148464
+                },
+                "cl100k_base": {
+                  "max": 52246,
+                  "median": 50250,
+                  "min": 48024
+                },
+                "deepseek-v3": {
+                  "max": 56326,
+                  "median": 54252,
+                  "min": 51960
+                },
+                "glm-4.5": {
+                  "max": 55552,
+                  "median": 53361,
+                  "min": 50911
+                },
+                "mistral-nemo": {
+                  "max": 72934,
+                  "median": 70048,
+                  "min": 66963
+                },
+                "o200k_base": {
+                  "max": 52163,
+                  "median": 50212,
+                  "min": 48015
+                },
+                "qwen2.5": {
+                  "max": 68107,
+                  "median": 65346,
+                  "min": 62286
+                }
+              }
+            }
+          }
+        },
+        "records": {
+          "max": 1023,
+          "median": 998,
+          "min": 972
+        },
+        "worlds": 24
+      }
+    },
+    "calibration and evaluation (confidential, 24 worlds, frozen)": {
+      "condition_a_turns": {
+        "cl100k_base": {
+          "base_request_max": 2029,
+          "crawler_mean_turn_median": 530,
+          "sweep_last_request_max": 64768,
+          "sweep_mean_turn_max": 1255,
+          "sweep_mean_turn_median": 1192
+        },
+        "deepseek-v3": {
+          "base_request_max": 2044,
+          "crawler_mean_turn_median": 552,
+          "sweep_last_request_max": 67964,
+          "sweep_mean_turn_max": 1318,
+          "sweep_mean_turn_median": 1252
+        },
+        "glm-4.5": {
+          "base_request_max": 2028,
+          "crawler_mean_turn_median": 532,
+          "sweep_last_request_max": 65583,
+          "sweep_mean_turn_max": 1271,
+          "sweep_mean_turn_median": 1209
+        },
+        "mistral-nemo": {
+          "base_request_max": 2091,
+          "crawler_mean_turn_median": 601,
+          "sweep_last_request_max": 79988,
+          "sweep_mean_turn_max": 1558,
+          "sweep_mean_turn_median": 1489
+        },
+        "o200k_base": {
+          "base_request_max": 2016,
+          "crawler_mean_turn_median": 529,
+          "sweep_last_request_max": 64471,
+          "sweep_mean_turn_max": 1249,
+          "sweep_mean_turn_median": 1184
+        },
+        "qwen2.5": {
+          "base_request_max": 2066,
+          "crawler_mean_turn_median": 568,
+          "sweep_last_request_max": 75337,
+          "sweep_mean_turn_max": 1466,
+          "sweep_mean_turn_median": 1402
+        }
+      },
+      "summary": {
+        "formats": {
+          "json": {
+            "condition_a_cumulative_input": {
+              "chars": {
+                "crawler": {
+                  "max": 5384124,
+                  "median": 4430511,
+                  "min": 3928439
+                },
+                "largest_pages": {
+                  "max": 24568905,
+                  "median": 22466070,
+                  "min": 19823925
+                },
+                "sweep": {
+                  "max": 9782795,
+                  "median": 9565279,
+                  "min": 9285641
+                }
+              },
+              "cl100k_base": {
+                "crawler": {
+                  "max": 1695076,
+                  "median": 1339700,
+                  "min": 1169741
+                },
+                "largest_pages": {
+                  "max": 8885925,
+                  "median": 7639552,
+                  "min": 6752115
+                },
+                "sweep": {
+                  "max": 3260222,
+                  "median": 3166190,
+                  "min": 2905441
+                }
+              },
+              "deepseek-v3": {
+                "crawler": {
+                  "max": 1737608,
+                  "median": 1373336,
+                  "min": 1193165
+                },
+                "largest_pages": {
+                  "max": 9080025,
+                  "median": 7864702,
+                  "min": 6952065
+                },
+                "sweep": {
+                  "max": 3351360,
+                  "median": 3258240,
+                  "min": 3004426
+                }
+              },
+              "glm-4.5": {
+                "crawler": {
+                  "max": 1706857,
+                  "median": 1345428,
+                  "min": 1163065
+                },
+                "largest_pages": {
+                  "max": 8882415,
+                  "median": 7646302,
+                  "min": 6769365
+                },
+                "sweep": {
+                  "max": 3286977,
+                  "median": 3194708,
+                  "min": 2929112
+                }
+              },
+              "mistral-nemo": {
+                "crawler": {
+                  "max": 1920556,
+                  "median": 1472848,
+                  "min": 1268117
+                },
+                "largest_pages": {
+                  "max": 10360350,
+                  "median": 8982720,
+                  "min": 8029650
+                },
+                "sweep": {
+                  "max": 3794694,
+                  "median": 3686057,
+                  "min": 3329328
+                }
+              },
+              "o200k_base": {
+                "crawler": {
+                  "max": 1682844,
+                  "median": 1328014,
+                  "min": 1156255
+                },
+                "largest_pages": {
+                  "max": 8805795,
+                  "median": 7602908,
+                  "min": 6734385
+                },
+                "sweep": {
+                  "max": 3235163,
+                  "median": 3142252,
+                  "min": 2882054
+                }
+              },
+              "qwen2.5": {
+                "crawler": {
+                  "max": 1845425,
+                  "median": 1422236,
+                  "min": 1231522
+                },
+                "largest_pages": {
+                  "max": 9674205,
+                  "median": 8316878,
+                  "min": 7425945
+                },
+                "sweep": {
+                  "max": 3633148,
+                  "median": 3527822,
+                  "min": 3200626
+                }
+              }
+            },
+            "condition_a_last_request": {
+              "chars": {
+                "max": 706408,
+                "median": 645882,
+                "min": 569185
+              },
+              "cl100k_base": {
+                "max": 256240,
+                "median": 220199,
+                "min": 194454
+              },
+              "deepseek-v3": {
+                "max": 261855,
+                "median": 226714,
+                "min": 200209
+              },
+              "glm-4.5": {
+                "max": 256139,
+                "median": 220396,
+                "min": 194954
+              },
+              "mistral-nemo": {
+                "max": 298940,
+                "median": 259064,
+                "min": 231441
+              },
+              "o200k_base": {
+                "max": 253927,
+                "median": 219142,
+                "min": 193946
+              },
+              "qwen2.5": {
+                "max": 279068,
+                "median": 239796,
+                "min": 213972
+              }
+            },
+            "prompts": {
+              "A": {
+                "chars": {
+                  "max": 4007,
+                  "median": 3530,
+                  "min": 3230
+                },
+                "cl100k_base": {
+                  "max": 818,
+                  "median": 720,
+                  "min": 648
+                },
+                "deepseek-v3": {
+                  "max": 820,
+                  "median": 728,
+                  "min": 654
+                },
+                "glm-4.5": {
+                  "max": 817,
+                  "median": 720,
+                  "min": 648
+                },
+                "mistral-nemo": {
+                  "max": 855,
+                  "median": 748,
+                  "min": 668
+                },
+                "o200k_base": {
+                  "max": 804,
+                  "median": 712,
+                  "min": 643
+                },
+                "qwen2.5": {
+                  "max": 845,
+                  "median": 734,
+                  "min": 658
+                }
+              },
+              "B": {
+                "chars": {
+                  "max": 480457,
+                  "median": 465386,
+                  "min": 448160
+                },
+                "cl100k_base": {
+                  "max": 160407,
+                  "median": 156314,
+                  "min": 150084
+                },
+                "deepseek-v3": {
+                  "max": 166155,
+                  "median": 162262,
+                  "min": 155789
+                },
+                "glm-4.5": {
+                  "max": 160788,
+                  "median": 156767,
+                  "min": 150499
+                },
+                "mistral-nemo": {
+                  "max": 185610,
+                  "median": 181218,
+                  "min": 173357
+                },
+                "o200k_base": {
+                  "max": 158992,
+                  "median": 155304,
+                  "min": 148971
+                },
+                "qwen2.5": {
+                  "max": 175824,
+                  "median": 171075,
+                  "min": 164324
+                }
+              },
+              "C": {
+                "chars": {
+                  "max": 391725,
+                  "median": 380077,
+                  "min": 360557
+                },
+                "cl100k_base": {
+                  "max": 127868,
+                  "median": 123985,
+                  "min": 117499
+                },
+                "deepseek-v3": {
+                  "max": 138488,
+                  "median": 134337,
+                  "min": 127397
+                },
+                "glm-4.5": {
+                  "max": 131981,
+                  "median": 127798,
+                  "min": 121055
+                },
+                "mistral-nemo": {
+                  "max": 156283,
+                  "median": 151352,
+                  "min": 143368
+                },
+                "o200k_base": {
+                  "max": 127380,
+                  "median": 123504,
+                  "min": 117089
+                },
+                "qwen2.5": {
+                  "max": 146173,
+                  "median": 141524,
+                  "min": 133919
+                }
+              }
+            }
+          },
+          "tables-v1": {
+            "condition_a_cumulative_input": {
+              "chars": {
+                "crawler": {
+                  "max": 4467066,
+                  "median": 3894021,
+                  "min": 3559742
+                },
+                "largest_pages": {
+                  "max": 21950505,
+                  "median": 19930470,
+                  "min": 17374575
+                },
+                "sweep": {
+                  "max": 7029985,
+                  "median": 6798771,
+                  "min": 6405471
+                }
+              },
+              "cl100k_base": {
+                "crawler": {
+                  "max": 1356474,
+                  "median": 1104058,
+                  "min": 990842
+                },
+                "largest_pages": {
+                  "max": 7670340,
+                  "median": 6511762,
+                  "min": 5707305
+                },
+                "sweep": {
+                  "max": 2273257,
+                  "median": 2162074,
+                  "min": 1929611
+                }
+              },
+              "deepseek-v3": {
+                "crawler": {
+                  "max": 1404163,
+                  "median": 1146958,
+                  "min": 1036220
+                },
+                "largest_pages": {
+                  "max": 7942065,
+                  "median": 6806572,
+                  "min": 5953830
+                },
+                "sweep": {
+                  "max": 2381791,
+                  "median": 2265604,
+                  "min": 2013551
+                }
+              },
+              "glm-4.5": {
+                "crawler": {
+                  "max": 1368255,
+                  "median": 1111626,
+                  "min": 994238
+                },
+                "largest_pages": {
+                  "max": 7666830,
+                  "median": 6527168,
+                  "min": 5724555
+                },
+                "sweep": {
+                  "max": 2300601,
+                  "median": 2190610,
+                  "min": 1953282
+                }
+              },
+              "mistral-nemo": {
+                "crawler": {
+                  "max": 1587924,
+                  "median": 1253677,
+                  "min": 1110689
+                },
+                "largest_pages": {
+                  "max": 9213765,
+                  "median": 7923248,
+                  "min": 7021800
+                },
+                "sweep": {
+                  "max": 2801525,
+                  "median": 2673518,
+                  "min": 2332786
+                }
+              },
+              "o200k_base": {
+                "crawler": {
+                  "max": 1346974,
+                  "median": 1104262,
+                  "min": 991504
+                },
+                "largest_pages": {
+                  "max": 7598835,
+                  "median": 6489098,
+                  "min": 5698200
+                },
+                "sweep": {
+                  "max": 2259790,
+                  "median": 2149330,
+                  "min": 1908872
+                }
+              },
+              "qwen2.5": {
+                "crawler": {
+                  "max": 1501198,
+                  "median": 1192698,
+                  "min": 1058260
+                },
+                "largest_pages": {
+                  "max": 8458620,
+                  "median": 7215142,
+                  "min": 6381135
+                },
+                "sweep": {
+                  "max": 2644779,
+                  "median": 2523068,
+                  "min": 2228374
+                }
+              }
+            },
+            "condition_a_last_request": {
+              "chars": {
+                "max": 629703,
+                "median": 571577,
+                "min": 497380
+              },
+              "cl100k_base": {
+                "max": 220829,
+                "median": 187335,
+                "min": 163993
+              },
+              "deepseek-v3": {
+                "max": 228694,
+                "median": 195861,
+                "min": 171098
+              },
+              "glm-4.5": {
+                "max": 220728,
+                "median": 187783,
+                "min": 164493
+              },
+              "mistral-nemo": {
+                "max": 265529,
+                "median": 228178,
+                "min": 202030
+              },
+              "o200k_base": {
+                "max": 218766,
+                "median": 186681,
+                "min": 163735
+              },
+              "qwen2.5": {
+                "max": 243657,
+                "median": 207686,
+                "min": 183511
+              }
+            },
+            "prompts": {
+              "A": {
+                "chars": {
+                  "max": 4226,
+                  "median": 3748,
+                  "min": 3449
+                },
+                "cl100k_base": {
+                  "max": 865,
+                  "median": 766,
+                  "min": 695
+                },
+                "deepseek-v3": {
+                  "max": 867,
+                  "median": 774,
+                  "min": 701
+                },
+                "glm-4.5": {
+                  "max": 864,
+                  "median": 766,
+                  "min": 695
+                },
+                "mistral-nemo": {
+                  "max": 902,
+                  "median": 794,
+                  "min": 715
+                },
+                "o200k_base": {
+                  "max": 851,
+                  "median": 760,
+                  "min": 690
+                },
+                "qwen2.5": {
+                  "max": 892,
+                  "median": 781,
+                  "min": 705
+                }
+              },
+              "B": {
+                "chars": {
+                  "max": 264551,
+                  "median": 250342,
+                  "min": 239792
+                },
+                "cl100k_base": {
+                  "max": 89821,
+                  "median": 86308,
+                  "min": 82401
+                },
+                "deepseek-v3": {
+                  "max": 94899,
+                  "median": 91633,
+                  "min": 87401
+                },
+                "glm-4.5": {
+                  "max": 90181,
+                  "median": 86712,
+                  "min": 82816
+                },
+                "mistral-nemo": {
+                  "max": 113967,
+                  "median": 109908,
+                  "min": 104473
+                },
+                "o200k_base": {
+                  "max": 88696,
+                  "median": 85373,
+                  "min": 81464
+                },
+                "qwen2.5": {
+                  "max": 105456,
+                  "median": 101065,
+                  "min": 96641
+                }
+              },
+              "C": {
+                "chars": {
+                  "max": 185561,
+                  "median": 180282,
+                  "min": 170891
+                },
+                "cl100k_base": {
+                  "max": 60449,
+                  "median": 58585,
+                  "min": 55432
+                },
+                "deepseek-v3": {
+                  "max": 65237,
+                  "median": 63207,
+                  "min": 59914
+                },
+                "glm-4.5": {
+                  "max": 64531,
+                  "median": 62366,
+                  "min": 58988
+                },
+                "mistral-nemo": {
+                  "max": 84296,
+                  "median": 81711,
+                  "min": 77207
+                },
+                "o200k_base": {
+                  "max": 60339,
+                  "median": 58521,
+                  "min": 55374
+                },
+                "qwen2.5": {
+                  "max": 78755,
+                  "median": 76173,
+                  "min": 71852
+                }
+              }
+            }
+          }
+        },
+        "records": {
+          "max": 1187,
+          "median": 1163,
+          "min": 1129
+        },
+        "worlds": 24
+      }
+    },
+    "development (public, 4 worlds)": {
+      "condition_a_turns": {
+        "cl100k_base": {
+          "base_request_max": 1914,
+          "crawler_mean_turn_median": 466,
+          "sweep_last_request_max": 59787,
+          "sweep_mean_turn_max": 1158,
+          "sweep_mean_turn_median": 1021
+        },
+        "deepseek-v3": {
+          "base_request_max": 1933,
+          "crawler_mean_turn_median": 482,
+          "sweep_last_request_max": 62726,
+          "sweep_mean_turn_max": 1216,
+          "sweep_mean_turn_median": 1071
+        },
+        "glm-4.5": {
+          "base_request_max": 1914,
+          "crawler_mean_turn_median": 466,
+          "sweep_last_request_max": 60522,
+          "sweep_mean_turn_max": 1173,
+          "sweep_mean_turn_median": 1034
+        },
+        "mistral-nemo": {
+          "base_request_max": 1960,
+          "crawler_mean_turn_median": 512,
+          "sweep_last_request_max": 73465,
+          "sweep_mean_turn_max": 1430,
+          "sweep_mean_turn_median": 1250
+        },
+        "o200k_base": {
+          "base_request_max": 1909,
+          "crawler_mean_turn_median": 465,
+          "sweep_last_request_max": 59555,
+          "sweep_mean_turn_max": 1153,
+          "sweep_mean_turn_median": 1014
+        },
+        "qwen2.5": {
+          "base_request_max": 1931,
+          "crawler_mean_turn_median": 488,
+          "sweep_last_request_max": 69219,
+          "sweep_mean_turn_max": 1346,
+          "sweep_mean_turn_median": 1179
+        }
+      },
+      "summary": {
+        "formats": {
+          "json": {
+            "condition_a_cumulative_input": {
+              "chars": {
+                "crawler": {
+                  "max": 4185751,
+                  "median": 3647542,
+                  "min": 3469297
+                },
+                "largest_pages": {
+                  "max": 22225740,
+                  "median": 18638790,
+                  "min": 15400380
+                },
+                "sweep": {
+                  "max": 9442036,
+                  "median": 8581230,
+                  "min": 6901760
+                }
+              },
+              "cl100k_base": {
+                "crawler": {
+                  "max": 1248406,
+                  "median": 1084321,
+                  "min": 996565
+                },
+                "largest_pages": {
+                  "max": 7334805,
+                  "median": 6294952,
+                  "min": 4899450
+                },
+                "sweep": {
+                  "max": 3118063,
+                  "median": 2750821,
+                  "min": 2236052
+                }
+              },
+              "deepseek-v3": {
+                "crawler": {
+                  "max": 1290650,
+                  "median": 1113180,
+                  "min": 1021820
+                },
+                "largest_pages": {
+                  "max": 7570545,
+                  "median": 6444442,
+                  "min": 5004090
+                },
+                "sweep": {
+                  "max": 3211868,
+                  "median": 2843632,
+                  "min": 2310991
+                }
+              },
+              "glm-4.5": {
+                "crawler": {
+                  "max": 1252722,
+                  "median": 1086854,
+                  "min": 997918
+                },
+                "largest_pages": {
+                  "max": 7333080,
+                  "median": 6293228,
+                  "min": 4890825
+                },
+                "sweep": {
+                  "max": 3143453,
+                  "median": 2772784,
+                  "min": 2252990
+                }
+              },
+              "mistral-nemo": {
+                "crawler": {
+                  "max": 1382613,
+                  "median": 1180878,
+                  "min": 1077568
+                },
+                "largest_pages": {
+                  "max": 8648625,
+                  "median": 7443172,
+                  "min": 5802660
+                },
+                "sweep": {
+                  "max": 3613275,
+                  "median": 3166272,
+                  "min": 2579966
+                }
+              },
+              "o200k_base": {
+                "crawler": {
+                  "max": 1248700,
+                  "median": 1078190,
+                  "min": 996176
+                },
+                "largest_pages": {
+                  "max": 7310295,
+                  "median": 6246262,
+                  "min": 4866375
+                },
+                "sweep": {
+                  "max": 3097570,
+                  "median": 2735330,
+                  "min": 2226081
+                }
+              },
+              "qwen2.5": {
+                "crawler": {
+                  "max": 1322778,
+                  "median": 1138781,
+                  "min": 1039159
+                },
+                "largest_pages": {
+                  "max": 8048490,
+                  "median": 6899752,
+                  "min": 5419695
+                },
+                "sweep": {
+                  "max": 3462274,
+                  "median": 3031186,
+                  "min": 2457631
+                }
+              }
+            },
+            "condition_a_last_request": {
+              "chars": {
+                "max": 639199,
+                "median": 535089,
+                "min": 441038
+              },
+              "cl100k_base": {
+                "max": 211433,
+                "median": 181256,
+                "min": 140775
+              },
+              "deepseek-v3": {
+                "max": 218252,
+                "median": 185576,
+                "min": 143794
+              },
+              "glm-4.5": {
+                "max": 211383,
+                "median": 181206,
+                "min": 140525
+              },
+              "mistral-nemo": {
+                "max": 249480,
+                "median": 214504,
+                "min": 166921
+              },
+              "o200k_base": {
+                "max": 210727,
+                "median": 179850,
+                "min": 139820
+              },
+              "qwen2.5": {
+                "max": 232104,
+                "median": 198774,
+                "min": 155842
+              }
+            },
+            "prompts": {
+              "A": {
+                "chars": {
+                  "max": 3487,
+                  "median": 3238,
+                  "min": 3048
+                },
+                "cl100k_base": {
+                  "max": 703,
+                  "median": 660,
+                  "min": 610
+                },
+                "deepseek-v3": {
+                  "max": 709,
+                  "median": 666,
+                  "min": 616
+                },
+                "glm-4.5": {
+                  "max": 703,
+                  "median": 660,
+                  "min": 610
+                },
+                "mistral-nemo": {
+                  "max": 724,
+                  "median": 682,
+                  "min": 630
+                },
+                "o200k_base": {
+                  "max": 697,
+                  "median": 652,
+                  "min": 603
+                },
+                "qwen2.5": {
+                  "max": 710,
+                  "median": 667,
+                  "min": 617
+                }
+              },
+              "B": {
+                "chars": {
+                  "max": 390122,
+                  "median": 240658,
+                  "min": 88101
+                },
+                "cl100k_base": {
+                  "max": 130524,
+                  "median": 80480,
+                  "min": 29267
+                },
+                "deepseek-v3": {
+                  "max": 135798,
+                  "median": 83636,
+                  "min": 30434
+                },
+                "glm-4.5": {
+                  "max": 130834,
+                  "median": 80616,
+                  "min": 29350
+                },
+                "mistral-nemo": {
+                  "max": 151943,
+                  "median": 92805,
+                  "min": 34075
+                },
+                "o200k_base": {
+                  "max": 130029,
+                  "median": 79979,
+                  "min": 29093
+                },
+                "qwen2.5": {
+                  "max": 143243,
+                  "median": 87800,
+                  "min": 32075
+                }
+              },
+              "C": {
+                "chars": {
+                  "max": 309769,
+                  "median": 190086,
+                  "min": 70844
+                },
+                "cl100k_base": {
+                  "max": 101003,
+                  "median": 61850,
+                  "min": 22915
+                },
+                "deepseek-v3": {
+                  "max": 109444,
+                  "median": 67005,
+                  "min": 24772
+                },
+                "glm-4.5": {
+                  "max": 103849,
+                  "median": 63852,
+                  "min": 24097
+                },
+                "mistral-nemo": {
+                  "max": 123454,
+                  "median": 75460,
+                  "min": 28013
+                },
+                "o200k_base": {
+                  "max": 100704,
+                  "median": 61633,
+                  "min": 22831
+                },
+                "qwen2.5": {
+                  "max": 115391,
+                  "median": 70575,
+                  "min": 26251
+                }
+              }
+            }
+          },
+          "tables-v1": {
+            "condition_a_cumulative_input": {
+              "chars": {
+                "crawler": {
+                  "max": 3745030,
+                  "median": 3374147,
+                  "min": 3301140
+                },
+                "largest_pages": {
+                  "max": 19678065,
+                  "median": 16575840,
+                  "min": 14243055
+                },
+                "sweep": {
+                  "max": 6731026,
+                  "median": 6150324,
+                  "min": 5204761
+                }
+              },
+              "cl100k_base": {
+                "crawler": {
+                  "max": 1064260,
+                  "median": 958006,
+                  "min": 906507
+                },
+                "largest_pages": {
+                  "max": 6271020,
+                  "median": 5381242,
+                  "min": 4308315
+                },
+                "sweep": {
+                  "max": 2129473,
+                  "median": 1902203,
+                  "min": 1639199
+                }
+              },
+              "deepseek-v3": {
+                "crawler": {
+                  "max": 1112807,
+                  "median": 992654,
+                  "min": 939053
+                },
+                "largest_pages": {
+                  "max": 6549885,
+                  "median": 5583345,
+                  "min": 4468155
+                },
+                "sweep": {
+                  "max": 2232071,
+                  "median": 1992844,
+                  "min": 1719963
+                }
+              },
+              "glm-4.5": {
+                "crawler": {
+                  "max": 1068576,
+                  "median": 960539,
+                  "min": 907860
+                },
+                "largest_pages": {
+                  "max": 6269295,
+                  "median": 5379518,
+                  "min": 4299690
+                },
+                "sweep": {
+                  "max": 2154863,
+                  "median": 1924166,
+                  "min": 1656137
+                }
+              },
+              "mistral-nemo": {
+                "crawler": {
+                  "max": 1203621,
+                  "median": 1059343,
+                  "min": 993412
+                },
+                "largest_pages": {
+                  "max": 7627965,
+                  "median": 6574312,
+                  "min": 5261550
+                },
+                "sweep": {
+                  "max": 2617071,
+                  "median": 2306944,
+                  "min": 1979406
+                }
+              },
+              "o200k_base": {
+                "crawler": {
+                  "max": 1067600,
+                  "median": 954570,
+                  "min": 908519
+                },
+                "largest_pages": {
+                  "max": 6262035,
+                  "median": 5346352,
+                  "min": 4302840
+                },
+                "sweep": {
+                  "max": 2113744,
+                  "median": 1890583,
+                  "min": 1636457
+                }
+              },
+              "qwen2.5": {
+                "crawler": {
+                  "max": 1138632,
+                  "median": 1012466,
+                  "min": 949101
+                },
+                "largest_pages": {
+                  "max": 6984705,
+                  "median": 5986042,
+                  "min": 4828560
+                },
+                "sweep": {
+                  "max": 2473684,
+                  "median": 2182568,
+                  "min": 1860778
+                }
+              }
+            },
+            "condition_a_last_request": {
+              "chars": {
+                "max": 564544,
+                "median": 474484,
+                "min": 406683
+              },
+              "cl100k_base": {
+                "max": 180422,
+                "median": 154596,
+                "min": 123464
+              },
+              "deepseek-v3": {
+                "max": 188491,
+                "median": 160440,
+                "min": 128083
+              },
+              "glm-4.5": {
+                "max": 180372,
+                "median": 154546,
+                "min": 123214
+              },
+              "mistral-nemo": {
+                "max": 219719,
+                "median": 189142,
+                "min": 151060
+              },
+              "o200k_base": {
+                "max": 180166,
+                "median": 153589,
+                "min": 123309
+              },
+              "qwen2.5": {
+                "max": 201093,
+                "median": 172113,
+                "min": 138531
+              }
+            },
+            "prompts": {
+              "A": {
+                "chars": {
+                  "max": 3706,
+                  "median": 3457,
+                  "min": 3267
+                },
+                "cl100k_base": {
+                  "max": 750,
+                  "median": 706,
+                  "min": 657
+                },
+                "deepseek-v3": {
+                  "max": 756,
+                  "median": 712,
+                  "min": 663
+                },
+                "glm-4.5": {
+                  "max": 750,
+                  "median": 706,
+                  "min": 657
+                },
+                "mistral-nemo": {
+                  "max": 771,
+                  "median": 728,
+                  "min": 677
+                },
+                "o200k_base": {
+                  "max": 744,
+                  "median": 699,
+                  "min": 650
+                },
+                "qwen2.5": {
+                  "max": 757,
+                  "median": 714,
+                  "min": 664
+                }
+              },
+              "B": {
+                "chars": {
+                  "max": 214599,
+                  "median": 132671,
+                  "min": 51399
+                },
+                "cl100k_base": {
+                  "max": 73405,
+                  "median": 45216,
+                  "min": 17244
+                },
+                "deepseek-v3": {
+                  "max": 78032,
+                  "median": 47988,
+                  "min": 18353
+                },
+                "glm-4.5": {
+                  "max": 73715,
+                  "median": 45352,
+                  "min": 17327
+                },
+                "mistral-nemo": {
+                  "max": 93766,
+                  "median": 56948,
+                  "min": 21892
+                },
+                "o200k_base": {
+                  "max": 72986,
+                  "median": 44772,
+                  "min": 17147
+                },
+                "qwen2.5": {
+                  "max": 86124,
+                  "median": 52536,
+                  "min": 20052
+                }
+              },
+              "C": {
+                "chars": {
+                  "max": 146950,
+                  "median": 91180,
+                  "min": 35765
+                },
+                "cl100k_base": {
+                  "max": 47739,
+                  "median": 29453,
+                  "min": 11365
+                },
+                "deepseek-v3": {
+                  "max": 51491,
+                  "median": 31794,
+                  "min": 12204
+                },
+                "glm-4.5": {
+                  "max": 50585,
+                  "median": 31456,
+                  "min": 12547
+                },
+                "mistral-nemo": {
+                  "max": 66595,
+                  "median": 40926,
+                  "min": 15675
+                },
+                "o200k_base": {
+                  "max": 47743,
+                  "median": 29420,
+                  "min": 11346
+                },
+                "qwen2.5": {
+                  "max": 62127,
+                  "median": 38178,
+                  "min": 14701
+                }
+              }
+            }
+          }
+        },
+        "records": {
+          "max": 954,
+          "median": 596,
+          "min": 211
+        },
+        "worlds": 4
+      }
+    }
+  }
+}

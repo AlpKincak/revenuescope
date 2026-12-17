@@ -25,13 +25,16 @@ revenuescope/datagen/build.py
 revenuescope/datagen/checks.py
 revenuescope/datagen/commitment.py
 revenuescope/datagen/core.py
+revenuescope/datagen/lint.py
 revenuescope/datagen/render.py
+revenuescope/datagen/review.py
 revenuescope/datagen/rng.py
 revenuescope/datagen/vocab.py
 revenuescope/diagnostics/__init__.py
 revenuescope/diagnostics/attribution.py
 revenuescope/diagnostics/reachability.py
 revenuescope/diagnostics/retrieval_baselines.py
+revenuescope/diagnostics/token_budget.py
 revenuescope/diagnostics/worlds.py
 revenuescope/grading/__init__.py
 revenuescope/grading/__main__.py
@@ -47,6 +50,7 @@ revenuescope/runner/agent_loop.py
 revenuescope/runner/attempt_store.py
 revenuescope/runner/chat_provider.py
 revenuescope/runner/conditions.py
+revenuescope/runner/encoding.py
 revenuescope/runner/environment.py
 revenuescope/runner/extraction.py
 revenuescope/runner/followup.py

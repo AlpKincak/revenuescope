@@ -9,11 +9,17 @@ Statuses follow the grader's missingness policy:
 * ``completed``: a submission was accepted;
 * ``invalid_output``: no accepted submission (three schema rejections, two turns without a tool call, or truncation
   without a tool call);
-* ``budget_exhausted``: the turn limit or the cumulative-token cap was reached first;
+* ``budget_exhausted``: the turn limit, a cumulative token cap or (v0.2) the context window was reached first;
 * ``timeout``: the run's wall-clock limit was exceeded;
 * ``provider_error``: the provider failed or a request timed out (infrastructure, excluded from results).
 
 A retrieval budget that runs out does not end the run: the agent can still submit (D7).
+
+Context window (v0.2; ADR-0007, A3): when the profile declares ``context_window_tokens``, the loop estimates the next
+request's input from the provider's count for the previous request, scaled by how much the conversation has grown, and
+ends the run as ``budget_exhausted`` before sending a request whose input plus ``max_output_tokens`` would not fit. A
+request the provider rejects for length would otherwise be a ``provider_error`` (infrastructure), which would hide a
+deterministic limit as missing data.
 """
 
 import hashlib
@@ -24,6 +30,7 @@ from datetime import datetime, timezone
 from time import perf_counter
 
 from .conditions import PreparedCondition
+from .encoding import render_tool_content
 from .inference import InferenceProfile
 from .mock import ProviderError, ProviderTimeout
 from .records import RAW_VALIDATOR
@@ -43,8 +50,11 @@ class LoopLimits:
     max_retrieval_calls: int = RETRIEVAL_BUDGET
     max_submissions: int = SUBMISSION_ATTEMPTS
     max_turns: int = RETRIEVAL_BUDGET + 10
-    cumulative_token_cap: int = 400_000
+    cumulative_token_cap: int = 400_000                 # input + output tokens summed over the run (ADR-0006)
     run_timeout_seconds: int = 900
+    cumulative_input_token_cap: int | None = None       # input tokens summed over the run (v0.2; ADR-0007, A3)
+    context_window_tokens: int | None = None            # per request, input + output (v0.2; ADR-0007, A3)
+    max_output_tokens: int | None = None                # per request, used with the context window
 
     @classmethod
     def for_profile(cls, profile: InferenceProfile, *, max_retrieval_calls: int = RETRIEVAL_BUDGET) -> "LoopLimits":
@@ -52,6 +62,9 @@ class LoopLimits:
             max_retrieval_calls=max_retrieval_calls, max_submissions=SUBMISSION_ATTEMPTS,
             max_turns=max_retrieval_calls + 10, cumulative_token_cap=profile.cumulative_token_cap,
             run_timeout_seconds=profile.run_timeout_seconds,
+            cumulative_input_token_cap=profile.cumulative_input_token_cap,
+            context_window_tokens=profile.context_window_tokens,
+            max_output_tokens=profile.max_output_tokens if profile.context_window_tokens is not None else None,
         )
 
 
@@ -100,7 +113,7 @@ def run_condition_a(
         raise ValueError("run_condition_a needs a prepared Condition A prompt")
     env = ToolEnvironment(
         visible_records, policy=policy, max_retrieval_calls=limits.max_retrieval_calls,
-        max_submissions=limits.max_submissions,
+        max_submissions=limits.max_submissions, record_format=protocol.record_format if protocol is not None else "json",
     )
     specs = protocol.tool_specs() if protocol is not None else tool_specs(limits.max_retrieval_calls)
     messages: list[dict] = [{"role": "user", "content": prepared.prompt}]
@@ -108,6 +121,8 @@ def run_condition_a(
     started_at, started = _now(), clock()
     reminders = 0
     status, error, last_finish = None, None, None
+    request_chars: list[int] = []
+    specs_chars = len(canonical(specs))
 
     while status is None:
         if len(turns) >= limits.max_turns:
@@ -116,6 +131,16 @@ def run_condition_a(
         if clock() - started >= limits.run_timeout_seconds:
             status, error = "timeout", f"Run wall-clock limit of {limits.run_timeout_seconds} s reached"
             break
+        chars = specs_chars + len(canonical(messages))
+        if limits.context_window_tokens is not None and turns and turns[-1]["input_tokens"]:
+            last_input, last_chars = turns[-1]["input_tokens"], request_chars[-1]
+            estimate = last_input + -(-(chars - last_chars) * last_input // last_chars)
+            if estimate + (limits.max_output_tokens or 0) > limits.context_window_tokens:
+                status = "budget_exhausted"
+                error = (f"Context window of {limits.context_window_tokens} tokens reached: the next request would "
+                         f"need about {estimate} input tokens plus {limits.max_output_tokens} output tokens")
+                break
+        request_chars.append(chars)
         try:
             turn: AssistantTurn = client.complete([dict(m) for m in messages], specs)
         except ProviderTimeout as exc:
@@ -129,12 +154,14 @@ def run_condition_a(
         messages.append(dict(turn.message) if turn.message else {"role": "assistant", "content": turn.content})
         for call in turn.tool_calls:
             result = env.call(call.name, call.arguments)
-            messages.append({"role": "tool", "tool_call_id": call.call_id, "content": canonical(result)})
+            messages.append({"role": "tool", "tool_call_id": call.call_id,
+                             "content": render_tool_content(result, env.record_format)})
         turns.append({
             "index": len(turns), "input_tokens": turn.input_tokens, "output_tokens": turn.output_tokens,
             "elapsed_ms": turn.elapsed_ms, "cost_usd": turn.cost_usd, "finish_reason": turn.finish_reason,
             "reasoning": turn.reasoning, "tool_call_ids": [c.call_id for c in turn.tool_calls],
             "trace_indexes": list(range(first_call, len(env.trace))),
+            "cached_input_tokens": turn.cached_input_tokens, "reasoning_tokens": turn.reasoning_tokens,
         })
         if env.accepted:
             status = "completed"
@@ -142,7 +169,12 @@ def run_condition_a(
         if env.submissions_exhausted:
             status, error = "invalid_output", "No accepted submission after the maximum submission attempts"
             break
-        tokens = (_sum([t["input_tokens"] for t in turns]) or 0) + (_sum([t["output_tokens"] for t in turns]) or 0)
+        input_tokens = _sum([t["input_tokens"] for t in turns]) or 0
+        if limits.cumulative_input_token_cap is not None and input_tokens > limits.cumulative_input_token_cap:
+            status = "budget_exhausted"
+            error = f"Cumulative input-token cap of {limits.cumulative_input_token_cap} exceeded"
+            break
+        tokens = input_tokens + (_sum([t["output_tokens"] for t in turns]) or 0)
         if tokens > limits.cumulative_token_cap:
             status, error = "budget_exhausted", f"Cumulative token cap of {limits.cumulative_token_cap} exceeded"
             break
@@ -214,6 +246,7 @@ def single_turn_transcript(row: dict, provider: SingleTurnProvider, profile: Inf
             "index": 0, "input_tokens": turn.input_tokens, "output_tokens": turn.output_tokens,
             "elapsed_ms": turn.elapsed_ms, "cost_usd": turn.cost_usd, "finish_reason": turn.finish_reason,
             "reasoning": turn.reasoning, "tool_call_ids": [c.call_id for c in turn.tool_calls], "trace_indexes": [],
+            "cached_input_tokens": turn.cached_input_tokens, "reasoning_tokens": turn.reasoning_tokens,
         }],
         "messages": messages, "raw_row_sha256": sha256_text(canonical(row)),
     }

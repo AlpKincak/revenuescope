@@ -12,12 +12,14 @@ from .tools import RETRIEVAL_BUDGET, SUBMISSION_ATTEMPTS, ToolEnvironment, repla
 def replay_trace(
     row: dict, visible_records, *, policy: SearchPolicy = STRICT_AND_V1,
     max_retrieval_calls: int = RETRIEVAL_BUDGET, max_submissions: int = SUBMISSION_ATTEMPTS,
+    record_format: str = "json",
 ) -> list[str]:
     """Return every mismatch between the stored trace and a fresh replay; an empty list means identical."""
     if row.get("condition") != "A":
         return [] if not row.get("tool_trace") else ["B/C rows must not carry a tool trace"]
     env = ToolEnvironment(
         visible_records, policy=policy, max_retrieval_calls=max_retrieval_calls, max_submissions=max_submissions,
+        record_format=record_format,
     )
     mismatches = []
     for entry in row["tool_trace"]:
@@ -61,7 +63,7 @@ def main() -> int:
             worlds[env] = load_visible_records(path)
         problems += [f"{row['run_id']}#{row['attempt_index']}: {m}" for m in replay_trace(
             row, worlds[env], policy=protocol.policy, max_retrieval_calls=protocol.max_retrieval_calls,
-            max_submissions=protocol.max_submissions)]
+            max_submissions=protocol.max_submissions, record_format=protocol.record_format)]
         replayed += 1
     print(f"replayed {replayed} Condition A attempts; {'every tool result identical' if not problems else f'{len(problems)} mismatch(es)'}")
     for problem in problems:

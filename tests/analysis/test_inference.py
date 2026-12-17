@@ -108,3 +108,21 @@ def test_full_report_and_cli_on_a_stored_legacy_batch(tmp_path):
     assert done.returncode == 0, done.stderr
     legacy = json.loads(out.read_text())
     assert legacy["cells"] and all(c["exact_scope"]["worlds"] >= 1 for c in legacy["cells"].values())
+
+
+def test_the_20_worlds_are_the_independent_units_not_tasks_or_repetitions():
+    """Repetitions are averaged within a task; tasks are resampled with their world; tests use world means."""
+    rows, _ = synthetic(world_sd=0.4)
+    values = inf.task_values(rows, "m/strong", "A", "exact_scope")
+    base = inf.clustered_mean(values, resamples=1000, seed=5)
+    # ten times as many repetitions of the same outcomes: the same task means, the same interval
+    more = inf.task_values([dict(r, repeat_index=r["repeat_index"] + 3 * k) for r in rows for k in range(10)],
+                           "m/strong", "A", "exact_scope")
+    assert inf.clustered_mean(more, resamples=1000, seed=5) == base
+    # treating each task as its own world (ignoring clustering) would give a narrower interval
+    flat = {f"heldout_x{i:02d}_001_t01": v for i, (_, v) in enumerate(sorted(values.items()))}
+    naive = inf.clustered_mean(flat, resamples=1000, seed=5)
+    assert naive["worlds"] == 60 and base["worlds"] == 20
+    assert (naive["ci"][1] - naive["ci"][0]) < (base["ci"][1] - base["ci"][0])
+    pair = inf.paired(rows, ("m/strong", "A"), ("m/weak", "A"), "exact_scope", resamples=500)
+    assert pair["worlds"] == 20                     # the sign-flip test runs over 20 world-mean differences

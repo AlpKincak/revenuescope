@@ -37,6 +37,8 @@ class AssistantTurn:
     cost_usd: float | None = None
     reasoning: str | None = None
     message: dict = field(default_factory=dict)
+    cached_input_tokens: int | None = None    # provider-reported prompt-cache reads, when the provider reports them
+    reasoning_tokens: int | None = None       # provider-reported reasoning share of output_tokens, when reported
 
 
 class ChatClient(Protocol):
@@ -155,6 +157,10 @@ class ChatCompletionsClient:
             input_tokens=_count(usage, "prompt_tokens"), output_tokens=_count(usage, "completion_tokens"),
             elapsed_ms=elapsed, cost_usd=cost if type(cost) in (int, float) and cost >= 0 else None,
             reasoning=reasoning, message=history,
+            cached_input_tokens=_count(usage.get("prompt_tokens_details") if isinstance(usage, dict) else None,
+                                       "cached_tokens"),
+            reasoning_tokens=_count(usage.get("completion_tokens_details") if isinstance(usage, dict) else None,
+                                    "reasoning_tokens"),
         )
 
 

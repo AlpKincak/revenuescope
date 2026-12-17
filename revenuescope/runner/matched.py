@@ -93,8 +93,55 @@ def load_plan(source: Path | dict) -> MatchedPlan:
     profiles = tuple(InferenceProfile.from_dict(p) for p in data["profiles"])
     if not profiles or len({p.model_id for p in profiles}) != len(profiles) or len({p.profile_id for p in profiles}) != len(profiles):
         raise ValueError("Each model needs exactly one inference profile")
+    for profile in profiles:
+        check_token_budgets(profile, protocol, conditions)
     return MatchedPlan(split, tuple(tasks), tuple(conditions), data["repetitions"], data["schedule_seed"], profiles,
                        data["purpose"], protocol)
+
+
+def largest_request(budgets: dict, conditions, tokenizer: str | None) -> int:
+    """The largest request input of a dataset version under a model's tokenizer (measured, or bounded when unknown)."""
+    measured = budgets["max_request_tokens"]
+    if tokenizer in measured:
+        return max(measured[tokenizer][c] for c in conditions)
+    return -(-max(measured[t][c] for t in measured for c in conditions) * budgets["unknown_tokenizer_margin_pct"] // 100)
+
+
+def check_token_budgets(profile: InferenceProfile, protocol: DatasetProtocol, conditions) -> None:
+    """ADR-0007, A3: a v0.2 profile must declare its context window, and its limits must let every cell use its full
+    allowance: the largest request fits the window with the output limit, the cumulative input cap is at least the
+    protocol's floor, the older input-plus-output cap and the wall-clock limit cannot bind first."""
+    budgets = protocol.token_budgets
+    if budgets is None:
+        return
+    name = profile.profile_id
+    if profile.context_window_tokens is None or profile.cumulative_input_token_cap is None:
+        raise ValueError(f"{name}: {protocol.dataset} profiles must set context_window_tokens and "
+                         "cumulative_input_token_cap")
+    if profile.max_output_tokens < budgets["min_max_output_tokens"]:
+        raise ValueError(f"{name}: max_output_tokens is below the {protocol.dataset} floor of "
+                         f"{budgets['min_max_output_tokens']}")
+    largest = largest_request(budgets, conditions, profile.prompt_tokenizer)
+    needed = largest + budgets["request_allowance_tokens"] + profile.max_output_tokens
+    if profile.context_window_tokens < needed:
+        basis = (f"measured with {profile.prompt_tokenizer}" if profile.prompt_tokenizer in budgets["max_request_tokens"]
+                 else "bounded for an unmeasured tokenizer")
+        raise ValueError(f"{name}: a context window of {profile.context_window_tokens} tokens cannot hold the largest "
+                         f"{protocol.dataset} request ({largest} tokens, {basis}) plus "
+                         f"{budgets['request_allowance_tokens']} allowance and {profile.max_output_tokens} output tokens")
+    if "A" in conditions:
+        turns = protocol.limits["max_turns"]
+        if profile.run_timeout_seconds < turns * profile.request_timeout_seconds:
+            raise ValueError(f"{name}: run_timeout_seconds must be at least max_turns x request_timeout_seconds "
+                             f"({turns * profile.request_timeout_seconds}) so that the wall clock cannot end a run "
+                             "before its turns are used")
+        if profile.cumulative_input_token_cap < budgets["min_cumulative_input_tokens"]:
+            raise ValueError(f"{name}: cumulative_input_token_cap is below the {protocol.dataset} floor of "
+                             f"{budgets['min_cumulative_input_tokens']}")
+        ceiling = profile.cumulative_input_token_cap + protocol.limits["max_turns"] * profile.max_output_tokens
+        if profile.cumulative_token_cap < ceiling:
+            raise ValueError(f"{name}: cumulative_token_cap must be at least the input cap plus max_turns x "
+                             f"max_output_tokens ({ceiling}) so that it never binds first")
 
 
 def _environment(root: Path, split: str, task_id: str) -> Path:
@@ -108,7 +155,7 @@ def prepare_inputs(plan: MatchedPlan, root: Path) -> dict:
     bc = [c for c in plan.conditions if c in ("B", "C")]
     if bc:
         views = prepare_batch_inputs({"split": plan.split, "task_ids": list(plan.task_ids), "conditions": bc}, root,
-                                     policy="adr-0005", prompt_v2=True)
+                                     policy="adr-0005", prompt_v2=True, record_format=plan.protocol.record_format)
         prepared.update({key: (item, None) for key, item in views.items()})
     if "A" in plan.conditions:
         card = plan.protocol.environment_card()
@@ -137,8 +184,8 @@ def protocol(plan: MatchedPlan, prepared: dict) -> dict:
         "prompt_version": "v2",
         "prompt_template_sha256": {
             "A": condition_a_template_hash(environment_card=card),
-            "B": prompt_template_hash("B", policy="adr-0005", prompt_v2=True),
-            "C": prompt_template_hash("C", policy="adr-0005", prompt_v2=True),
+            "B": prompt_template_hash("B", policy="adr-0005", prompt_v2=True, record_format=plan.protocol.record_format),
+            "C": prompt_template_hash("C", policy="adr-0005", prompt_v2=True, record_format=plan.protocol.record_format),
         },
         "rendered_prompt_sha256": {f"{t}/{c}": sha256_text(item.prompt) for (t, c), (item, _) in sorted(prepared.items())},
         "profiles": {p.model_id: {**p.to_dict(), "sha256": p.sha256} for p in plan.profiles},

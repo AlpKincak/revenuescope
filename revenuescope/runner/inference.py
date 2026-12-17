@@ -2,6 +2,18 @@
 
 A profile fixes everything about how one model is called: endpoint, provider protocol, temperature, reasoning
 settings, output limit, token and time limits. The same profile is used for that model in conditions A, B and C.
+
+Token limits (ADR-0007, A3, keeps them apart):
+
+* ``max_output_tokens``: per request, output including any reasoning tokens;
+* ``context_window_tokens`` (v0.2): the model's per-request context window, declared so a plan can check that the
+  largest prompt plus ``max_output_tokens`` fits before anything runs;
+* ``cumulative_input_token_cap`` (v0.2): input tokens summed over all requests of one Condition A run;
+* ``cumulative_token_cap``: input plus output tokens summed over one Condition A run (ADR-0006);
+* ``prompt_tokenizer`` (v0.2): the name of a tokenizer measured in ``datasets/v0.2/protocol.json`` that matches the
+  model's own, or unset when the model's tokenizer is not public (the plan check then adds a margin).
+
+The v0.2 fields are left out of ``to_dict`` while unset, so every earlier profile keeps its hash.
 Profiles are chosen from dev and pilot calibration only, never by inspecting evaluation-task outputs. The profile
 stores no credential; the API key is supplied separately at run time.
 """
@@ -32,6 +44,9 @@ def validate_base_url(value: object) -> str:
     return value.rstrip("/")
 
 
+_OPTIONAL_LIMITS = ("cumulative_input_token_cap", "context_window_tokens")
+
+
 @dataclass(frozen=True)
 class InferenceProfile:
     profile_id: str
@@ -46,6 +61,9 @@ class InferenceProfile:
     cumulative_token_cap: int = 400_000
     gateway_route: str | None = None
     selection_note: str = ""
+    cumulative_input_token_cap: int | None = None
+    context_window_tokens: int | None = None
+    prompt_tokenizer: str | None = None
 
     def __post_init__(self):
         if not isinstance(self.profile_id, str) or not self.profile_id or not isinstance(self.model_id, str) or not self.model_id:
@@ -53,10 +71,15 @@ class InferenceProfile:
         if self.provider not in PROVIDERS:
             raise ValueError(f"Unknown provider protocol: {self.provider!r}")
         object.__setattr__(self, "base_url", validate_base_url(self.base_url))
-        for name in ("max_output_tokens", "request_timeout_seconds", "run_timeout_seconds", "cumulative_token_cap"):
+        for name in ("max_output_tokens", "request_timeout_seconds", "run_timeout_seconds", "cumulative_token_cap",
+                     *_OPTIONAL_LIMITS):
             value = getattr(self, name)
+            if name in _OPTIONAL_LIMITS and value is None:
+                continue
             if type(value) is not int or value < 1:
                 raise ValueError(f"{name} must be a positive integer")
+        if self.prompt_tokenizer is not None and (not isinstance(self.prompt_tokenizer, str) or not self.prompt_tokenizer):
+            raise ValueError("prompt_tokenizer must be a non-empty string or null")
         if self.temperature is not None and (
             type(self.temperature) not in (int, float) or not 0 <= self.temperature <= 2
         ):
@@ -71,7 +94,11 @@ class InferenceProfile:
             raise ValueError("gateway_route applies only to vercel-gateway profiles")
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        data = asdict(self)
+        for name in (*_OPTIONAL_LIMITS, "prompt_tokenizer"):
+            if data[name] is None:
+                del data[name]
+        return data
 
     @classmethod
     def from_dict(cls, data: dict) -> "InferenceProfile":

@@ -1,106 +1,93 @@
-"""v0.2 context and cost estimates, measured on the generated public development worlds (no model calls).
+"""v0.2 token and cost estimates per model (no model calls). Prints the tables in docs/v02/COSTS.md.
 
-Token counts are characters / 4 of the exact model-visible inputs the runner builds (prompts, tool definitions and
-tool results); real tokenizers on JSON often count 10-30% more. Prints the tables used in docs/v02/COSTS.md.
+Inputs are measured, not assumed: ``datasets/v0.2/token-budget-summary.json`` holds the aggregate token counts of the
+frozen worlds in ``tables-v1`` (local tokenizers; ``revenuescope.diagnostics.token_budget``). The reference tokenizer
+is o200k_base; the most token-hungry measured tokenizer (mistral-nemo) is shown alongside. What is assumed is how a
+model behaves: how many Condition A calls it makes (one per turn, the most expensive pattern), and how many output
+and reasoning tokens it writes. Prices are left out (P-11): multiply the token columns by a model's per-million rates.
 
     python docs/v02/costs.py
 """
 
 import json
-import statistics
 from pathlib import Path
 
-from revenuescope.data.io import load_visible
-from revenuescope.runner.matched import load_plan, prepare_inputs
-from revenuescope.runner.protocols import load_protocol
-from revenuescope.runner.tools import ToolEnvironment
-
 ROOT = Path(__file__).resolve().parents[2]
-V02 = ROOT / "datasets" / "v0.2"
-PROTOCOL = load_protocol("v0.2")
-PLANNED = {"evaluation": 60, "calibration": 12}     # tasks
-REPEATS, CONDITIONS = 3, 3
-INFRA_RETRY_RATE = 0.03                              # expected share of cells needing the one re-attempt (assumed)
-A_SCENARIOS = {"focused (12 calls)": 12, "typical (20 calls)": 20,
-               f"full budget ({PROTOCOL.max_retrieval_calls} calls)": PROTOCOL.max_retrieval_calls}
-OUTPUT = {"B/C answer": 1500, "A turn": 150, "A answer": 1500}   # assumed output tokens (non-reasoning settings)
+SUMMARY = json.loads((ROOT / "datasets/v0.2/token-budget-summary.json").read_text())
+FROZEN = SUMMARY["sets"]["calibration and evaluation (confidential, 24 worlds, frozen)"]
+PROTOCOL = json.loads((ROOT / "datasets/v0.2/protocol.json").read_text())
+CAP, MAX_TURNS = PROTOCOL["max_retrieval_calls"], PROTOCOL["max_retrieval_calls"] + 10
+TASKS = {"calibration": 12, "evaluation": 60}
+REPEATS, INFRA_RETRY_RATE = 3, 0.03
+A_CALLS = {"focused (16 calls, the median focused route)": 16, "moderate (30 calls)": 30,
+           f"full allowance ({CAP} calls)": CAP}
+OUTPUT = {   # per B/C answer, per A turn, per A final answer
+    "no reasoning": (1_500, 150, 1_500),
+    "reasoning": (8_000, 800, 4_000),
+}
+CACHE_READ, CACHE_WRITE = 0.10, 1.25   # price multipliers used for the "price-equivalent" column (typical, not universal)
 
 
-def tokens(text: str) -> int:
-    return len(text) // 4
+def prompts(counter: str, condition: str, stat: str = "median") -> int:
+    return FROZEN["summary"]["formats"]["tables-v1"]["prompts"][condition][counter][stat]
 
 
-def measure(world: Path) -> dict:
-    tasks = sorted(p.stem for p in (world / "visible" / "tasks").glob("*.json"))
-    plan = load_plan({"schema": "revenuescope-matched-plan-1", "dataset": "v0.2", "split": "dev", "task_ids": tasks,
-                      "conditions": ["A", "B", "C"], "repetitions": 1, "schedule_seed": 1, "purpose": "verification",
-                      "condition_a": {"search_policy": PROTOCOL.policy.policy_id,
-                                      "max_retrieval_calls": PROTOCOL.max_retrieval_calls, "max_submissions": 3},
-                      "prompt": {"submission_policy": "adr-0005", "prompt_v2": True},
-                      "profiles": [{"profile_id": "p", "model_id": "m/x", "provider": "openai-compatible",
-                                    "base_url": "https://x.invalid/v1", "max_output_tokens": 2048}]})
-    prepared = prepare_inputs(plan, V02)
-    records = [r for app in ("crm", "slack", "finance") for r in load_visible(world)[app]]
-    env = ToolEnvironment(records, policy=PROTOCOL.policy, max_retrieval_calls=10_000)
-    pages = []
-    for word in sorted({w for r in records[:: max(1, len(records) // 25)] for w in r["title"].split()[:1]}):
-        for app in ("crm", "slack", "finance"):
-            result = env.call(f"search_{app}", {"query": word})
-            if result.get("records"):
-                pages.append(tokens(json.dumps(result)))
-    return {"world": world.name, "records": len(records),
-            "B": max(tokens(prepared[(t, "B")][0].prompt) for t in tasks),
-            "C": max(tokens(prepared[(t, "C")][0].prompt) for t in tasks),
-            "A_first": max(tokens(prepared[(t, "A")][0].prompt) for t in tasks) + tokens(json.dumps(PROTOCOL.tool_specs())),
-            "page": int(statistics.median(pages))}
+def a_run(counter: str, calls: int) -> dict:
+    """One A run with one call per turn: request t resends the first request plus every earlier turn."""
+    turns = FROZEN["condition_a_turns"][counter]
+    base, turn = turns["base_request_max"], turns["sweep_mean_turn_median"]
+    requests = [base + min(t, calls) * turn for t in range(calls + 1)] + [base + calls * turn] * 2   # + submit, reply
+    new = base + calls * turn                       # tokens that are not a resent prefix
+    return {"cumulative_input": sum(requests), "last_request": requests[-1], "new_tokens": new,
+            "cached_prefix": sum(requests) - new}
 
 
-def a_input(first: int, page: int, calls: int) -> int:
-    """Cumulative input of an A run: every turn resends the prompt and the whole conversation so far."""
-    per_turn_growth = page + OUTPUT["A turn"]
-    return sum(first + i * per_turn_growth for i in range(calls + 1))
-
-
-def per_model(size: dict, calls: int) -> dict:
-    runs = {name: n * REPEATS for name, n in PLANNED.items()}          # per condition
-    planned_cells = sum(runs.values()) * CONDITIONS
-    a_in = a_input(size["A_first"], size["page"], calls)
-    inputs = sum(runs.values()) * (size["B"] + size["C"] + a_in)
-    outputs = sum(runs.values()) * (2 * OUTPUT["B/C answer"] + calls * OUTPUT["A turn"] + OUTPUT["A answer"])
-    return {"planned_cells": planned_cells, "max_executions": planned_cells * 2,
-            "expected_executions": round(planned_cells * (1 + INFRA_RETRY_RATE)),
-            "a_cumulative_input": a_in, "input_tokens_M": round(inputs / 1e6, 1),
-            "output_tokens_M": round(outputs / 1e6, 2),
-            "input_tokens_M_with_cache": round((sum(runs.values()) * (size["B"] + size["C"]) * (1 / 3 + 2 / 3 * 0.1)
-                                                + sum(runs.values()) * a_in * 0.2) / 1e6, 1)}
+def per_model(counter: str, calls: int, output: tuple[int, int, int]) -> dict:
+    cells = {name: n * REPEATS for name, n in TASKS.items()}          # cells per condition
+    runs = sum(cells.values())
+    b, c = prompts(counter, "B"), prompts(counter, "C")
+    a = a_run(counter, calls)
+    bc_out, a_turn_out, a_answer_out = output
+    inputs = runs * (b + c + a["cumulative_input"])
+    out = runs * (2 * bc_out + calls * a_turn_out + a_answer_out)
+    # caching: A's resent prefix is read from cache; B/C: at best 2 of 3 identical repetitions hit within the TTL
+    equivalent = runs * (a["cached_prefix"] * CACHE_READ + a["new_tokens"] * CACHE_WRITE
+                         + (b + c) * (1 / 3 * CACHE_WRITE + 2 / 3 * CACHE_READ))
+    return {"a_run": a, "input_M": inputs / 1e6, "input_equivalent_M": equivalent / 1e6, "output_M": out / 1e6,
+            "share_A": runs * a["cumulative_input"] / inputs}
 
 
 def main() -> None:
-    sizes = [measure(p) for p in sorted((V02 / "data" / "dev").iterdir())]
-    large = [s for s in sizes if s["records"] > 900]
-    small = [s for s in sizes if s["records"] < 300]
-    per_record_b = statistics.mean(s["B"] / s["records"] for s in large)
-    per_record_c = statistics.mean(s["C"] / s["records"] for s in large)
-    print("| World | Records | B prompt | C prompt | A first request (prompt + tools) | search page (median) |")
-    print("|---|---:|---:|---:|---:|---:|")
-    for s in sizes:
-        print(f"| {s['world']} | {s['records']} | {s['B']:,} | {s['C']:,} | {s['A_first']:,} | {s['page']:,} |")
-    print(f"\nPer record: B {per_record_b:.0f} tokens, C {per_record_c:.0f} tokens.\n")
-    typical = {"records": 950, "B": round(per_record_b * 950), "C": round(per_record_c * 950),
-               "A_first": max(s["A_first"] for s in large), "page": max(s["page"] for s in large)}
-    half = {**typical, "records": 500, "B": round(per_record_b * 500), "C": round(per_record_c * 500)}
-    print("| World size | A scenario | A cumulative input per run | Input per model (M tokens) | with caching (M) | "
-          "Output per model (M) |")
-    print("|---|---|---:|---:|---:|---:|")
-    freeze = {**typical, "records": 1160, "B": round(per_record_b * 1160), "C": round(per_record_c * 1160)}
-    for label, size in (("about 1,160 records", freeze), ("about 950 records", typical), ("about 500 records", half)):
-        for name, calls in A_SCENARIOS.items():
-            m = per_model(size, calls)
-            print(f"| {label} | {name} | {m['a_cumulative_input']:,} | {m['input_tokens_M']} | "
-                  f"{m['input_tokens_M_with_cache']} | {m['output_tokens_M']} |")
-    m = per_model(typical, 20)
-    print(f"\nRuns per model: planned {m['planned_cells']} cells; expected executions about {m['expected_executions']} "
-          f"(assuming {INFRA_RETRY_RATE:.0%} infrastructure re-attempts); at most {m['max_executions']}.")
+    counters = ("o200k_base", "mistral-nemo")
+    print("| Tokenizer | B prompt (median / max) | C prompt (median / max) | A first request | A turn (median) |")
+    print("|---|---:|---:|---:|---:|")
+    for k in counters:
+        t = FROZEN["condition_a_turns"][k]
+        print(f"| {k} | {prompts(k, 'B'):,} / {prompts(k, 'B', 'max'):,} | {prompts(k, 'C'):,} / {prompts(k, 'C', 'max'):,}"
+              f" | {t['base_request_max']:,} | {t['sweep_mean_turn_median']:,} |")
+    print("\n| Tokenizer | A behaviour | A cumulative input per run | A last request |")
+    print("|---|---|---:|---:|")
+    for k in counters:
+        for name, calls in A_CALLS.items():
+            a = a_run(k, calls)
+            print(f"| {k} | {name} | {a['cumulative_input']:,} | {a['last_request']:,} |")
+    print("\n| Tokenizer | A behaviour | Output | Input per model (M) | A share of input | Price-equivalent input with "
+          "caching (M) | Output per model (M) |")
+    print("|---|---|---|---:|---:|---:|---:|")
+    for k in counters:
+        for name, calls in A_CALLS.items():
+            for label, output in OUTPUT.items():
+                m = per_model(k, calls, output)
+                print(f"| {k} | {name} | {label} | {m['input_M']:.0f} | {m['share_A']:.0%} | "
+                      f"{m['input_equivalent_M']:.0f} | {m['output_M']:.1f} |")
+    runs = sum(TASKS.values()) * REPEATS
+    planned = runs * 3
+    print(f"\nCells per model: calibration {TASKS['calibration'] * REPEATS * 3}, evaluation {TASKS['evaluation'] * REPEATS * 3}; "
+          f"planned {planned}; expected executions about {round(planned * (1 + INFRA_RETRY_RATE))} "
+          f"({INFRA_RETRY_RATE:.0%} infrastructure re-attempts); at most {planned * 2}.")
+    cap = PROTOCOL["token_budgets"]["min_cumulative_input_tokens"]
+    print(f"Worst case per A cell: the cumulative input cap, {cap:,} tokens; per model "
+          f"{runs * 2 * cap / 1e6:,.0f}M input tokens if every A cell and its one re-attempt reached it.")
 
 
 if __name__ == "__main__":

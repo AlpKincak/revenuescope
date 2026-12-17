@@ -2,6 +2,9 @@
 
 - **Decisions:** [ADR-0006](../decisions/ADR-0006.md).
 - **Design record:** [proposal, revision 2](design/CONDITION-A-PROPOSAL.md).
+- **v0.2:** the same runtime under the v0.2 protocol: `strict-and-v2`, a 50-call cap, `tables-v1` tool results,
+  and token, context and time floors for profiles. See [ADR-0007](../decisions/ADR-0007.md) (A1–A3),
+  [v02/BUDGETS.md](v02/BUDGETS.md) and [v02/RECORD_FORMAT.md](v02/RECORD_FORMAT.md).
 - **Status:** implemented and verified offline. **No model has been run in Condition A, and no paid inference is
   authorized.** Models, endpoints, inference-profile values and spending limits await separate approval.
 

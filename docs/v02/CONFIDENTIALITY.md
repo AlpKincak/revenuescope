@@ -59,14 +59,29 @@ Encrypted `git bundle` archives (OpenSSL AES-256-CBC with PBKDF2, 600,000 iterat
    - the generator version and public code commit;
    - aggregate validation statistics (counts, family and difficulty distribution, checks passed, cap).
 
-   Nothing else is published.
-   **Status (2026-12-17):** the freeze candidate is built, validated and backed up, and its commitment record is
-   prepared in the store. Publication is held until the world-size and context decision is made (docs/v02/COSTS.md),
-   because a different size would regenerate the worlds.
+   Nothing else is published, apart from the aggregate prompt-size and token measurements in
+   `datasets/v0.2/token-budget-summary.json`. The machine-readable `datasets/v0.2/freeze.json` repeats the hashes
+   and adds the dataset protocol's hash and the development set's hash.
+
+   **Status (2026-12-17): frozen.** World size was decided under ADR-0007, A2: the about-1,160-record worlds with
+   `tables-v1`. The commitment is published with this change; the store holds the same record as `COMMITMENT.md`.
 4. **Verification at release:** anyone can recompute the hashes from the released files and compare them with the
    commitment.
 5. Any later change to a frozen world is a new version with a new commitment; it never silently replaces the
    committed one.
+
+## Measurement and review material inside the store
+
+- **Token counts:** prompt and token counts of confidential worlds are computed locally
+  (`revenuescope.diagnostics.token_budget` with local tokenizer files). No record is sent to a token-counting
+  service. Per-world reports stay in the store's `reports/`; only min, median and max leave it.
+- **Review material:** the stratified review sample and the blind review packets (`review/` in the store;
+  `revenuescope.datagen.review`) are confidential.
+  - A practitioner may use them only on Alp's machine or a copy under a written confidentiality agreement.
+  - Sending them to an AI reviewer needs separate approval (P-9).
+- **Exposure to Anthropic during finalisation:** the Claude Code session that finalised v0.2 ran gold-aware scripts
+  inside the store, and its context received only their aggregate outputs. Like the authoring disclosed above, that
+  session runs through Anthropic's API.
 
 ## Release policy
 

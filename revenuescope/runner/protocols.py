@@ -5,9 +5,12 @@ submission attempts and the application description used in tool definitions and
 
 * ``v0.1.1``: ``strict-and-v1``, 30 calls, the original card. This is the default everywhere, so legacy runs, bundles
   and hashes are unchanged.
-* ``v0.2``: ``strict-and-v2`` (no result limit). The cap and the application description come from
-  ``datasets/v0.2/protocol.json``. The cap is set by the ADR-0007 P-7 rule on the final worlds; until the freeze the
-  file marks it provisional.
+* ``v0.2``: ``strict-and-v2`` (no result limit). The cap, the application description, the record format and the
+  token budgets come from ``datasets/v0.2/protocol.json``. The cap is set by the ADR-0007 P-7 rule on the final worlds;
+  the record format is ``tables-v1`` (ADR-0007, A1), used alike in A's tool results and in the B and C prompts.
+
+Fields added after v0.1.1 (``record_format``, ``token_budgets``) appear in ``config()`` only when they differ from the
+v0.1.1 values, so every v0.1.1 hash and recorded configuration is unchanged.
 """
 
 import hashlib
@@ -15,6 +18,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from .encoding import check_format
 from .search import POLICIES, STRICT_AND_V1, SearchPolicy
 from .tools import RETRIEVAL_BUDGET, SUBMISSION_ATTEMPTS, environment_card, tool_specs, tool_specs_sha256
 
@@ -29,6 +33,11 @@ class DatasetProtocol:
     app_contents: dict | None = None        # None = the v0.1.1 description
     max_submissions: int = SUBMISSION_ATTEMPTS
     cap_status: str = "fixed"
+    record_format: str = "json"
+    token_budgets: dict | None = None       # v0.2: per-request and cumulative token floors for inference profiles
+
+    def __post_init__(self):
+        check_format(self.record_format)
 
     @property
     def limits(self) -> dict:
@@ -36,18 +45,23 @@ class DatasetProtocol:
                 "max_turns": self.max_retrieval_calls + 10}
 
     def tool_specs(self) -> list[dict]:
-        return tool_specs(self.max_retrieval_calls, self.policy, self.app_contents)
+        return tool_specs(self.max_retrieval_calls, self.policy, self.app_contents, self.record_format)
 
     def tool_specs_sha256(self) -> str:
-        return tool_specs_sha256(self.max_retrieval_calls, self.policy, self.app_contents)
+        return tool_specs_sha256(self.max_retrieval_calls, self.policy, self.app_contents, self.record_format)
 
     def environment_card(self) -> str:
-        return environment_card(self.max_retrieval_calls, self.policy, self.app_contents)
+        return environment_card(self.max_retrieval_calls, self.policy, self.app_contents, self.record_format)
 
     def config(self) -> dict:
-        return {"dataset": self.dataset, "search_policy": self.policy.policy_id,
-                "search_policy_sha256": self.policy.sha256, "limits": self.limits, "app_contents": self.app_contents,
-                "cap_status": self.cap_status}
+        config = {"dataset": self.dataset, "search_policy": self.policy.policy_id,
+                  "search_policy_sha256": self.policy.sha256, "limits": self.limits, "app_contents": self.app_contents,
+                  "cap_status": self.cap_status}
+        if self.record_format != "json":
+            config["record_format"] = self.record_format
+        if self.token_budgets is not None:
+            config["token_budgets"] = self.token_budgets
+        return config
 
     @property
     def sha256(self) -> str:
@@ -69,7 +83,8 @@ def load_protocol(dataset: str = "v0.1.1", repo_root: Path = REPO_ROOT) -> Datas
     if type(cap) is not int or cap < 5 or cap % 5:
         raise ValueError("The v0.2 cap must be a positive multiple of 5 (ADR-0007, P-7)")
     return DatasetProtocol("v0.2", POLICIES[data["search_policy"]], cap, dict(data["app_contents"]),
-                           cap_status=data["cap_status"])
+                           cap_status=data["cap_status"], record_format=data.get("record_format", "json"),
+                           token_budgets=data.get("token_budgets"))
 
 
 def protocol_from_config(config: dict | None) -> DatasetProtocol:
@@ -81,7 +96,8 @@ def protocol_from_config(config: dict | None) -> DatasetProtocol:
         raise ValueError("The recorded search policy does not match this runner's implementation")
     protocol = DatasetProtocol(config["dataset"], policy, config["limits"]["max_retrieval_calls"],
                                config.get("app_contents"), config["limits"]["max_submissions"],
-                               config.get("cap_status", "fixed"))
+                               config.get("cap_status", "fixed"), config.get("record_format", "json"),
+                               config.get("token_budgets"))
     if protocol.limits != config["limits"]:
         raise ValueError("The recorded limits are inconsistent")
     return protocol

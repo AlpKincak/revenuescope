@@ -4,8 +4,49 @@
     "finance": "legal entities, ownership registers, corporate transactions, name-change notices, master agreements, order forms, amendments, reseller and franchise agreements, and booking and quote drafts",
     "slack": "messages"
   },
-  "cap_status": "candidate: the ADR-0007 P-7 rule on the freeze-candidate calibration and evaluation worlds (longest focused route 23 calls, 2 x 23 rounded up to 50); final when the commitment is published",
+  "cap_status": "final: the ADR-0007 P-7 rule on the frozen calibration and evaluation worlds (longest focused route 23 calls; 2 x 23 rounded up to 50)",
   "dataset": "v0.2",
   "max_retrieval_calls": 50,
-  "search_policy": "strict-and-v2"
+  "record_format": "tables-v1",
+  "search_policy": "strict-and-v2",
+  "token_budgets": {
+    "basis": "ADR-0007 A3. max_request_tokens: the largest request input over every v0.2 world (development, calibration, evaluation) in tables-v1, counted locally with each tokenizer: B and C are the prompts, A is the request after a full-allowance answer-unaware sweep (50 calls, one per turn). min_cumulative_input_tokens: a 50-call run with one call per turn and 10 further turns whose turns average 1.25 x the largest measured sweep turn (1,558 tokens, mistral-nemo), with a 2,100-token first request (3.49M, rounded up).",
+    "max_request_tokens": {
+      "cl100k_base": {
+        "A": 64768,
+        "B": 89821,
+        "C": 60449
+      },
+      "deepseek-v3": {
+        "A": 67964,
+        "B": 94899,
+        "C": 65237
+      },
+      "glm-4.5": {
+        "A": 65583,
+        "B": 90181,
+        "C": 64531
+      },
+      "mistral-nemo": {
+        "A": 79988,
+        "B": 113967,
+        "C": 84296
+      },
+      "o200k_base": {
+        "A": 64471,
+        "B": 88696,
+        "C": 60339
+      },
+      "qwen2.5": {
+        "A": 75337,
+        "B": 105456,
+        "C": 78755
+      }
+    },
+    "min_cumulative_input_tokens": 3500000,
+    "min_max_output_tokens": 16384,
+    "reference_tokenizer": "o200k_base",
+    "request_allowance_tokens": 1000,
+    "unknown_tokenizer_margin_pct": 110
+  }
 }

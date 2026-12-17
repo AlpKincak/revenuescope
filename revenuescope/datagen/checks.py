@@ -12,6 +12,8 @@ Per world:
    creation time) must not reproduce an answer; visible-ID order must not predict membership (per task |z| <= 3.5,
    combined over worlds |z| <= 3, where z is the AUC standardised under random order and averaged per world).
 7. ``style``: core and background records are rendered alike (same record types and field sets; text lengths similar).
+8. ``tables``: every ``tables-v1`` table (application, record type, set of keys) that holds a core record also holds
+   background records, so grouping records into tables singles out nothing (ADR-0007, A1).
 
 Usage::
 
@@ -314,6 +316,17 @@ def check_world(env_dir: Path) -> dict:
                 warnings.append(f"style: {app_type} core text length {cl:.0f} vs background {bl:.0f}")
         style[f"{app_type[0]}:{app_type[1]}"] = entry
     report["style"] = style
+    # 8. table parity (tables-v1)
+    from revenuescope.runner.encoding import record_tables
+
+    tables = record_tables(visible)
+    core_only = [f"{t['app']}:{t['record_type']}" for t in tables
+                 if all(gen["origin"].get(row[0]) == "core" for row in t["rows"])]
+    errors += [f"tables: a tables-v1 table of {name} holds only core records" for name in core_only]
+    report["tables"] = {"tables": len(tables), "core_only": len(core_only),
+                        "min_background_share": round(min(
+                            sum(gen["origin"].get(row[0]) != "core" for row in t["rows"]) / len(t["rows"])
+                            for t in tables), 3)}
     report["errors"], report["warnings"] = errors, warnings
     report["passed"] = not errors
     return report
