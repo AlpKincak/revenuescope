@@ -1,5 +1,8 @@
 # RevenueScope dataset card — v0.1.1 (pinned candidate: tag dataset-candidate-v0.1.1, ADR-0002)
 
+**Scale and status.** A small, public test set: 12 fictional worlds of 22–35 visible records each, 36 tasks, with the
+answer keys published. It is not a large-scale or sparse retrieval benchmark (ADR-0006).
+
 Fictional data only. All companies, people and documents are invented. Built from hand-authored specs in
 `authoring/specs/` (contains the hand-written answers; never shown to models) by `python3 -m revenuescope.data.build`. The build fails unless
 the reference solver (`revenuescope/solver/rules.py`), evaluating each task's `rule_spec` over the canonical

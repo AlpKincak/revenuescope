@@ -1,7 +1,9 @@
 # Condition A (search): design proposal, revision 2
 
-- **Status:** revision 2, 2026-12-17, for review. Nothing is implemented. No paid model run is authorized. Revision 1
-  remains in this branch's history.
+- **Status:** revision 2, **approved 2026-12-17**. The decisions are recorded in
+  [ADR-0006](../../decisions/ADR-0006.md), which takes precedence over this document where they differ (D5 is fixed at
+  30; D15 and the D16 values remain unresolved). No paid model run is authorized. Revision 1 remains in the Git
+  history.
 - **Governance:** Alp is the primary developer and decision-maker. Accepted decisions will be recorded in one ADR
   (proposed: ADR-0006) approved by Alp. Layla's approval is not an architectural gate. Licensing and privacy decisions
   that affect a contributor still need that contributor's clearance.

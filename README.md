@@ -16,7 +16,9 @@ when one messy company world (CRM, Slack and finance exports) is asked three con
 - **The answer keys are public.** Every task, including the held-out split, ships with its answer key so that stored results can be re-graded. Treat this benchmark as a public test set, not a permanently private held-out set: models trained after its release may have seen it.
 - **Limitations:**
   - one fully matched model (DeepSeek V4.1 Flash, conditions B and C); other models ran condition B only or under different settings;
-  - condition A (search tools) has never been run;
+  - condition A (search tools) has never been run. Its protocol is fixed in
+    [ADR-0006](decisions/ADR-0006.md). On this small dataset it measures evidence assembly through tools and application
+    of the objective, **not** large-scale or sparse information retrieval;
   - 33 synthetic tasks with one run per cell;
   - no human or revenue-practitioner validation of the tasks yet.
 
