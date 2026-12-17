@@ -60,6 +60,9 @@ Encrypted `git bundle` archives (OpenSSL AES-256-CBC with PBKDF2, 600,000 iterat
    - aggregate validation statistics (counts, family and difficulty distribution, checks passed, cap).
 
    Nothing else is published.
+   **Status (2026-12-17):** the freeze candidate is built, validated and backed up, and its commitment record is
+   prepared in the store. Publication is held until the world-size and context decision is made (docs/v02/COSTS.md),
+   because a different size would regenerate the worlds.
 4. **Verification at release:** anyone can recompute the hashes from the released files and compare them with the
    commitment.
 5. Any later change to a frozen world is a new version with a new commitment; it never silently replaces the

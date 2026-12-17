@@ -21,7 +21,8 @@ PROTOCOL = load_protocol("v0.2")
 PLANNED = {"evaluation": 60, "calibration": 12}     # tasks
 REPEATS, CONDITIONS = 3, 3
 INFRA_RETRY_RATE = 0.03                              # expected share of cells needing the one re-attempt (assumed)
-A_SCENARIOS = {"focused (12 calls)": 12, "typical (20 calls)": 20, "full budget (40 calls)": 40}
+A_SCENARIOS = {"focused (12 calls)": 12, "typical (20 calls)": 20,
+               f"full budget ({PROTOCOL.max_retrieval_calls} calls)": PROTOCOL.max_retrieval_calls}
 OUTPUT = {"B/C answer": 1500, "A turn": 150, "A answer": 1500}   # assumed output tokens (non-reasoning settings)
 
 
@@ -91,7 +92,8 @@ def main() -> None:
     print("| World size | A scenario | A cumulative input per run | Input per model (M tokens) | with caching (M) | "
           "Output per model (M) |")
     print("|---|---|---:|---:|---:|---:|")
-    for label, size in (("about 950 records", typical), ("about 500 records", half)):
+    freeze = {**typical, "records": 1160, "B": round(per_record_b * 1160), "C": round(per_record_c * 1160)}
+    for label, size in (("about 1,160 records", freeze), ("about 950 records", typical), ("about 500 records", half)):
         for name, calls in A_SCENARIOS.items():
             m = per_model(size, calls)
             print(f"| {label} | {name} | {m['a_cumulative_input']:,} | {m['input_tokens_M']} | "

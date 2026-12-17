@@ -37,7 +37,12 @@ python -m revenuescope.diagnostics.reachability --dataset v0.2 --root datasets/v
   - `Renewal`, `OrderForm`, `Amendment` (incremental or replacement) under an `Agreement`.
 - **Notes:** Slack notes with `{key}` (name) and `{key:id}` (visible ID) placeholders. `states=` declares which facts a
   note fully states, so it becomes an alternative provenance source.
+- **Core lint (`lint.py`):** a core is executed by the build, so `load_core` first refuses any module that does more
+  than declare DSL data. It rejects other imports, attribute or dunder access, `open`, `exec`, lambdas, classes and
+  loops other than `for`.
 - **Tasks:** exactly three per world. Each has a `rule_spec` over author keys and a hand-written expected answer.
+  - The public `date_basis` is derived from the rule: `at_creation` when every scope test uses the creation date,
+    else `current_as_of`, which is the v0.1.1 convention for mixed rules.
   - The build fails unless the reference solver reproduces every hand answer.
   - Hand answers are written by the authoring agent (Claude) before the solver runs. This is recorded in every key's
     `hand_check` as *not* human review.
@@ -76,8 +81,10 @@ A task's sufficient evidence sets are the records stating:
 
 Up to two alternatives are given, from the first and the last provenance source of each fact.
 
-Keys keep the v0.1.1 schema. Required relationship groups are the rule-read edges whose removal changes the solver's
-answer; the other tested edges are optional.
+Ownership and channel edges count only when they touch the rule's reach; replacement edges only when they touch a
+related candidate record. Unrelated background edges never enter a key. Keys keep the v0.1.1 schema. Required
+relationship groups are the rule-read edges whose removal changes the solver's answer; the other tested edges are
+optional.
 
 ## Validation suite (`checks.py`; deterministic, gold-aware, no model)
 
@@ -117,5 +124,16 @@ Focused routes reach at most 17–18 calls at every size, so the cap stays 40.
   success moves with rendering details: removing one dated sentence from account text raised completion from 7/12 to
   9/12 on the development worlds.
 
-This trade-off is recorded for decision in the Phase 3 report. The generator takes the size per world from the build
-plan (`background_records`), so the cores do not depend on the choice.
+**Applied to the freeze candidate** (24 confidential worlds; aggregates only):
+
+| Background | Records per world | Key-blind sweep at cap 50 | Outcome |
+|---|---|---:|---|
+| 950 | about 1,000 | 25/72 (34.7%) | above one third, so volume is raised |
+| 1,100 | 1,129–1,187 | 23/72 (31.9%) | meets the target |
+
+At 1,100: longest focused route 23 calls, cap 50, all 24 worlds pass the suite. B is 112k–120k tokens and C 90k–98k
+(characters ÷ 4).
+
+The rule is satisfied, but B now exceeds a 128k context window once tokenizer overhead is counted. The size question
+stays open for decision, and the public commitment is held until it is settled. The generator takes the size per
+world from the build plan (`background_records`), so the cores do not depend on the choice.

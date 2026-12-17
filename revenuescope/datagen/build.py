@@ -29,6 +29,7 @@ from revenuescope.solver.rules import World, assertion_is_relevant, rule_usage, 
 from . import DATASET_VERSION, GENERATOR_VERSION
 from .background import generate
 from .core import Core
+from .lint import lint
 from .render import Model, Rendered, render
 from .rng import Rng
 
@@ -37,6 +38,9 @@ READ_EDGES = ("owns", "reseller_for", "supersedes")
 
 def load_core(path: Path) -> tuple[Core, str]:
     path = Path(path)
+    problems = lint(path)          # a core is executed, so it may only declare DSL data
+    if problems:
+        raise SystemExit(f"{path}: refused by the core lint: " + "; ".join(problems[:5]))
     spec = importlib.util.spec_from_file_location(f"revenuescope_core_{path.stem}", path)
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
@@ -102,6 +106,32 @@ def rule_reach(world_doc: dict, expr: dict) -> set[str]:
     return tree
 
 
+def date_basis(expr: dict) -> str:
+    """``at_creation`` when every scope test (in_scope, channel) is judged on the creation date, else
+    ``current_as_of`` (the v0.1.1 convention, e.g. Cobalt t02 versus the mixed Cobalt t03)."""
+    tests: list[str] = []
+
+    def walk(e: dict) -> None:
+        (op, arg), = e.items()
+        if op in ("all", "any"):
+            for x in arg:
+                walk(x)
+        elif op == "not":
+            walk(arg)
+        elif op in ("in_scope", "channel"):
+            tests.append(arg["as_of"])
+    walk(expr)
+    return "at_creation" if tests and all(t == "created_date" for t in tests) else "current_as_of"
+
+
+def edge_in_reach(edge: dict, reach: set[str], related: set[str]) -> bool:
+    """A rule-read edge belongs to the task when it touches the rule's reach (ownership and channel edges) or a
+    related candidate record (replacements). Unrelated background edges never do."""
+    if edge["relation_type"] == "supersedes":
+        return edge["source_id"] in related or edge["target_id"] in related
+    return edge["source_id"] in reach or edge["target_id"] in reach
+
+
 def all_anchors(expr: dict) -> set[str]:
     """Every company a rule tests, including non-traversing anchors."""
     (op, arg), = expr.items()
@@ -131,8 +161,13 @@ def relationship_annotations(world_doc: dict, world: World, rule: dict, reportin
                              answer: list[str], names: dict) -> tuple[list[dict], list[dict]]:
     """Required groups = rule-read edges whose removal changes the answer; optional = other tested edges."""
     required, optional = [], []
+    reach = rule_reach(world_doc, rule["predicate"])
+    related = {d for d in eligible if world.records[d]["end_customer_id"] in reach
+               or world.records[d]["contracting_party_id"] in reach}
     for edge in world_doc["relationships"]:
         if edge["relation_type"] not in READ_EDGES or not assertion_is_relevant(world, rule, eligible, edge):
+            continue
+        if not edge_in_reach(edge, reach, related | set(answer)):
             continue
         assertion = _assertion(edge, rule, reporting)
         if solve(_without(world_doc, edge), reporting, rule).included_canonical_ids != answer:
@@ -164,7 +199,8 @@ def evidence_sets(rendered: Rendered, world_doc: dict, rule: dict, eligible: lis
     facts += [("role", d) for d in related
               if reads_roles and records[d]["end_customer_id"] != records[d]["contracting_party_id"]]
     for e in world_doc["relationships"]:
-        if e["relation_type"] in READ_EDGES and assertion_is_relevant(world, rule, eligible, e):
+        if e["relation_type"] in READ_EDGES and assertion_is_relevant(world, rule, eligible, e) and \
+                edge_in_reach(e, reach, set(related) | set(answer)):
             facts.append((e["relation_type"], e["source_id"], e["target_id"], e["valid_from"], e["valid_to"]))
     holders = {records[d][k] for d in related for k in ("end_customer_id", "contracting_party_id")}
     facts += [("identity", e) for e in sorted(holders) if ("identity", e) in rendered.provenance]
@@ -208,11 +244,16 @@ def build_world(entry: dict, plan_dir: Path, root: Path) -> Path:
             back = {v: k for k, v in rendered.canonical.items()}
             raise SystemExit(f"{task_id}: solver {[back[i] for i in solved.included_canonical_ids]} != hand answer "
                              f"{sorted(t.expected)}")
+        # The public label is derived from the rule (mixed rules are labelled current_as_of, as in v0.1.1 Cobalt t03;
+        # the objective states every date). An author's at_creation must at least match a creation-date test.
+        if t.date_basis == "at_creation" and "created_date" not in json.dumps(t.rule):
+            raise SystemExit(f"{task_id}: date_basis at_creation but the rule never judges scope on the creation date")
         groups, optional = relationship_annotations(world_doc, world, rule, core.reporting_date, eligible, expected, names)
         tasks.append({"schema_version": io.SCHEMA_VERSION, "environment_id": env_id, "task_id": task_id,
                       "pair_group_id": env_id, "family": core.public_family, "difficulty": t.difficulty,
                       "objective": " ".join(t.objective.split()), "metric": t.metric,
-                      "reporting_date": core.reporting_date, "date_basis": t.date_basis, "currency": "USD",
+                      "reporting_date": core.reporting_date, "date_basis": date_basis(t.rule["predicate"]),
+                      "currency": "USD",
                       "allowed_record_types": allowed})
         keys.append({
             "schema_version": io.SCHEMA_VERSION, "environment_id": env_id, "task_id": task_id,
