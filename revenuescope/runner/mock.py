@@ -23,6 +23,14 @@ class ProviderTimeout(ProviderError):
     """The provider transport exceeded its timeout."""
 
 
+class ProviderHTTPError(ProviderError):
+    """The provider answered with an HTTP error status (kept so the spending guard can tell rejected from billed)."""
+
+    def __init__(self, status: int):
+        super().__init__(f"Provider HTTP status {status}")
+        self.status = status
+
+
 class ToolBudgetExhausted(Exception):
     """A tool-driven run consumed its allowed calls before submitting."""
 

@@ -1,0 +1,127 @@
+{
+  "condition_a": {
+    "max_retrieval_calls": 50,
+    "max_submissions": 3,
+    "search_policy": "strict-and-v2"
+  },
+  "conditions": [
+    "A",
+    "B",
+    "C"
+  ],
+  "dataset": "v0.2",
+  "profiles": [
+    {
+      "base_url": "https://ai-gateway.vercel.sh/v1",
+      "context_window_tokens": 1048576,
+      "cumulative_input_token_cap": 3500000,
+      "cumulative_token_cap": 5500000,
+      "extra_body": {
+        "reasoning": {
+          "effort": "high"
+        }
+      },
+      "gateway_options": {
+        "caching": "auto",
+        "disallowPromptTraining": true,
+        "zeroDataRetention": true
+      },
+      "gateway_route": "fireworks",
+      "max_output_tokens": 32768,
+      "model_id": "deepseek/deepseek-v4.1-flash",
+      "pricing": {
+        "cache_write": 0.3,
+        "cached_input": 0.006,
+        "input": 0.3,
+        "output": 1.2
+      },
+      "profile_id": "deepseek-v41-flash-fireworks",
+      "provider": "vercel-gateway",
+      "request_timeout_seconds": 600,
+      "run_timeout_seconds": 36000,
+      "selection_note": "Phase 4 Stage 1 (public dev data). Pinned to one gateway provider with no fallback; prices are that provider's list prices from the AI Gateway catalog on 2026-12-17 (USD per million tokens). Reasoning effort 'high' is the highest level all three Stage 1 models support below 'max', fixed before any run and identical in A, B and C. Tokenizer not public: the plan check adds its 10% margin. Open weights (DeepSeek V4.1 Flash, released 2026-09-08) served by Fireworks; the catalog lists no cache-write premium, so cache writes are priced at the input rate.",
+      "temperature": 0
+    },
+    {
+      "base_url": "https://ai-gateway.vercel.sh/v1",
+      "context_window_tokens": 1050000,
+      "cumulative_input_token_cap": 3500000,
+      "cumulative_token_cap": 5500000,
+      "extra_body": {
+        "reasoning": {
+          "effort": "high"
+        }
+      },
+      "gateway_options": {
+        "caching": "auto",
+        "disallowPromptTraining": true,
+        "zeroDataRetention": true
+      },
+      "gateway_route": "openai",
+      "max_output_tokens": 32768,
+      "model_id": "openai/gpt-6.1-terra",
+      "pricing": {
+        "cache_write": 1.25,
+        "cached_input": 0.05,
+        "input": 1,
+        "long_context": {
+          "cache_write": 2.5,
+          "cached_input": 0.1,
+          "input": 2,
+          "output": 7.5,
+          "threshold": 272001
+        },
+        "output": 5
+      },
+      "profile_id": "gpt-61-terra-openai",
+      "provider": "vercel-gateway",
+      "request_timeout_seconds": 600,
+      "run_timeout_seconds": 36000,
+      "selection_note": "Phase 4 Stage 1 (public dev data). Pinned to one gateway provider with no fallback; prices are that provider's list prices from the AI Gateway catalog on 2026-12-17 (USD per million tokens). Reasoning effort 'high' is the highest level all three Stage 1 models support below 'max', fixed before any run and identical in A, B and C. Tokenizer not public: the plan check adds its 10% margin. Served by OpenAI; prompts from 272,001 tokens are billed at the long-context tier.",
+      "temperature": 0
+    },
+    {
+      "base_url": "https://ai-gateway.vercel.sh/v1",
+      "context_window_tokens": 1000000,
+      "cumulative_input_token_cap": 3500000,
+      "cumulative_token_cap": 5500000,
+      "extra_body": {
+        "reasoning": {
+          "effort": "high"
+        }
+      },
+      "gateway_options": {
+        "caching": "auto",
+        "disallowPromptTraining": true,
+        "zeroDataRetention": true
+      },
+      "gateway_route": "anthropic",
+      "max_output_tokens": 32768,
+      "model_id": "anthropic/claude-sonnet-5.5",
+      "pricing": {
+        "cache_write": 2.5,
+        "cached_input": 0.1,
+        "input": 2,
+        "output": 10
+      },
+      "profile_id": "claude-sonnet-55-anthropic",
+      "provider": "vercel-gateway",
+      "request_timeout_seconds": 600,
+      "run_timeout_seconds": 36000,
+      "selection_note": "Phase 4 Stage 1 (public dev data). Pinned to one gateway provider with no fallback; prices are that provider's list prices from the AI Gateway catalog on 2026-12-17 (USD per million tokens). Reasoning effort 'high' is the highest level all three Stage 1 models support below 'max', fixed before any run and identical in A, B and C. Tokenizer not public: the plan check adds its 10% margin. Served by Anthropic; the model accepts no temperature, so the provider default applies. Claude took part in authoring the v0.2 worlds (ADR-0007, A4): its results carry that note.",
+      "temperature": null
+    }
+  ],
+  "prompt": {
+    "prompt_v2": true,
+    "submission_policy": "adr-0005"
+  },
+  "purpose": "verification",
+  "repetitions": 1,
+  "schedule_seed": 20261217,
+  "schema": "revenuescope-matched-plan-1",
+  "split": "dev",
+  "task_ids": [
+    "dev_corvane_001_t01"
+  ]
+}

@@ -1,8 +1,13 @@
 # Phase 4: staged model-calibration plan for v0.2 (proposal; nothing here is authorized to run)
 
-**Status:** plan only. No paid inference has run on v0.2, and no confidential data has left the store. Each stage
-below needs Alp's separate approval: the models, endpoints and spending under P-11, and the transmission of confidential
-calibration data to the chosen providers.
+**Status:** No paid inference has run on v0.2, and no confidential data has left the store.
+- **Stage 0:** done.
+- **Stage 1:** the public-qualification tooling is ready (`revenuescope.runner.qualify`, `configs/v02-stage1.plan.json`),
+  but it waits for a verified credit balance.
+- **Inventory, shortlist and safeguards:** provider inventory, model shortlist, prices, spending safeguards and the
+  confidentiality assessment are in [PROVIDERS.md](PROVIDERS.md).
+- **Approvals:** each stage below needs Alp's separate approval: the models, endpoints and spending under P-11, and the
+  transmission of confidential calibration data to the chosen providers.
 
 **Purpose of calibration** (ADR-0007; [ANALYSIS.md](ANALYSIS.md)):
 - prove the pipeline end to end on each model;
@@ -18,6 +23,7 @@ model performance, and calibration accuracy is never reported as a result.
 | Capability | Requirement | Why |
 |---|---|---|
 | API protocol | OpenAI-compatible chat completions, directly or through the Vercel AI Gateway (`openai-compatible`, `vercel-gateway` profiles) | the only protocols the harness speaks |
+| Provider pinning | one gateway provider per profile (`gateway_route`), no fallback; prices recorded in the profile (ADR-0007 A7) | no substitution; the spending guard prices every request |
 | Native function calling | `tools` with JSON-schema parameters (nested objects, arrays, enums, `additionalProperties: false`; the answer schema is inlined without `$ref`); `tool_choice: "auto"`; several tool calls in one turn; `tool` messages keyed by `tool_call_id` | Condition A; the harness never forces a tool, so models that reject forced tool choice are fine |
 | Usage reporting | `prompt_tokens` and `completion_tokens` on every response | the cumulative caps and cost accounting depend on them. A provider that omits them cannot run A under v0.2. |
 | Optional usage fields | `prompt_tokens_details.cached_tokens`, `completion_tokens_details.reasoning_tokens`, `cost` | recorded per turn when present; needed to verify caching savings |

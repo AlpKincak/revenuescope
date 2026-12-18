@@ -73,6 +73,7 @@ revenuescope/runner/offline.py
 revenuescope/runner/plan.py
 revenuescope/runner/protocols.py
 revenuescope/runner/public_coverage.py
+revenuescope/runner/qualify.py
 revenuescope/runner/raw-run.schema.json
 revenuescope/runner/records.py
 revenuescope/runner/replay.py
@@ -80,6 +81,7 @@ revenuescope/runner/retrieval_audit.py
 revenuescope/runner/schedule.py
 revenuescope/runner/scripted.py
 revenuescope/runner/search.py
+revenuescope/runner/spend.py
 revenuescope/runner/tool_client.py
 revenuescope/runner/tools.py
 revenuescope/runner/visible.py
