@@ -162,6 +162,7 @@ def run_condition_a(
             "reasoning": turn.reasoning, "tool_call_ids": [c.call_id for c in turn.tool_calls],
             "trace_indexes": list(range(first_call, len(env.trace))),
             "cached_input_tokens": turn.cached_input_tokens, "reasoning_tokens": turn.reasoning_tokens,
+            "response_id": turn.response_id, "served_by": turn.served_by,
         })
         if env.accepted:
             status = "completed"
@@ -247,6 +248,7 @@ def single_turn_transcript(row: dict, provider: SingleTurnProvider, profile: Inf
             "elapsed_ms": turn.elapsed_ms, "cost_usd": turn.cost_usd, "finish_reason": turn.finish_reason,
             "reasoning": turn.reasoning, "tool_call_ids": [c.call_id for c in turn.tool_calls], "trace_indexes": [],
             "cached_input_tokens": turn.cached_input_tokens, "reasoning_tokens": turn.reasoning_tokens,
+            "response_id": turn.response_id, "served_by": turn.served_by,
         }],
         "messages": messages, "raw_row_sha256": sha256_text(canonical(row)),
     }

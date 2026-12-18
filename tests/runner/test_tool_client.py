@@ -88,3 +88,39 @@ def test_cache_reads_and_reasoning_tokens_are_recorded_when_reported():
     assert (turn.input_tokens, turn.cached_input_tokens, turn.reasoning_tokens) == (1000, 900, 250)
     plain = client(lambda body: response({"role": "assistant", "content": "x"}, "stop")).complete([], [])
     assert plain.cached_input_tokens is None and plain.reasoning_tokens is None
+
+
+GATEWAY = dict(BASE, provider="vercel-gateway", base_url=VERCEL_GATEWAY_URL, temperature=None)
+
+
+def test_gateway_profiles_pin_one_provider_and_allow_only_safe_options():
+    hosted = InferenceProfile(**GATEWAY, gateway_route="fireworks",
+                              gateway_options={"caching": "auto", "zeroDataRetention": True, "disallowPromptTraining": True},
+                              pricing={"input": 0.3, "cached_input": 0.006, "cache_write": 0.3, "output": 1.2})
+    assert hosted.gateway_route == "fireworks" and InferenceProfile.from_dict(hosted.to_dict()) == hosted
+    for change in (dict(gateway_route="Fire works"), dict(gateway_route=None), dict(model_id="no-creator"),
+                   dict(gateway_options={"order": ["a", "b"]}), dict(gateway_options={"models": ["x/y"]}),
+                   dict(gateway_options={"zeroDataRetention": 1}), dict(gateway_options={"caching": "manual"}),
+                   dict(gateway_options={}), dict(pricing={"input": 1}), dict(pricing={"input": -1, "cached_input": 0,
+                                                                                         "cache_write": 0, "output": 0}),
+                   dict(pricing={"input": 1, "cached_input": 0, "cache_write": 0, "output": 0,
+                                 "long_context": {"input": 1, "cached_input": 0, "cache_write": 0, "output": 0}})):
+        with pytest.raises(ValueError):
+            InferenceProfile(**{**GATEWAY, "gateway_route": "fireworks", **change})
+    with pytest.raises(ValueError):
+        InferenceProfile(**BASE, gateway_options={"caching": "auto"})          # gateway options need the gateway
+    assert "gateway_options" not in InferenceProfile(**BASE).to_dict() and "pricing" not in InferenceProfile(**BASE).to_dict()
+    sent = []
+    ChatCompletionsClient(hosted, transport=lambda body: sent.append(body) or response({"content": ""})).complete(
+        [{"role": "user", "content": "q"}], None)
+    assert sent[0]["providerOptions"] == {"gateway": {"only": ["fireworks"], "caching": "auto", "zeroDataRetention": True,
+                                                      "disallowPromptTraining": True}}
+
+
+def test_generation_id_and_serving_provider_are_recorded():
+    reply = response({"content": "hi"})
+    reply.update(id="chatcmpl-1", provider_metadata={"gateway": {"generationId": "gen_9", "routing": {"finalProvider": "openai"}}})
+    turn = client(lambda body: reply).complete([], None)
+    assert (turn.response_id, turn.served_by) == ("gen_9", "openai")
+    plain = client(lambda body: {**response({"content": "hi"}), "id": "chatcmpl-2"}).complete([], None)
+    assert (plain.response_id, plain.served_by) == ("chatcmpl-2", None)

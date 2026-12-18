@@ -111,6 +111,16 @@ dataset, gold key, task definition, scoring rule, grader or stated conclusion ch
     - check 8 (table parity);
     - measured cost estimates and the staged Phase 4 calibration plan (`docs/v02/CALIBRATION_PLAN.md`).
   - No paid inference has run.
+- **Phase 4 provider selection and qualification tooling (ADR-0007, amendment A7):**
+  - provider inventory, a 13-model shortlist over 8 families with pinned providers and list prices, dollar forecasts
+    (`docs/v02/provider_costs.py`) and a per-provider confidentiality assessment (`docs/v02/PROVIDERS.md`);
+  - profiles pin one gateway provider and may set only caching, zero data retention and no prompt training; each turn
+    records the generation ID and serving provider;
+  - a pre-call spending guard (`revenuescope/runner/spend.py`): worst-case reservation per request, a shared
+    file-locked ledger with per-model shares, conservative settlement, and a halt on refusal;
+  - the public-only Stage 1 driver (`revenuescope/runner/qualify.py`) and its plan (`configs/v02-stage1.plan.json`),
+    tested against simulated endpoints;
+  - no request was sent to any provider; Stage 1 waits for a verified credit balance.
 - **Valkyrie infrastructure re-attempts (ADR-0006, D10):**
   - `matched_retry.py` plans, bundles and merges one re-attempt for provider and harness failures and missing cells;
     model outcomes are never retried, whether or not they are correct;

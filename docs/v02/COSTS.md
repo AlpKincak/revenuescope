@@ -9,8 +9,9 @@ token counts of the frozen worlds:
 The earlier version of this page used characters ÷ 4 and the `json` rendering. It is superseded: real tokenizers count
 these records at about 3 characters per token, and `tables-v1` halves B and C.
 
-Prices are not modelled, because models and spending are undecided (P-11). To price a model, multiply the token
-columns by its per-million rates.
+This page models tokens only. Dollar forecasts for the shortlisted models, at their pinned providers' list prices
+on 2026-12-17, are in [PROVIDERS.md](PROVIDERS.md), section 3 (`python docs/v02/provider_costs.py`). Models and
+spending are still undecided (P-11).
 
 ## Context per request (frozen calibration and evaluation worlds)
 

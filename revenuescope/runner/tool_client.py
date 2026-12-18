@@ -14,7 +14,7 @@ from urllib.request import Request, build_opener
 
 from .chat_provider import _MAX_RESPONSE_BYTES, _NoRedirect
 from .inference import InferenceProfile
-from .mock import ProviderError, ProviderResponse, ProviderTimeout
+from .mock import ProviderError, ProviderHTTPError, ProviderResponse, ProviderTimeout
 
 Transport = Callable[[dict], dict]
 
@@ -39,10 +39,26 @@ class AssistantTurn:
     message: dict = field(default_factory=dict)
     cached_input_tokens: int | None = None    # provider-reported prompt-cache reads, when the provider reports them
     reasoning_tokens: int | None = None       # provider-reported reasoning share of output_tokens, when reported
+    response_id: str | None = None            # the provider's or gateway's ID for this generation, when reported
+    served_by: str | None = None              # the gateway's report of the provider that served it, when reported
 
 
 class ChatClient(Protocol):
     def complete(self, messages: list[dict], tools: list[dict] | None) -> AssistantTurn: ...
+
+
+def generation_id(response: object) -> str | None:
+    """The gateway's generation ID (for billing lookups) when reported, else the response ID."""
+    for value in (_path(response, "provider_metadata", "gateway", "generationId"), _path(response, "id")):
+        if isinstance(value, str) and value:
+            return value
+    return None
+
+
+def _path(value: object, *keys: str) -> object:
+    for key in keys:
+        value = value.get(key) if isinstance(value, dict) else None
+    return value
 
 
 def _count(usage: object, name: str) -> int | None:
@@ -65,7 +81,7 @@ def http_transport(endpoint: str, api_key: str, timeout_seconds: int) -> Transpo
                 payload = response.read(_MAX_RESPONSE_BYTES + 1)
         except HTTPError as exc:
             exc.close()
-            raise ProviderError(f"Provider HTTP status {exc.code}") from None
+            raise ProviderHTTPError(exc.code) from None
         except TimeoutError:
             raise ProviderTimeout("Provider request timed out") from None
         except URLError as exc:
@@ -105,7 +121,7 @@ class ChatCompletionsClient:
             body["tool_choice"] = "auto"
         if p.provider == "vercel-gateway":
             body["max_completion_tokens"] = p.max_output_tokens
-            body["providerOptions"] = {"gateway": {"only": [p.gateway_route]}}
+            body["providerOptions"] = {"gateway": {"only": [p.gateway_route], **(p.gateway_options or {})}}
         else:
             body["max_tokens"] = p.max_output_tokens
         if p.temperature is not None:
@@ -152,6 +168,8 @@ class ChatCompletionsClient:
         usage = response.get("usage")
         cost = usage.get("cost") if isinstance(usage, dict) else None
         finish = choice.get("finish_reason")
+        routing = _path(response, "provider_metadata", "gateway", "routing", "finalProvider")
+        response_id = generation_id(response)
         return AssistantTurn(
             content=content, tool_calls=tuple(calls), finish_reason=finish if isinstance(finish, str) else None,
             input_tokens=_count(usage, "prompt_tokens"), output_tokens=_count(usage, "completion_tokens"),
@@ -161,6 +179,8 @@ class ChatCompletionsClient:
                                        "cached_tokens"),
             reasoning_tokens=_count(usage.get("completion_tokens_details") if isinstance(usage, dict) else None,
                                     "reasoning_tokens"),
+            response_id=response_id,
+            served_by=routing if isinstance(routing, str) and routing else None,
         )
 
 
