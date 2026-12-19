@@ -210,14 +210,14 @@ def test_every_scheduled_cell_gets_one_explicit_outcome():
     rec = reconcile(plan, rows)
     assert rec["outcomes"] == {"model_outcome": 1, "infrastructure_after_reattempt": 1,
                                "infrastructure_not_reattempted": 1, "unrecorded": 1}
-    assert rec["final"] is False and rec["evaluation_results"] is True
+    assert rec["final"] is False and rec["purpose_is_evaluation"] is True        # the declared purpose only
     assert {c["outcome"] for c in rec["excluded_or_pending"]} == {"infrastructure_after_reattempt",
                                                                   "infrastructure_not_reattempted", "unrecorded"}
     done = reconcile(plan, [score("heldout_w1_001_t01", r, status="invalid_output" if r else "completed",
                                   exact=False) for r in range(4)])
     assert done["final"] and done["outcomes"]["model_outcome"] == 4
     assert reconcile(manifest([("heldout_w1_001_t01", 0)], purpose="calibration"),
-                     [score("heldout_w1_001_t01")])["evaluation_results"] is False
+                     [score("heldout_w1_001_t01")])["purpose_is_evaluation"] is False
 
 
 @pytest.mark.parametrize("bad, message", [
@@ -320,7 +320,7 @@ def test_ambiguous_first_attempts_count_as_failures_in_the_sensitivity_whatever_
     assert rep["cells"]["m|A"]["exact_scope"]["mean"] == round(2 / 3, 4)            # primary: y excluded, x and z exact
     amb = rep["ambiguous_tool_calls"]
     assert amb["ambiguous_first_attempts"] == 2 and amb["ambiguous_reattempts"] == 0
-    assert amb["by_model_condition"]["m|A"] == {"re-attempt infrastructure": 1, "re-attempt model outcome": 1}
+    assert amb["by_model_condition"]["m|A"] == {"re-attempt infrastructure": 1, "re-attempt model outcome, exact": 1}
     sens = amb["sensitivity"]["cells"]["m|A"]
     assert sens["exact_scope"]["mean"] == 0.25 and sens["exact_scope"]["tasks"] == 4    # x, y failures; z exact; w wrong
 
@@ -357,79 +357,14 @@ def test_the_audit_must_match_the_score_rows():
         inf.report(rows, {}, resamples=10, input_audit=audit_for(rows[:1]))
 
 
-# ---- evaluation labelling (A8.10, U3) ----------------------------------------------------------------------------
+# ---- labelling: only the official verifier labels evaluation results (A9; tests/analysis/test_official.py) --------
 
-FREEZE = json.loads((ROOT / "datasets/v0.2/freeze.json").read_text())
-
-
-def evaluation_manifest(cells, **changes):
-    from revenuescope.runner.tool_client import TOOL_CALL_POLICY
-    from revenuescope.runner.tools import ACCOUNTING_POLICY_ID
-    data = {**manifest(cells), "split": "heldout", "dataset": "v0.2", "dataset_hash": FREEZE["confidential_dataset_hash"],
-            "dataset_protocol": {"sha256": FREEZE["protocol_sha256"]}, "tool_call_policy": TOOL_CALL_POLICY,
-            "accounting_policy": ACCOUNTING_POLICY_ID, "profiles": {"m": {"sha256": "f" * 64}}, "model_ids": ["m"]}
-    return {**data, **changes}
-
-
-def graded(row):
-    from revenuescope.grading.scorer import GRADER_VERSION, POLICY
-    return {**row, "grader_version": GRADER_VERSION, "policy_id": POLICY["id"]}
-
-
-def evaluate(plan, rows, attempts=None, sha="a" * 64, **kw):
-    audit = audit_for(attempts or rows, manifest_sha=sha, **kw)
-    return inf.report(rows, {}, resamples=20, manifest=plan, input_audit=audit, evaluation=True, manifest_sha256=sha)
-
-
-def test_a_complete_authoritative_evaluation_batch_is_labelled_evaluation_results():
-    plan = evaluation_manifest([("heldout_w1_001_t01", 0), ("heldout_w2_001_t01", 0)])
-    rows = [graded(score("heldout_w1_001_t01")), graded(score("heldout_w2_001_t01", exact=False))]
-    assert evaluate(plan, rows)["label"] == "v0.2 evaluation results"
-    assert inf.report(rows, {}, resamples=10)["label"].startswith("not evaluation results")
-
-
-def test_an_incomplete_grid_or_an_outstanding_reattempt_is_not_evaluation_results():
-    plan = evaluation_manifest([("heldout_w1_001_t01", 0), ("heldout_w2_001_t01", 0)])
-    with pytest.raises(ValueError, match="incomplete: 0 infrastructure cells await their re-attempt and 1 cells"):
-        evaluate(plan, [graded(score("heldout_w1_001_t01"))])          # a spending interruption left one cell
-    pending = [graded(score("heldout_w1_001_t01")), graded(score("heldout_w2_001_t01", status="provider_error"))]
-    with pytest.raises(ValueError, match="1 infrastructure cells await their re-attempt"):
-        evaluate(plan, pending)
-    retried = [graded(score("heldout_w1_001_t01")),
-               graded(score("heldout_w2_001_t01", status="provider_error", attempt=1))]
-    first = graded(score("heldout_w2_001_t01", status="provider_error"))
-    assert evaluate(plan, retried, attempts=[retried[0], first, retried[1]])["label"] == "v0.2 evaluation results"
-
-
-@pytest.mark.parametrize("changes, message", [
-    ({"purpose": "calibration", "excluded_from_results": True, "split": "pilot"}, "not evaluation"),
-    ({"dataset_hash": "0" * 64}, "dataset hash"),
-    ({"dataset_protocol": {"sha256": "0" * 64}}, "dataset protocol"),
-    ({"tool_call_policy": None}, "tool-call policy"),                           # a pre-A8 manifest
-    ({"profiles": {}}, "profiles"),
-])
-def test_incompatible_manifests_are_refused(changes, message):
-    plan = evaluation_manifest([("heldout_w1_001_t01", 0)], **changes)
-    with pytest.raises(ValueError, match=message):
-        evaluate(plan, [graded(score("heldout_w1_001_t01"))])
-
-
-def test_calibration_contamination_and_incompatible_artifacts_are_refused():
-    plan = evaluation_manifest([("heldout_w1_001_t01", 0), ("pilot_w9_001_t01", 0)])
-    rows = [graded(score("heldout_w1_001_t01")), graded(score("pilot_w9_001_t01"))]
-    with pytest.raises(ValueError, match="non-evaluation tasks.*calibration contamination"):
-        evaluate(plan, rows)
-    clean = evaluation_manifest([("heldout_w1_001_t01", 0)])
-    with pytest.raises(ValueError, match="frozen grader"):
-        evaluate(clean, [{**graded(score("heldout_w1_001_t01")), "grader_version": "other"}])
-    row = graded(score("heldout_w1_001_t01"))
-    with pytest.raises(ValueError, match="prepared from another manifest"):
-        inf.report([row], {}, resamples=10, manifest=clean, input_audit=audit_for([row], manifest_sha="b" * 64),
-                   evaluation=True, manifest_sha256="a" * 64)
-    with pytest.raises(ValueError, match="need the batch manifest and the grader input audit"):
-        inf.report([row], {}, resamples=10, manifest=clean, evaluation=True, manifest_sha256="a" * 64)
-    with pytest.raises(ValueError, match="not a planned cell"):
-        evaluate(clean, [row, graded(score("heldout_w7_001_t01"))])     # an unknown cell
+def test_the_ordinary_report_is_never_labelled_evaluation_results():
+    plan = manifest([("heldout_w1_001_t01", 0)])
+    rows = [score("heldout_w1_001_t01")]
+    rep = inf.report(rows, {}, resamples=10, manifest=plan, input_audit=audit_for(rows))
+    assert rep["label"].startswith("not evaluation results") and rep["reconciliation"]["purpose_is_evaluation"]
+    assert rep["ambiguous_tool_calls"]["source"] == "unverified grader input audit"
 
 
 def test_planning_margins_count_the_analysed_worlds_not_every_split_under_the_root():
@@ -439,3 +374,51 @@ def test_planning_margins_count_the_analysed_worlds_not_every_split_under_the_ro
     margins = inf.report(rows, meta, resamples=10)["margins"]["assumed"]
     assert (margins["worlds"], margins["tasks_per_world"]) == (4, 3)
     assert margins["half_width_at_p_0_5"] == inf.planned_margin(4, 3, 0.3)
+
+
+# ---- A9 (M1): diagnostic completeness, joins and conditional intervals -------------------------------------------
+
+def test_a_missing_accounting_value_is_refused_not_averaged_over_fewer_runs():
+    """Audit M1: calls of 12 and null on two runs with one success gave 24 (numerator over 1 run, denominator 2)."""
+    rows = [score("heldout_w1_001_t01", 0), score("heldout_w1_001_t01", 1, exact=False)]
+    diags = [diag(rows[0], calls=12), diag(rows[1], calls=None)]
+    with pytest.raises(ValueError, match="lacks required accounting values"):
+        inf.retrieval_efficiency(rows, diags, "m", resamples=10)
+
+
+def test_attribution_rows_must_join_their_score_rows_exactly():
+    rows = [score("heldout_w1_001_t01")]
+    with pytest.raises(ValueError, match="disagrees"):
+        inf.retrieval_efficiency(rows, [{**diag(rows[0]), "task_id": "heldout_w9_001_t01"}], "m", resamples=10)
+    stray = {**diag(rows[0]), "run_id": "stray"}
+    with pytest.raises(ValueError, match="match no score row"):
+        inf.retrieval_efficiency(rows, [diag(rows[0]), stray], "m", resamples=10)
+    counts = inf.failure_attribution([diag(rows[0]), stray], "m", "A", rows)
+    assert counts == {"success": 1}                                  # unjoined diagnostics are never counted
+
+
+def test_conditional_intervals_and_no_draw_cases_are_explicit():
+    rows = [score(f"heldout_w{w}_001_t01", exact=(w == 0)) for w in range(4)]
+    r = inf.retrieval_efficiency(rows, [diag(x) for x in rows], "m", resamples=300)["calls_per_exact_success"]
+    assert r["interval_conditional"] is True and r["interval_note"].startswith(f"conditional on the {r['defined_resamples']}")
+    none = [score(f"heldout_w{w}_001_t01", exact=False) for w in range(3)]
+    z = inf.retrieval_efficiency(none, [diag(x) for x in none], "m", resamples=10)["calls_per_exact_success"]
+    assert z["bootstrap"] == "not run: the point estimate is undefined" and z["interval_conditional"] is None
+    full = [score(f"heldout_w{w}_001_t01") for w in range(3)]
+    f = inf.retrieval_efficiency(full, [diag(x) for x in full], "m", resamples=50)["calls_per_exact_success"]
+    assert f["interval_conditional"] is False
+
+
+def test_a_report_without_diagnostics_says_so():
+    rows = [score("heldout_w1_001_t01")]
+    for diagnostics in (None, []):
+        assert inf.report(rows, {}, diagnostics, resamples=10)["retrieval_efficiency"] == \
+            {"status": "not computed: no diagnostics supplied"}
+
+
+def test_an_unverified_audit_that_lists_an_attempt_twice_is_refused():
+    rows = [score("heldout_w1_001_t01")]
+    audit = audit_for(rows)
+    audit["rows"].append(dict(audit["rows"][0]))
+    with pytest.raises(ValueError, match="lists an attempt twice"):
+        inf.report(rows, {}, resamples=10, input_audit=audit)

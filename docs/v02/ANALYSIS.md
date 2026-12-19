@@ -141,3 +141,25 @@ eligible runs) with the section 2 world-clustered percentile bootstrap (2,000 re
 - **Evaluation label:** only with `--evaluation`, which requires the manifest, the grader input audit and a final
   reconciliation, and checks purpose, split, dataset and protocol hashes, policies, profiles, tasks and grader
   versions (ADR-0007 A8.10). A report without it is labelled as not evaluation results.
+
+## 8. Official results and verification (ADR-0007 A9, 2026-12-19)
+
+Sections 1–7 are unchanged. A9 adds the rule that decides which report is the registered evaluation:
+- **Label.** Only `revenuescope.analysis.official` produces a report labelled "v0.2 evaluation results". Every other
+  report says it is not evaluation results.
+- **Approved plan.** It must be approved in `decisions/evaluation-approvals.json`. The approval pins the runner, the
+  tool-call policy, the grader and the analysis settings, which are the registered 2,000 resamples and seed 0.
+- **Complete grid.** The plan covers every evaluation task with A, B and C and three repetitions.
+- **Verified lineage.** The dataset, the manifest and every attempt are checked against the plan, then the frozen
+  grader is re-executed. Diagnostics and ambiguity are recomputed from verified artifacts.
+- **Final batch.** The batch must be complete: no pending re-attempt, interruption or unrecorded cell.
+- **Restricted outputs.** The official report and its lineage sidecar are restricted. The public artifact is the
+  release projection (aggregates, provenance disclosure, review status), checked on the exact file.
+
+M1 completeness rules apply to every report. Required diagnostics must join their score rows exactly and carry
+non-null accounting values. A report states when diagnostics are missing. A ratio interval states whether it is
+conditional on the resamples with a non-zero denominator, and says when no bootstrap ran.
+
+Open statistical questions (weighting under missingness, undetermined comparisons, small-cluster intervals, sparse
+outcomes) are not decided here: [STATISTICAL_REVIEW_SUPPLEMENT.md](STATISTICAL_REVIEW_SUPPLEMENT.md).
+

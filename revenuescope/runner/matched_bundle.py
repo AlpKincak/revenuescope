@@ -26,13 +26,13 @@ from subprocess import check_output
 from .agent_loop import sha256_text
 from .matched import MatchedPlan, load_plan, matched_manifest, prepare_inputs, schedule
 from .matched_agent import CELL_SCHEMA
+from .package import MATCHED_ENTRY, PACKAGE_ROOT, closure, runner_identity
 
 PINNED_IMAGE = "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
-BUNDLE_MODULES = (
-    "__init__.py", "agent_loop.py", "attempt_store.py", "chat_provider.py", "conditions.py", "extraction.py",
-    "inference.py", "mock.py", "protocols.py", "raw-run.schema.json", "records.py", "schedule.py", "search.py", "tool_client.py",
-    "tools.py", "visible.py", "matched_agent.py",
-)
+# ADR-0007 A9: the runtime closure of the managed entry point, computed from its imports (package.py); the earlier
+# hand-written list missed ``encoding`` and ``spend``.
+BUNDLE_FILES = tuple(closure(MATCHED_ENTRY))
+BUNDLE_MODULES = tuple(Path(rel).name for rel in BUNDLE_FILES if rel.startswith("revenuescope/runner/"))
 _VERIFIER_DETAILS = '{"status":"success","scores":{"transport_only":{"value":0}}}'
 
 
@@ -45,11 +45,8 @@ def cell_name(task_id: str, model_id: str, condition: str, repeat: int) -> str:
 
 
 def runner_source_sha256() -> str:
-    module_root = Path(__file__).resolve().parent
-    digest = hashlib.sha256()
-    for name in BUNDLE_MODULES:
-        digest.update(name.encode() + b"\0" + (module_root / name).read_bytes())
-    return digest.hexdigest()
+    """The runner identity (A9): a hash over the bundled closure's paths and bytes."""
+    return runner_identity(MATCHED_ENTRY)
 
 
 def _write(path: Path, content: str) -> None:
@@ -87,9 +84,8 @@ defaults:
   model: {{type: str, required: true}}
 """)
     _write(agent / "run_agent.py", (module_root / "matched_agent.py").read_text(encoding="utf-8"))
-    _write(agent / "revenuescope/__init__.py", "")
-    for name in BUNDLE_MODULES:
-        _write(agent / "revenuescope/runner" / name, (module_root / name).read_text(encoding="utf-8"))
+    for rel in BUNDLE_FILES:
+        _write(agent / rel, (PACKAGE_ROOT / rel).read_text(encoding="utf-8"))
     return agent
 
 

@@ -153,5 +153,12 @@ class InferenceProfile:
         return cls(**data)
 
     @property
+    def simulated(self) -> bool:
+        """True only for an endpoint under the reserved ``.invalid`` domain (RFC 2606), which no real provider can
+        serve. Every other profile is treated as paid (ADR-0007 A9)."""
+        host = (urlsplit(self.base_url).hostname or "").lower()
+        return host == "invalid" or host.endswith(".invalid")
+
+    @property
     def sha256(self) -> str:
         return hashlib.sha256(json.dumps(self.to_dict(), sort_keys=True).encode("utf-8")).hexdigest()

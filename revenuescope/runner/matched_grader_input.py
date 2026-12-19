@@ -48,15 +48,15 @@ def provenance(row: dict) -> str | None:
         else "infrastructure"
 
 
-def prepare_matched_grader_input(*, raw: Path, manifest: Path, output: Path) -> dict:
-    manifest_bytes = manifest.read_bytes()
+def build_grader_input(rows: bytes, manifest_bytes: bytes) -> tuple[list[bytes], dict]:
+    """The terminal grader rows and the input audit, derived from raw attempt bytes and the manifest bytes. Pure: the
+    official verifier (ADR-0007 A9) recomputes it from verified attempts instead of trusting a supplied audit."""
     expected = _object(manifest_bytes)
     if expected.get("mode") != "matched-v1" or expected.get("submission_policy") != "adr-0005":
         raise ValueError("Expected a matched-v1 manifest with the ADR-0005 submission policy")
     batch_id = expected["batch_id"]
     cells = {(c["task_id"], c["model_id"], c["condition"], c["repeat_index"]) for c in expected["planned_cells"]}
     statuses: dict[str, dict[int, str]] = {}
-    rows = raw.read_bytes()
     if not rows:
         raise ValueError("No raw rows supplied")
     seen, terminal, audit = set(), {}, []
@@ -124,6 +124,11 @@ def prepare_matched_grader_input(*, raw: Path, manifest: Path, output: Path) -> 
                                        and e["infrastructure_provenance"] == "ambiguous_malformed_tool_call"),
         "graded_rows": len(graded), "rows": audit,
     }
+    return graded, result
+
+
+def prepare_matched_grader_input(*, raw: Path, manifest: Path, output: Path) -> dict:
+    graded, result = build_grader_input(raw.read_bytes(), manifest.read_bytes())
     write_immutable(output / "grader-input.jsonl", b"".join(graded))
     write_immutable(output / "input-audit.json", _encoded(result) + b"\n")
     return result

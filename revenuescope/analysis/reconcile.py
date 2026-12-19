@@ -27,12 +27,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from revenuescope.grading.scorer import GRADER_VERSION, POLICY
 from revenuescope.runner.schedule import logical_run_id
-from revenuescope.runner.tool_client import TOOL_CALL_POLICY
-from revenuescope.runner.tools import ACCOUNTING_POLICY_ID
-
-FREEZE = Path(__file__).resolve().parents[2] / "datasets" / "v0.2" / "freeze.json"
 
 INFRASTRUCTURE = {"provider_error", "harness_error"}
 MODEL_STATUSES = {"completed", "invalid_output", "budget_exhausted", "timeout"}
@@ -89,7 +84,8 @@ def reconcile(manifest: dict, scores: list[dict]) -> dict:
     return {
         "batch_id": batch, "purpose": manifest.get("purpose"),
         "excluded_from_results": manifest.get("excluded_from_results"),
-        "evaluation_results": manifest.get("purpose") == "evaluation" and manifest.get("excluded_from_results") is False,
+        # The manifest's declared purpose only; never a results label (only analysis/official.py labels results).
+        "purpose_is_evaluation": manifest.get("purpose") == "evaluation" and manifest.get("excluded_from_results") is False,
         "planned_cells": len(planned), "outcomes": {o: totals[o] for o in OUTCOMES},
         "final": pending == 0,
         "by_model_condition": {k: {o: v[o] for o in OUTCOMES} | {"planned": sum(v.values())}
@@ -110,7 +106,10 @@ def check_denominators(reconciliation: dict, report: dict) -> None:
 
 def check_audit(audit: dict, scores: list[dict]) -> None:
     """The grader input audit and the score rows describe the same terminal attempts, one to one."""
-    graded = {(e["run_id"], e["attempt_index"]) for e in audit["rows"] if e["graded"]}
+    graded_list = [(e["run_id"], e["attempt_index"]) for e in audit["rows"] if e["graded"]]
+    graded = set(graded_list)
+    if len(graded) != len(graded_list) or len({(e["run_id"], e["attempt_index"]) for e in audit["rows"]}) != len(audit["rows"]):
+        raise ValueError("The grader input audit lists an attempt twice")
     scored = [(s["run_id"], s["attempt_index"]) for s in scores]
     if len(set(scored)) != len(scored):
         raise ValueError("Two score rows for one attempt")
@@ -119,52 +118,6 @@ def check_audit(audit: dict, scores: list[dict]) -> None:
                          f"graded from this input, {len(graded - set(scored))} graded attempts have no score row")
     if any(s.get("batch_id") != audit["batch_id"] for s in scores):
         raise ValueError("Score rows belong to a batch other than the audited one")
-
-
-def validate_evaluation(manifest: dict, manifest_sha256: str, audit: dict, scores: list[dict],
-                        reconciliation: dict, *, freeze: dict | None = None) -> None:
-    """ADR-0007 A8.10 (U3): a report may be labelled evaluation results only from an authoritative evaluation
-    manifest whose purpose, dataset version, protocol, policies, profiles and scheduled cells match the frozen v0.2
-    evaluation, with the audited terminal attempts and a final reconciliation. Every problem is listed."""
-    freeze = freeze or json.loads(FREEZE.read_text(encoding="utf-8"))
-    problems = []
-
-    def need(ok: bool, message: str) -> None:
-        if not ok:
-            problems.append(message)
-    need(manifest.get("purpose") == "evaluation" and manifest.get("excluded_from_results") is False,
-         f"batch purpose is {manifest.get('purpose')!r}, not evaluation (calibration and verification never report as "
-         "evaluation)")
-    need(manifest.get("split") == "heldout", f"split is {manifest.get('split')!r}, not heldout")
-    need(manifest.get("dataset") == freeze["dataset"], f"dataset {manifest.get('dataset')!r} is not {freeze['dataset']}")
-    need(manifest.get("dataset_hash") == freeze["confidential_dataset_hash"],
-         "dataset hash differs from the frozen confidential commitment")
-    need((manifest.get("dataset_protocol") or {}).get("sha256") == freeze["protocol_sha256"],
-         "dataset protocol differs from the frozen protocol")
-    need(manifest.get("tool_call_policy") == TOOL_CALL_POLICY,
-         f"tool-call policy {manifest.get('tool_call_policy')!r} is not the frozen {TOOL_CALL_POLICY}")
-    need(manifest.get("accounting_policy") == ACCOUNTING_POLICY_ID, "tool accounting policy differs")
-    profiles = manifest.get("profiles") or {}
-    need(bool(profiles) and set(profiles) == set(manifest.get("model_ids") or [])
-         and all(isinstance(v, dict) and v.get("sha256") for v in profiles.values()),
-         "profiles do not match the scheduled models one to one (ADR-0006 D17)")
-    cells = manifest.get("planned_cells") or []
-    need(all(str(c.get("task_id", "")).startswith("heldout_") for c in cells),
-         "scheduled cells include non-evaluation tasks")
-    need(audit.get("source_manifest_sha256") == manifest_sha256, "the grader input was prepared from another manifest")
-    need(audit.get("batch_id") == manifest.get("batch_id") and audit.get("excluded_from_results") is False,
-         "the grader input audit belongs to another batch or purpose")
-    need(all(s.get("batch_id") == manifest.get("batch_id") for s in scores), "score rows from another batch")
-    need(all(str(s.get("task_id", "")).startswith("heldout_") for s in scores),
-         "score rows include non-evaluation tasks (calibration contamination)")
-    need(all(s.get("model_id") in profiles for s in scores), "score rows for a model without a profile")
-    need(all(s.get("grader_version") == GRADER_VERSION and s.get("policy_id") == POLICY["id"] for s in scores),
-         "score rows were not produced by the frozen grader and policy")
-    need(reconciliation.get("final") is True,
-         f"the batch is incomplete: {reconciliation['outcomes']['infrastructure_not_reattempted']} infrastructure "
-         f"cells await their re-attempt and {reconciliation['outcomes']['unrecorded']} cells are unrecorded")
-    if problems:
-        raise ValueError("Not evaluation results: " + "; ".join(problems))
 
 
 def main(argv: list[str] | None = None) -> int:

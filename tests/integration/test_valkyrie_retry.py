@@ -115,7 +115,8 @@ def test_first_pass_records_infrastructure_and_model_outcomes_separately(flow):
     assert rows[key(flow, "pilot_helix_001_t02", "A", 0)]["tool_trace"]          # partial trace preserved
     assert rows[key(flow, "pilot_orion_001_t01", "B", 1)]["status"] == "provider_error"
     crash = rows[key(flow, "pilot_orion_001_t01", "A", 0)]
-    assert crash["status"] == "harness_error" and "sandbox disk full" in crash["error"]
+    assert crash["status"] == "harness_error" and crash["error"] == "harness_error: RuntimeError"   # sanitized (A9)
+    assert "sandbox disk full" not in json.dumps(crash)
     assert rows[key(flow, "pilot_helix_001_t02", "A", 1)]["status"] == "invalid_output"
 
 

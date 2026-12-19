@@ -16,6 +16,23 @@ through a local ledger:
   billed upstream, so it settles at the full reservation. Every re-attempt is a new request with its own reservation.
 * A reservation that is never settled (a crash) stays counted at its full amount.
 
+ADR-0007 A9 (remediation after the independent A8 review):
+
+* **Reported charges always count.** A response settles at the largest of the computed cost, the reported charge and
+  zero; missing usage with a reported charge settles at that charge, and missing both settles at the reservation.
+* **Fail closed on discrepancies.** If a settled charge exceeds its worst-case reservation, or a reported charge
+  exceeds the cost computed from usage at the profile's prices by more than 5%, the charge is booked, a
+  ``discrepancy`` event halts the ledger and ``SpendDiscrepancy`` interrupts the batch. Every later reservation is
+  refused until an audited ``resolve`` event records who reviewed it.
+* **One durable history.** The ledger has a stable ``ledger_id`` and an optional spending ``authorization`` reference.
+  It can only be reopened with its current limits; a higher approved limit is an audited ``raise`` event that keeps
+  every settled charge and open reservation. Batch runners bind a batch to one ledger ID (``matched.py``).
+* **Association.** Every reservation and settlement carries the batch, run, attempt and turn it belongs to, so work
+  that a later interruption discards stays attributable.
+
+This bounds spending by the provider's *reported* charges and the profile's prices. It is not an absolute guarantee
+of zero out-of-pocket cost: provider billing can differ from reported usage, and gateway budgets are soft.
+
 The input bound is the UTF-8 byte length of the messages and tool definitions plus a fixed allowance for chat
 formatting: byte-level tokenizers never produce more tokens than bytes, so the bound holds for every model, at the
 price of over-reserving about threefold for English text. The ledger is a JSON-lines file under an exclusive file
@@ -39,11 +56,17 @@ from .tool_client import generation_id
 FORMAT_ALLOWANCE_TOKENS = 2_000       # tool-definition rendering and system framing the provider adds
 PER_MESSAGE_ALLOWANCE_TOKENS = 16     # role and separator tokens per message
 NEVER_BILLED_STATUSES = frozenset({400, 401, 402, 403, 404, 409, 413, 422, 429})
-LEDGER_SCHEMA = "revenuescope-spend-ledger-1"
+LEDGER_SCHEMA = "revenuescope-spend-ledger-2"   # 2 (A9): ledger_id, raise, discrepancy, resolve
+DISCREPANCY_TOLERANCE = 0.05
 
 
 class SpendLimitReached(ProviderError):
     """The next request's worst-case cost does not fit the remaining approved budget; nothing was sent."""
+
+
+class SpendDiscrepancy(SpendLimitReached):
+    """A billed charge did not match the guard's bounds or prices. The charge is booked, the ledger is halted and the
+    batch is interrupted; the request that produced it was sent (A9)."""
 
 
 @dataclass(frozen=True)
@@ -136,26 +159,48 @@ def reported_cost_usd(response: dict) -> float | None:
 
 
 class SpendLedger:
-    """A shared, file-locked budget: ``limit_usd`` overall, optionally ``scope_limits`` per model."""
+    """A shared, file-locked budget: ``limit_usd`` overall, optionally ``scope_limits`` per model (A7.3, A9)."""
 
-    def __init__(self, path: Path, *, limit_usd: float, scope_limits: dict[str, float] | None = None):
-        if not 0 < limit_usd < 1e6:
-            raise ValueError("The spending limit must be a positive amount in USD")
-        scope_limits = dict(scope_limits or {})
-        if any(not 0 < v <= limit_usd for v in scope_limits.values()):
-            raise ValueError("Each model's share must be positive and within the overall limit")
-        self.path, self.limit_usd, self.scope_limits = Path(path), float(limit_usd), scope_limits
+    def __init__(self, path: Path, *, limit_usd: float, scope_limits: dict[str, float] | None = None,
+                 authorization: str | None = None):
+        self._check_limits(limit_usd, scope_limits or {})
+        self.path, self.limit_usd, self.scope_limits = Path(path), float(limit_usd), dict(scope_limits or {})
         self._thread_lock = threading.Lock()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._locked() as handle:
             events = self._events(handle)
-            header = {"event": "open", "schema": LEDGER_SCHEMA, "limit_usd": self.limit_usd,
-                      "scope_limits": self.scope_limits}
             opened = [e for e in events if e["event"] == "open"]
-            if opened and {k: opened[0][k] for k in header if k in opened[0]} != header:
-                raise ValueError("This ledger was opened with a different limit; start a new ledger for a new approval")
             if not opened:
-                self._append(handle, {**header, "at": _now()})
+                self.ledger_id = uuid4().hex
+                self.authorization = authorization
+                self._append(handle, {"event": "open", "schema": LEDGER_SCHEMA, "ledger_id": self.ledger_id,
+                                      "authorization": authorization, "limit_usd": self.limit_usd,
+                                      "scope_limits": self.scope_limits, "at": _now()})
+                return
+            if opened[0].get("schema") != LEDGER_SCHEMA:
+                raise ValueError("This ledger predates A9; start a new ledger for a new approval")
+            self.ledger_id, self.authorization = opened[0]["ledger_id"], opened[0]["authorization"]
+            current = self._limits(events)
+            if (current["limit_usd"], current["scope_limits"]) != (self.limit_usd, self.scope_limits):
+                raise ValueError("This ledger's current limits differ; raise them with an audited raise_limit "
+                                 "event instead of reopening with new values")
+            if authorization is not None and authorization != self.authorization:
+                raise ValueError("This ledger belongs to a different spending authorization")
+
+    @staticmethod
+    def _check_limits(limit_usd: float, scope_limits: dict) -> None:
+        if not 0 < limit_usd < 1e6:
+            raise ValueError("The spending limit must be a positive amount in USD")
+        if any(not 0 < v <= limit_usd for v in scope_limits.values()):
+            raise ValueError("Each model's share must be positive and within the overall limit")
+
+    @staticmethod
+    def _limits(events: list[dict]) -> dict:
+        current = {}
+        for e in events:
+            if e["event"] in ("open", "raise"):
+                current = {"limit_usd": float(e["limit_usd"]), "scope_limits": dict(e["scope_limits"])}
+        return current
 
     @contextmanager
     def _locked(self):
@@ -181,11 +226,16 @@ class SpendLedger:
     @staticmethod
     def _state(events: list[dict]) -> dict:
         reserved, settled = {}, {}
+        halted = None
         for e in events:
             if e["event"] == "reserve":
                 reserved[e["id"]] = e
             elif e["event"] == "settle":
                 settled[e["id"]] = e
+            elif e["event"] == "discrepancy":
+                halted = e
+            elif e["event"] == "resolve":
+                halted = None
         committed, open_, scopes = 0.0, 0.0, {}
         for rid, r in reserved.items():
             amount = settled[rid]["usd"] if rid in settled else r["usd"]
@@ -195,23 +245,61 @@ class SpendLedger:
                 open_ += amount
             scopes[r["scope"]] = scopes.get(r["scope"], 0.0) + amount
         return {"committed_usd": committed, "open_usd": open_, "by_scope_usd": scopes,
-                "requests": len(reserved), "unsettled": len(reserved) - len(settled.keys() & reserved.keys())}
+                "requests": len(reserved), "unsettled": len(reserved) - len(settled.keys() & reserved.keys()),
+                "halted": None if halted is None else {k: halted.get(k) for k in ("reason", "id", "at")}}
 
     def state(self) -> dict:
         with self._locked() as handle:
-            return {"limit_usd": self.limit_usd, "scope_limits": self.scope_limits, **self._state(self._events(handle))}
+            events = self._events(handle)
+            return {"ledger_id": self.ledger_id, **self._limits(events), **self._state(events)}
+
+    def spent_by(self, **match) -> float:
+        """Committed and open USD for reservations whose association fields equal ``match`` (e.g. a run attempt)."""
+        with self._locked() as handle:
+            events = self._events(handle)
+        settled = {e["id"]: e["usd"] for e in events if e["event"] == "settle"}
+        return sum(settled.get(e["id"], e["usd"]) for e in events
+                   if e["event"] == "reserve" and all(e.get(k) == v for k, v in match.items()))
+
+    def raise_limit(self, limit_usd: float, scope_limits: dict[str, float] | None, *, approval: str) -> None:
+        """An audited increase of the approved limits. Every settled charge and open reservation is kept."""
+        scope_limits = dict(scope_limits or {})
+        self._check_limits(limit_usd, scope_limits)
+        if not approval or not isinstance(approval, str):
+            raise ValueError("A limit increase must name its approval")
+        with self._locked() as handle:
+            events = self._events(handle)
+            current = self._limits(events)
+            if limit_usd < current["limit_usd"] or any(scope_limits.get(k, 0) < v
+                                                        for k, v in current["scope_limits"].items()):
+                raise ValueError("raise_limit only increases limits; a lower limit needs a new approval and ledger")
+            self._append(handle, {"event": "raise", "limit_usd": float(limit_usd), "scope_limits": scope_limits,
+                                  "previous": current, "approval": approval, "at": _now()})
+        self.limit_usd, self.scope_limits = float(limit_usd), scope_limits
+
+    def resolve_discrepancy(self, *, reviewer: str, note: str) -> None:
+        if not reviewer or not note:
+            raise ValueError("Resolving a billing discrepancy needs a reviewer and a note")
+        with self._locked() as handle:
+            self._append(handle, {"event": "resolve", "reviewer": reviewer, "note": note, "at": _now()})
 
     def reserve(self, scope: str, usd: float, meta: dict) -> str:
         with self._locked() as handle:
-            state = self._state(self._events(handle))
+            events = self._events(handle)
+            state = self._state(events)
+            limits = self._limits(events)
+            if state["halted"] is not None:
+                raise SpendDiscrepancy("Spending guard: the ledger is halted by a billing discrepancy and needs an "
+                                       "audited resolution; nothing was sent")
+            limit, scopes = limits["limit_usd"], limits["scope_limits"]
             total = state["committed_usd"] + state["open_usd"] + usd
             scope_total = state["by_scope_usd"].get(scope, 0.0) + usd
-            scope_limit = self.scope_limits.get(scope)
-            if total > self.limit_usd or (scope_limit is not None and scope_total > scope_limit):
+            scope_limit = scopes.get(scope)
+            if total > limit or (scope_limit is not None and scope_total > scope_limit):
                 raise SpendLimitReached(
                     f"Spending guard: a worst-case ${usd:.4f} request would bring {scope} to ${scope_total:.4f}"
-                    f" and the run to ${total:.4f} (limits ${scope_limit if scope_limit is not None else self.limit_usd:.2f}"
-                    f" and ${self.limit_usd:.2f}); nothing was sent")
+                    f" and the run to ${total:.4f} (limits ${scope_limit if scope_limit is not None else limit:.2f}"
+                    f" and ${limit:.2f}); nothing was sent")
             rid = uuid4().hex
             self._append(handle, {"event": "reserve", "id": rid, "scope": scope, "usd": usd, "at": _now(), **meta})
             return rid
@@ -220,41 +308,64 @@ class SpendLedger:
         with self._locked() as handle:
             self._append(handle, {"event": "settle", "id": rid, "usd": usd, "at": _now(), **meta})
 
+    def flag_discrepancy(self, rid: str, reason: str, detail: dict) -> None:
+        with self._locked() as handle:
+            self._append(handle, {"event": "discrepancy", "id": rid, "reason": reason, "at": _now(), **detail})
+
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
 class GuardedTransport:
-    """Wraps a transport so every request is reserved, sent, and settled in ``ledger`` under ``scope``."""
+    """Wraps a transport so every request is reserved, sent, and settled in ``ledger`` under ``scope``.
 
-    def __init__(self, transport, ledger: SpendLedger, profile: InferenceProfile, *, per_request_usd: float = 0.0):
+    ``context`` (batch, run and attempt) is recorded with every reservation and settlement, with a per-transport
+    turn counter, so spending stays attributable after an interruption discards the work (A9)."""
+
+    def __init__(self, transport, ledger: SpendLedger, profile: InferenceProfile, *, per_request_usd: float = 0.0,
+                 context: dict | None = None):
         self._transport, self.ledger, self.profile = transport, ledger, profile
         self.prices = Prices.from_profile(profile, per_request_usd)
         self.caching = bool(profile.gateway_options and profile.gateway_options.get("caching"))
+        self.context = dict(context or {})
+        self.turn = 0
 
     def __call__(self, body: dict) -> dict:
         if body.get("model") != self.profile.model_id:
             raise ValueError("The guarded request names a different model than its profile")
         reserve = worst_case_usd(body, self.prices)
+        association = {**self.context, "turn": self.turn}
+        self.turn += 1
         rid = self.ledger.reserve(self.profile.model_id, reserve, {
             "input_bound": input_token_bound(body), "output_limit": output_limit(body),
-            "profile_sha256": self.profile.sha256})
+            "profile_sha256": self.profile.sha256, **association})
         try:
             response = self._transport(body)
         except ProviderHTTPError as exc:
             billed = exc.status not in NEVER_BILLED_STATUSES
-            self.ledger.settle(rid, reserve if billed else 0.0, {"outcome": f"http_{exc.status}"})
+            self.ledger.settle(rid, reserve if billed else 0.0, {"outcome": f"http_{exc.status}", **association})
             raise
         except BaseException as exc:
-            self.ledger.settle(rid, reserve, {"outcome": type(exc).__name__})
+            self.ledger.settle(rid, reserve, {"outcome": type(exc).__name__, **association})
             raise
         computed = usage_cost_usd(response, self.prices, caching=self.caching)
         reported = reported_cost_usd(response)
-        actual = reserve if computed is None else max(computed, reported or 0.0)
+        known = [x for x in (computed, reported) if x is not None]
+        actual = max(known) if known else reserve       # a reported charge always counts (A9)
         usage = response.get("usage") if isinstance(response, dict) and isinstance(response.get("usage"), dict) else {}
         self.ledger.settle(rid, actual, {
             "outcome": "response", "computed_usd": computed, "reported_usd": reported,
             "prompt_tokens": _int(usage.get("prompt_tokens")), "completion_tokens": _int(usage.get("completion_tokens")),
-            "response_id": generation_id(response)})
+            "response_id": generation_id(response), **association})
+        reason = None
+        if actual > reserve * (1 + 1e-9):
+            reason = "charge_exceeds_reservation"
+        elif computed is not None and reported is not None and reported > computed * (1 + DISCREPANCY_TOLERANCE) + 1e-6:
+            reason = "reported_charge_exceeds_profile_prices"
+        if reason:
+            self.ledger.flag_discrepancy(rid, reason, {"reserved_usd": reserve, "settled_usd": actual,
+                                                       "computed_usd": computed, "reported_usd": reported, **association})
+            raise SpendDiscrepancy(f"Spending guard: {reason.replace('_', ' ')}; the charge was booked and the ledger "
+                                   "is halted until an audited resolution")
         return response

@@ -32,7 +32,8 @@ from urllib.request import Request, urlopen
 
 from .inference import VERCEL_GATEWAY_URL, InferenceProfile
 from .inputs import load_visible_records
-from .matched import export_batch, load_plan, run_matched_batch
+from .attempt_store import write_immutable
+from .matched import export_batch, load_plan, run_matched_batch, snapshot_destination
 from .matched_grader_input import prepare_matched_grader_input
 from .replay import replay_trace
 from .spend import GuardedTransport, Prices, SpendLedger, SpendLimitReached, worst_case_usd
@@ -194,7 +195,7 @@ def run(plan_path: Path, root: Path, out: Path, *, ledger: SpendLedger, key: str
     out.mkdir(parents=True, exist_ok=True)
     report = {"schema": REPORT_SCHEMA, "plan_sha256": _sha_file(plan_path), "git_commit": git_commit,
               "dataset": "v0.2", "split": "dev", "limit_usd": ledger.limit_usd, "scope_limits": ledger.scope_limits,
-              "credits_before": get(key, "/credits"), "models": []}
+              "ledger_id": ledger.ledger_id, "credits_before": credits(get(key, "/credits")), "models": []}
     if transport_factory is None:
         def transport_factory(profile):
             return http_transport(profile.base_url + "/chat/completions", key, profile.request_timeout_seconds)
@@ -207,27 +208,34 @@ def run(plan_path: Path, root: Path, out: Path, *, ledger: SpendLedger, key: str
         if halted:
             entry["skipped"] = f"not run: {halted}"
             continue
-        entry["preflight"] = pre = preflight(profile, GuardedTransport(transport_factory(profile), ledger, profile))
+        plan = load_plan(single)
+        batch_id = "p4-stage1-" + profile.profile_id
+        store = out / batch_id / "store"
+        # A9: the preflight is paid, so it is recorded once per batch and reused on resume, never resent
+        recorded = out / batch_id / "preflight.json"
+        if recorded.is_file():
+            pre = json.loads(recorded.read_text(encoding="utf-8"))
+        else:
+            pre = preflight(profile, GuardedTransport(transport_factory(profile), ledger, profile,
+                                                      context={"batch_id": batch_id, "run_id": "preflight"}))
+            if not pre.get("spend_limit"):
+                write_immutable(recorded, (json.dumps(pre, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+        entry["preflight"] = pre
         if not pre["ok"]:
             entry["skipped"] = "preflight failed; no benchmark cell sent"
             if pre.get("spend_limit"):
                 halted = "spending limit reached"
             continue
-        plan = load_plan(single)
-        batch_id = "p4-stage1-" + profile.profile_id
-
-        def factory(p):
-            return ChatCompletionsClient(p, transport=GuardedTransport(transport_factory(p), ledger, p))
-
-        store = out / batch_id / "store"
         # A refusal interrupts the batch (A8.9): completed cells stay, the refused cell gets no row and stays
-        # outstanding. The model's share or the overall limit decided; a later model's own reservations decide for it.
-        summary = run_matched_batch(plan, root, batch_id=batch_id, store_root=store, client_factory=factory,
-                                    git_commit=git_commit)
+        # outstanding. The runner builds the guarded clients from the bound ledger (A9); a resume must use it too.
+        summary = run_matched_batch(plan, root, batch_id=batch_id, store_root=store, transport_factory=transport_factory,
+                                    ledger=ledger, git_commit=git_commit)
         if summary["interrupted"]:
             entry["halted"] = summary["interrupted"]["message"]
-        batch = out / batch_id / "batch"
-        export_batch(store, plan, batch_id, batch)
+        batch = snapshot_destination(out / batch_id / "exports")       # immutable, never overwritten (A9)
+        receipt = export_batch(store, plan, batch_id, batch)
+        entry["export"] = batch.name
+        entry["cell_states"] = receipt["cell_states"]
         rows = [json.loads(l) for l in (batch / "raw/raw.jsonl").read_text().splitlines()]
         transcripts = [json.loads(l) for l in (batch / "raw/transcripts.jsonl").read_text().splitlines()]
         ids = [t.get("response_id") for tr in transcripts for t in tr.get("turns", [])]
@@ -254,13 +262,21 @@ def run(plan_path: Path, root: Path, out: Path, *, ledger: SpendLedger, key: str
         entry["cells"] = [summarize_cell(r, t, gens["found"]) for r, t in zip(rows, transcripts)]
         terminal = {c["condition"]: c for c in sorted(entry["cells"], key=lambda c: c["attempt_index"])}
         entry["criteria"] = criteria(profile, pre, list(terminal.values()), problems, graded, entry["cells"])
-        if summary["interrupted"]:
-            entry["criteria"]["checks"]["batch_complete"] = False
-            entry["criteria"]["qualified"] = False
-    report["credits_after"] = get(key, "/credits")
+        entry["criteria"]["checks"]["batch_complete"] = receipt["batch_complete"]
+        entry["criteria"]["qualified"] = entry["criteria"]["qualified"] and receipt["batch_complete"]
+    report["credits_after"] = credits(get(key, "/credits"))
     report["ledger"] = ledger.state()
     (out / "stage1-report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return report
+
+
+CREDIT_FIELDS = ("balance", "total_used")
+
+
+def credits(response: object) -> dict:
+    """The allowlisted credit fields only; any other field the gateway returns is dropped (A9, H4)."""
+    data = response if isinstance(response, dict) else {}
+    return {k: data.get(k) for k in CREDIT_FIELDS if isinstance(data.get(k), (str, int, float))}
 
 
 def _sha_file(path: Path) -> str:

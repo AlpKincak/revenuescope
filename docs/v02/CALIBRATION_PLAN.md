@@ -137,9 +137,14 @@ o200k.
    - infrastructure failures after the single re-attempt stay at or below 5% of cells.
 4. The Stage 2 transcripts replay, collect and grade through the frozen grader without a harness error.
 
+**Execution (ADR-0007 A9).** Calibration and evaluation run locally through the spending guard, bound to one ledger
+per batch. An evaluation batch starts only under an approved plan (`decisions/evaluation-approvals.json`, via
+`revenuescope.analysis.official.execute_official`), and only that module labels results.
+
 **Stop immediately** (pause the batch, record the reason, ask Alp):
-- a spending-guard refusal. The batch is incomplete: completed outcomes stay, the refused cell is not an attempt, and
-  only outstanding cells resume under the same manifest after a new approval (ADR-0007 A8.9);
+- a spending-guard refusal or billing discrepancy. The batch is incomplete: completed outcomes stay, the refused cell
+  is not an attempt, and only outstanding cells resume under the same manifest and the same ledger after an audited
+  limit raise or discrepancy resolution (ADR-0007 A8.9, A9.3);
 - a provider rejects a request for context length. Fix the profile and re-plan; the affected cells are never excluded
   from results;
 - any harness error, a replay mismatch or a collector verification failure;

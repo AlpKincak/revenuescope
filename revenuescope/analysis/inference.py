@@ -30,7 +30,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from .reconcile import check_audit, check_denominators, reconcile, validate_evaluation
+from .reconcile import check_audit, check_denominators, reconcile
 
 INFRASTRUCTURE = {"infrastructure_missing", "provider_error", "harness_error", "missing", "timeout_infrastructure"}
 METRICS = ("exact_scope", "numerical_correct", "strict_success")
@@ -110,7 +110,8 @@ def world_ratio(per_world: dict[str, tuple[float, float]], *, resamples: int = 2
     totals = {"numerator_total": round(num, 4), "denominator_total": round(den, 4), "resamples": resamples}
     if not keys or den == 0:
         return {"mean": None, "ci": None, "worlds": len(keys), "undefined_resamples": None, "defined_resamples": 0,
-                **totals, "status": "undefined: no units" if not keys else "undefined: the denominator is zero"}
+                **totals, "status": "undefined: no units" if not keys else "undefined: the denominator is zero",
+                "bootstrap": "not run: the point estimate is undefined", "interval_conditional": None}
     rng = random.Random(seed)
     stats, undefined = [], 0
     for _ in range(resamples):
@@ -127,7 +128,10 @@ def world_ratio(per_world: dict[str, tuple[float, float]], *, resamples: int = 2
               round(stats[min(len(stats) - 1, int((1 + level) / 2 * len(stats)))], 4)]
     return {"mean": round(num / den, 4), "ci": ci, "worlds": len(keys), "undefined_resamples": undefined,
             "defined_resamples": len(stats), **totals,
-            "status": "ok" if stats else "undefined interval: every resample had a zero denominator"}
+            "status": "ok" if stats else "undefined interval: every resample had a zero denominator",
+            "bootstrap": "run", "interval_conditional": undefined > 0,
+            "interval_note": (f"conditional on the {len(stats)} of {resamples} resamples with a non-zero denominator"
+                              if undefined else "unconditional: every resample had a non-zero denominator")}
 
 
 def task_weighted_ratio(numerator: dict[str, float], denominator: dict[str, float], **kw) -> dict:
@@ -314,6 +318,7 @@ def planned_margin(worlds: int, tasks_per_world: int, icc_value: float, p: float
 # Attribution fields the report reads; tests/analysis/test_reporting_a8.py checks that attribution emits all of them.
 RETRIEVAL_FIELDS = ("retrieval_calls", "invalid_calls", "over_budget_calls", "in_scope_retrieval",
                     "world_fraction_retrieved", "task_relevant_complete_at_call")
+REQUIRED_RETRIEVAL = RETRIEVAL_FIELDS[:5]      # never null for an eligible A run (task_relevant_complete may be null)
 
 
 def attributed_runs(rows: list[dict], diagnostics: list[dict], model: str, condition: str) -> tuple[list, int]:
@@ -339,9 +344,18 @@ def attributed_runs(rows: list[dict], diagnostics: list[dict], model: str, condi
         d = index.get((r["run_id"], r["attempt_index"]))
         if d is None:
             raise ValueError(f"No attribution row for eligible run {r['run_id']} (attempt {r['attempt_index']})")
-        if d["category"] == "infrastructure_missing" or (condition == "A" and d["retrieval"] is None):
+        if d["category"] == "infrastructure_missing" or (condition == "A" and d["retrieval"] is None) or any(
+                d.get(k) != r.get(k) for k in ("task_id", "model_id", "condition", "status")):
             raise ValueError(f"Attribution row disagrees with the score row for {r['run_id']}")
+        if condition == "A":
+            missing = [k for k in REQUIRED_RETRIEVAL if type(d["retrieval"].get(k)) not in (int, float)]
+            if missing:          # M1: a missing accounting value would give numerator and denominator other runs
+                raise ValueError(f"Attribution row for {r['run_id']} lacks required accounting values {missing}")
         runs.append((r, d))
+    unmatched = set(index) - {(r["run_id"], r["attempt_index"]) for r, _ in runs} - {
+        (r["run_id"], r["attempt_index"]) for r in rows if r["model_id"] == model and r["condition"] == condition}
+    if unmatched:
+        raise ValueError(f"{len(unmatched)} attribution rows match no score row of {model}|{condition}")
     return runs, excluded
 
 
@@ -401,10 +415,14 @@ def retrieval_efficiency(rows: list[dict], diagnostics: list[dict], model: str, 
     return out
 
 
-def failure_attribution(diagnostics: list[dict], model: str, condition: str) -> dict:
-    """Counts per ADR-0006 category over every attributed run, infrastructure included (unchanged)."""
+def failure_attribution(diagnostics: list[dict], model: str, condition: str, rows: list[dict] | None = None) -> dict:
+    """Counts per ADR-0006 category, infrastructure included. With ``rows``, only diagnostics joined to a score row
+    of this input are counted (M1)."""
+    keys = None if rows is None else {(r["run_id"], r["attempt_index"]) for r in rows
+                                      if r["model_id"] == model and r["condition"] == condition}
     return dict(sorted(Counter(d["category"] for d in diagnostics
-                               if d["model_id"] == model and d["condition"] == condition).items()))
+                               if d["model_id"] == model and d["condition"] == condition
+                               and (keys is None or (d["run_id"], d["attempt_index"]) in keys)).items()))
 
 
 def failure_attribution_shares(rows: list[dict], diagnostics: list[dict], model: str, condition: str, **kw) -> dict:
@@ -468,14 +486,20 @@ def ambiguous_tool_calls(rows: list[dict], audit: dict, primary: dict, *, resamp
     if missing:
         raise ValueError(f"{len(missing)} cells with an ambiguous first attempt have no terminal score row")
     counts: dict[str, Counter] = defaultdict(Counter)
+    routes = audit.get("routes") or {}
     for run_id in first:
         r = by_run[run_id]
         terminal = ("no re-attempt yet" if r["attempt_index"] == 0 else
-                    "re-attempt infrastructure" if not eligible(r) else "re-attempt model outcome")
-        counts[f"{r['model_id']}|{r['condition']}"][terminal] += 1
+                    "re-attempt infrastructure" if not eligible(r) else
+                    "re-attempt model outcome, exact" if r.get("exact_scope") is True else
+                    "re-attempt model outcome, not exact")
+        route = routes.get(run_id)
+        counts[f"{r['model_id']}|{r['condition']}" + (f"|{route}" if route else "")][terminal] += 1
     out = {"policy": "docs/v02/A8_REVIEW.md section 3 (A8.7)",
            "ambiguous_first_attempts": len(first),
            "ambiguous_reattempts": len(audit.get("ambiguous_reattempts", [])),
+           "note": "the sensitivity concerns ambiguous first attempts only; an ambiguous re-attempt after a confirmed "
+                   "infrastructure first attempt stays excluded in both analyses",
            "by_model_condition": {k: dict(sorted(v.items())) for k, v in sorted(counts.items())}}
     if not first:
         out["sensitivity"] = "identical to the primary analysis: no ambiguous first attempt"
@@ -505,9 +529,10 @@ def ambiguous_tool_calls(rows: list[dict], audit: dict, primary: dict, *, resamp
 
 def report(rows: list[dict], meta: dict, diagnostics: list[dict] | None = None, *, resamples: int = 2000,
            seed: int = 0, planning_icc: float = 0.3, manifest: dict | None = None, input_audit: dict | None = None,
-           evaluation: bool = False, manifest_sha256: str | None = None) -> dict:
-    """The full report. ``evaluation=True`` labels it evaluation results, which requires the authoritative
-    manifest, the grader input audit and a final reconciliation (A8.10); otherwise the label says what it is not."""
+           ambiguity: dict | None = None) -> dict:
+    """The full report. It is never labelled evaluation results here: only ``official.official_report``, after
+    verifying the approved plan, the artifact lineage and re-executing the frozen grader, sets that label (A9).
+    ``ambiguity`` is the verified ambiguity record from the official path; ``input_audit`` an unverified one."""
     cells = sorted({(r["model_id"], r["condition"]) for r in rows})
     models = sorted({m for m, _ in cells})
     out: dict = {"protocol": "docs/v02/ANALYSIS.md", "resamples": resamples, "seed": seed, "cells": {}}
@@ -527,7 +552,7 @@ def report(rows: list[dict], meta: dict, diagnostics: list[dict] | None = None, 
         cell["contrast_consistency"] = contrast_consistency(rows, model, condition, resamples=resamples, seed=seed)
         cell["repetitions"] = repetition_variability(rows, model, condition, resamples=resamples, seed=seed)
         if diagnostics:
-            cell["failure_attribution"] = failure_attribution(diagnostics, model, condition)
+            cell["failure_attribution"] = failure_attribution(diagnostics, model, condition, rows)
             cell["failure_attribution_shares"] = failure_attribution_shares(rows, diagnostics, model, condition,
                                                                             resamples=resamples, seed=seed)
         out["cells"][f"{model}|{condition}"] = cell
@@ -553,18 +578,17 @@ def report(rows: list[dict], meta: dict, diagnostics: list[dict] | None = None, 
         check_denominators(out["reconciliation"], out)
     else:
         out["reconciliation"] = {"status": "not reconciled: no matched manifest supplied (--manifest)"}
-    if input_audit is not None:
+    if ambiguity is not None:
+        out["ambiguous_tool_calls"] = ambiguous_tool_calls(rows, ambiguity, out, resamples=resamples, seed=seed)
+    elif input_audit is not None:
         check_audit(input_audit, rows)
-        out["ambiguous_tool_calls"] = ambiguous_tool_calls(rows, input_audit, out, resamples=resamples, seed=seed)
+        out["ambiguous_tool_calls"] = {**ambiguous_tool_calls(rows, input_audit, out, resamples=resamples, seed=seed),
+                                       "source": "unverified grader input audit"}
     else:
-        out["ambiguous_tool_calls"] = {"status": "not assessed: no grader input audit supplied (--input-audit)"}
-    if evaluation:
-        if manifest is None or input_audit is None or manifest_sha256 is None:
-            raise ValueError("Evaluation results need the batch manifest and the grader input audit")
-        validate_evaluation(manifest, manifest_sha256, input_audit, rows, out["reconciliation"])
-        out["label"] = "v0.2 evaluation results"
-    else:
-        out["label"] = "not evaluation results (no --evaluation validation)"
+        out["ambiguous_tool_calls"] = {"status": "not assessed: no ambiguity record supplied"}
+    if not diagnostics:
+        out["retrieval_efficiency"] = {"status": "not computed: no diagnostics supplied"}
+    out["label"] = "not evaluation results (official verification not run: python -m revenuescope.analysis.official)"
     return out
 
 
@@ -576,8 +600,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--manifest", type=Path, help="matched-v1 batch manifest: reconcile every scheduled cell (A8)")
     parser.add_argument("--input-audit", type=Path, help="the grader input audit (input-audit.json): attempt "
                         "provenance for the ambiguous-tool-call sensitivity analysis (A8.7)")
-    parser.add_argument("--evaluation", action="store_true", help="label the report as evaluation results; refused "
-                        "unless the manifest, audit and reconciliation pass the A8.10 checks")
+
     parser.add_argument("--output", type=Path)
     parser.add_argument("--resamples", type=int, default=2000)
     parser.add_argument("--seed", type=int, default=0)
@@ -585,13 +608,11 @@ def main(argv: list[str] | None = None) -> int:
     rows = [json.loads(line) for line in args.scores.read_text().splitlines() if line.strip()]
     diagnostics = [json.loads(line) for line in args.diagnostics.read_text().splitlines() if line.strip()] \
         if args.diagnostics else None
-    manifest_bytes = args.manifest.read_bytes() if args.manifest else None
-    manifest = json.loads(manifest_bytes) if manifest_bytes is not None else None
+    manifest = json.loads(args.manifest.read_text(encoding="utf-8")) if args.manifest else None
     audit = json.loads(args.input_audit.read_text(encoding="utf-8")) if args.input_audit else None
     try:
         result = report(rows, task_meta(args.root), diagnostics, resamples=args.resamples, seed=args.seed,
-                        manifest=manifest, input_audit=audit, evaluation=args.evaluation,
-                        manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest() if manifest_bytes else None)
+                        manifest=manifest, input_audit=audit)
     except ValueError as exc:
         parser.exit(2, f"Report refused: {exc}\n")
     text = json.dumps(result, indent=2, sort_keys=True) + "\n"

@@ -76,7 +76,39 @@ def classify_malformed(evidence: dict) -> str:
 
 
 def _entry_sha256(entry: object) -> str:
-    return hashlib.sha256(json.dumps(entry, sort_keys=True, ensure_ascii=False, default=str).encode("utf-8")).hexdigest()
+    # ASCII escapes: any text, including an unpaired surrogate, hashes without an encoding error (A9)
+    return hashlib.sha256(json.dumps(entry, sort_keys=True, ensure_ascii=True, default=str).encode("ascii")).hexdigest()
+
+
+EVIDENCE_ENTRY_LIMIT = 4096     # characters of one stored malformed entry (A9: bounded restricted evidence)
+
+
+def _bounded(entry: object) -> object:
+    text = json.dumps(entry, sort_keys=True, ensure_ascii=True, default=str)
+    if len(text) <= EVIDENCE_ENTRY_LIMIT:
+        return entry
+    return {"truncated": True, "length": len(text), "prefix": text[:EVIDENCE_ENTRY_LIMIT // 4]}
+
+
+# Provider failure messages that are fixed strings and may reach a raw row unchanged (A9, H4).
+FIXED_ERRORS = frozenset({
+    "Provider request timed out", "Provider connection failed", "Provider response exceeds the transport size limit",
+    "Provider returned an invalid response envelope", "Provider returned non-text completion content",
+    "Provider returned text that is not valid Unicode", "Simulated provider has no further responses",
+    "Simulated provider error",
+})
+_HTTP_STATUS = re.compile(r"Provider HTTP status [0-9]{3}")
+
+
+def sanitized_error(exc: BaseException) -> str:
+    """The report-facing error code for a provider failure: a fixed message, an HTTP status or a malformed-call code;
+    otherwise only the exception class. Free text from a provider, adapter or transport is never written (A9)."""
+    message = str(exc)
+    if isinstance(exc, MalformedToolCall) or message in FIXED_ERRORS or _HTTP_STATUS.fullmatch(message):
+        return message
+    if isinstance(exc, ProviderHTTPError):
+        return f"Provider HTTP status {exc.status}"
+    return f"provider_error: {type(exc).__name__}"
 
 
 @dataclass(frozen=True)
@@ -193,6 +225,10 @@ class ChatCompletionsClient:
         started = perf_counter()
         response = self._transport(self.request_body(messages, tools))
         elapsed = round((perf_counter() - started) * 1000)
+        try:            # A9: text that is not valid Unicode (an unpaired surrogate) is an invalid envelope, never a crash
+            json.dumps(response, ensure_ascii=False, default=str).encode("utf-8")
+        except UnicodeEncodeError:
+            raise ProviderError("Provider returned text that is not valid Unicode") from None
         try:
             choice = response["choices"][0]
             message = choice["message"]
@@ -203,8 +239,10 @@ class ChatCompletionsClient:
         content = message.get("content")
         if content is not None and not isinstance(content, str):
             raise ProviderError("Provider returned non-text completion content")
-        raw_calls = message.get("tool_calls") or []
-        if not isinstance(raw_calls, list):
+        raw_calls = message.get("tool_calls")
+        if raw_calls is None:
+            raw_calls = []
+        elif not isinstance(raw_calls, list):      # A9: falsey non-lists (0, "", {}, False) too, not just truthy ones
             raise ProviderError("Provider returned an invalid response envelope")
         reasoning = next((message[key] for key in ("reasoning_content", "reasoning")
                           if isinstance(message.get(key), str) and message[key]), None)
@@ -254,15 +292,16 @@ class ChatCompletionsClient:
         usage = response.get("usage")
         evidence = {
             "policy": TOOL_CALL_POLICY,
-            "defects": [{"index": i, "defect": d, "entry_sha256": _entry_sha256(raw_calls[i]), "entry": raw_calls[i]}
-                        for i, d in defects],
+            "defects": [{"index": i, "defect": d, "entry_sha256": _entry_sha256(raw_calls[i]),
+                         "entry": _bounded(raw_calls[i])} for i, d in defects],
             "tool_call_count": len(raw_calls),
             "finish_reason": choice.get("finish_reason") if isinstance(choice.get("finish_reason"), str) else None,
             "input_tokens": _count(usage, "prompt_tokens"), "output_tokens": _count(usage, "completion_tokens"),
             "reasoning_tokens": _count(usage.get("completion_tokens_details") if isinstance(usage, dict) else None,
                                        "reasoning_tokens"),
             "response_id": generation_id(response),
-            "served_by": _path(response, "provider_metadata", "gateway", "routing", "finalProvider"),
+            "served_by": (lambda v: v if isinstance(v, str) and len(v) <= 64 else None)(
+                _path(response, "provider_metadata", "gateway", "routing", "finalProvider")),
             "content_chars": len(content) if isinstance(content, str) else 0,
             "reasoning_chars": len(reasoning) if isinstance(reasoning, str) else 0,
         }

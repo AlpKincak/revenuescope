@@ -222,6 +222,8 @@ Without `--execute` it checks the plan offline.
 - every request reports usage;
 - A's tool calls parse, and A ends in an accepted submission or an honest limit status;
 - no attempt has a structurally malformed tool call (ADR-0007 A8.7, P5). Attempts a re-attempt replaced are checked too;
+- the batch is complete: no pending re-attempt or interruption (A9). A resumed Stage 1 exports to a new snapshot and
+  reuses its recorded preflight.
 - B and C return a parseable ADR-0005 envelope;
 - no output is truncated;
 - every request was served by the pinned provider;
@@ -329,3 +331,16 @@ and billed cost against the ledger.
    - human practitioner review, and optional AI blind review, each with its own approval;
    - external backup copies and an offline copy of the backup key;
    - licensing clearance.
+
+## Spending bound after A9
+
+The safeguards bound spending by the charges a provider *reports* and by the profile's prices:
+- every request reserves its worst case first;
+- a reported charge always counts;
+- a charge above its reservation, or above the profile's prices, halts the ledger until an audited resolution;
+- each batch is bound to one ledger.
+
+This is not an absolute guarantee of zero out-of-pocket cost. Provider billing can differ from reported usage, gateway
+budgets are soft, and credit eligibility must be checked in the provider's dashboard. Managed (Valkyrie) execution
+against a real provider is disabled because a sandbox cannot share the ledger (ADR-0007 A9.4).
+

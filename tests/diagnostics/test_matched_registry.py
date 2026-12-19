@@ -11,6 +11,7 @@ import pytest
 
 from revenuescope.data import artifacts
 from revenuescope.runner.matched import export_batch, load_plan, run_matched_batch
+from revenuescope.runner.package import runner_identity
 from revenuescope.runner.scripted import ScriptedClient, Step
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,8 +40,14 @@ def sha(path: Path) -> str:
 @pytest.fixture()
 def root(tmp_path):
     plan = load_plan(PLAN)
+    # ADR-0007 A9: an evaluation-purpose batch starts only under an approval in a registry, for this runner
+    approval = {"plan_sha256": "test", "approved_by": "test", "approved_on": "2026-12-19",
+                "runner_source_sha256": runner_identity()}
+    approvals = tmp_path / "approvals.json"
+    approvals.write_text(json.dumps({"schema": "revenuescope-evaluation-approvals-1", "approvals": [approval]}))
     run_matched_batch(plan, ROOT, batch_id="matched-mock", store_root=tmp_path / "store",
-                      client_factory=lambda p: ScriptedClient([agent, agent, agent]), git_commit="0" * 40)
+                      client_factory=lambda p: ScriptedClient([agent, agent, agent]), git_commit="0" * 40,
+                      approval=approval, approvals_path=approvals)
     root = tmp_path / "repo"
     (root / "results").mkdir(parents=True)
     batch = root / "results" / "matched-mock"

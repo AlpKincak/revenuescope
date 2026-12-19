@@ -222,7 +222,7 @@ def test_v02_report_on_the_pipeline_reports_complete_evidence_and_reconciles_eve
     assert rep["retrieval_efficiency"]["sim/sloppy"]["calls_per_exact_success"]["mean"] is None   # no exact success
     rec = rep["reconciliation"]
     assert rec["final"] and rec["outcomes"]["model_outcome"] == 54 and rec["planned_cells"] == 54
-    assert rec["evaluation_results"] is False                    # a verification batch never reports as evaluation
+    assert rec["purpose_is_evaluation"] is False and rep["label"].startswith("not evaluation results")
 
 
 def test_registry_verification_and_trace_replay(pipeline, tmp_path):

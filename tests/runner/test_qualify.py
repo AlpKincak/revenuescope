@@ -82,7 +82,7 @@ def test_stage1_qualifies_operable_models_and_reconciles_billing(tmp_path):
     assert (tmp_path / "out/stage1-report.json").exists()
     # every batch was built from the public development index
     public = json.loads((PUBLIC_ROOT / "index.json").read_text())["dataset_hash"]
-    manifests = sorted((tmp_path / "out").glob("p4-stage1-*/batch/raw/manifest.json"))
+    manifests = sorted((tmp_path / "out").glob("p4-stage1-*/exports/snapshot-001/raw/manifest.json"))
     assert len(manifests) == 3
     for manifest in manifests:
         data = json.loads(manifest.read_text())
@@ -98,7 +98,7 @@ def test_a_spending_refusal_halts_that_model_without_retries(tmp_path):
     # ADR-0007 A8.9: the refused cell is an interruption, not an attempt: no row, no infrastructure status, and the
     # cell stays outstanding for a resume under the same manifest
     assert sonnet["cells"] == []
-    receipt = json.loads((tmp_path / "out/p4-stage1-claude-sonnet-55-anthropic/batch/raw/receipt.json").read_text())
+    receipt = json.loads((tmp_path / "out/p4-stage1-claude-sonnet-55-anthropic/exports/snapshot-001/raw/receipt.json").read_text())
     assert receipt["batch_complete"] is False and len(receipt["missing_cells"]) == 3
     assert [i["reason"] for i in receipt["interruptions"]] == ["spending_guard"]
     assert sum(1 for model, _ in gateway.requests if model == "anthropic/claude-sonnet-5.5") == 1   # the preflight only

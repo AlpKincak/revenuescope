@@ -65,7 +65,7 @@ def test_a_malformed_tool_call_ends_the_attempt_as_ambiguous_infrastructure_and_
     assert bad["status"] == "provider_error" and bad["error"] == "malformed_tool_call: name_null"
     assert bad["tool_trace"] == []                       # the valid call in the same turn was never executed
     failure = transcripts[0]["failure"]
-    assert transcripts[0]["schema"] == "revenuescope-transcript-2" and transcripts[0]["tool_call_policy"] == TOOL_CALL_POLICY
+    assert transcripts[0]["schema"] == "revenuescope-transcript-3" and transcripts[0]["tool_call_policy"] == TOOL_CALL_POLICY
     assert failure["kind"] == "malformed_tool_call" and failure["classification"] == "ambiguous_infrastructure"
     assert [d["defect"] for d in failure["defects"]] == ["name_null"] and failure["turn"] == 0
     assert transcripts[0]["accounting"]["retrieval_calls_counted"] == 0
@@ -84,7 +84,7 @@ def test_a_malformed_tool_call_ends_the_attempt_as_ambiguous_infrastructure_and_
     scores = read(tmp_path / "scores.jsonl")
     rep = inf.report(scores, {}, resamples=50, manifest=manifest, input_audit=audit)
     assert rep["reconciliation"]["final"] and rep["ambiguous_tool_calls"]["ambiguous_first_attempts"] == 1
-    assert rep["ambiguous_tool_calls"]["by_model_condition"]["scripted/agent|A"] == {"re-attempt model outcome": 1}
+    assert rep["ambiguous_tool_calls"]["by_model_condition"]["scripted/agent|A"] == {f"re-attempt model outcome, {'exact' if scores[0]['exact_scope'] else 'not exact'}": 1}
     primary = rep["cells"]["scripted/agent|A"]["exact_scope"]["mean"]
     assert rep["ambiguous_tool_calls"]["sensitivity"]["cells"]["scripted/agent|A"]["exact_scope"]["mean"] == 0.0
     assert primary == float(scores[0]["exact_scope"])   # the primary analysis uses the re-attempt's outcome

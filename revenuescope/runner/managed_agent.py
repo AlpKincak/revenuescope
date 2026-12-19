@@ -63,6 +63,8 @@ def main() -> None:
     parser.add_argument("problem_statement")
     parser.add_argument("--model", required=True)
     args = parser.parse_args()
+    parser.exit(2, "This historical runner is disabled (ADR-0007 A9): paid managed execution is not bound to a "
+                   "spending authorization.\n")
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
         parser.exit(2, "Missing Valkyrie-managed inference credential.\n")

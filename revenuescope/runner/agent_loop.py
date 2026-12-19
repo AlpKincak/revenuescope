@@ -39,16 +39,17 @@ from .conditions import PreparedCondition
 from .encoding import render_tool_content
 from .inference import InferenceProfile
 from .mock import ProviderError, ProviderTimeout
+from .package import runner_identity
 from .spend import SpendLimitReached
 from .records import RAW_VALIDATOR
 from .schedule import logical_run_id
 from .search import STRICT_AND_V1, SearchPolicy
-from .tool_client import TOOL_CALL_POLICY, AssistantTurn, ChatClient, SingleTurnProvider, failure_record
+from .tool_client import TOOL_CALL_POLICY, AssistantTurn, ChatClient, SingleTurnProvider, failure_record, sanitized_error
 from .tools import (
     RETRIEVAL_BUDGET, SUBMISSION_ATTEMPTS, ToolEnvironment, tool_specs, tool_specs_sha256,
 )
 
-TRANSCRIPT_SCHEMA = "revenuescope-transcript-2"   # 2 (ADR-0007 A8): adds tool_call_policy and failure
+TRANSCRIPT_SCHEMA = "revenuescope-transcript-3"   # 2 (A8): tool_call_policy, failure; 3 (A9): runner_source_sha256
 REMINDER = "Call submit_answer with your final JSON object."
 
 
@@ -153,7 +154,7 @@ def run_condition_a(
         except SpendLimitReached:
             raise                                   # an interruption, not an attempt outcome (A8.9)
         except ProviderError as exc:                # includes timeouts and malformed tool calls (A8.7)
-            status, error = "provider_error", str(exc)
+            status, error = "provider_error", sanitized_error(exc)
             failure = failure_record(exc, turn=len(turns))
             break
         last_finish = turn.finish_reason
@@ -233,7 +234,7 @@ def run_condition_a(
         "limits": asdict(limits),
         "accounting": {**env.accounting(), "reminders": reminders, "turns": len(turns)},
         "usage_complete": all(t["input_tokens"] is not None and t["output_tokens"] is not None for t in turns),
-        "tool_call_policy": TOOL_CALL_POLICY,
+        "tool_call_policy": TOOL_CALL_POLICY, "runner_source_sha256": runner_identity(),
         "failure": failure,
         "turns": turns,
         "messages": messages,
@@ -252,7 +253,7 @@ def single_turn_transcript(row: dict, provider: SingleTurnProvider, profile: Inf
         "model_id": row["model_id"], "status": row["status"], "error": row["error"], "provider": profile.provider,
         "inference_profile": profile.to_dict(), "inference_profile_sha256": profile.sha256,
         "prompt_sha256": sha256_text(prepared.prompt),
-        "tool_call_policy": TOOL_CALL_POLICY, "failure": provider.failure,
+        "tool_call_policy": TOOL_CALL_POLICY, "runner_source_sha256": runner_identity(), "failure": provider.failure,
         "turns": [] if turn is None else [{
             "index": 0, "input_tokens": turn.input_tokens, "output_tokens": turn.output_tokens,
             "elapsed_ms": turn.elapsed_ms, "cost_usd": turn.cost_usd, "finish_reason": turn.finish_reason,

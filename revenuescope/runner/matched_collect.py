@@ -20,6 +20,7 @@ from pathlib import Path
 from .agent_loop import canonical, sha256_text
 from .attempt_store import write_immutable
 from .extraction import strict_json_loads
+from .lineage import transcript_bytes, verify_attempt_pair
 from .inputs import load_visible_records
 from .records import RAW_VALIDATOR
 from .protocols import protocol_from_config
@@ -40,15 +41,14 @@ def _verify_cell(run_id: str, expected: dict, manifest: dict, scope: Path, root:
     RAW_VALIDATOR.validate(row)
     if row["run_id"] != run_id or row["batch_id"] != manifest["batch_id"] or row["attempt_index"] != expected.get("attempt_index", 0):
         raise ValueError(f"{run_id}: row identity does not match the manifest")
-    transcript_bytes = (scope / "transcript.json").read_bytes()
-    transcript = strict_json_loads(transcript_bytes)
+    transcript = strict_json_loads((scope / "transcript.json").read_bytes())
     if transcript.get("raw_row_sha256") != sha256_text(canonical(row)) or transcript.get("run_id") != run_id:
         raise ValueError(f"{run_id}: transcript is not linked to its raw row")
     if transcript.get("inference_profile_sha256") != manifest["profiles"][row["model_id"]]["sha256"]:
         raise ValueError(f"{run_id}: ran with a profile other than the manifest's")
-    key = f"{row['task_id']}/{row['condition']}"
-    if transcript.get("prompt_sha256") != manifest["rendered_prompt_sha256"][key]:
-        raise ValueError(f"{run_id}: prompt differs from the manifest")
+    problems = verify_attempt_pair(row, transcript, manifest)       # A9: schema, policy, runner, profile body, fields
+    if problems:
+        raise ValueError(f"{run_id}: transcript and raw row are not one attempt: {problems[:3]}")
     if (scope / "cell-sha256.txt").read_text(encoding="utf-8").strip() != expected["cell_sha256"]:
         raise ValueError(f"{run_id}: executed a cell other than the bundled one")
     if row["condition"] == "A":
@@ -64,7 +64,7 @@ def _verify_cell(run_id: str, expected: dict, manifest: dict, scope: Path, root:
             raise ValueError(f"{run_id}: tool trace does not replay: {mismatches[:3]}")
     elif "extraction" not in row:
         raise ValueError(f"{run_id}: B/C rows must record their ADR-0005 extraction")
-    return lines[0] + b"\n", json.dumps(transcript, sort_keys=True, ensure_ascii=False).encode("utf-8") + b"\n"
+    return lines[0] + b"\n", transcript_bytes(transcript)
 
 
 def collect_matched(*, manifest: Path, downloaded: Path, root: Path, destination: Path, require_complete: bool = False) -> dict:
@@ -77,11 +77,17 @@ def collect_matched(*, manifest: Path, downloaded: Path, root: Path, destination
     if present - known:
         raise ValueError(f"Downloaded cells outside this manifest: {sorted(present - known)[:3]}")
     rows, transcripts, missing, statuses, worlds = [], [], [], {}, {}
+    incomplete = []
     for run_id in sorted(expected["cells"]):
         cell = expected["cells"][run_id]
         scope = downloaded / cell["cell"] / "scope"
         if not (scope / "raw.jsonl").is_file():
             missing.append(run_id)
+            continue
+        absent = [n for n in ("transcript.json", "cell-sha256.txt") if not (scope / n).is_file()]
+        if absent:          # a partial artifact is a lost artifact (infrastructure), listed, never a crash (A9)
+            missing.append(run_id)
+            incomplete.append({"run_id": run_id, "absent": absent})
             continue
         row, transcript = _verify_cell(run_id, cell, expected, scope, root, worlds)
         rows.append(row)
@@ -98,7 +104,8 @@ def collect_matched(*, manifest: Path, downloaded: Path, root: Path, destination
     write_immutable(raw / "manifest.json", manifest_bytes)
     receipt = {
         "batch_id": expected["batch_id"], "mode": "matched-v1", "planned_cells": len(expected["cells"]),
-        "collected_cells": len(rows), "missing_cells": missing, "batch_complete": not missing,
+        "collected_cells": len(rows), "missing_cells": missing, "incomplete_cells": incomplete,
+        "batch_complete": not missing,
         "statuses": dict(sorted(statuses.items())),
         "sha256": {name: hashlib.sha256((raw / name).read_bytes()).hexdigest()
                    for name in ("raw.jsonl", "transcripts.jsonl", "manifest.json")},

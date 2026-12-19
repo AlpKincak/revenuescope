@@ -27,6 +27,7 @@ from .inputs import load_oracle_facts, load_visible_records
 from .live_smoke import _check_approved_cost
 from .mock_batch_cli import prepare_batch_inputs
 from .plan import preview_plan
+from .package import closure
 from .records import RAW_VALIDATOR
 from .schedule import draft_manifest
 
@@ -37,10 +38,10 @@ _MODEL = "deepseek-ai/DeepSeek-V4.1-Flash"
 _TASK = "pilot_helix_001_t02"
 _HELIX_INPUTS = ("data/pilot/pilot_helix_001/visible", "data/pilot/pilot_helix_001/oracle")
 _PINNED_IMAGE = "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
-_BUNDLE_MODULES = (
-    "__init__.py", "attempt_store.py", "chat_provider.py", "conditions.py", "extraction.py",
-    "mock.py", "raw-run.schema.json", "records.py", "schedule.py", "visible.py",
-)
+# ADR-0007 A9: computed runtime closure of the historical entry point (its hand-written list had gone stale).
+# Bundles from this builder are historical: their entry point refuses paid execution (managed_agent.main).
+_BUNDLE_MODULES = tuple(Path(rel).name for rel in closure("revenuescope.runner.managed_agent")
+                        if rel.startswith("revenuescope/runner/") and rel != "revenuescope/runner/managed_agent.py")
 _CONTRACT = """name: revenuescope-helix-smoke
 install_cmd: ""
 run_cmd: python3 /bundle/revenuescope-helix-smoke/run_agent.py "{problem_statement_path}" --model "{model}"

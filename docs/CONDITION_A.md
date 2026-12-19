@@ -57,9 +57,12 @@ and never names private files. `tests/runner/test_model_facing_isolation.py` enf
 The five tools are `search_crm`, `search_slack`, `search_finance` (`query`, optional `cursor`), `get_record` (`app`,
 `record_id`) and `submit_answer` (`answer`).
 
-- **Retrieval budget (30).** Every search or `get_record` call counts one by one, including repeated identical calls,
-  malformed or schema-invalid arguments, unknown tools, and each call of a parallel batch. After 30, retrieval calls
-  are logged as `over_budget` and not executed.
+- **Retrieval budget (30; 50 in v0.2).** Every search or `get_record` call that reaches the dispatcher counts one by one,
+  including repeated identical calls, malformed or schema-invalid arguments, unknown tools, and each call of a parallel
+  batch. After the cap, every call other than `submit_answer` that reaches the dispatcher is logged as `over_budget`
+  and not executed (ADR-0007 A8.6). This is the *retrieval* budget, counted in calls. It is separate from billable
+  inference, which is counted in tokens and dollars by the spending guard (A7.3, A9.3). Calls the client rejects before
+  dispatch (A8.7) never reach the dispatcher and are not charged to the retrieval budget.
 - **Submission (3 attempts).** Counted separately and **always available**, including after the retrieval budget is
   spent.
 - **After acceptance.** Every call returns `already_submitted`.
@@ -68,7 +71,11 @@ The five tools are `search_crm`, `search_slack`, `search_finance` (`query`, opti
   of that turn runs, and nothing is charged. The attempt ends as `provider_error` with the code `malformed_tool_call`
   and is re-attempted once (D10), because the response cannot show whether the model or the provider produced it.
   The malformed entries and response metadata are kept in the transcript only. A well-formed name of a tool that does
-  not exist is still the model's call: it is charged as `unknown_tool` and the run continues.
+  not exist is still the model's call: it is charged as `unknown_tool` and the run continues. A revised table is
+  proposed, not adopted ([A9_MALFORMED_POLICY_PROPOSAL.md](v02/A9_MALFORMED_POLICY_PROPOSAL.md)).
+- **Paid execution (ADR-0007 A9).** Paid cells run only locally, through the runner-built spending guard bound to one
+  ledger per batch. Managed (Valkyrie) execution against a real provider is disabled. Official evaluation results come
+  only from `revenuescope.analysis.official`.
 - **Other limits:**
   - turns: at most 40;
   - cumulative tokens: per profile;

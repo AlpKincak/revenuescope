@@ -13,6 +13,7 @@ from .extraction import extract_submission, strict_json_loads
 from .mock import Provider, ProviderError, ProviderTimeout, ToolBudgetExhausted
 from .schedule import logical_run_id
 from .spend import SpendLimitReached
+from .tool_client import sanitized_error
 
 
 SCHEMA = json.loads(files(__package__).joinpath("raw-run.schema.json").read_text("utf-8"))
@@ -80,7 +81,7 @@ def run_condition_attempt(
     except ProviderTimeout as exc:
         # Luc's current grader treats the legacy timeout status as a model failure.
         status = "provider_error"
-        error = str(exc)
+        error = sanitized_error(exc)
     except ToolBudgetExhausted as exc:
         status = "budget_exhausted"
         error = str(exc)
@@ -88,7 +89,7 @@ def run_condition_attempt(
         raise                        # a spending-guard refusal is an interruption, not an attempt (ADR-0007 A8.9)
     except ProviderError as exc:     # includes malformed tool calls: ambiguous infrastructure (ADR-0007 A8.7)
         status = "provider_error"
-        error = str(exc)
+        error = sanitized_error(exc)     # a fixed code, never provider or adapter free text (A9)
     else:
         if response.finish_reason == "length":
             status = "invalid_output"
