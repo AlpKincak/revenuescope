@@ -430,3 +430,12 @@ def test_calibration_contamination_and_incompatible_artifacts_are_refused():
         inf.report([row], {}, resamples=10, manifest=clean, evaluation=True, manifest_sha256="a" * 64)
     with pytest.raises(ValueError, match="not a planned cell"):
         evaluate(clean, [row, graded(score("heldout_w7_001_t01"))])     # an unknown cell
+
+
+def test_planning_margins_count_the_analysed_worlds_not_every_split_under_the_root():
+    """R0: task metadata spans every split of a mixed root; the planning margin must use the analysed worlds."""
+    rows = [score(f"heldout_w{w}_001_t0{t}") for w in range(4) for t in (1, 2, 3)]
+    meta = {f"{split}_x{w}_001_t0{t}": {} for split in ("dev", "pilot") for w in range(5) for t in (1, 2, 3)}
+    margins = inf.report(rows, meta, resamples=10)["margins"]["assumed"]
+    assert (margins["worlds"], margins["tasks_per_world"]) == (4, 3)
+    assert margins["half_width_at_p_0_5"] == inf.planned_margin(4, 3, 0.3)

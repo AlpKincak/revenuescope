@@ -1,137 +1,208 @@
-# ADR-0007 A8: review record (2026-12-19)
+# ADR-0007 A8: independent-review package (2026-12-19)
 
-What the Codex R0 audit reported, what was confirmed, what changed, how it was verified, and what is still open.
-The amendment itself is in [ADR-0007](../../decisions/ADR-0007.md#amendment-a8-reporting-corrections-and-clarifications-2026-12-19);
-the registered plan and its new implementation section are in [ANALYSIS.md](ANALYSIS.md). No paid inference was run,
-no held-out model outcome was inspected, and the frozen dataset, keys, protocol and grader are unchanged.
+For the independent Codex review. **Status:**
+- **Not pushed, not merged.** No paid inference ran, no held-out model outcome was inspected, and nothing was
+  published.
+- **Unchanged:** the frozen dataset, answer keys, `protocol.json`, freeze record and frozen grader.
 
-## 1. Statistical verification
+## 1. Commits and change inventory
 
-**Method.** Each section 3 estimate was checked against the registered plan in three ways:
-- **Estimand:** what it estimates.
-- **Eligibility:** which cells enter.
-- **Weighting:** how runs, tasks and worlds combine.
+**Location:** branch `alp/v02-reporting-a8` in an isolated worktree. **Base:** `03393447831f3c58dbe08b1408b6f12289040013`
+(main, PR #19).
 
-Three numeric checks were then run, on synthetic data only:
-- **Balanced batch** (20 worlds × 3 tasks × 3 repetitions, no infrastructure): every estimate that A8 did not correct
-  equals main's value exactly. These include the exact-versus-total rates, the contrast-consistency shares and mean
-  retrieval calls.
-- **Unbalanced batch** (15% of runs dropped, 5% infrastructure): main's exact-versus-total rate (run-weighted, 0.3873)
-  differed from the primary estimate (0.387). After A8 they are equal. Main's retrieval denominator counted 150 runs,
-  including 8 infrastructure runs; A8 counts 142.
-- **Coverage simulation** ([a8_coverage.py](a8_coverage.py), 300 synthetic batches, world random effects):
-
-| Estimator | Nominal | Empirical coverage |
-|---|---:|---:|
-| exact-scope rate (section 2 estimator, reference) | 0.95 | 0.947 |
-| calls per exact success (ratio of task-weighted means) | 0.95 | 0.940 |
-| all-three-objectives-exact share (pooled, world bootstrap) | 0.95 | 0.937 |
-
-The two corrected quantities on the balanced batch:
-- **Evidence-complete rate:** main 0.0, A8 0.5833. The synthetic grader flag was true in 58% of runs.
-- **Calls per success:** main 97.8, which divided by strict successes. A8 gives 75.58 per exact success, equal to
-  pooled calls over exact successes, and 97.80 per strict success.
-
-**Agreement with the plan.**
-
-| Analysis | Estimand | Eligibility | Weighting | Interval | Agrees? |
-|---|---|---|---|---|---|
-| Exact vs total | rates of exact scope, correct total, right total with wrong scope | section 1 | task-weighted (sections 1-2) | world bootstrap | yes (was run-weighted) |
-| Contrast consistency | registered pooled shares | section 1; complete world-repetitions | pooled, as registered | world bootstrap | yes; weighting flagged (S3) |
-| Retrieval means and rates | per-run diagnostic, task mean | section 1 (was: all attributed runs) | task-weighted | world bootstrap | yes |
-| Evidence-complete rate | grader `evidence_complete` | section 1, where defined | task-weighted | world bootstrap | yes; null handling flagged (S1) |
-| Calls per exact success | mean calls / mean exact rate | section 1 | task-weighted ratio | world bootstrap | yes; estimator flagged (S2) |
-| Failure attribution shares | category share | section 1 | task-weighted | world bootstrap | new reporting, counts kept |
-| Repetition variability | disagreeing-task share, within-task variance | section 1 | task-weighted | world bootstrap | yes; ICC without interval (S4) |
-
-**Choices escalated for review.** Each is implemented as shown and can be switched without touching data or grading.
-
-| # | Choice | Implemented | Alternative | Note |
-|---|---|---|---|---|
-| S1 | Runs where the grader leaves `evidence_complete` null (no scorable submission) | left out of the evidence-complete rate and counted (`evidence_complete_undefined_runs`); sensitivity `evidence_complete_rate_undefined_as_incomplete` counts them as 0 | count them as incomplete in the primary rate | The grader treats the field as unscorable for these runs. Section 1's "model-invalid counts as failure" is registered for outcomes, not for diagnostics. |
-| S2 | Ratio estimator for calls per success | ratio of task-weighted means | pooled ratio of run totals; mean of per-task ratios | Equal to the pooled ratio under balanced coverage. Per-task ratios are undefined for tasks without a success. |
-| S3 | Contrast-consistency weighting | registered pooled shares (world-repetitions, objective pairs) | world-weighted means | Identical when every world has the same number of complete repetitions |
-| S4 | ICC interval | none (point estimate, as registered in section 4) | percentile bootstrap with a caveat | With 20 clusters a bootstrap interval for a bounded variance ratio is unreliable, and the ICC serves planning only |
-| S5 | Percentile intervals with 20 clusters | as registered | none proposed | Slight under-coverage (0.937-0.947 above). This is a property of the registered estimator, recorded rather than changed. |
-
-## 2. Terminal-cell reconciliation
-
-**The chain reviewed:**
-1. Plan.
-2. Seeded schedule.
-3. Bundle manifest (planned cells, purpose, `excluded_from_results`).
-4. Execution: Valkyrie or local.
-5. Verifying collector, which lists missing cells.
-6. Re-attempt plan, bundle and merge (D10).
-7. Grader input (terminal attempts).
-8. Frozen grader.
-9. Attribution.
-10. Report.
-
-**Fixed in A8:**
-
-| # | Finding | Fix |
-|---|---|---|
-| R1 | The grader input graded the highest attempt without checking D10. A re-attempted model outcome, or a third attempt, would have been graded silently. The re-attempt tool refuses both, but a hand-assembled or local raw file was not checked. | refused: attempt indexes 0 or 1, and earlier attempts must be infrastructure failures |
-| R2 | A planned cell with no attempt disappeared after the grader input. Only the collection receipt listed it. | `missing_planned_cells` in the input audit; cells whose original left no artifact are listed too |
-| R3 | The report could not see the schedule. Missing, duplicate, unplanned or foreign-batch rows, and the batch purpose, went unchecked. | `--manifest` reconciliation with a denominator equality check; without a manifest the report says it is not reconciled |
-| R4 | An infrastructure cell that had not had its re-attempt was excluded as if final. Section 1 excludes infrastructure cells *after* the re-attempt. | labelled `infrastructure_not_reattempted`; the batch is not final |
-
-**Unresolved discrepancies (reported separately, not changed):**
-
-| # | Discrepancy | Proposed resolution |
-|---|---|---|
-| U1 | The re-attempt is automatic in the local path but an operator step on Valkyrie, and no rule says when an operator may decline one. | Require a re-attempt for every infrastructure cell before a batch is reported as evaluation results, or record each decline with a reason. Reconciliation already blocks "final". |
-| U2 | A spending-guard refusal (A7.3) stops a model's batch and is recorded as an infrastructure stop. The remaining cells are unrecorded. Section 1 knows only transient infrastructure failures, so a budget stop could exclude many cells of one model. | Treat a budget-stopped model's batch as incomplete. Resume it under an approved budget, or report that model as not evaluated. Never report the completed subset as its result. |
-| U3 | Score rows do not carry the batch purpose, so a report run without `--manifest` cannot refuse non-evaluation rows. | Make `--manifest` mandatory for any report labelled as evaluation results. It is optional today, to keep the legacy commands working. |
-| U4 | When a provider error ends a turn, nothing of the response is kept: no usage, finish reason or raw tool call. Token accounting for that turn rests on the spending ledger. | Part of the evidence capture proposed in section 3 (P1) |
-| U5 | The legacy descriptive CLI (`python -m revenuescope.analysis`) keeps its own coverage helper, which does not distinguish re-attempts. | Legacy reporting only; left unchanged |
-
-## 3. Tool calls without a function name (A8.7, open)
-
-**Current behaviour:**
-- **Name absent:** `revenuescope/runner/tool_client.py:147-153` raises a provider error when a tool call has no
-  `function` object or no `name` key. `agent_loop.py:149-151` then ends the run as `provider_error`. The run is scored
-  infrastructure-missing, gets the single D10 re-attempt and is excluded if it fails again.
-- **Name present but unusable:** a name that is null, empty or not a string reaches the dispatcher as an empty name. It
-  is recorded as `invalid_tool_name`, charged as an unknown tool, and the run continues: a model outcome.
-- **The inconsistency:** two response shapes that may have the same cause are classified in opposite ways. Tests pin
-  both shapes until a policy is approved.
-
-**Provenance investigation.**
-- **What a response carries:** an OpenAI-compatible response has the finish reason, usage (prompt, completion and
-  reasoning tokens) and, through the gateway, a generation ID and the serving provider. None of these says who produced
-  a malformed call. A provider or gateway adapter that drops a name and a model that emits a nameless call give the
-  same response. Non-zero completion tokens show only that the model generated something.
-- **What we keep:** when the absent-name error is raised, none of that metadata is kept, so no after-the-fact
-  classification is possible.
-- **Observed cases:** none. No live Condition A run was ever recorded; legacy runs are B/C, which send no tools. The
-  stored non-held-out artifacts contain no malformed-tool-call error. No v0.2 run exists, and held-out outcomes were
-  not inspected.
-- **Conclusion:** the available metadata cannot reliably distinguish model-generated malformed calls from provider,
-  transport or adapter failures.
-
-**Proposed policy (not implemented; needs approval):**
-
-| # | Rule |
+| Commit | Content |
 |---|---|
-| P1 | **Evidence capture first.** For any structurally malformed tool call (name absent, null, empty or non-string, or `function` not an object), record in the transcript: the raw tool-call entry, finish reason, usage, generation ID and serving provider. Capture does not change classification. |
-| P2 | **One class.** Treat all those shapes as one class, `malformed_tool_call`, instead of splitting them by shape. |
-| P3 | **Classification.** *Confirmed infrastructure:* a transport or HTTP error, an invalid envelope, or a provider error object. Follows D10. *Confirmed model-generated:* the provider returns the model's own output showing the nameless call, for example raw tool-call markup in the content or reasoning. Counts as a model outcome, charged as an unknown tool, run continues. *Indeterminate* (neither confirmed): infrastructure for the primary analysis (one re-attempt, then excluded and listed), because assigning a failure to a model needs evidence of responsibility. |
-| P4 | **Sensitivity analysis.** For every model and condition with an indeterminate cell, report the primary estimate (excluded) beside the estimate with those cells counted as failures, for the exact-scope rate and every paired comparison. Flag any Holm-adjusted conclusion that differs. |
-| P5 | **Stage gate.** An indeterminate malformed call during Stage 1 or calibration triggers a check of the provider route before evaluation. A profile that keeps producing them is disqualified for A under the calibration stop rule, so the question is settled before evaluation rather than after. |
+| `8727e01` | A8.1-A8.6: evidence-completeness correction, one eligibility rule, calls per exact success, section 3 intervals, terminal-cell reconciliation, tool-accounting regression tests, first review record and research handoff |
+| `be9bd1c` | A8.7-A8.10: malformed tool-call policy (runner), spending interruptions (batch runner), evaluation labelling, S1-S4 transparency, coverage simulation with Monte Carlo uncertainty |
+| the commit adding this file | this package, the updated handoff and `docs/v02/a8_compare.py` |
 
-What it changes:
-- P2 changes today's model-outcome treatment of a present-but-null name.
-- P3 confirms the infrastructure treatment of an absent name, but only for indeterminate cases.
-- Both are methodology changes and need approval. P1 and P4 add records and reporting only.
+**Changed files, by role** (`git diff --stat 0339344` lists them):
 
-## 4. Remaining decisions
+| Role | Files |
+|---|---|
+| Runner, model-facing behaviour | `revenuescope/runner/tool_client.py` (malformed tool calls, evidence), `agent_loop.py` and `records.py` (failure records, interruptions propagate), `matched.py` (interruptions, `tool_call_policy` in the manifest), `matched_agent.py` (transcript fields) |
+| Runner, artifacts | `matched_grader_input.py` (D10 enforcement, missing cells, attempt provenance), `qualify.py` (interruptions, P5 check) |
+| Analysis and diagnostics | `revenuescope/analysis/inference.py`, new `revenuescope/analysis/reconcile.py`, `revenuescope/diagnostics/attribution.py` (`invalid_calls`) |
+| Tests | new `tests/analysis/test_reporting_a8.py`, new `tests/runner/test_a8_runtime.py`, additions to `test_condition_a_tools.py`, `test_tool_client.py`, `test_matched.py`, `test_condition_a_pipeline.py`; adjusted `test_inference.py` (renamed report keys) and `test_qualify.py` (a refusal no longer writes a row) |
+| Decisions and docs | `decisions/ADR-0007.md` (A8), `docs/v02/ANALYSIS.md` (section 7), `BUDGETS.md`, `CALIBRATION_PLAN.md`, `PROVIDERS.md`, `docs/CONDITION_A.md`, `docs/DECISIONS.md`, `docs/RELEASES.md` |
+| Review material | this file, `docs/v02/a8_coverage.py`, `docs/v02/a8_compare.py`, `docs/research/R0_CORRECTION_HANDOFF.md` |
 
-1. **A8.7:** approve, amend or reject P1-P5.
-2. **S1-S4:** confirm the four estimator choices, or pick the alternatives.
-3. **U1-U3:**
-   - require re-attempts before evaluation results;
-   - treat budget-stopped batches as incomplete;
-   - make `--manifest` mandatory for evaluation reports.
-4. **Release:** merging this change, and anything public, wait for review.
+Not changed: `datasets/`, `data/`, `fixtures/`, `revenuescope/grading/`, the dispatcher (`runner/tools.py`) and the
+tool specs.
+
+## 2. Final amendment A8
+
+The text is in [ADR-0007](../../decisions/ADR-0007.md#amendment-a8-reporting-corrections-and-clarifications-2026-12-19)
+(A8.1-A8.10). In brief:
+- **Reporting corrections:** A8.1-A8.4.
+- **Reconciliation:** A8.5.
+- **Accounting clarification:** A8.6.
+- **Malformed tool calls:** A8.7, with versioning in A8.8.
+- **Spending interruptions:** A8.9.
+- **Evaluation labelling:** A8.10.
+
+No new protocol or dataset version is needed (A8.8).
+
+## 3. Classification decision table
+
+Applied automatically at run time, before any grading. The policy is frozen (`a8-tool-call-provenance-1`) before
+held-out execution, and no event is classified by hand or after seeing outcomes.
+
+| Event | Classification | Raw row | Re-attempt (D10) | Primary analysis | Sensitivity analysis | Evidence kept (controlled access) |
+|---|---|---|---|---|---|---|
+| Transport error, timeout, HTTP error, invalid envelope, non-text content | confirmed infrastructure | `provider_error`, message | one | excluded after the re-attempt; the re-attempt's outcome counts | unchanged | transcript `failure`: error class, HTTP status, turn |
+| Harness exception (Valkyrie agent) | confirmed infrastructure | `harness_error` | one | as above | unchanged | transcript `failure` kind `harness_error` |
+| No artifact at all (sandbox died) | infrastructure | none | one | `unrecorded`; the batch stays incomplete | n/a | collector receipt |
+| Tool-call entry not an object; `function` missing or not an object; function name missing, null, not a string, empty, or not `[A-Za-z0-9_-]{1,64}` | **ambiguous infrastructure** (one class) | `provider_error`, `malformed_tool_call: <defect codes>` | one | as infrastructure: the re-attempt's outcome counts, or excluded if it fails again | a cell whose **first** attempt was ambiguous counts as a terminal model failure, whatever the re-attempt did | malformed entries, their SHA-256, finish reason, usage, response ID, serving provider; content and reasoning by length only |
+| Same, confirmed model-generated | model failure | — | never | counted | — | no confirming rule adopted |
+| Well-formed name of a tool that does not exist | model outcome (ADR-0006) | charged `unknown_tool`, run continues | never | counted | unchanged | trace |
+| Arguments not valid JSON or off-schema | model outcome (ADR-0006) | charged `invalid_tool_arguments`, run continues | never | counted | unchanged | trace |
+| Spending-guard refusal | interruption, not an attempt | none (`interruptions.jsonl`) | not used | cell outstanding, batch incomplete; resumes as the same attempt | n/a | run, attempt, time, reason |
+| `completed`, `invalid_output`, `budget_exhausted`, `timeout` | model outcome | as recorded | never | counted | unchanged | transcript |
+
+**Behaviour changes, against the base commit:**
+- A null, empty, non-string or rule-breaking name was charged as an unknown tool and the run continued; it now ends
+  the attempt as ambiguous infrastructure.
+- A spending refusal wrote a `provider_error` row that used the cell's re-attempt; it now writes no row.
+- B and C apply the same tool-call rule.
+
+**Versioning:** A8.8.
+
+## 4. Statistical definitions and verification
+
+**Notation and shared definitions:**
+- *Eligible run:* status not `provider_error` or `harness_error` (section 1).
+- *Task value:* the mean over a task's eligible runs.
+- *World bootstrap:* resample the worlds that contribute to the statistic, with replacement (2,000 resamples,
+  seed 0), recompute the statistic, and take the percentile interval as in section 2.
+
+| Quantity | Estimator | Undefined or degenerate cases |
+|---|---|---|
+| Rates and means (exact vs total, retrieval means, failure shares, disagreeing-task share, within-task variance) | mean over tasks of task values | none when any eligible run exists |
+| Evidence completeness (S1) | eligible runs *E*; assessable runs *A* (grader defines `evidence_complete`); complete runs *C*; not assessable *E − A*. Rate: task-weighted mean over assessable runs. Conservative rate: over all *E*, not-assessable counted as incomplete | rate undefined if *A* = 0; reported with all counts |
+| Calls per exact (strict) success (S2) | (mean over tasks of mean charged calls) / (mean over tasks of the exact-scope (strict) rate), on the same eligible runs and tasks; bootstrap of the ratio over worlds | point estimate undefined, not 0, if no success; replicates with a zero denominator counted (`undefined_resamples`) and left out of the percentile set (`defined_resamples`) |
+| All three objectives exact (S3) | Σ over worlds of complete world-repetitions with all three exact / Σ of complete world-repetitions (registered pooled share); bootstrap of the ratio of sums | undefined without a complete world-repetition |
+| Insensitivity (S3) | Σ identical-set pairs / Σ eligible pairs (correct sets differ, both predictions present), within complete world-repetitions | undefined without an eligible pair |
+| ICC (S4) | one-way ANOVA ICC(1) of task values within worlds, unequal sizes (*n0* adjustment); descriptive, no interval | fewer than two worlds; no world with two tasks; non-positive denominator (e.g. all values equal). Can be negative |
+| Ambiguity sensitivity (A8.7) | cells whose first attempt was ambiguous set to exact = total = strict = false, then the three outcome rates and every paired comparison (with Holm) recomputed | none; identical to the primary analysis when there is no ambiguous first attempt |
+
+**Verification on synthetic data.** All of it can be rerun from the repository.
+
+*Before and after* (`python docs/v02/a8_compare.py`):
+- **Balanced batch:** every estimate A8 did not correct is identical before and after. These are the exact, total and
+  right-total-wrong-scope rates (0.4444, 0.5722, 0.1278), the consistency shares (0.1667, 0.3667) and mean retrieval
+  calls (28.28).
+- **The two corrections:** the evidence-complete rate goes from 0.0 to 0.5778. Calls per success goes from 77.14,
+  which divided by strict successes, to 63.64 per exact success; per strict success it is 77.14.
+- **Unbalanced batch** (15% of runs dropped, 5% infrastructure): the pre-A8 exact-versus-total rate was run-weighted
+  (0.4275) and differed from the primary estimate (0.4444); it now equals it. The pre-A8 retrieval denominator counted
+  144 runs including 6 infrastructure runs; A8 counts 138.
+
+*Interval coverage* (`python docs/v02/a8_coverage.py`): 1,000 synthetic batches of 20 worlds × 3 tasks × 3
+repetitions, with world random effects.
+
+| Estimator | Observed coverage (nominal 0.95) | Monte Carlo SE | 95% Wilson interval |
+|---|---:|---:|---|
+| exact-scope rate (the registered section 2 estimator) | 0.937 | 0.008 | 0.920-0.950 |
+| calls per exact success | 0.934 | 0.008 | 0.917-0.948 |
+| all-three-exact share | 0.919 | 0.009 | 0.900-0.934 |
+
+**Interpretation, within that uncertainty and for this process only:**
+- The world-clustered percentile bootstrap with 20 worlds under-covers modestly: about 2-3 points for rates and
+  ratios, more for the skewed all-three share.
+- This is a property of the registered estimator, which A8 reuses; it is not introduced by A8.
+- It is reported, not corrected; see 8.1.
+
+**Other checks:**
+- the planning margins of section 4 now count the analysed worlds and tasks rather than every split under the root.
+  This is a non-substantive correction of an R0 observation, tested by
+  `test_planning_margins_count_the_analysed_worlds_not_every_split_under_the_root`;
+- the registered primary analysis is unchanged;
+- `tests/analysis/test_inference.py::test_the_20_worlds_are_the_independent_units_not_tasks_or_repetitions` passes;
+- `world_ratio` reproduces `clustered_mean` exactly when given (sum, count).
+
+## 5. Reconciliation invariants
+
+| # | Invariant | Enforced in | Tested by |
+|---|---|---|---|
+| I1 | Every scheduled cell has exactly one outcome: `model_outcome`, `infrastructure_after_reattempt`, `infrastructure_not_reattempted`, `unrecorded` | `analysis/reconcile.py:reconcile` | `test_every_scheduled_cell_gets_one_explicit_outcome` |
+| I2 | No score row that is unplanned, from another batch, duplicated, carrying a wrong logical run ID, beyond attempt 1, or with a category that contradicts its status | `reconcile` | `test_reconciliation_refuses_inconsistent_score_rows` (6 cases) |
+| I3 | Attempts are 0 or 1; every earlier attempt is an infrastructure failure | `runner/matched_grader_input.py` | `test_grader_input_enforces_the_reattempt_rule_and_lists_missing_cells` |
+| I4 | Planned cells without an attempt, and cells re-attempted after a missing original, are listed | `matched_grader_input.py` | same; `test_a_spending_interruption_keeps_completed_outcomes_and_resumes_only_outstanding_cells` |
+| I5 | Final ⇔ no infrastructure cell awaiting its re-attempt and no unrecorded cell; administrative or spending constraints never make a batch final (U1) | `reconcile` | `test_an_incomplete_grid_or_an_outstanding_reattempt_is_not_evaluation_results` |
+| I6 | The report's eligible runs per model and condition equal the reconciled model outcomes | `reconcile.check_denominators` | `test_report_denominators_agree_with_reconciliation` |
+| I7 | Score rows and the audit's graded attempts correspond one to one, and the audit was prepared from the same manifest | `reconcile.check_audit`, `validate_evaluation` | `test_the_audit_must_match_the_score_rows`, `test_calibration_contamination_and_incompatible_artifacts_are_refused` |
+| I8 | A spending interruption writes no row, keeps the attempt index, keeps completed outcomes, and resumes only outstanding cells under the identical stored manifest (U2) | `runner/matched.py:run_matched_batch` (existing manifest-equality check) | `test_a_spending_interruption_…`, `test_an_interruption_inside_a_condition_a_run_leaves_no_attempt` |
+| I9 | "Evaluation results" only from an authoritative, final, audited evaluation batch with the frozen hashes, policies, profiles, evaluation-only tasks and the frozen grader (U3) | `reconcile.validate_evaluation` | `test_a_complete_authoritative_…`, `test_incompatible_manifests_are_refused` (5 cases), `test_calibration_contamination_…` |
+
+## 6. Regression-test results
+
+- **Suite:** `REVENUESCOPE_DATA_ROOT=$PWD REVENUESCOPE_EXPORT_ROOT=$PWD uv run --locked --python 3.13 python -m pytest`
+  gives **478 passed** on 3.13.14. The same with `--python 3.11` gives **478 passed** on 3.11.14. The base commit
+  had 416.
+- **New tests:** 44 functions, 62 cases with parameters:
+  - `test_reporting_a8.py`: 28;
+  - `test_a8_runtime.py`: 7;
+  - `test_condition_a_tools.py`: 5;
+  - `test_tool_client.py`: 2;
+  - `test_matched.py` and `test_condition_a_pipeline.py`: 1 each.
+- **Coverage of the requested cases:**
+  - ambiguous first attempts with a successful and with a failed re-attempt (unit and end to end through the
+    frozen grader);
+  - spending interruptions, between cells and inside an A run;
+  - incomplete manifests and outstanding re-attempts;
+  - calibration contamination and incompatible artifacts;
+  - zero-success estimators;
+  - mixed tool traces, invalid calls after the budget is spent, and malformed submissions;
+  - both evidence definitions, and denominator consistency.
+- **Existing tests adjusted, with reasons:**
+  - `test_inference.py`: renamed report keys;
+  - `test_qualify.py`: a refusal is now an interruption without a row;
+  - `test_tool_client.py`: the first-step test that pinned the old shape split was replaced by the policy tests.
+
+**Other checks repeated:**
+- `scripts/reproduce.sh` exits 0, and all 11 stored score files are byte-identical. 12 legacy environments validate.
+- `python -m revenuescope.datagen.checks --root datasets/v0.2` passes 4/4 public worlds.
+- `protocol.json`, `freeze.json`, `COMMITMENT.md` and `index.json` are byte-identical to the base. The protocol hash
+  and the confidential index's dataset hash equal the freeze record; that check printed booleans only.
+- **Confidentiality audit** of the full branch diff: 0 of 34,611 confidential strings, and no personal paths, emails
+  or keys.
+
+## 7. Research handoff and U4-U5
+
+- **Research handoff:** [docs/research/R0_CORRECTION_HANDOFF.md](../research/R0_CORRECTION_HANDOFF.md), updated for
+  A8.7-A8.10.
+- **U4** (nothing of a failed turn kept): corrected without changing any classification. Every provider failure
+  now leaves a `failure` record (error class, HTTP status, turn) in the transcript. Usage of a turn without a
+  response cannot be recovered; the spending ledger records its cost.
+- **U5** (legacy descriptive CLI coverage): left unchanged. It serves legacy reports only, and changing it could
+  alter reproduced legacy output.
+
+## 8. Remaining limitations and unresolved decisions
+
+1. **Interval under-coverage (needs a statistical decision).** The registered percentile bootstrap covers about
+   0.92-0.94 instead of 0.95 in the simulation (section 4). Options:
+   - keep it and report it as a limitation;
+   - add a small-cluster alternative (BCa, bootstrap-t or a cluster-robust t interval with 19 degrees of freedom) as
+     a pre-specified sensitivity;
+   - change the registered interval before evaluation.
+
+   The third option is a methodology change for the statistical reviewer and Alp.
+2. **"Invalid function name" is defined by the tool contract's pattern.** A string name outside
+   `[A-Za-z0-9_-]{1,64}` (for example `functions.search_crm`) is ambiguous infrastructure, not an unknown tool. This
+   follows the instruction to treat invalid names like missing ones. If a model emits such names routinely, its A
+   cells end up as infrastructure exclusions, which the sensitivity analysis and the Stage 1 check (P5) expose. The
+   reviewer should confirm the pattern.
+3. **No confirmation rule for model-generated calls.** Every malformed call is ambiguous, so the "confirmed
+   model-generated" class is empty until an approved, pre-held-out amendment adds a provider-specific rule, for
+   example from Stage 1 or calibration evidence.
+4. **Cells with no artifact after their re-attempt** stay `unrecorded`, so the batch cannot become final. Finalising
+   them would need an auditable placeholder row, a design decision that A8 does not take.
+5. **Interrupted A runs restart from turn 1** when resumed, and the tokens spent before the refusal are lost. The
+   ledger records that spend; no outcome is kept from the partial run.
+6. **The ambiguity sensitivity covers outcomes and paired comparisons only,** not the section 3 diagnostics.
+7. **Profile verification** in the evaluation check compares the manifest's profiles with its scheduled models and
+   requires their hashes. The link from each row to its profile hash rests on the collector's transcript checks;
+   the score rows do not carry profile hashes.
+8. **Out of scope for A8, unchanged:** credit verification and Stage 1 approval (Phase 4), the human practitioner
+   review, backups and licensing.

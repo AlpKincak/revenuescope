@@ -115,6 +115,7 @@ eligible runs) with the section 2 world-clustered percentile bootstrap (2,000 re
 | Calls per exact success (A) | mean charged calls over the mean exact-scope rate, on the same eligible runs and tasks | **correction:** the divisor was strict successes. Calls per strict success is reported separately. An undefined ratio (no success) is reported as undefined, never 0, with the number of bootstrap replicates that had no value |
 | Failure attribution | counts per ADR-0006 category, as before; each category's task-weighted share of eligible runs | shares and their intervals added |
 | Variability across repetitions | tasks with disagreeing repetitions, mean within-task variance, world ICC | intervals for the disagreeing share and the within-task variance. The ICC is descriptive (one-way ANOVA ICC(1) on task values, unequal world sizes) with its undefined cases named, and no interval |
+| Planning margins (section 4) | half-width at p = 0.5 from the assumed and observed ICC | the worlds and tasks counted are those in the analysed rows. Previously every split under the dataset root was counted, for example 24 worlds instead of 20 on the confidential root |
 
 **Ambiguous malformed tool calls (A8.7).**
 - **Primary analysis:** a cell whose attempt ended with a malformed tool call is an ambiguous infrastructure failure.

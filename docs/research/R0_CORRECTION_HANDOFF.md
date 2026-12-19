@@ -29,9 +29,9 @@ over-budget row below it, which does say "not counted".
 |---|---|---|
 | `01-repository-audit.md:56` | "ADR-0006's accounting table says that these calls do not count. Record the discrepancy…" | The table says they count and are not executed. There is no discrepancy. |
 | `01-repository-audit.md:79` | "…especially given the discrepancy between the ADR and runtime for invalid calls" | Drop the discrepancy clause. The request to report attempted and charged calls with definitions stands and is now implemented (A8.6). |
-| `01-repository-audit.md:107` | Unresolved issue 2: the table "contradicts the dispatch code, its budget test and the Condition A operator guide" | Resolved: no contradiction. Replace with the open edge case in section 4 below, if an open item is wanted. |
+| `01-repository-audit.md:107` | Unresolved issue 2: the table "contradicts the dispatch code, its budget test and the Condition A operator guide" | Resolved: no contradiction. The related edge cases are settled by A8.7 (section 4). |
 | `README.md:19` | "The accepted ADR and runtime also disagree on charging malformed or unknown tool calls." | Remove, or say that the accounting was re-checked and is consistent (A8.6). |
-| `06-research-roadmap.md:40` | Owner decision to "resolve the ADR/runtime discrepancy on charging malformed and unknown tools" | Replace with the A8.7 decision: classification of tool calls without a function name. |
+| `06-research-roadmap.md:40` | Owner decision to "resolve the ADR/runtime discrepancy on charging malformed and unknown tools" | Replace with: resolved. The A8.7 classification policy was approved and frozen on 2026-12-19. |
 
 `01-repository-audit.md:127` (the budget test re-run) is accurate.
 
@@ -47,20 +47,36 @@ over-budget row below it, which does say "not counted".
   (charged, not executed) beside `over_budget_calls`.
 - **Tests:** `tests/runner/test_condition_a_tools.py`, the `v02` tests added by A8.
 
-## 4. Remaining edge cases
+## 4. Edge cases, now resolved by A8.7-A8.10 (approved 2026-12-19)
 
-- **Tool call with no `function` object or `name` key:** it is a provider error, i.e. infrastructure: re-attempted
-  once, then excluded.
-- **Null, empty or non-string name:** charged as an unknown tool, i.e. a model outcome.
-- **Why it is open:** the response metadata cannot establish who produced such a call. The classification policy is
-  open as A8.7 and awaits Alp's approval (A8_REVIEW section 3).
+**A8.7, malformed tool calls.** The earlier split by response shape is gone:
+- **Before:** an absent `function` or name was infrastructure, while a null or empty name was charged as an unknown
+  tool.
+- **Now:** missing, null, empty, non-string and invalid names, and non-object entries, are one class. The attempt ends
+  as an ambiguous infrastructure failure (`provider_error`, code `malformed_tool_call`, one re-attempt).
+- **Evidence:** minimum evidence is kept in the controlled-access transcript.
+- **Reporting:** ambiguous first attempts are counted, with a sensitivity analysis that treats them as terminal model
+  failures.
+- **Freeze:** the policy is frozen before held-out execution.
+- **Unchanged:** a well-formed unknown tool name is still charged as `unknown_tool`. If R0 describes "unknown tools"
+  as charged, add that this applies to well-formed names only.
 
-## 5. The other finding (evidence completeness) was accurate
+**A8.9, spending interruptions.** A spending-guard refusal is no longer a `provider_error` row: it is an interruption
+that leaves the batch incomplete until outstanding cells resume.
 
-R0's account of the 0% evidence-complete rate is correct, and A8.1-A8.3 correct it:
-- the frozen grader's `evidence_complete` is the primary metric;
-- attribution's task-relevant completeness is supplementary;
-- infrastructure runs are excluded;
-- calls per exact success uses the registered divisor.
+**A8.5 and A8.10, workflow items R0 listed** (`01-repository-audit.md:77`, `README.md:19`):
 
-The R0 text may cite A8 as the resolution.
+| R0 item | Status |
+|---|---|
+| Terminal-attempt verification | implemented: D10 is enforced at grader input |
+| Complete denominators | implemented: every scheduled cell is reconciled, and the report must match it |
+| Evaluation purpose | implemented: `--evaluation` validates the manifest, audit, frozen hashes and tasks |
+| Planning-margin metadata on a mixed root | corrected: margins count the analysed worlds |
+| Clustered intervals for section 3 | implemented |
+
+The text can cite ADR-0007 A8 for each.
+
+**Remaining limitations** relevant to the paper (A8_REVIEW section 8):
+- the registered percentile bootstrap under-covers modestly with 20 worlds in simulation (about 0.92-0.94);
+- no rule confirms a malformed call as model-generated;
+- cells with no artifact after their re-attempt keep a batch incomplete.

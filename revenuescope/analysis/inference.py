@@ -535,11 +535,13 @@ def report(rows: list[dict], meta: dict, diagnostics: list[dict] | None = None, 
     if diagnostics:
         out["retrieval_efficiency"] = {m: retrieval_efficiency(rows, diagnostics, m, resamples=resamples, seed=seed)
                                        for m in models if (m, "A") in cells}
-    worlds = len({world_of(t) for t in meta}) or 1
-    m = round(len(meta) / worlds) or 1
+    # planning basis: the worlds and tasks in the analysed rows, not every split under the dataset root (A8; R0)
+    tasks = {r["task_id"] for r in rows}
+    worlds = len({world_of(t) for t in tasks}) or 1
+    m = round(len(tasks) / worlds) or 1
     observed = [c["repetitions"]["world_icc"] for c in out["cells"].values() if c["repetitions"]["world_icc"] is not None]
     out["margins"] = {
-        "assumed": {"icc": planning_icc, "worlds": worlds, "tasks_per_world": m,
+        "assumed": {"icc": planning_icc, "worlds": worlds, "tasks_per_world": m, "basis": "tasks in the score rows",
                     "half_width_at_p_0_5": planned_margin(worlds, m, planning_icc)},
         "observed": {"icc_by_cell": {k: c["repetitions"]["world_icc"] for k, c in out["cells"].items()},
                      "median_icc": sorted(observed)[len(observed) // 2] if observed else None},
