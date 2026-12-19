@@ -11,7 +11,8 @@ import json
 
 from .agent_loop import TRANSCRIPT_SCHEMA, canonical, sha256_text
 from .inference import InferenceProfile
-from .tool_client import MALFORMED_TOOL_CALL, TOOL_CALL_POLICY
+from .tool_client import MALFORMED_TOOL_CALL, TOOL_CALL_POLICY, classify_malformed, tool_call_defect
+from .tools import trace_arguments
 
 SHARED_FIELDS = ("run_id", "attempt_index", "batch_id", "condition", "task_id", "model_id", "status", "error")
 
@@ -56,6 +57,61 @@ def verify_attempt_pair(row: dict, transcript: dict, manifest: dict) -> list[str
         problems.append("malformed tool-call evidence was classified under another policy")
     if row.get("status") in ("provider_error", "harness_error") and not isinstance(failure, dict):
         problems.append("an infrastructure attempt has no failure record")
+    if malformed_failure:
+        problems += _failure_problems(row, failure)
+    problems += content_problems(row, transcript)
+    return problems
+
+
+def _failure_problems(row: dict, failure: dict) -> list[str]:
+    """A10: the classification and defect codes must follow from the stored evidence and the raw error code."""
+    problems = []
+    codes = {c.strip() for c in str(row.get("error", "")).split(":", 1)[-1].split(",") if c.strip()}
+    defects = failure.get("defects") or []
+    if codes != {d.get("defect") for d in defects}:
+        problems.append("malformed tool-call defect codes differ between the raw row and the evidence")
+    for d in defects:
+        entry = d.get("entry")
+        if not (isinstance(entry, dict) and entry.get("truncated") is True) and tool_call_defect(entry) != d.get("defect"):
+            problems.append("a stored malformed entry does not show the recorded defect")
+    if failure.get("classification") != classify_malformed(failure):
+        problems.append("the failure classification does not follow from the frozen policy")
+    return problems
+
+
+def _dispatched_name(name: object) -> str:
+    return name if isinstance(name, str) and 0 < len(name) <= 64 else "invalid_tool_name"
+
+
+def content_problems(row: dict, transcript: dict) -> list[str]:
+    """A10: the recorded content must be the attempt's: the prompt body behind the prompt hash, the B/C answer text,
+    Condition A's assistant tool calls in trace order, and the usage totals."""
+    problems = []
+    messages = transcript.get("messages") or []
+    if row.get("status") == "harness_error" and not messages and not transcript.get("turns"):
+        return problems                    # a harness failure before any request records no content
+    first = messages[0] if messages else {}
+    if first.get("role") != "user" or not isinstance(first.get("content"), str) or \
+            hashlib.sha256(first["content"].encode("utf-8")).hexdigest() != transcript.get("prompt_sha256"):
+        problems.append("the recorded prompt is not the prompt behind the prompt hash")
+    turns = transcript.get("turns") or []
+    usage = row.get("usage") or {}
+    for key in ("input_tokens", "output_tokens"):
+        values = [t.get(key) for t in turns]
+        total = sum(values) if values and all(v is not None for v in values) else None
+        if turns and usage.get(key) != total:
+            problems.append(f"the row's {key} differ from the transcript turns")
+    if row.get("condition") == "A":
+        calls = [(c.get("function") or {}) for m in messages if m.get("role") == "assistant"
+                 for c in (m.get("tool_calls") or [])]
+        trace = row.get("tool_trace") or []
+        recorded = [(_dispatched_name(c.get("name")), trace_arguments(c.get("arguments", ""))) for c in calls]
+        if recorded != [(e.get("tool_name"), e.get("arguments")) for e in trace]:
+            problems.append("the recorded assistant tool calls differ from the tool trace")
+    elif row.get("submission_raw") is not None:
+        answers = [m.get("content") for m in messages if m.get("role") == "assistant"]
+        if not answers or answers[-1] != row["submission_raw"]:
+            problems.append("the recorded answer is not the raw row's submission")
     return problems
 
 

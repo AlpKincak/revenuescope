@@ -4,7 +4,7 @@ Two simulated models answer at the HTTP-response level (the OpenAI-compatible wi
 
 * ``sim/careful`` (OpenAI-compatible profile): in A it follows a derivable targeted route, paging with cursors, then
   submits the answer; in B and C it answers directly;
-* ``sim/sloppy`` (Vercel Gateway profile): in A it fetches all 35 records in one parallel turn (5 over budget), then
+* ``sim/sloppy`` (a second simulated profile; A10 builds managed bundles only for simulated endpoints): in A it fetches all 35 records in one parallel turn (5 over budget), then
   submits an answer that includes the look-alike decoy Helix Health Partners; in B and C it includes the decoy too.
 
 The pipeline runs: plan → Valkyrie bundle → every cell through the bundled agent → verifying collector (with A trace
@@ -27,7 +27,6 @@ from revenuescope.data import artifacts
 from revenuescope.diagnostics.attribution import attribute_batch
 from revenuescope.diagnostics.reachability import find_route
 from revenuescope.diagnostics.worlds import World
-from revenuescope.runner.inference import VERCEL_GATEWAY_URL
 from revenuescope.runner.matched import load_plan
 from revenuescope.runner.matched_agent import run_cell
 from revenuescope.runner.matched_bundle import build_matched_bundle
@@ -46,8 +45,10 @@ PLAN = {
     "profiles": [
         {"profile_id": "careful-1", "model_id": "sim/careful", "provider": "openai-compatible",
          "base_url": "https://sim.invalid/v1", "max_output_tokens": 2048, "temperature": 0},
-        {"profile_id": "sloppy-1", "model_id": "sim/sloppy", "provider": "vercel-gateway", "base_url": VERCEL_GATEWAY_URL,
-         "gateway_route": "sim", "max_output_tokens": 8192, "temperature": None, "extra_body": {"reasoning_effort": "low"}},
+        # A10: managed bundles are built only for simulated (.invalid) endpoints, so the second model is simulated too
+        {"profile_id": "sloppy-1", "model_id": "sim/sloppy", "provider": "openai-compatible",
+         "base_url": "https://sloppy.invalid/v1", "max_output_tokens": 8192, "temperature": None,
+         "extra_body": {"reasoning_effort": "low"}},
     ],
 }
 
@@ -88,7 +89,7 @@ class Endpoint:
         assert body["model"] == self.cell["model_id"]
         assert ("tools" in body) == (self.cell["condition"] == "A")
         if self.cell["model_id"] == "sim/sloppy":
-            assert body["max_completion_tokens"] == 8192 and body["reasoning_effort"] == "low" and "temperature" not in body
+            assert body["max_tokens"] == 8192 and body["reasoning_effort"] == "low" and "temperature" not in body
         else:
             assert body["max_tokens"] == 2048 and body["temperature"] == 0
         messages = body["messages"]

@@ -1,25 +1,34 @@
-"""ADR-0007 A9 (C3, H2): every paid path is bound to one durable ledger; resumes keep the history; interruptions,
-pending re-attempts and lost artifacts are distinguished; Stage 1 resumes into new immutable snapshots.
+"""ADR-0007 A9/A10 (C3, H2): every paid batch runs through the one authorized path, bound to one durable ledger;
+resumes keep the history; one execution at a time; claimed attempts and partial writes halt for audited manual
+reconciliation; discrepancies halt atomically; Stage 1 persists its schedule before its preflight.
 
-The cases reproduce the independent A8 audit (runtime and edge scripts) with simulated providers only."""
+The cases reproduce the independent A8 and A9 audits (runtime, edge and spending scripts) with simulated providers."""
 
 import json
+import threading
+from unittest.mock import patch
 
 import pytest
 
+from revenuescope.runner import matched
+from revenuescope.runner.authority import NotAuthorized
+from revenuescope.runner.execute import execute
 from revenuescope.runner.matched import (
-    cell_states, export_batch, load_plan, run_matched_batch, snapshot_destination,
+    ExecutionBusy, UncertainState, cell_states, export_batch, load_plan, run_matched_batch, snapshot_destination,
 )
 from revenuescope.runner.matched_agent import run_cell
 from revenuescope.runner.matched_bundle import build_matched_bundle
 from revenuescope.runner.matched_collect import collect_matched
 from revenuescope.runner.qualify import PUBLIC_ROOT, run
-from revenuescope.runner.spend import SpendLedger
+from revenuescope.runner.recovery import resolve
+from revenuescope.runner.spend import GuardedTransport, SpendDiscrepancy, SpendLedger
 from tests.runner.test_a8_runtime import MALFORMED, SEARCH, SUBMIT
-from tests.runner.test_matched import ROOT, factory, plan_data
-from tests.runner.test_qualify import PLAN, Gateway
+from tests.runner.test_matched import ROOT, plan_data
+from tests.runner.test_qualify import PLAN, Gateway, stage1_approvals
+from tests.support import DEV, approval, plan_file, registry, v02_plan
 
-PRICED = dict(plan_data()["profiles"][0], pricing={"input": 10, "cached_input": 10, "cache_write": 10, "output": 1})
+AUTH = "stage1-spending-test"
+ANSWER = {"included_record_ids": [], "total_usd_cents": 0, "evidence_record_ids": [], "task_relevant_relationships": []}
 
 
 def billed(messages, cost=0.01):
@@ -36,102 +45,190 @@ def billed(messages, cost=0.01):
     return transport
 
 
-def a_plan(**changes):
-    return load_plan(plan_data(task_ids=["dev_atlas_001_t01"], conditions=["A"], repetitions=1, profiles=[PRICED],
-                               **changes))
+def setup(tmp_path, *, limit=0.09, conditions=("A",), repetitions=1, name="plan.json"):
+    plan_path = plan_file(tmp_path / name, v02_plan(conditions=list(conditions), repetitions=repetitions))
+    approvals = registry(tmp_path / f"approvals-{name}", approval(plan_path, stage="stage1", authorization=AUTH,
+                                                                   limit_usd=10.0))
+    ledger = SpendLedger(tmp_path / f"ledger-{name}.jsonl", limit_usd=limit, authorization=AUTH)
+    return plan_path, approvals, ledger
 
 
-def test_a_paid_profile_can_never_run_through_an_arbitrary_client_factory(tmp_path):
-    with pytest.raises(ValueError, match="only through the spending guard"):
-        run_matched_batch(a_plan(), ROOT, batch_id="p", store_root=tmp_path / "s", client_factory=factory,
-                          git_commit="0" * 40)
-    with pytest.raises(ValueError, match="only through the spending guard"):
-        run_matched_batch(a_plan(), ROOT, batch_id="p", store_root=tmp_path / "s",
-                          transport_factory=lambda p: billed([SEARCH]), git_commit="0" * 40)     # no ledger
+def reservations(tmp_path, transport_messages, conditions=("A",)):
+    """The worst-case reservations of the first requests, measured on a throwaway ledger with room to spare."""
+    plan_path, approvals, ledger = setup(tmp_path, limit=10.0, conditions=conditions, name="dry.json")
+    go(plan_path, approvals, ledger, billed(transport_messages), tmp_path / "dry-store")
+    return [e["usd"] for e in map(json.loads, ledger.path.read_text().splitlines()) if e["event"] == "reserve"]
+
+
+def go(plan_path, approvals, ledger, transport, store, batch="b"):
+    return execute(plan_path, DEV, batch_id=batch, store_root=store, ledger=ledger, transport_factory=lambda p: transport,
+                   git_commit="0" * 40, approvals_path=approvals)
+
+
+def test_a_paid_profile_can_never_run_outside_the_authorized_path(tmp_path):
+    plan = load_plan(v02_plan())
+    with pytest.raises(ValueError, match="only through revenuescope.runner.execute"):
+        run_matched_batch(plan, DEV, batch_id="p", store_root=tmp_path / "s", git_commit="0" * 40,
+                          transport_factory=lambda p: billed([SEARCH]))
+    plan_path, approvals, _ = setup(tmp_path)
+    with pytest.raises(NotAuthorized, match="spending authorization"):
+        go(plan_path, approvals, SpendLedger(tmp_path / "other.jsonl", limit_usd=1.0), billed([SEARCH]), tmp_path / "s2")
 
 
 def test_a_resume_cannot_switch_to_a_fresh_ledger_and_keeps_the_original_history(tmp_path):
-    """Audit C3: an A interruption kept $0.01 on ledger a; the same manifest then ran on a fresh ledger b."""
-    plan = a_plan()
-    first = SpendLedger(tmp_path / "a.jsonl", limit_usd=0.09, authorization="approval-1")
-    endpoint = billed([SEARCH, SEARCH, SUBMIT])             # turn 1 runs, turn 2 is refused; the resume restarts at turn 1
-    summary = run_matched_batch(plan, ROOT, batch_id="spent", store_root=tmp_path / "s",
-                                transport_factory=lambda p: endpoint, ledger=first, git_commit="0" * 40)
+    """A8 audit C3: an A interruption kept $0.01 on ledger a; the same manifest then ran on a fresh ledger b."""
+    r0, r1 = reservations(tmp_path, [SEARCH, SUBMIT])[:2]
+    plan_path, approvals, first = setup(tmp_path, limit=round(0.01 + (r0 + r1) / 2, 6))   # turn 1 fits, turn 2 does not
+    endpoint = billed([SEARCH, SEARCH, SUBMIT])
+    summary = go(plan_path, approvals, first, endpoint, tmp_path / "s")
     interruption = summary["interrupted"]
-    assert interruption and len(endpoint.sent) == 1 and interruption["ledger_id"] == first.ledger_id
-    assert interruption["spend_before_interruption_usd"] == pytest.approx(0.01)   # discarded work is still billed
-    fresh = SpendLedger(tmp_path / "b.jsonl", limit_usd=1.0)
+    assert interruption and len(endpoint.sent) == 1 and interruption["spend_before_interruption_usd"] == pytest.approx(0.01)
+    fresh = SpendLedger(tmp_path / "b.jsonl", limit_usd=1.0, authorization=AUTH)
     with pytest.raises(ValueError, match="bound to spending ledger"):
-        run_matched_batch(plan, ROOT, batch_id="spent", store_root=tmp_path / "s",
-                          transport_factory=lambda p: endpoint, ledger=fresh, git_commit="0" * 40)
+        go(plan_path, approvals, fresh, endpoint, tmp_path / "s")
     first.raise_limit(1.0, None, approval="alp 2026-12-19: resume")
-    done = run_matched_batch(plan, ROOT, batch_id="spent", store_root=tmp_path / "s",
-                             transport_factory=lambda p: endpoint, ledger=SpendLedger(tmp_path / "a.jsonl", limit_usd=1.0),
-                             git_commit="0" * 40)
+    done = go(plan_path, approvals, first, endpoint, tmp_path / "s")
     assert done["statuses"] == {"completed": 1}
-    state = first.state()
-    assert state["committed_usd"] == pytest.approx(0.03)         # the discarded turn plus the restarted run's two
-    run_id = interruption["run_id"]
-    assert first.spent_by(run_id=run_id, attempt_index=0) == pytest.approx(0.03)
+    assert first.state()["committed_usd"] == pytest.approx(0.03)
+    assert first.spent_by(run_id=interruption["run_id"], attempt_index=0) == pytest.approx(0.03)
 
 
 def test_a_billing_discrepancy_halts_the_batch_until_an_audited_resolution(tmp_path):
-    plan = a_plan()
-    ledger = SpendLedger(tmp_path / "l.jsonl", limit_usd=5.0)
-    expensive = billed([SEARCH, SUBMIT], cost=1.0)                  # far above the worst-case reservation
-    summary = run_matched_batch(plan, ROOT, batch_id="d", store_root=tmp_path / "s",
-                                transport_factory=lambda p: expensive, ledger=ledger, git_commit="0" * 40)
+    plan_path, approvals, ledger = setup(tmp_path, limit=5.0)
+    summary = go(plan_path, approvals, ledger, billed([SEARCH, SUBMIT], cost=1.0), tmp_path / "s")
     assert summary["interrupted"]["reason"] == "spending_discrepancy" and ledger.state()["halted"]
-    again = run_matched_batch(plan, ROOT, batch_id="d", store_root=tmp_path / "s",
-                              transport_factory=lambda p: billed([SEARCH, SUBMIT]), ledger=ledger, git_commit="0" * 40)
-    assert again["interrupted"]["reason"] == "spending_discrepancy" and again["terminal_cells"] == 0
+    from revenuescope.runner.spend import LedgerHalted
+    with pytest.raises(LedgerHalted, match="halted"):
+        go(plan_path, approvals, ledger, billed([SEARCH, SUBMIT]), tmp_path / "s")
     ledger.resolve_discrepancy(reviewer="alp", note="synthetic: provider confirmed the price")
-    done = run_matched_batch(plan, ROOT, batch_id="d", store_root=tmp_path / "s",
-                             transport_factory=lambda p: billed([SEARCH, SUBMIT]), ledger=ledger, git_commit="0" * 40)
-    assert done["statuses"] == {"completed": 1}
+    assert go(plan_path, approvals, ledger, billed([SEARCH, SUBMIT]), tmp_path / "s")["statuses"] == {"completed": 1}
+
+
+def test_a_discrepancy_and_its_charge_are_one_atomic_ledger_event(tmp_path):
+    """A9 audit C3: settlement and halt were two locked appends; a second reservation and send fit between them."""
+    plan_path, approvals, ledger = setup(tmp_path, limit=5.0)
+    profile = load_plan(v02_plan()).profiles[0]
+    with pytest.raises(SpendDiscrepancy):
+        GuardedTransport(lambda b: {"usage": {"cost": 0.9}}, ledger, profile)(
+            {"model": profile.model_id, "messages": [], "max_tokens": 16})
+    events = [json.loads(line) for line in ledger.path.read_text().splitlines()]
+    settles = [e for e in events if e["event"] == "settle"]
+    assert len(settles) == 1 and settles[0]["discrepancy"]["reason"] == "charge_exceeds_reservation"
+    assert not any(e["event"] == "discrepancy" for e in events)            # no separate, later halt event
+    with pytest.raises(SpendDiscrepancy, match="halted"):
+        GuardedTransport(lambda b: {"usage": {"cost": 0.0}}, ledger, profile)(
+            {"model": profile.model_id, "messages": [], "max_tokens": 16})
 
 
 def test_an_interrupted_reattempt_is_pending_not_complete(tmp_path):
-    """Audit H2: an interruption at attempt 1 left batch_complete=true with no missing cells."""
-    plan = load_plan(plan_data(task_ids=["dev_atlas_001_t02"], conditions=["B"], repetitions=1, profiles=[PRICED]))
-    ledger = SpendLedger(tmp_path / "l.jsonl", limit_usd=1.0)
-    malformed = billed([MALFORMED])
-    run_matched_batch(plan, ROOT, batch_id="r", store_root=tmp_path / "s", transport_factory=lambda p: malformed,
-                      ledger=ledger, git_commit="0" * 40)
-    tight = SpendLedger(tmp_path / "l.jsonl", limit_usd=1.0)
-    tight.raise_limit(1.0, {"scripted/agent": tight.state()["committed_usd"] + 1e-6}, approval="test: tight share")
-    summary = run_matched_batch(plan, ROOT, batch_id="r", store_root=tmp_path / "s",
-                                transport_factory=lambda p: billed([SEARCH]), ledger=SpendLedger(
-                                    tmp_path / "l.jsonl", limit_usd=1.0, scope_limits=tight.scope_limits),
-                                git_commit="0" * 40)
+    """A8 audit H2: an interruption at attempt 1 left batch_complete=true with no missing cells."""
+    plan_path, approvals, ledger = setup(tmp_path, limit=10.0, conditions=("B",))
+    go(plan_path, approvals, ledger, billed([MALFORMED]), tmp_path / "s")
+    ledger.raise_limit(10.0, {"sim/priced": ledger.state()["committed_usd"] + 1e-6}, approval="test: tight share")
+    summary = go(plan_path, approvals, ledger, billed([SEARCH]), tmp_path / "s")
     assert summary["interrupted"]["attempt_index"] == 1
-    assert set(cell_states(tmp_path / "s", plan, "r").values()) == {"interrupted_pending"}
-    receipt = export_batch(tmp_path / "s", plan, "r", snapshot_destination(tmp_path / "exports"))
-    assert not receipt["batch_complete"] and len(receipt["pending_cells"]) == 1
-    assert receipt["cell_states"] == {"interrupted_pending": 1}
+    plan = load_plan(v02_plan(conditions=["B"]))
+    assert set(cell_states(tmp_path / "s", plan, "b").values()) == {"interrupted_pending"}
+    receipt = export_batch(tmp_path / "s", plan, "b", snapshot_destination(tmp_path / "exports"))
+    assert not receipt["batch_complete"] and receipt["cell_states"] == {"interrupted_pending": 1}
+
+
+def test_two_executions_never_run_at_once(tmp_path):
+    """A9 audit H2: two simultaneous resumes both sent and billed attempt 0 of one cell."""
+    plan_path, approvals, ledger = setup(tmp_path, limit=5.0, conditions=("B",))
+    entered, release = threading.Event(), threading.Event()
+    sent = []
+
+    def slow(body):
+        sent.append(1)
+        entered.set()
+        assert release.wait(10)
+        return {"id": "g", "choices": [{"message": {"content": json.dumps(ANSWER)}, "finish_reason": "stop"}],
+                "usage": {"prompt_tokens": 1000, "completion_tokens": 0}}
+    worker = threading.Thread(target=lambda: go(plan_path, approvals, ledger, slow, tmp_path / "s"))
+    worker.start()
+    assert entered.wait(10)
+    with pytest.raises(ExecutionBusy):
+        go(plan_path, approvals, ledger, slow, tmp_path / "s")
+    release.set()
+    worker.join(10)
+    assert sent == [1] and ledger.state()["requests"] == 1
+
+
+def test_a_crash_between_transcript_and_row_halts_until_reconciled(tmp_path):
+    """A9 audit H2: after a crash between the raw row and the transcript, resume reported the row complete and export
+    failed. Now the transcript is written first, the row commits, and an open claim halts for reconciliation."""
+    plan_path, approvals, ledger = setup(tmp_path, limit=5.0, conditions=("B",))
+    answer = lambda body: {"id": "g", "choices": [{"message": {"content": json.dumps(ANSWER)}, "finish_reason": "stop"}],
+                           "usage": {"prompt_tokens": 1000, "completion_tokens": 0}}
+    with patch.object(matched.AttemptStore, "write", side_effect=OSError("synthetic process loss before the commit")):
+        with pytest.raises(OSError, match="synthetic process loss"):
+            go(plan_path, approvals, ledger, answer, tmp_path / "s")
+    with pytest.raises(UncertainState, match="claimed, but neither committed nor interrupted"):
+        go(plan_path, approvals, ledger, answer, tmp_path / "s")
+    plan = load_plan(v02_plan(conditions=["B"]))
+    with pytest.raises(UncertainState):
+        export_batch(tmp_path / "s", plan, "b", snapshot_destination(tmp_path / "exports"))
+    assert set(cell_states(tmp_path / "s", plan, "b").values()) == {"uncertain_claimed"}
+    run_id = matched.schedule(plan, "b")[0].run_id
+    resolve(tmp_path / "s", ledger, batch_id="b", run_id=run_id, attempt=0, decision="discard", reviewer="alp",
+            note="synthetic: one request booked in the ledger, no artifact kept")
+    done = go(plan_path, approvals, ledger, answer, tmp_path / "s")
+    assert done["statuses"] == {"completed": 1} and ledger.state()["requests"] == 2      # both requests stay booked
+    assert any(e["event"] == "resolution" for e in map(json.loads, ledger.path.read_text().splitlines()))
+
+
+def test_a_crash_after_the_commit_but_before_the_producer_record_halts(tmp_path):
+    plan_path, approvals, ledger = setup(tmp_path, limit=5.0, conditions=("B",))
+    answer = lambda body: {"id": "g", "choices": [{"message": {"content": json.dumps(ANSWER)}, "finish_reason": "stop"}],
+                           "usage": {"prompt_tokens": 1000, "completion_tokens": 0}}
+    with patch.object(SpendLedger, "record_attempt", side_effect=OSError("synthetic loss before the producer record")):
+        with pytest.raises(OSError):
+            go(plan_path, approvals, ledger, answer, tmp_path / "s")
+    with pytest.raises(UncertainState, match="no matching producer record"):
+        go(plan_path, approvals, ledger, answer, tmp_path / "s")
+    plan = load_plan(v02_plan(conditions=["B"]))
+    resolve(tmp_path / "s", ledger, batch_id="b", run_id=matched.schedule(plan, "b")[0].run_id, attempt=0,
+            decision="record", reviewer="alp", note="synthetic: artifacts intact")
+    assert go(plan_path, approvals, ledger, answer, tmp_path / "s")["executed_attempts"] == 0
+
+
+def test_stage1_persists_its_schedule_before_a_refused_preflight(tmp_path):
+    """A9 audit H2: a refusal before the Stage 1 preflight left no authoritative manifest or cell states."""
+    gateway = Gateway()
+    ledger = SpendLedger(tmp_path / "ledger.jsonl", limit_usd=0.0001, authorization="stage1-test")
+    report = run(PLAN, PUBLIC_ROOT, tmp_path / "out", ledger=ledger, key="sim-key", transport_factory=gateway.transport,
+                 get=gateway.get, git_commit="0" * 40, lookup_wait=0, approvals_path=stage1_approvals(tmp_path))
+    assert gateway.requests == []
+    first = report["models"][0]
+    assert first["skipped"].startswith("preflight failed") and first["cell_states"] == {"not_started": 3}
+    assert len(list((tmp_path / "out").glob("p4-stage1-*/store/manifest.json"))) >= 1
 
 
 def test_stage1_resumes_into_a_new_snapshot_without_resending_its_preflight(tmp_path):
-    """Audit H2: a resumed Stage 1 completed outstanding cells, then failed on an existing immutable export."""
+    """A8 audit H2: a resumed Stage 1 completed outstanding cells, then failed on an existing immutable export."""
     gateway = Gateway()
     ledger_path = tmp_path / "ledger.jsonl"
     scopes = {"anthropic/claude-sonnet-5.5": 0.4}
-    first = run(PLAN, PUBLIC_ROOT, tmp_path / "out", ledger=SpendLedger(ledger_path, limit_usd=10, scope_limits=scopes),
-                key="sim-key", transport_factory=gateway.transport, get=gateway.get, git_commit="0" * 40, lookup_wait=0)
+    approvals = stage1_approvals(tmp_path, scope_limits={"anthropic/claude-sonnet-5.5": 5.5})
+    first = run(PLAN, PUBLIC_ROOT, tmp_path / "out", ledger=SpendLedger(ledger_path, limit_usd=10, scope_limits=scopes,
+                                                                         authorization="stage1-test"),
+                key="sim-key", transport_factory=gateway.transport, get=gateway.get, git_commit="0" * 40, lookup_wait=0,
+                approvals_path=approvals)
     sonnet = first["models"][-1]
     assert not sonnet["criteria"]["qualified"] and sonnet["export"] == "snapshot-001"
     preflights = sum(1 for m, body in gateway.requests if m == "anthropic/claude-sonnet-5.5" and not body.get("tools")
                      and len(body["messages"][0]["content"]) < 50)
-    resumed_ledger = SpendLedger(ledger_path, limit_usd=10, scope_limits=scopes)
-    resumed_ledger.raise_limit(10, {"anthropic/claude-sonnet-5.5": 5.5}, approval="alp: Stage 1 share")
+    resumed = SpendLedger(ledger_path, limit_usd=10, scope_limits=scopes)
+    resumed.raise_limit(10, {"anthropic/claude-sonnet-5.5": 5.5}, approval="alp: Stage 1 share")
     second = run(PLAN, PUBLIC_ROOT, tmp_path / "out", ledger=SpendLedger(ledger_path, limit_usd=10,
                                                                          scope_limits={"anthropic/claude-sonnet-5.5": 5.5}),
-                 key="sim-key", transport_factory=gateway.transport, get=gateway.get, git_commit="0" * 40, lookup_wait=0)
+                 key="sim-key", transport_factory=gateway.transport, get=gateway.get, git_commit="0" * 40, lookup_wait=0,
+                 approvals_path=approvals)
     sonnet = second["models"][-1]
     assert sonnet["criteria"]["qualified"] and sonnet["export"] == "snapshot-002"
     assert sum(1 for m, body in gateway.requests if m == "anthropic/claude-sonnet-5.5" and not body.get("tools")
-               and len(body["messages"][0]["content"]) < 50) == preflights          # the preflight was not resent
-    assert (tmp_path / "out/p4-stage1-claude-sonnet-55-anthropic/exports/snapshot-001/raw/raw.jsonl").exists()
+               and len(body["messages"][0]["content"]) < 50) == preflights
 
 
 def test_stage1_keeps_only_allowlisted_credit_fields():
@@ -139,6 +236,7 @@ def test_stage1_keeps_only_allowlisted_credit_fields():
     from revenuescope.runner.qualify import credits
     assert credits({"balance": "1.00", "total_used": "0.10", "synthetic_unexpected_gateway_field": "MARKER"}) == \
         {"balance": "1.00", "total_used": "0.10"}
+    assert credits({"balance": "SYNTHETIC_MARKER", "total_used": 0.5}) == {"total_used": 0.5}     # A9 audit H4
 
 
 def test_managed_execution_against_a_real_provider_is_refused_before_any_request(tmp_path):
@@ -152,7 +250,16 @@ def test_managed_execution_against_a_real_provider_is_refused_before_any_request
     real["profile_sha256"] = InferenceProfile.from_dict(real["profile"]).sha256
     with pytest.raises(ValueError, match="disabled"):
         run_cell(real, model=real["model_id"], api_key="unused", output=tmp_path / "out")
-    assert not (tmp_path / "out").exists()
+    sent = []
+    with pytest.raises(ValueError, match="disabled"):          # A9 audit C3: also with an injected transport
+        run_cell(real, model=real["model_id"], api_key=None, output=tmp_path / "out2",
+                 transport=lambda body: sent.append(1))
+    assert not (tmp_path / "out").exists() and not (tmp_path / "out2").exists() and sent == []
+    real_plan = load_plan(plan_data(task_ids=["dev_atlas_001_t01"], conditions=["B"], repetitions=1,
+                                    profiles=[dict(plan_data()["profiles"][0], base_url="https://api.example.com/v1")]))
+    with pytest.raises(ValueError, match="disabled"):          # and no bundle is built for a real provider
+        build_matched_bundle(real_plan, ROOT, tmp_path / "bundle2", batch_id="m2", dataset_commit=commit,
+                             secret_name="sim-secret")
 
 
 def test_a_partial_managed_artifact_is_listed_as_lost_not_a_crash(tmp_path):

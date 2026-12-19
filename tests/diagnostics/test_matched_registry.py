@@ -10,8 +10,8 @@ from pathlib import Path
 import pytest
 
 from revenuescope.data import artifacts
-from revenuescope.runner.matched import export_batch, load_plan, run_matched_batch
-from revenuescope.runner.package import runner_identity
+from revenuescope.runner import authority
+from revenuescope.runner.matched import _run_batch, export_batch, load_plan
 from revenuescope.runner.scripted import ScriptedClient, Step
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,14 +40,13 @@ def sha(path: Path) -> str:
 @pytest.fixture()
 def root(tmp_path):
     plan = load_plan(PLAN)
-    # ADR-0007 A9: an evaluation-purpose batch starts only under an approval in a registry, for this runner
-    approval = {"plan_sha256": "test", "approved_by": "test", "approved_on": "2026-12-19",
-                "runner_source_sha256": runner_identity()}
-    approvals = tmp_path / "approvals.json"
-    approvals.write_text(json.dumps({"schema": "revenuescope-evaluation-approvals-1", "approvals": [approval]}))
-    run_matched_batch(plan, ROOT, batch_id="matched-mock", store_root=tmp_path / "store",
-                      client_factory=lambda p: ScriptedClient([agent, agent, agent]), git_commit="0" * 40,
-                      approval=approval, approvals_path=approvals)
+    # ADR-0007 A10: an evaluation-purpose batch runs only with an issued authorization. authorize() needs a v0.2
+    # approval; this historical-registry check uses the v0.1.1 Atlas fixture with an unpaid simulated profile, so the
+    # test mints the authorization explicitly (test-only; never available to production callers).
+    auth = authority.Authorization(approval={}, stage="evaluation", split="dev", plan=plan, plan_data=PLAN,
+                                   plan_sha256="test", issued_by=authority._ISSUED)
+    _run_batch(plan, ROOT, batch_id="matched-mock", store_root=tmp_path / "store", git_commit="0" * 40, ledger=None,
+               client_factory=lambda p: ScriptedClient([agent, agent, agent]), authorization=auth)
     root = tmp_path / "repo"
     (root / "results").mkdir(parents=True)
     batch = root / "results" / "matched-mock"
@@ -63,7 +62,9 @@ def root(tmp_path):
         "stored_scores": False, "source": "test", "deviations": [], "reason": None, "note": "mock",
         "protocol": {"mode": "matched-v1", "search_policy": "strict-and-v1", "max_retrieval_calls": 30, "repetitions": 3,
                      "profiles": {"scripted/agent": manifest["profiles"]["scripted/agent"]["sha256"]}},
-        "files": {f"raw/{n}": sha(batch / "raw" / n) for n in ("raw.jsonl", "manifest.json", "transcripts.jsonl", "receipt.json")},
+        "files": {f"raw/{n}": sha(batch / "raw" / n) for n in ("raw.jsonl", "manifest.json", "transcripts.jsonl", "receipt.json",
+                                                                    "spend-binding.json")
+                  if (batch / "raw" / n).is_file()},
     }
     registry = {"schema_version": "1.0.0", "description": "test", "categories": {}, "batches": [entry],
                 "other_entries": [], "withheld": []}

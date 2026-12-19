@@ -11,7 +11,15 @@ from revenuescope.runner.conditions import PreparedCondition, PublicTask
 from revenuescope.runner.records import run_condition_attempt
 
 
+# ADR-0007 A10: this historical runner is disabled at its callable boundary as well as its CLI. Only the legacy
+# regression tests switch it on, together with a fake provider, to re-check historical bundles; never for execution.
+HISTORICAL_EXECUTION_ENABLED = False
+
+
 def run_cell(cell: dict, *, model_id: str, api_key: str, output: Path) -> None:
+    if not HISTORICAL_EXECUTION_ENABLED:
+        raise ValueError("This historical runner is disabled (ADR-0007 A9, A10): paid managed execution is not bound "
+                         "to a spending authorization")
     manifest = cell["manifest"]
     if model_id not in manifest["model_ids"] or len(manifest["model_ids"]) != 1:
         raise ValueError("The selected model must match the approved smoke manifest")

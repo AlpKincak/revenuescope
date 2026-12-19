@@ -20,6 +20,7 @@ never printed or written. Without ``--execute`` the command validates the plan, 
 
 import argparse
 import json
+import re
 import os
 import stat
 import subprocess
@@ -33,10 +34,12 @@ from urllib.request import Request, urlopen
 from .inference import VERCEL_GATEWAY_URL, InferenceProfile
 from .inputs import load_visible_records
 from .attempt_store import write_immutable
-from .matched import export_batch, load_plan, run_matched_batch, snapshot_destination
+from .authority import APPROVALS, NotAuthorized, authorize
+from .execute import execute, prepare
+from .matched import export_batch, load_plan, snapshot_destination
 from .matched_grader_input import prepare_matched_grader_input
 from .replay import replay_trace
-from .spend import GuardedTransport, Prices, SpendLedger, SpendLimitReached, worst_case_usd
+from .spend import GuardedTransport, LedgerHalted, Prices, SpendLedger, SpendLimitReached, worst_case_usd
 from .tool_client import MALFORMED_TOOL_CALL, ChatCompletionsClient, http_transport
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -188,8 +191,22 @@ def criteria(profile: InferenceProfile, pre: dict, cells: list[dict], replay_pro
     return {"checks": checks, "qualified": all(checks.values())}
 
 
+def reconcile_billing(ledger: SpendLedger, key: str, response_ids, *, get=gateway_get, wait: float = 3.0) -> dict:
+    """A10: book the gateway's reported charges for these responses into the ledger before any further paid activity
+    or qualification. A charge above what was settled halts the ledger; a charge that cannot be looked up leaves
+    billing unverified."""
+    gens = lookup_generations(key, sorted({i for i in response_ids if i}), get=get, wait=wait)
+    known = {gid: g.get("total_cost") for gid, g in gens["found"].items() if type(g.get("total_cost")) in (int, float)}
+    discrepancies = ledger.reconcile_charges(known, source="gateway generation records")
+    return {"found": gens["found"], "missing": gens["missing"], "discrepancies": discrepancies}
+
+
 def run(plan_path: Path, root: Path, out: Path, *, ledger: SpendLedger, key: str, transport_factory=None,
-        get=gateway_get, git_commit: str, lookup_wait: float = 3.0) -> dict:
+        get=gateway_get, git_commit: str, lookup_wait: float = 3.0, approvals_path: Path = APPROVALS,
+        freeze: dict | None = None) -> dict:
+    """Stage 1 on the authoritative path (A10): each model's batch is authorized from the approved plan bytes and its
+    schedule persisted before the preflight; known gateway charges are reconciled before each batch and before
+    qualification."""
     plan_data = json.loads(plan_path.read_text(encoding="utf-8"))
     require_public(plan_data, root)
     out.mkdir(parents=True, exist_ok=True)
@@ -208,13 +225,18 @@ def run(plan_path: Path, root: Path, out: Path, *, ledger: SpendLedger, key: str
         if halted:
             entry["skipped"] = f"not run: {halted}"
             continue
-        plan = load_plan(single)
         batch_id = "p4-stage1-" + profile.profile_id
         store = out / batch_id / "store"
+        common = dict(batch_id=batch_id, store_root=store, ledger=ledger, git_commit=git_commit,
+                      approvals_path=approvals_path, freeze=freeze, model=profile.model_id)
+        auth = prepare(plan_path, root, **common)          # A10: the schedule exists before the preflight
+        plan = auth.plan
         # A9: the preflight is paid, so it is recorded once per batch and reused on resume, never resent
         recorded = out / batch_id / "preflight.json"
         if recorded.is_file():
             pre = json.loads(recorded.read_text(encoding="utf-8"))
+        elif ledger.state()["halted"]:
+            pre = {"ok": False, "error": "the ledger is halted by a billing discrepancy", "spend_limit": True}
         else:
             pre = preflight(profile, GuardedTransport(transport_factory(profile), ledger, profile,
                                                       context={"batch_id": batch_id, "run_id": "preflight"}))
@@ -223,13 +245,28 @@ def run(plan_path: Path, root: Path, out: Path, *, ledger: SpendLedger, key: str
         entry["preflight"] = pre
         if not pre["ok"]:
             entry["skipped"] = "preflight failed; no benchmark cell sent"
+            entry["cell_states"] = export_summary_states(store, plan, batch_id)
             if pre.get("spend_limit"):
                 halted = "spending limit reached"
             continue
+
+        found_before = []
+
+        def known_charges(l, store=store, recorded=recorded, found_before=found_before):
+            ids = [json.loads(recorded.read_text()).get("response_id")] if recorded.is_file() else []
+            ids += [e.get("response_id") for e in _ledger_events(l) if e.get("event") == "settle"
+                    and e.get("batch_id") == batch_id]
+            result = reconcile_billing(l, key, ids, get=get, wait=lookup_wait)
+            found_before.extend(result["discrepancies"])
+            return result
         # A refusal interrupts the batch (A8.9): completed cells stay, the refused cell gets no row and stays
-        # outstanding. The runner builds the guarded clients from the bound ledger (A9); a resume must use it too.
-        summary = run_matched_batch(plan, root, batch_id=batch_id, store_root=store, transport_factory=transport_factory,
-                                    ledger=ledger, git_commit=git_commit)
+        # outstanding. The authoritative path builds the guarded clients from the bound ledger; a resume must use it.
+        try:
+            summary = execute(plan_path, root, transport_factory=transport_factory, reconcile=known_charges, **common)
+        except LedgerHalted as exc:          # the ledger halted on a known charge before the batch (A10); an
+            # uncertain state, a busy lock or a refused authorization propagates and stops Stage 1 instead
+            summary = {"interrupted": {"message": str(exc)}}
+            halted = "the ledger is halted by a billing discrepancy"
         if summary["interrupted"]:
             entry["halted"] = summary["interrupted"]["message"]
         batch = snapshot_destination(out / batch_id / "exports")       # immutable, never overwritten (A9)
@@ -239,8 +276,10 @@ def run(plan_path: Path, root: Path, out: Path, *, ledger: SpendLedger, key: str
         rows = [json.loads(l) for l in (batch / "raw/raw.jsonl").read_text().splitlines()]
         transcripts = [json.loads(l) for l in (batch / "raw/transcripts.jsonl").read_text().splitlines()]
         ids = [t.get("response_id") for tr in transcripts for t in tr.get("turns", [])]
-        gens = lookup_generations(key, ids, get=get, wait=lookup_wait)
+        billing = reconcile_billing(ledger, key, ids + [pre.get("response_id")], get=get, wait=lookup_wait)
+        gens = {"found": billing["found"], "missing": billing["missing"]}
         entry["generations_missing"] = len(gens["missing"])
+        entry["billing_discrepancies"] = len(billing["discrepancies"]) + len(found_before)
         problems = []
         for row in rows:
             if row["condition"] == "A":
@@ -263,7 +302,10 @@ def run(plan_path: Path, root: Path, out: Path, *, ledger: SpendLedger, key: str
         terminal = {c["condition"]: c for c in sorted(entry["cells"], key=lambda c: c["attempt_index"])}
         entry["criteria"] = criteria(profile, pre, list(terminal.values()), problems, graded, entry["cells"])
         entry["criteria"]["checks"]["batch_complete"] = receipt["batch_complete"]
-        entry["criteria"]["qualified"] = entry["criteria"]["qualified"] and receipt["batch_complete"]
+        # A10: known provider charges must be reconciled with the ledger before a profile qualifies
+        entry["criteria"]["checks"]["billing_reconciled"] = (not entry["billing_discrepancies"] and not billing["missing"]
+                                                             and not ledger.state()["halted"])
+        entry["criteria"]["qualified"] = all(entry["criteria"]["checks"].values())
     report["credits_after"] = credits(get(key, "/credits"))
     report["ledger"] = ledger.state()
     (out / "stage1-report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -273,10 +315,28 @@ def run(plan_path: Path, root: Path, out: Path, *, ledger: SpendLedger, key: str
 CREDIT_FIELDS = ("balance", "total_used")
 
 
+_DECIMAL = re.compile(r"-?[0-9]{1,9}(\.[0-9]{1,8})?")
+
+
 def credits(response: object) -> dict:
-    """The allowlisted credit fields only; any other field the gateway returns is dropped (A9, H4)."""
+    """The allowlisted credit fields, and only as decimal amounts; any other field or value is dropped (A9, A10)."""
     data = response if isinstance(response, dict) else {}
-    return {k: data.get(k) for k in CREDIT_FIELDS if isinstance(data.get(k), (str, int, float))}
+    out = {}
+    for k in CREDIT_FIELDS:
+        value = data.get(k)
+        if type(value) in (int, float) or (isinstance(value, str) and _DECIMAL.fullmatch(value)):
+            out[k] = value
+    return out
+
+
+def export_summary_states(store: Path, plan, batch_id: str) -> dict:
+    from .matched import cell_states
+    states = cell_states(store, plan, batch_id)
+    return {state: sum(1 for v in states.values() if v == state) for state in sorted(set(states.values()))}
+
+
+def _ledger_events(ledger: SpendLedger) -> list[dict]:
+    return [json.loads(line) for line in Path(ledger.path).read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def _sha_file(path: Path) -> str:
@@ -293,8 +353,12 @@ def main() -> None:
                         help="optional per-model share of the limit")
     parser.add_argument("--ledger", type=Path, help="spending ledger (default: <output>/spend-ledger.jsonl)")
     parser.add_argument("--key-file", type=Path, default=DEFAULT_KEY)
+    parser.add_argument("--authorization", help="the spending authorization reference recorded in the Stage 1 "
+                                                 "approval (decisions/evaluation-approvals.json); required to execute")
     parser.add_argument("--execute", action="store_true", help="send requests (paid); without it, check offline only")
     args = parser.parse_args()
+    if args.execute and not args.authorization:
+        parser.exit(2, "--execute needs --authorization: the reference recorded in the approved Stage 1 entry.\n")
     plan_data = json.loads(args.plan.read_text(encoding="utf-8"))
     require_public(plan_data, PUBLIC_ROOT)
     load_plan(plan_data)                                   # token-budget, context and wall-clock checks
@@ -305,6 +369,12 @@ def main() -> None:
     if not args.execute:
         print(json.dumps({**summary, "mode": "offline check; nothing sent"}, indent=2, sort_keys=True))
         return
+    ledger = SpendLedger(args.ledger or args.output / "spend-ledger.jsonl", limit_usd=args.limit_usd,
+                         scope_limits=scope_limits, authorization=args.authorization)
+    try:                                   # authorization first: no key is read and nothing is contacted without it
+        authorize(args.plan, PUBLIC_ROOT, ledger=ledger)
+    except NotAuthorized as exc:
+        parser.exit(2, f"Not authorized; nothing was read or sent: {exc}\n")
     key = read_key(args.key_file)
     credits = gateway_get(key, "/credits")
     try:
@@ -318,9 +388,10 @@ def main() -> None:
         parser.exit(2, "Commit or stash local changes first, so the run records an exact code version.\n")
     commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True,
                             check=True).stdout.strip()
-    ledger = SpendLedger(args.ledger or args.output / "spend-ledger.jsonl", limit_usd=args.limit_usd,
-                         scope_limits=scope_limits)
-    report = run(args.plan, PUBLIC_ROOT, args.output, ledger=ledger, key=key, git_commit=commit)
+    try:
+        report = run(args.plan, PUBLIC_ROOT, args.output, ledger=ledger, key=key, git_commit=commit)
+    except NotAuthorized as exc:
+        parser.exit(2, f"Not authorized; nothing was sent: {exc}\n")
     print(json.dumps({"credits_before": report["credits_before"], "credits_after": report["credits_after"],
                       "ledger": report["ledger"],
                       "qualified": {m["model_id"]: (m.get("criteria") or {}).get("qualified", False)

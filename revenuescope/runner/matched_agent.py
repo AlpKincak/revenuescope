@@ -96,9 +96,9 @@ def run_cell(cell: dict, *, model: str, api_key: str | None, output: Path, trans
     profile = InferenceProfile.from_dict(cell["profile"])
     if profile.sha256 != cell["profile_sha256"] or profile.model_id != model:
         raise ValueError("The inference profile does not match its recorded hash")
-    if transport is None and not profile.simulated:
-        raise ValueError("Managed execution against a real provider is disabled (ADR-0007 A9): no spending "
-                         "authorization can bound it")
+    if not profile.simulated:        # A10: at the callable boundary too, whatever transport is injected
+        raise ValueError("Managed execution against a real provider is disabled (ADR-0007 A9, A10): no spending "
+                         "authorization can bound it; paid inference runs locally through revenuescope.runner.execute")
     if _sha(cell["prompt"]) != cell["prompt_sha256"]:
         raise ValueError("The prompt does not match its recorded hash")
     protocol = protocol_from_config(cell.get("protocol"))     # no protocol field: a v0.1.1 cell

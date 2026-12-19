@@ -21,9 +21,13 @@ ADR-0007 A9 (remediation after the independent A8 review):
 * **Reported charges always count.** A response settles at the largest of the computed cost, the reported charge and
   zero; missing usage with a reported charge settles at that charge, and missing both settles at the reservation.
 * **Fail closed on discrepancies.** If a settled charge exceeds its worst-case reservation, or a reported charge
-  exceeds the cost computed from usage at the profile's prices by more than 5%, the charge is booked, a
-  ``discrepancy`` event halts the ledger and ``SpendDiscrepancy`` interrupts the batch. Every later reservation is
-  refused until an audited ``resolve`` event records who reviewed it.
+  exceeds the cost computed from usage at the profile's prices by more than 5%, the charge and the halt are written
+  as **one** ``settle`` event (A10: atomic; no reservation can slip between them, and a crash cannot keep the charge
+  without the halt). ``SpendDiscrepancy`` interrupts the batch. Every later reservation is refused until an audited
+  ``resolve`` event records who reviewed it. Charges learned later from the provider's billing records are booked by
+  ``reconcile_charges`` as ``adjust`` events, which halt the same way when they exceed what was settled.
+* **Producer evidence (A10).** When an attempt's artifacts are committed, an ``attempt`` event records the hashes of
+  its raw row and transcript. Official verification requires every snapshot attempt to match one of these events.
 * **One durable history.** The ledger has a stable ``ledger_id`` and an optional spending ``authorization`` reference.
   It can only be reopened with its current limits; a higher approved limit is an audited ``raise`` event that keeps
   every settled charge and open reservation. Batch runners bind a batch to one ledger ID (``matched.py``).
@@ -56,7 +60,7 @@ from .tool_client import generation_id
 FORMAT_ALLOWANCE_TOKENS = 2_000       # tool-definition rendering and system framing the provider adds
 PER_MESSAGE_ALLOWANCE_TOKENS = 16     # role and separator tokens per message
 NEVER_BILLED_STATUSES = frozenset({400, 401, 402, 403, 404, 409, 413, 422, 429})
-LEDGER_SCHEMA = "revenuescope-spend-ledger-2"   # 2 (A9): ledger_id, raise, discrepancy, resolve
+LEDGER_SCHEMA = "revenuescope-spend-ledger-3"   # 2 (A9): id, raise, resolve; 3 (A10): atomic halts, adjust, attempt
 DISCREPANCY_TOLERANCE = 0.05
 
 
@@ -67,6 +71,10 @@ class SpendLimitReached(ProviderError):
 class SpendDiscrepancy(SpendLimitReached):
     """A billed charge did not match the guard's bounds or prices. The charge is booked, the ledger is halted and the
     batch is interrupted; the request that produced it was sent (A9)."""
+
+
+class LedgerHalted(RuntimeError):
+    """The ledger is halted by a recorded discrepancy; no paid activity until an audited resolution (A10)."""
 
 
 @dataclass(frozen=True)
@@ -225,20 +233,22 @@ class SpendLedger:
 
     @staticmethod
     def _state(events: list[dict]) -> dict:
-        reserved, settled = {}, {}
+        reserved, settled, adjusted = {}, {}, {}
         halted = None
         for e in events:
             if e["event"] == "reserve":
                 reserved[e["id"]] = e
             elif e["event"] == "settle":
                 settled[e["id"]] = e
-            elif e["event"] == "discrepancy":
-                halted = e
+            elif e["event"] == "adjust":
+                adjusted[e["id"]] = adjusted.get(e["id"], 0.0) + e["usd"]
             elif e["event"] == "resolve":
                 halted = None
+            if e["event"] in ("settle", "adjust") and e.get("discrepancy"):
+                halted = e
         committed, open_, scopes = 0.0, 0.0, {}
         for rid, r in reserved.items():
-            amount = settled[rid]["usd"] if rid in settled else r["usd"]
+            amount = (settled[rid]["usd"] + adjusted.get(rid, 0.0)) if rid in settled else r["usd"]
             if rid in settled:
                 committed += amount
             else:
@@ -246,7 +256,8 @@ class SpendLedger:
             scopes[r["scope"]] = scopes.get(r["scope"], 0.0) + amount
         return {"committed_usd": committed, "open_usd": open_, "by_scope_usd": scopes,
                 "requests": len(reserved), "unsettled": len(reserved) - len(settled.keys() & reserved.keys()),
-                "halted": None if halted is None else {k: halted.get(k) for k in ("reason", "id", "at")}}
+                "halted": None if halted is None else {"reason": halted["discrepancy"]["reason"], "id": halted["id"],
+                                                       "at": halted["at"]}}
 
     def state(self) -> dict:
         with self._locked() as handle:
@@ -304,13 +315,61 @@ class SpendLedger:
             self._append(handle, {"event": "reserve", "id": rid, "scope": scope, "usd": usd, "at": _now(), **meta})
             return rid
 
-    def settle(self, rid: str, usd: float, meta: dict) -> None:
+    def settle(self, rid: str, usd: float, meta: dict, discrepancy: dict | None = None) -> None:
+        """Book a charge. A discrepancy travels in the same single event, so the charge and the halt are atomic."""
+        event = {"event": "settle", "id": rid, "usd": usd, "at": _now(), **meta}
+        if discrepancy:
+            event["discrepancy"] = discrepancy
         with self._locked() as handle:
-            self._append(handle, {"event": "settle", "id": rid, "usd": usd, "at": _now(), **meta})
+            self._append(handle, event)
 
-    def flag_discrepancy(self, rid: str, reason: str, detail: dict) -> None:
+    def reconcile_charges(self, known: dict[str, float], *, source: str) -> list[dict]:
+        """Book provider-reported charges (by response ID) above what was settled, each as one ``adjust`` event that
+        also halts the ledger. Returns the discrepancies; an empty list means every known charge was covered."""
+        found = []
         with self._locked() as handle:
-            self._append(handle, {"event": "discrepancy", "id": rid, "reason": reason, "at": _now(), **detail})
+            events = self._events(handle)
+            by_response = {e["response_id"]: e for e in events if e["event"] == "settle" and e.get("response_id")}
+            adjusted = {}
+            for e in events:
+                if e["event"] == "adjust":
+                    adjusted[e["id"]] = adjusted.get(e["id"], 0.0) + e["usd"]
+            for response_id, usd in sorted(known.items()):
+                settled = by_response.get(response_id)
+                if settled is None or type(usd) not in (int, float):
+                    continue
+                booked = settled["usd"] + adjusted.get(settled["id"], 0.0)
+                if usd > booked * (1 + DISCREPANCY_TOLERANCE) + 1e-6:
+                    detail = {"reason": "provider_billing_exceeds_settlement", "booked_usd": booked,
+                              "provider_usd": usd, "source": source}
+                    self._append(handle, {"event": "adjust", "id": settled["id"], "usd": usd - booked,
+                                          "response_id": response_id, "at": _now(), "discrepancy": detail})
+                    found.append({"response_id": response_id, **detail})
+        return found
+
+    def record_attempt(self, **evidence) -> None:
+        """Producer evidence (A10): the hashes of a committed attempt's raw row and transcript."""
+        with self._locked() as handle:
+            self._append(handle, {"event": "attempt", "at": _now(), **evidence})
+
+    def attempts(self, batch_id: str) -> list[dict]:
+        with self._locked() as handle:
+            return [e for e in self._events(handle) if e["event"] == "attempt" and e.get("batch_id") == batch_id]
+
+    def record_resolution(self, **resolution) -> None:
+        """An audited manual reconciliation of an uncertain attempt state (``runner/recovery.py``)."""
+        with self._locked() as handle:
+            self._append(handle, {"event": "resolution", "at": _now(), **resolution})
+
+    @classmethod
+    def open_existing(cls, path: Path) -> "SpendLedger":
+        """Open a ledger with its current limits, for verification; never creates one."""
+        path = Path(path)
+        events = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        if not events or events[0].get("event") != "open":
+            raise ValueError("Not a spending ledger")
+        limits = cls._limits(events)
+        return cls(path, limit_usd=limits["limit_usd"], scope_limits=limits["scope_limits"] or None)
 
 
 def _now() -> str:
@@ -354,18 +413,17 @@ class GuardedTransport:
         known = [x for x in (computed, reported) if x is not None]
         actual = max(known) if known else reserve       # a reported charge always counts (A9)
         usage = response.get("usage") if isinstance(response, dict) and isinstance(response.get("usage"), dict) else {}
-        self.ledger.settle(rid, actual, {
-            "outcome": "response", "computed_usd": computed, "reported_usd": reported,
-            "prompt_tokens": _int(usage.get("prompt_tokens")), "completion_tokens": _int(usage.get("completion_tokens")),
-            "response_id": generation_id(response), **association})
         reason = None
         if actual > reserve * (1 + 1e-9):
             reason = "charge_exceeds_reservation"
         elif computed is not None and reported is not None and reported > computed * (1 + DISCREPANCY_TOLERANCE) + 1e-6:
             reason = "reported_charge_exceeds_profile_prices"
+        self.ledger.settle(rid, actual, {
+            "outcome": "response", "computed_usd": computed, "reported_usd": reported,
+            "prompt_tokens": _int(usage.get("prompt_tokens")), "completion_tokens": _int(usage.get("completion_tokens")),
+            "response_id": generation_id(response), **association},
+            discrepancy={"reason": reason, "reserved_usd": reserve} if reason else None)
         if reason:
-            self.ledger.flag_discrepancy(rid, reason, {"reserved_usd": reserve, "settled_usd": actual,
-                                                       "computed_usd": computed, "reported_usd": reported, **association})
             raise SpendDiscrepancy(f"Spending guard: {reason.replace('_', ' ')}; the charge was booked and the ledger "
                                    "is halted until an audited resolution")
         return response

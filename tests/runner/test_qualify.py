@@ -8,7 +8,8 @@ import pytest
 
 from revenuescope.runner.inputs import load_visible_records
 from revenuescope.runner.qualify import PUBLIC_ROOT, model_plans, read_key, require_public, run
-from revenuescope.runner.spend import SpendLedger
+from tests.support import approval, registry
+from revenuescope.runner.spend import Prices, usage_cost_usd, SpendLedger
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAN = ROOT / "configs" / "v02-stage1.plan.json"
@@ -21,8 +22,8 @@ ANSWER = {"included_record_ids": [RECORD], "total_usd_cents": 100, "evidence_rec
 class Gateway:
     """Simulated AI Gateway: answers chat completions as a pinned provider and serves credits and generations."""
 
-    def __init__(self):
-        self.requests, self.generations, self.count = [], {}, 0
+    def __init__(self, overbill: float = 1.0):
+        self.requests, self.generations, self.count, self.overbill = [], {}, 0, overbill
 
     def transport(self, profile):
         def send(body):
@@ -43,13 +44,17 @@ class Gateway:
             gid = f"gen_{self.count:04d}"
             prompt = len(json.dumps(messages)) // 3
             cached = prompt - 500 if len(messages) > 2 else 0
-            self.generations[gid] = {"total_cost": 0.001, "provider_name": profile.gateway_route, "model": profile.model_id,
-                                     "native_tokens_cached": cached, "native_tokens_cache_creation": 500}
-            return {"id": gid, "choices": [{"message": message, "finish_reason": "tool_calls" if message.get("tool_calls") else "stop"}],
-                    "usage": {"prompt_tokens": prompt, "completion_tokens": 60,
-                              "prompt_tokens_details": {"cached_tokens": cached},
-                              "completion_tokens_details": {"reasoning_tokens": 20}},
-                    "provider_metadata": {"gateway": {"routing": {"finalProvider": profile.gateway_route}}}}
+            reply = {"id": gid, "choices": [{"message": message, "finish_reason": "tool_calls" if message.get("tool_calls") else "stop"}],
+                     "usage": {"prompt_tokens": prompt, "completion_tokens": 60,
+                               "prompt_tokens_details": {"cached_tokens": cached},
+                               "completion_tokens_details": {"reasoning_tokens": 20}},
+                     "provider_metadata": {"gateway": {"routing": {"finalProvider": profile.gateway_route}}}}
+            # the gateway's billing record: the charge the usage implies at the pinned prices (times an override)
+            billed = usage_cost_usd(reply, Prices.from_profile(profile), caching=True) * self.overbill
+            self.generations[gid] = {"total_cost": round(billed, 9), "provider_name": profile.gateway_route,
+                                     "model": profile.model_id, "native_tokens_cached": cached,
+                                     "native_tokens_cache_creation": 500}
+            return reply
         return send
 
     def get(self, key, path):
@@ -59,10 +64,17 @@ class Gateway:
         return {"data": self.generations.get(path.split("=", 1)[1])} if path.split("=", 1)[1] in self.generations else {"error": "HTTP 404"}
 
 
+def stage1_approvals(tmp_path, **changes):
+    """A10: Stage 1 runs only under an approval of the plan file, for a ledger with the approved authorization."""
+    return registry(tmp_path / "approvals.json", approval(PLAN, stage="stage1", authorization="stage1-test",
+                                                          limit_usd=10.0, **changes))
+
+
 def stage1(tmp_path, gateway, **scopes):
-    ledger = SpendLedger(tmp_path / "ledger.jsonl", limit_usd=10.0, scope_limits=scopes or None)
+    ledger = SpendLedger(tmp_path / "ledger.jsonl", limit_usd=10.0, scope_limits=scopes or None,
+                         authorization="stage1-test")
     return run(PLAN, PUBLIC_ROOT, tmp_path / "out", ledger=ledger, key="sim-key", transport_factory=gateway.transport,
-               get=gateway.get, git_commit="0" * 40, lookup_wait=0)
+               get=gateway.get, git_commit="0" * 40, lookup_wait=0, approvals_path=stage1_approvals(tmp_path))
 
 
 def test_stage1_qualifies_operable_models_and_reconciles_billing(tmp_path):
@@ -129,3 +141,35 @@ def test_the_key_file_must_be_private(tmp_path):
     key.write_text("two keys\n")
     with pytest.raises(ValueError):
         read_key(key)
+
+
+
+def test_qualification_reconciles_known_gateway_charges_before_qualifying(tmp_path):
+    """Audit C3: the gateway reported $3.80 billed against $0.0003625 committed and the profile still qualified."""
+    gateway = Gateway(overbill=10_000)
+    report = stage1(tmp_path, gateway)
+    first = report["models"][0]
+    assert first["billing_discrepancies"] > 0 and first["criteria"]["checks"]["billing_reconciled"] is False
+    assert not first["criteria"]["qualified"]
+    assert report["ledger"]["halted"]["reason"] == "provider_billing_exceeds_settlement"
+    assert all("skipped" in m or not m["criteria"]["qualified"] for m in report["models"][1:])   # nothing further
+
+
+def test_stage1_needs_an_approval_for_the_ledger_it_spends_from(tmp_path):
+    from revenuescope.runner.authority import NotAuthorized
+    gateway = Gateway()
+    ledger = SpendLedger(tmp_path / "ledger.jsonl", limit_usd=10.0, authorization="some-other-reference")
+    with pytest.raises(NotAuthorized, match="spending authorization"):
+        run(PLAN, PUBLIC_ROOT, tmp_path / "out", ledger=ledger, key="sim-key", transport_factory=gateway.transport,
+            get=gateway.get, git_commit="0" * 40, lookup_wait=0, approvals_path=stage1_approvals(tmp_path))
+    assert gateway.requests == []
+
+
+def test_an_uncertain_state_stops_stage1_instead_of_reading_as_a_billing_halt(tmp_path):
+    from unittest.mock import patch
+    from revenuescope.runner import qualify
+    from revenuescope.runner.matched import UncertainState
+    gateway = Gateway()
+    with patch.object(qualify, "execute", side_effect=UncertainState("synthetic open claim")):
+        with pytest.raises(UncertainState, match="synthetic open claim"):
+            stage1(tmp_path, gateway)

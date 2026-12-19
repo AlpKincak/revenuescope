@@ -20,7 +20,7 @@ from revenuescope.runner.mock import ProviderError
 from revenuescope.runner.qualify import PUBLIC_ROOT, run
 from revenuescope.runner.spend import SpendLedger
 from tests.runner.test_matched import ANSWER, ROOT
-from tests.runner.test_qualify import PLAN, Gateway
+from tests.runner.test_qualify import stage1_approvals, PLAN, Gateway
 
 MARKER = "SYNTHETIC_RELEASE_MARKER_7Q"
 DEV = ROOT / "datasets/v0.2"
@@ -128,9 +128,67 @@ def test_stage1_public_projection_drops_credit_metadata_and_error_text(tmp_path)
     def get(key, path):
         data = gateway.get(key, path)
         return {**data, "synthetic_unexpected_gateway_field": MARKER} if path == "/credits" else data
-    report = run(PLAN, PUBLIC_ROOT, tmp_path / "stage", ledger=SpendLedger(tmp_path / "ledger", limit_usd=10),
-                 key="sim-key", transport_factory=gateway.transport, get=get, git_commit="0" * 40, lookup_wait=0)
+    report = run(PLAN, PUBLIC_ROOT, tmp_path / "stage",
+                 ledger=SpendLedger(tmp_path / "ledger", limit_usd=10, authorization="stage1-test"),
+                 key="sim-key", transport_factory=gateway.transport, get=get, git_commit="0" * 40, lookup_wait=0,
+                 approvals_path=stage1_approvals(tmp_path))
     assert MARKER not in (tmp_path / "stage/stage1-report.json").read_text()
     path = tmp_path / "stage1-public.json"
     path.write_text(json.dumps(public_stage1(report)))
     check_release(path, markers=(MARKER,) + restricted_markers(PUBLIC_ROOT), kind="stage1")
+
+
+# ---- A9 audit H4 reproductions (verify_release_package.py, the three OPEN results) ---------------------------------
+
+def test_an_arbitrary_gateway_balance_string_never_reaches_the_public_stage1_file(tmp_path):
+    """A9 audit H4: an arbitrary string in the gateway balance passed the public Stage 1 check unless its marker was
+    already known. Credit values are now strictly decimal; anything else is dropped by the projection."""
+    from revenuescope.runner.qualify import credits
+    artifact = public_stage1({"credits_before": credits({"balance": MARKER, "private_extra": MARKER}),
+                              "credits_after": {"total_used": "1.00", "balance": "12.5 USD"}, "models": []})
+    path = tmp_path / "stage1.json"
+    path.write_text(json.dumps(artifact))
+    assert MARKER not in path.read_text() and artifact["credits_before"] == {}
+    assert artifact["credits_after"] == {"total_used": "1.00"}
+    check_release(path, kind="stage1")                       # passes with no marker list: nothing free-form remains
+    path.write_text(json.dumps({**artifact, "credits_before": {"balance": MARKER}}))
+    with pytest.raises(ValueError, match="outside the strict public projection"):
+        check_release(path, kind="stage1")
+
+
+def test_nested_free_text_is_dropped_and_an_unsupported_official_label_is_never_granted(tmp_path):
+    """A9 audit H4: nested free text and the official label with an empty lineage passed the projection check."""
+    projected = public_report({"label": "v0.2 evaluation results",
+                               "cells": {"demo|A": {"exact_scope": {"mean": .5, "status": {"secret": MARKER}}}}})
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps(projected))
+    assert MARKER not in path.read_text() and projected["label"] == "not evaluation results"
+    assert projected["lineage"] == {}
+    check_release(path)
+    claimed = {**projected, "label": "v0.2 evaluation results"}
+    path.write_text(json.dumps(claimed))
+    with pytest.raises(ValueError, match="strict public projection.*official label needs the matching release receipt"):
+        check_release(path)
+    forged = {**projected, "lineage": {k: "a" * 64 for k in ("plan_sha256", "manifest_sha256", "scores_sha256",
+                                                              "grader_source_sha256", "runner_source_sha256",
+                                                              "batch_runner_sha256")}}
+    forged["label"] = public_report(forged, official=forged["lineage"])["label"]
+    assert forged["label"] == "v0.2 evaluation results" and public_report(forged, official=forged["lineage"]) == forged
+    path.write_text(json.dumps(forged))
+    with pytest.raises(ValueError, match="^Release refused: the official label needs the matching release receipt[^;]*$"):
+        check_release(path)                                  # a fixed point with well-formed hashes, but no receipt
+
+
+def test_a_json_escaped_restricted_identifier_is_caught(tmp_path):
+    """A9 audit H4: check-release accepted a known restricted identifier written with JSON escapes."""
+    escaped = "heldout_synthetic_037_t02"
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps(public_report({})).replace('"not evaluation results"',
+                                                          '"heldout\\u005fsynthetic_037_t02"'))
+    assert json.loads(path.read_text())["label"] == escaped
+    with pytest.raises(ValueError, match="restricted markers.*identifier"):
+        check_release(path, markers=(escaped,))
+    path.write_text(json.dumps({**public_report({}), "cells": {"x\\u007c": {}}}).replace(
+        '"x\\\\u007c"', '"dev_\\u0061tlas_001_t01|A"'))
+    with pytest.raises(ValueError, match="identifier"):      # also in a decoded key
+        check_release(path)

@@ -148,6 +148,9 @@ def build_matched_bundle(plan: MatchedPlan, root: Path, destination: Path, *, ba
                          secret_name: str, created_at: str | None = None) -> dict:
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,62}", secret_name):
         raise ValueError("Name the Valkyrie secret that holds the model key (lowercase letters, digits, hyphens)")
+    real = [p.profile_id for p in plan.profiles if not p.simulated]
+    if real:     # A10: paid managed execution is disabled; no bundle is built for a real provider
+        raise ValueError(f"Managed execution against a real provider is disabled (ADR-0007 A10): {real}")
     _check_pin(root, plan, dataset_commit)
     if destination.exists():
         raise ValueError("The bundle destination must not exist yet")

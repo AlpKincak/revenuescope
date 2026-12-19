@@ -10,8 +10,11 @@ verification uses scripted clients. Paid runs need separate approval (ADR-0006, 
 """
 
 import argparse
+import fcntl
 import hashlib
 import json
+import os
+from contextlib import contextmanager
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -40,6 +43,33 @@ MAX_ATTEMPTS = 2  # the original attempt plus one infrastructure re-attempt
 INTERRUPTIONS = "interruptions.jsonl"   # spending-guard interruptions (A8.9): auditable, never outcomes
 SPEND_BINDING = "spend-binding.json"     # the one ledger a batch may spend from (A9)
 FINAL_STATES = ("model_outcome", "infrastructure_after_reattempt")
+CLAIMS = "claims"                        # an attempt is claimed before its first request (A10)
+EXECUTION_LOCK_ENV = "REVENUESCOPE_EXECUTION_LOCK"
+
+
+class ExecutionBusy(RuntimeError):
+    """Another execution process holds the exclusive execution lock (A10: one active execution at a time)."""
+
+
+class UncertainState(RuntimeError):
+    """An attempt or artifact state cannot be established; execution halts until an audited manual reconciliation
+    (``python -m revenuescope.runner.recovery``) records what happened (A10)."""
+
+
+@contextmanager
+def exclusive_execution():
+    """Hold the machine-wide execution lock for the duration of one batch execution or export."""
+    path = Path(os.environ.get(EXECUTION_LOCK_ENV) or Path.home() / ".revenuescope" / "execution.lock")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a+", encoding="utf-8") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ExecutionBusy("Another execution is active (exclusive execution lock held); refusing to start") from None
+        try:
+            yield
+        finally:
+            fcntl.flock(handle, fcntl.LOCK_UN)
 PURPOSES = ("verification", "calibration", "evaluation")
 
 
@@ -231,67 +261,85 @@ def is_paid(profile: InferenceProfile) -> bool:
     return not profile.simulated or profile.pricing is not None
 
 
-def bind_ledger(store_root: Path, ledger: SpendLedger | None) -> dict:
-    """Bind the batch to one spending ledger before anything is sent; a resume must present the same ledger (A9)."""
+def bind_ledger(store_root: Path, ledger: SpendLedger | None, binding: dict | None = None) -> dict:
+    """Bind the batch to one spending ledger and, for paid batches, one approved plan and stage, before anything is
+    sent; a resume must present the same ledger and approval (A9, A10)."""
     record = {"ledger_id": None if ledger is None else ledger.ledger_id,
               "authorization": None if ledger is None else ledger.authorization,
-              "ledger_path": None if ledger is None else str(Path(ledger.path).resolve())}
+              "ledger_path": None if ledger is None else str(Path(ledger.path).resolve()), **(binding or {})}
     path = store_root / SPEND_BINDING
     if path.exists():
         stored = json.loads(path.read_text(encoding="utf-8"))
         if stored["ledger_id"] != record["ledger_id"]:
             raise ValueError(f"This batch is bound to spending ledger {stored['ledger_id']}; a fresh or different "
                              "ledger cannot continue it (raise the bound ledger's limit with an audited event instead)")
+        if {k: stored.get(k) for k in record} != record:
+            raise ValueError("This batch is bound to another approved plan, stage or authorization")
         return stored
     write_immutable(path, (json.dumps(record, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     return record
 
 
-APPROVALS = Path(__file__).resolve().parents[2] / "decisions" / "evaluation-approvals.json"
+def _claims_dir(store_root: Path, run_id: str) -> Path:
+    return store_root / CLAIMS / hashlib.sha256(run_id.encode("utf-8")).hexdigest()
 
 
-def require_approval(approval: dict | None, approvals_path: Path = APPROVALS) -> dict:
-    """An evaluation batch runs only under an approval recorded in the committed registry, for this runner (A9).
-    ``analysis.official.execute_official`` supplies it after checking the plan file's hash; verification after the run
-    regenerates the manifest from the approved plan, so a different plan object cannot pass either."""
-    if not approval:
-        raise ValueError("An evaluation batch needs an approved plan (decisions/evaluation-approvals.json); run it "
-                         "through revenuescope.analysis.official.execute_official")
-    registry = json.loads(approvals_path.read_text(encoding="utf-8"))
-    if approval not in registry.get("approvals", []):
-        raise ValueError("The supplied approval is not in the approvals registry")
-    if approval.get("runner_source_sha256") != runner_identity() or \
-            approval.get("batch_runner_sha256", runner_identity(BATCH_ENTRY)) != runner_identity(BATCH_ENTRY):
-        raise ValueError("The approved runner differs from this runner; an evaluation batch cannot start")
-    return approval
+def open_claims(store_root: Path, run_id: str, attempt: int) -> list[int]:
+    """Claims on ``attempt`` that were neither completed (a raw row) nor closed (interruption or resolution)."""
+    directory = _claims_dir(store_root, run_id)
+    claimed = {int(p.name.split(".")[1]) for p in directory.glob(f"{attempt}.*.claim.json")}
+    closed = {int(p.name.split(".")[1]) for p in directory.glob(f"{attempt}.*.closed.json")}
+    return sorted(claimed - closed)
 
 
-def run_matched_batch(plan: MatchedPlan, root: Path, *, batch_id: str, store_root: Path, git_commit: str,
-                      client_factory=None, transport_factory=None, ledger: SpendLedger | None = None,
-                      created_at: str | None = None, clock=perf_counter, approval: dict | None = None,
-                      approvals_path: Path = APPROVALS) -> dict:
-    """Execute (or resume) every scheduled cell.
+def _claim(store_root: Path, run_id: str, attempt: int) -> int:
+    directory = _claims_dir(store_root, run_id)
+    n = len(list(directory.glob(f"{attempt}.*.claim.json")))
+    write_immutable(directory / f"{attempt}.{n}.claim.json", (json.dumps(
+        {"run_id": run_id, "attempt_index": attempt, "claim": n, "at": datetime.now(timezone.utc).isoformat()},
+        sort_keys=True) + "\n").encode("utf-8"))
+    return n
 
-    * Simulated, unpriced plans may pass ``client_factory(profile)`` (tests).
-    * A plan with any paid profile (A9) must pass ``transport_factory(profile)`` and the approved ``ledger``. The
-      runner builds every client itself with a ``GuardedTransport`` that records the batch, run, attempt and turn of
-      each charge; a client factory is refused, so no paid request can bypass the guard. The batch is bound to the
-      ledger's ID before the first request, and a resume with any other ledger is refused.
-    * The manifest (the schedule) is persisted before anything runs; a resume must regenerate it identically,
-      runner identity included.
-    """
-    if plan.purpose == "evaluation":
-        require_approval(approval, approvals_path)          # before anything is persisted or sent
-    paid = [p for p in plan.profiles if is_paid(p)]
-    if paid:
-        if client_factory is not None or transport_factory is None or ledger is None:
-            raise ValueError("A batch with a paid profile runs only through the spending guard: pass the approved "
-                             "ledger and a transport factory, never a client factory (ADR-0007 A9)")
-        unpriced = [p.profile_id for p in paid if p.pricing is None]
-        if unpriced:
-            raise ValueError(f"Paid profiles must record their prices (A7.2): {unpriced}")
-    elif (client_factory is None) == (transport_factory is None):
-        raise ValueError("Pass exactly one of client_factory or transport_factory")
+
+def close_claim(store_root: Path, run_id: str, attempt: int, n: int, reason: str, **detail) -> None:
+    write_immutable(_claims_dir(store_root, run_id) / f"{attempt}.{n}.closed.json", (json.dumps(
+        {"run_id": run_id, "attempt_index": attempt, "claim": n, "reason": reason,
+         "at": datetime.now(timezone.utc).isoformat(), **detail}, sort_keys=True) + "\n").encode("utf-8"))
+
+
+def row_bytes(row: dict) -> bytes:
+    return (json.dumps(row, sort_keys=True, allow_nan=False) + "\n").encode("utf-8")
+
+
+def check_store(store_root: Path, plan: MatchedPlan, batch_id: str, ledger: SpendLedger | None) -> None:
+    """Halt on any state that cannot be established (A10): a claimed attempt with no committed row and no recorded
+    interruption or resolution; a row without its transcript; and, for paid batches, a committed attempt without its
+    producer record in the ledger (or with different hashes)."""
+    store = AttemptStore(store_root / "attempts")
+    produced = {(e["run_id"], e["attempt_index"]): e for e in ledger.attempts(batch_id)} if ledger is not None else None
+    problems = []
+    for run in schedule(plan, batch_id):
+        rows = store.attempts(run.run_id)
+        for row in rows:
+            path = _transcript_path(store_root, run.run_id, row["attempt_index"])
+            if not path.is_file():
+                problems.append(f"{run.run_id} attempt {row['attempt_index']}: raw row without its transcript")
+                continue
+            if produced is not None:
+                event = produced.get((run.run_id, row["attempt_index"]))
+                if event is None or event["raw_sha256"] != hashlib.sha256(row_bytes(row)).hexdigest() or \
+                        event["transcript_sha256"] != hashlib.sha256(path.read_bytes()).hexdigest():
+                    problems.append(f"{run.run_id} attempt {row['attempt_index']}: no matching producer record")
+        if open_claims(store_root, run.run_id, len(rows)):
+            problems.append(f"{run.run_id} attempt {len(rows)}: claimed, but neither committed nor interrupted")
+    if problems:
+        raise UncertainState("Execution halted; manual reconciliation required: " + "; ".join(problems[:10]))
+
+
+def prepare_batch(plan: MatchedPlan, root: Path, *, batch_id: str, store_root: Path, git_commit: str,
+                  ledger: SpendLedger | None, created_at: str | None = None, binding: dict | None = None) -> dict:
+    """Persist the authoritative schedule (manifest) and the spending binding before any request, including a Stage 1
+    preflight (A10). Returns the inputs prepared for execution."""
     prepared = prepare_inputs(plan, root)
     manifest = matched_manifest(plan, prepared, batch_id=batch_id, root=root, git_commit=git_commit,
                                 created_at=created_at or datetime.now(timezone.utc).isoformat())
@@ -300,65 +348,110 @@ def run_matched_batch(plan: MatchedPlan, root: Path, *, batch_id: str, store_roo
         stored = json.loads(manifest_path.read_text(encoding="utf-8"))
         if {k: v for k, v in stored.items() if k != "created_at"} != {k: v for k, v in manifest.items() if k != "created_at"}:
             raise ValueError("The stored manifest belongs to a different plan or runner; refusing to mix batches")
-        manifest = stored
     else:
         write_immutable(manifest_path, (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8"))
-    bind_ledger(store_root, ledger)
+    bind_ledger(store_root, ledger, binding)
+    return prepared
 
-    def client_for(profile: InferenceProfile, run: ScheduledRun, attempt: int):
-        if client_factory is not None:
-            return client_factory(profile)
-        transport = transport_factory(profile)
-        if ledger is not None:
-            transport = GuardedTransport(transport, ledger, profile, context={
-                "batch_id": batch_id, "run_id": run.run_id, "attempt_index": attempt})
-        return ChatCompletionsClient(profile, transport=transport)
 
-    store = AttemptStore(store_root / "attempts")
-    executed = 0
-    for run in schedule(plan, batch_id):
-        attempts = store.attempts(run.run_id)
-        if attempts and (attempts[-1]["status"] not in INFRASTRUCTURE or len(attempts) >= MAX_ATTEMPTS):
-            continue
-        attempt = len(attempts)
-        profile = plan.profile(run.model_id)
-        client = client_for(profile, run, attempt)
-        item, records = prepared[run.task_id, run.condition]
-        try:
-            if run.condition == "A":
-                row, transcript = run_condition_a(
-                    item, records, client, batch_id=batch_id, model_id=run.model_id, profile=profile,
-                    limits=LoopLimits.for_profile(profile, max_retrieval_calls=plan.protocol.max_retrieval_calls),
-                    repeat_index=run.repeat_index, attempt_index=attempt, protocol=plan.protocol,
-                    clock=clock,
-                )
-            else:
-                provider = SingleTurnProvider(client)
-                row = run_condition_attempt(provider, item, batch_id=batch_id, model_id=run.model_id,
-                                            attempt_index=attempt, repeat_index=run.repeat_index)
-                transcript = single_turn_transcript(row, provider, profile, item)
-        except SpendLimitReached as exc:
-            # A8.9/A9: an administrative interruption leaves the batch incomplete. Completed outcomes stay; this cell
-            # gets no row and stays outstanding with the same attempt index; the batch stops. Spend already incurred
-            # for the discarded work stays in the ledger and is recorded here.
-            interruption = {
-                "run_id": run.run_id, "attempt_index": attempt, "at": datetime.now(timezone.utc).isoformat(),
-                "reason": "spending_discrepancy" if isinstance(exc, SpendDiscrepancy) else "spending_guard",
-                "message": str(exc)[:300],
-                "ledger_id": None if ledger is None else ledger.ledger_id,
-                "spend_before_interruption_usd": None if ledger is None else round(
-                    ledger.spent_by(batch_id=batch_id, run_id=run.run_id, attempt_index=attempt), 8),
-            }
-            with (store_root / INTERRUPTIONS).open("a", encoding="utf-8") as fh:
-                fh.write(json.dumps(interruption, sort_keys=True) + "\n")
-            return {"batch_id": batch_id, "executed_attempts": executed, "interrupted": interruption,
-                    **export_summary(store_root, plan, batch_id)}
-        store.write(row)
-        write_immutable(_transcript_path(store_root, run.run_id, attempt),
-                        transcript_bytes(transcript))
-        executed += 1
-    return {"batch_id": batch_id, "executed_attempts": executed, "interrupted": None,
-            **export_summary(store_root, plan, batch_id)}
+def run_matched_batch(plan: MatchedPlan, root: Path, *, batch_id: str, store_root: Path, git_commit: str,
+                      client_factory=None, transport_factory=None, created_at: str | None = None,
+                      clock=perf_counter) -> dict:
+    """Execute (or resume) an **unpaid, simulated** verification batch (tests and offline checks).
+
+    A10: paid execution has one authoritative path, ``revenuescope.runner.execute.execute``, which authorizes the
+    approved plan bytes and binds the approved ledger. This function refuses any paid profile and any calibration or
+    evaluation plan."""
+    if any(is_paid(p) for p in plan.profiles):
+        raise ValueError("A batch with a paid profile runs only through revenuescope.runner.execute (ADR-0007 A10)")
+    if plan.purpose != "verification":
+        raise ValueError("Calibration and evaluation batches run only through revenuescope.runner.execute")
+    if (client_factory is None) == (transport_factory is None):
+        raise ValueError("Pass exactly one of client_factory or transport_factory")
+    return _run_batch(plan, root, batch_id=batch_id, store_root=store_root, git_commit=git_commit, ledger=None,
+                      client_factory=client_factory, transport_factory=transport_factory, created_at=created_at,
+                      clock=clock)
+
+
+def _run_batch(plan: MatchedPlan, root: Path, *, batch_id: str, store_root: Path, git_commit: str,
+               ledger: SpendLedger | None, client_factory=None, transport_factory=None, created_at: str | None = None,
+               clock=perf_counter, binding: dict | None = None, authorization=None) -> dict:
+    """The one execution loop (A10). Callers: ``run_matched_batch`` (unpaid) and ``execute.execute`` (paid, after
+    authorization). A paid profile or a calibration or evaluation plan runs only with an ``Authorization`` issued by
+    ``authority.authorize`` for this exact plan object. Under the exclusive lock the loop persists the schedule,
+    halts on uncertain states, claims each attempt before its first request, writes the transcript before the raw row
+    (the row is the commit marker), and records the producer evidence in the ledger."""
+    paid = any(is_paid(p) for p in plan.profiles)
+    if paid or plan.purpose != "verification":
+        if authorization is None or not authorization.valid_for(plan) or \
+                (paid and (ledger is None or client_factory is not None)):
+            raise ValueError("Paid, calibration and evaluation batches run only through revenuescope.runner.execute, "
+                             "with an authorization issued for the approved plan and, when paid, its ledger")
+    with exclusive_execution():
+        prepared = prepare_batch(plan, root, batch_id=batch_id, store_root=store_root, git_commit=git_commit,
+                                 ledger=ledger, created_at=created_at, binding=binding)
+        check_store(store_root, plan, batch_id, ledger)
+
+        def client_for(profile: InferenceProfile, run: ScheduledRun, attempt: int):
+            if client_factory is not None:
+                return client_factory(profile)
+            transport = transport_factory(profile)
+            if ledger is not None:
+                transport = GuardedTransport(transport, ledger, profile, context={
+                    "batch_id": batch_id, "run_id": run.run_id, "attempt_index": attempt})
+            return ChatCompletionsClient(profile, transport=transport)
+
+        store = AttemptStore(store_root / "attempts")
+        executed = 0
+        for run in schedule(plan, batch_id):
+            attempts = store.attempts(run.run_id)
+            if attempts and (attempts[-1]["status"] not in INFRASTRUCTURE or len(attempts) >= MAX_ATTEMPTS):
+                continue
+            attempt = len(attempts)
+            profile = plan.profile(run.model_id)
+            claim = _claim(store_root, run.run_id, attempt)              # before the first request (A10)
+            client = client_for(profile, run, attempt)
+            item, records = prepared[run.task_id, run.condition]
+            try:
+                if run.condition == "A":
+                    row, transcript = run_condition_a(
+                        item, records, client, batch_id=batch_id, model_id=run.model_id, profile=profile,
+                        limits=LoopLimits.for_profile(profile, max_retrieval_calls=plan.protocol.max_retrieval_calls),
+                        repeat_index=run.repeat_index, attempt_index=attempt, protocol=plan.protocol,
+                        clock=clock,
+                    )
+                else:
+                    provider = SingleTurnProvider(client)
+                    row = run_condition_attempt(provider, item, batch_id=batch_id, model_id=run.model_id,
+                                                attempt_index=attempt, repeat_index=run.repeat_index)
+                    transcript = single_turn_transcript(row, provider, profile, item)
+            except SpendLimitReached as exc:
+                # A8.9/A9: an administrative interruption leaves the batch incomplete. Completed outcomes stay; this
+                # cell gets no row and stays outstanding with the same attempt index; the batch stops. Spend already
+                # incurred for the discarded work stays in the ledger and is recorded here.
+                interruption = {
+                    "run_id": run.run_id, "attempt_index": attempt, "at": datetime.now(timezone.utc).isoformat(),
+                    "reason": "spending_discrepancy" if isinstance(exc, SpendDiscrepancy) else "spending_guard",
+                    "message": str(exc)[:300],
+                    "ledger_id": None if ledger is None else ledger.ledger_id,
+                    "spend_before_interruption_usd": None if ledger is None else round(
+                        ledger.spent_by(batch_id=batch_id, run_id=run.run_id, attempt_index=attempt), 8),
+                }
+                with (store_root / INTERRUPTIONS).open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(interruption, sort_keys=True) + "\n")
+                close_claim(store_root, run.run_id, attempt, claim, "interrupted", reason_code=interruption["reason"])
+                return {"batch_id": batch_id, "executed_attempts": executed, "interrupted": interruption,
+                        **export_summary(store_root, plan, batch_id)}
+            transcript_path = write_immutable(_transcript_path(store_root, run.run_id, attempt),
+                                              transcript_bytes(transcript))
+            store.write(row)                                           # the commit marker: after the transcript
+            if ledger is not None:
+                ledger.record_attempt(batch_id=batch_id, run_id=run.run_id, attempt_index=attempt,
+                                      status=row["status"], raw_sha256=hashlib.sha256(row_bytes(row)).hexdigest(),
+                                      transcript_sha256=hashlib.sha256(transcript_path.read_bytes()).hexdigest())
+            executed += 1
+        return {"batch_id": batch_id, "executed_attempts": executed, "interrupted": None,
+                **export_summary(store_root, plan, batch_id)}
 
 
 def _interruptions(store_root: Path) -> list[dict]:
@@ -382,6 +475,8 @@ def cell_states(store_root: Path, plan: MatchedPlan, batch_id: str) -> dict[str,
             states[run.run_id] = "model_outcome"
         elif len(attempts) >= MAX_ATTEMPTS:
             states[run.run_id] = "infrastructure_after_reattempt"
+        elif open_claims(store_root, run.run_id, len(attempts)):
+            states[run.run_id] = "uncertain_claimed"            # halts execution and export until reconciled
         elif (run.run_id, len(attempts)) in outstanding:
             states[run.run_id] = "interrupted_pending"
         elif attempts:
@@ -407,7 +502,11 @@ def export_summary(store_root: Path, plan: MatchedPlan, batch_id: str) -> dict:
 
 
 def export_batch(store_root: Path, plan: MatchedPlan, batch_id: str, destination: Path) -> dict:
-    """Write raw/raw.jsonl (every attempt), raw/manifest.json, raw/transcripts.jsonl and a receipt with hashes."""
+    """Write raw/raw.jsonl (every attempt), raw/manifest.json, raw/transcripts.jsonl, raw/spend-binding.json and a
+    receipt with their hashes. Refuses (A10) while any attempt or artifact state is uncertain."""
+    binding = json.loads((store_root / SPEND_BINDING).read_text(encoding="utf-8"))
+    ledger = SpendLedger.open_existing(Path(binding["ledger_path"])) if binding.get("ledger_path") else None
+    check_store(store_root, plan, batch_id, ledger)
     store = AttemptStore(store_root / "attempts")
     rows, transcripts, missing = [], [], []
     for run in sorted(schedule(plan, batch_id), key=lambda r: r.run_id):
@@ -421,6 +520,7 @@ def export_batch(store_root: Path, plan: MatchedPlan, batch_id: str, destination
     write_immutable(raw / "raw.jsonl", b"".join(rows))
     write_immutable(raw / "transcripts.jsonl", b"".join(transcripts))
     write_immutable(raw / "manifest.json", (store_root / "manifest.json").read_bytes())
+    write_immutable(raw / SPEND_BINDING, (store_root / SPEND_BINDING).read_bytes())
     states = cell_states(store_root, plan, batch_id)
     pending = sorted(run_id for run_id, state in states.items() if state not in FINAL_STATES)
     receipt = {
@@ -428,7 +528,7 @@ def export_batch(store_root: Path, plan: MatchedPlan, batch_id: str, destination
         "pending_cells": pending, "batch_complete": not pending, "interruptions": _interruptions(store_root),
         "cell_states": {state: sum(1 for v in states.values() if v == state) for state in sorted(set(states.values()))},
         "sha256": {name: hashlib.sha256((raw / name).read_bytes()).hexdigest()
-                   for name in ("raw.jsonl", "transcripts.jsonl", "manifest.json")},
+                   for name in ("raw.jsonl", "transcripts.jsonl", "manifest.json", SPEND_BINDING)},
         **export_summary(store_root, plan, batch_id),
     }
     write_immutable(raw / "receipt.json", (json.dumps(receipt, indent=2, sort_keys=True) + "\n").encode("utf-8"))
