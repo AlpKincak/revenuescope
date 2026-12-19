@@ -20,7 +20,8 @@ DATA_FILES = {
     "revenuescope/runner/records.py": ("revenuescope/runner/raw-run.schema.json",),
     "revenuescope/runner/tools.py": ("revenuescope/runner/raw-run.schema.json",),
 }
-MATCHED_ENTRY = "revenuescope.runner.matched_agent"
+MATCHED_ENTRY = "revenuescope.runner.matched_agent"     # the code that produces an attempt (bundled and local)
+BATCH_ENTRY = "revenuescope.runner.matched"               # the local batch runner: schedule, guard binding, export
 
 
 def _module_path(name: str) -> Path | None:

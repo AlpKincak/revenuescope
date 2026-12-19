@@ -14,7 +14,7 @@ from revenuescope.analysis import official
 from revenuescope.analysis.official import NotOfficial, grader_identity, official_report
 from revenuescope.runner.agent_loop import canonical, sha256_text
 from revenuescope.runner.matched import export_batch, load_plan, run_matched_batch, snapshot_destination
-from revenuescope.runner.package import runner_identity
+from revenuescope.runner.package import BATCH_ENTRY, runner_identity
 from revenuescope.runner.tool_client import TOOL_CALL_POLICY
 from tests.runner.test_matched import ROOT, factory
 
@@ -41,7 +41,8 @@ def dev_freeze():
 
 def approve(tmp, plan_path, **changes):
     entry = {"plan_sha256": sha(plan_path), "plan_path": plan_path.name, "approved_by": "test", "approved_on": "2026-12-19",
-             "runner_source_sha256": runner_identity(), "tool_call_policy": TOOL_CALL_POLICY,
+             "runner_source_sha256": runner_identity(), "batch_runner_sha256": runner_identity(BATCH_ENTRY),
+             "tool_call_policy": TOOL_CALL_POLICY,
              "grader_source_sha256": grader_identity(), "analysis": {"resamples": 2000, "seed": 0},
              "spending_authorization": "none (simulated)", **changes}
     path = tmp / f"approvals-{len(list(tmp.glob('approvals-*.json')))}.json"
@@ -114,6 +115,7 @@ def test_an_unapproved_or_differently_approved_plan_is_refused(batch, tmp_path):
         report(batch, approvals=empty)
     for changes, message in (({"analysis": {"resamples": 1, "seed": 99}}, "analysis settings"),
                              ({"runner_source_sha256": "0" * 64}, "runner other than the approved"),
+                             ({"batch_runner_sha256": "0" * 64}, "runner other than the approved"),
                              ({"grader_source_sha256": "0" * 64}, "grader source differs"),
                              ({"tool_call_policy": "pre-a8"}, "another tool-call policy")):
         with pytest.raises(NotOfficial, match=message):

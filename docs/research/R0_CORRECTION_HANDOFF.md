@@ -80,3 +80,19 @@ The text can cite ADR-0007 A8 for each.
 - the registered percentile bootstrap under-covers modestly with 20 worlds in simulation (about 0.92-0.94);
 - no rule confirms a malformed call as model-generated;
 - cells with no artifact after their re-attempt keep a batch incomplete.
+
+## 6. Update after the independent A8 review (ADR-0007 A9, 2026-12-19)
+
+The independent review returned NO-GO on A8. A9 remediates it; see `docs/v02/A9_REVIEW.md`. For R0's text:
+- **Evaluation authority.** Where R0 discusses evaluation purpose, terminal-attempt verification and complete
+  denominators, cite A9.1–A9.2. Official results now come only from an approved plan with a complete grid, verified
+  lineage and re-execution of the frozen grader (`revenuescope.analysis.official`). The approvals registry is empty.
+  The A8.10 `--evaluation` label no longer exists.
+- **Spending.** Spending is bounded by reported charges through one ledger per batch. It is not an absolute zero-cost
+  guarantee, and paid managed execution is disabled (A9.3–A9.4).
+- **Still open.**
+  - The malformed-response policy is a proposal (`docs/v02/A9_MALFORMED_POLICY_PROPOSAL.md`). Do not describe the
+    A8.7 grammar as final.
+  - The statistical reporting rules await independent approval (`docs/v02/STATISTICAL_REVIEW_SUPPLEMENT.md`). The
+    paper should state the interval-coverage limitation.
+

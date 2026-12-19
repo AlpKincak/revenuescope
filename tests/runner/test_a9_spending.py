@@ -175,3 +175,31 @@ def test_a_partial_managed_artifact_is_listed_as_lost_not_a_crash(tmp_path):
     assert receipt["collected_cells"] == 1 and not receipt["batch_complete"]
     assert receipt["missing_cells"] == [lost_id]
     assert receipt["incomplete_cells"] == [{"run_id": lost_id, "absent": ["transcript.json"]}]
+
+
+@pytest.mark.parametrize("change, message", [
+    (lambda t: {**t, "schema": "revenuescope-transcript-1", "tool_call_policy": "pre-a8"}, "transcript schema"),
+    (lambda t: {**t, "inference_profile": {**t["inference_profile"], "model_id": "substitute/model"}},
+     "embedded inference profile"),
+    (lambda t: {**t, "attempt_index": 1, "status": "completed"}, "differs from the raw row"),
+])
+def test_the_collector_refuses_a_transcript_that_is_not_the_attempt(tmp_path, change, message):
+    """Audit C2: the collector accepted a pre-A8 transcript with a substituted embedded profile and an inconsistent
+    attempt and status, because it compared only the copied profile hash."""
+    plan = load_plan(plan_data(task_ids=["dev_atlas_001_t01"], conditions=["B"], repetitions=1))
+    commit = __import__("subprocess").check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
+    bundle = tmp_path / "bundle"
+    manifest = build_matched_bundle(plan, ROOT, bundle, batch_id="c", dataset_commit=commit, secret_name="sim-secret")
+    spec = next(iter(manifest["cells"].values()))
+    cell = json.loads((bundle / "datasets" / spec["dataset"] / spec["cell"] / "environment/cell.json").read_text())
+    scope = tmp_path / "download" / spec["cell"] / "scope"
+    run_cell(cell, model=cell["model_id"], api_key=None, output=scope,
+             transport=lambda body: {"choices": [{"message": {"content": "not json"}, "finish_reason": "stop"}],
+                                     "usage": {"prompt_tokens": 5, "completion_tokens": 2}})
+    path = scope / "transcript.json"
+    transcript = json.loads(path.read_text())
+    path.chmod(0o600)
+    path.write_text(json.dumps(change(transcript)))
+    with pytest.raises(ValueError, match=message):
+        collect_matched(manifest=bundle / "manifest.json", downloaded=tmp_path / "download", root=ROOT,
+                        destination=tmp_path / "collected", require_complete=True)

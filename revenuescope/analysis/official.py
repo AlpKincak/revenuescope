@@ -55,8 +55,8 @@ APPROVALS = ROOT / "decisions" / "evaluation-approvals.json"
 FREEZE = ROOT / "datasets" / "v0.2" / "freeze.json"
 REGISTERED_ANALYSIS = {"resamples": 2000, "seed": 0}             # ANALYSIS.md section 2
 REGISTERED_DESIGN = {"conditions": ["A", "B", "C"], "repetitions": 3}   # ANALYSIS.md section 1
-APPROVAL_FIELDS = ("plan_sha256", "approved_by", "approved_on", "runner_source_sha256", "tool_call_policy",
-                   "grader_source_sha256", "analysis")
+APPROVAL_FIELDS = ("plan_sha256", "approved_by", "approved_on", "runner_source_sha256", "batch_runner_sha256",
+                   "tool_call_policy", "grader_source_sha256", "analysis")
 INFRASTRUCTURE = ("provider_error", "harness_error")
 
 
@@ -169,7 +169,8 @@ def verify_official(batch: Path, root: Path, plan_path: Path, *, approvals_path:
     if manifest != expected:
         differing = sorted(k for k in set(manifest) | set(expected) if manifest.get(k) != expected.get(k))
         problems.append(f"the manifest differs from the one the approved plan generates: {differing[:8]}")
-    if manifest.get("runner_source_sha256") != approval["runner_source_sha256"]:
+    if manifest.get("runner_source_sha256") != approval["runner_source_sha256"] or \
+            manifest.get("batch_runner_sha256") != approval["batch_runner_sha256"]:
         problems.append("the batch ran with a runner other than the approved one")
     receipt = json.loads((raw / "receipt.json").read_text(encoding="utf-8"))
     for name, digest in (receipt.get("sha256") or {}).items():
@@ -256,6 +257,7 @@ def verify_official(batch: Path, root: Path, plan_path: Path, *, approvals_path:
         "index_sha256": freeze["index_sha256"], "raw_sha256": _sha(raw_bytes),
         "transcripts_sha256": _sha((raw / "transcripts.jsonl").read_bytes()), "scores_sha256": _sha(score_bytes),
         "grader_source_sha256": grader_identity(), "runner_source_sha256": manifest["runner_source_sha256"],
+        "batch_runner_sha256": manifest["batch_runner_sha256"],
         "cells": [{"run_id": row["run_id"], "attempt_index": row["attempt_index"],
                    "raw_row_sha256": _sha(line_of[row["run_id"], row["attempt_index"]]),
                    "transcript_sha256": _sha(transcript_bytes(transcripts[row["run_id"], row["attempt_index"]])),

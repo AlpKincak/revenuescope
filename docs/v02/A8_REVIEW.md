@@ -1,5 +1,7 @@
 # ADR-0007 A8: independent-review package (2026-12-19)
 
+> **Superseded for status by [A9_REVIEW.md](A9_REVIEW.md).** The independent review returned NO-GO on this package; A9 records the remediation. This file is kept as the A8 record; its section 3 table, evaluation labelling (A8.10) and verdicts no longer describe the branch.
+
 For the independent Codex review. **Status:**
 - **Not pushed, not merged.** No paid inference ran, no held-out model outcome was inspected, and nothing was
   published.

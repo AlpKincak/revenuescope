@@ -1,5 +1,5 @@
 {
   "schema": "revenuescope-evaluation-approvals-1",
-  "note": "ADR-0007 A9. A v0.2 report is labelled evaluation results only for a plan whose SHA-256 is approved here. Each approval names: plan_sha256, plan_path, approved_by, approved_on, runner_source_sha256, tool_call_policy, grader_source_sha256, analysis {resamples: 2000, seed: 0}, and spending_authorization. Entries are added only by an approved change; no plan is approved yet (models, endpoints and budget are open under P-11).",
+  "note": "ADR-0007 A9. A v0.2 report is labelled evaluation results only for a plan whose SHA-256 is approved here. Each approval names: plan_sha256, plan_path, approved_by, approved_on, runner_source_sha256, batch_runner_sha256, tool_call_policy, grader_source_sha256, analysis {resamples: 2000, seed: 0}, and spending_authorization. Entries are added only by an approved change; no plan is approved yet (models, endpoints and budget are open under P-11).",
   "approvals": []
 }

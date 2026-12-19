@@ -28,7 +28,7 @@ from .records import run_condition_attempt
 from .schedule import ScheduledRun, draft_manifest, schedule_runs
 from .protocols import DatasetProtocol, load_protocol
 from .lineage import transcript_bytes
-from .package import runner_identity
+from .package import BATCH_ENTRY, runner_identity
 from .spend import GuardedTransport, SpendDiscrepancy, SpendLedger, SpendLimitReached
 from .tool_client import TOOL_CALL_POLICY, ChatCompletionsClient, SingleTurnProvider
 from .tools import ACCOUNTING_POLICY_ID
@@ -184,6 +184,7 @@ def protocol(plan: MatchedPlan, prepared: dict) -> dict:
         "accounting_policy": ACCOUNTING_POLICY_ID,
         "tool_call_policy": TOOL_CALL_POLICY,
         "runner_source_sha256": runner_identity(),
+        "batch_runner_sha256": runner_identity(BATCH_ENTRY),
         "limits": dict(plan.protocol.limits),
         "search_policy": {**plan.protocol.policy.config(), "sha256": plan.protocol.policy.sha256},
         "tool_specs_sha256": plan.protocol.tool_specs_sha256(),
@@ -259,7 +260,8 @@ def require_approval(approval: dict | None, approvals_path: Path = APPROVALS) ->
     registry = json.loads(approvals_path.read_text(encoding="utf-8"))
     if approval not in registry.get("approvals", []):
         raise ValueError("The supplied approval is not in the approvals registry")
-    if approval.get("runner_source_sha256") != runner_identity():
+    if approval.get("runner_source_sha256") != runner_identity() or \
+            approval.get("batch_runner_sha256", runner_identity(BATCH_ENTRY)) != runner_identity(BATCH_ENTRY):
         raise ValueError("The approved runner differs from this runner; an evaluation batch cannot start")
     return approval
 
