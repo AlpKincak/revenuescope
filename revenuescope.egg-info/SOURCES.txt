@@ -10,6 +10,7 @@ revenuescope/analysis/__init__.py
 revenuescope/analysis/__main__.py
 revenuescope/analysis/inference.py
 revenuescope/analysis/metrics.py
+revenuescope/analysis/reconcile.py
 revenuescope/data/__init__.py
 revenuescope/data/artifacts.py
 revenuescope/data/audit_runs.py

@@ -84,3 +84,40 @@ They are never used to tune the dataset, search behavior or tool budget against 
   affected by contamination. No adjustment is attempted; the design cannot separate contamination from capability.
 - **Record format.** All conditions use `tables-v1`. Results are never compared across record formats (v0.1.1 `json`
   against v0.2 `tables-v1`) as if the format were held fixed.
+
+## 7. Reporting corrections and clarifications (ADR-0007 A8, 2026-12-19)
+
+Made after the Codex R0 audit and before any v0.2 model output. Sections 1-6 above are the registered plan and stay
+as written; this section records how the implementation meets them, and which corrections A8 made. The primary
+analysis of section 2 is unchanged. Investigation, verification and open items:
+[A8_REVIEW.md](A8_REVIEW.md).
+
+**Eligibility, everywhere.** Every estimate uses the section 1 rule: infrastructure-missing cells (`provider_error`,
+`harness_error`) are excluded and every other cell counts. Eligibility is read from the frozen grader's score rows.
+Diagnostics are joined to those rows by run and attempt, and an eligible run without exactly one attribution row stops
+the report.
+
+**Section 3 as implemented.** Unless stated, a value is a task-weighted mean (a task's value is the mean over its
+eligible runs) with the section 2 world-clustered percentile bootstrap (2,000 resamples, seed 0).
+
+| Section 3 analysis | Estimate | Correction or note |
+|---|---|---|
+| Family and difficulty | exact-scope rate per stratum | unchanged |
+| Exact records against the monetary total | exact-scope, total-correct and right-total-wrong-scope rates | were run-weighted point values; now task-weighted with intervals, so the exact-scope rate equals the primary estimate. Identical under balanced coverage. |
+| Consistency across contrasting objectives | the registered pooled shares: complete world-repetitions with all three objectives exact; objective pairs with different correct sets answered identically | world-bootstrap intervals added; point estimates unchanged |
+| Retrieval efficiency (A) | charged retrieval calls, invalid calls (charged, not executed), over-budget calls, in-scope retrieval, share of the world retrieved | denominator now excludes infrastructure runs; intervals added |
+| Evidence-complete rate (A) | the frozen grader's `evidence_complete` over eligible A runs where the grader defines it | **correction:** the report read a field attribution never emits and printed 0%. Runs where the grader leaves it null are counted and left out; a sensitivity counts them as incomplete |
+| Task-relevant completeness (A) | attribution's task-relevant completeness | supplementary diagnostic, reported separately and never as the evidence-complete rate |
+| Calls per exact success (A) | mean charged calls over the mean exact-scope rate, on the same tasks | **correction:** the divisor was strict successes. Calls per strict success is reported separately under that name |
+| Failure attribution | counts per ADR-0006 category, as before; plus each category's task-weighted share of eligible runs | shares and their intervals added |
+| Variability across repetitions | tasks with disagreeing repetitions, mean within-task variance, world ICC | intervals added for the share of disagreeing tasks and the within-task variance; the ICC is a point estimate (planning value, section 4) |
+
+**Reconciliation.** A report on a matched batch is reconciled against the batch manifest (`--manifest`). Every scheduled
+cell gets one outcome:
+- model outcome: counted;
+- infrastructure after the single D10 re-attempt: excluded and listed;
+- infrastructure not yet re-attempted: listed, batch not final;
+- unrecorded: listed, batch not final.
+
+The report's eligible runs per model and condition must equal the model outcomes. Results are labelled evaluation
+results only when the manifest's purpose is `evaluation`. A report without a manifest says it is not reconciled.

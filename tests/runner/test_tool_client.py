@@ -74,6 +74,22 @@ def test_malformed_envelopes_are_provider_errors():
             client(lambda body, bad=bad: bad).complete([], None)
 
 
+def test_tool_calls_without_a_function_name_split_by_shape_pending_a8_decision():
+    """Pins current behaviour, which ADR-0007 A8 leaves open (docs/v02/A8_REVIEW.md, section 3): a tool call whose
+    ``function`` object or ``name`` key is absent is a provider error (infrastructure), while a present but null,
+    empty or non-string name reaches the dispatcher as an empty name and is charged as an unknown tool (model
+    outcome). Change this test only with an approved classification policy."""
+    for absent in ({"type": "function"}, {"type": "function", "function": {"arguments": "{}"}}):
+        message = {"role": "assistant", "content": None, "tool_calls": [absent]}
+        with pytest.raises(ProviderError, match="malformed tool call"):
+            client(lambda body, m=message: response(m, "tool_calls")).complete([], [])
+    for name in (None, "", 7):
+        message = {"role": "assistant", "content": None,
+                   "tool_calls": [{"id": "c1", "type": "function", "function": {"name": name, "arguments": "{}"}}]}
+        turn = client(lambda body, m=message: response(m, "tool_calls")).complete([], [])
+        assert [(c.call_id, c.name) for c in turn.tool_calls] == [("c1", "")]
+
+
 def test_single_turn_adapter_for_b_and_c():
     provider = SingleTurnProvider(client(lambda body: response({"content": '{"a":1}'}, "stop")))
     result = provider.run("prompt text")

@@ -87,10 +87,10 @@ def test_icc_margins_and_breakdowns():
 
 def test_exact_versus_total_contrast_and_repetitions():
     rows, meta = synthetic()
-    evt = inf.exact_versus_total(rows, "m/weak", "A")
-    assert evt["total_correct_rate"] >= evt["exact_scope_rate"] and evt["right_total_wrong_scope_rate"] > 0
-    cc = inf.contrast_consistency(rows, "m/weak", "A")
-    assert cc["world_repeats"] == 60 and cc["contrast_pairs"] > 0 and cc["insensitive_pair_rate"] > 0
+    evt = inf.exact_versus_total(rows, "m/weak", "A", resamples=200)   # A8: task-weighted, with clustered intervals
+    assert evt["total_correct"]["mean"] >= evt["exact_scope"]["mean"] and evt["right_total_wrong_scope"]["mean"] > 0
+    cc = inf.contrast_consistency(rows, "m/weak", "A", resamples=200)
+    assert cc["world_repeats"] == 60 and cc["contrast_pairs"] > 0 and cc["insensitive_pairs"]["mean"] > 0
     rv = inf.repetition_variability(rows, "m/weak", "A")
     assert rv["tasks_with_repeats"] == 60 and rv["tasks_with_disagreeing_repeats"] > 0
 

@@ -205,6 +205,25 @@ def test_frozen_grader_and_attribution_across_conditions(pipeline):
     assert all(d["retrieval"]["in_scope_retrieval"] == 1.0 and d["retrieval"]["retrieval_calls"] <= 15 for d in careful_a)
 
 
+def test_v02_report_on_the_pipeline_reports_complete_evidence_and_reconciles_every_cell(pipeline):
+    """The trace that exposed the 0% evidence-complete rate (Codex R0): every A run is evidence-complete under both
+    definitions, and the corrected report says so; the 54 scheduled cells reconcile to 54 model outcomes."""
+    from revenuescope.analysis import inference as inf
+    manifest = json.loads((pipeline["tmp"] / "batch/raw/manifest.json").read_text())
+    rep = inf.report(pipeline["scores"], inf.task_meta(ROOT), pipeline["diagnostics"], resamples=200, manifest=manifest)
+    for model in ("sim/careful", "sim/sloppy"):
+        eff = rep["retrieval_efficiency"][model]
+        assert eff["runs"] == 9 and eff["excluded_infrastructure_runs"] == 0
+        assert eff["evidence_complete_rate"]["mean"] == 1.0 == eff["task_relevant_complete_rate"]["mean"]
+        assert eff["evidence_complete_undefined_runs"] == 0
+    assert rep["retrieval_efficiency"]["sim/careful"]["calls_per_exact_success"]["mean"] == \
+        rep["retrieval_efficiency"]["sim/careful"]["mean_retrieval_calls"]["mean"]       # every careful run is exact
+    assert rep["retrieval_efficiency"]["sim/sloppy"]["calls_per_exact_success"]["mean"] is None   # no exact success
+    rec = rep["reconciliation"]
+    assert rec["final"] and rec["outcomes"]["model_outcome"] == 54 and rec["planned_cells"] == 54
+    assert rec["evaluation_results"] is False                    # a verification batch never reports as evaluation
+
+
 def test_registry_verification_and_trace_replay(pipeline, tmp_path):
     root = tmp_path / "repo"
     (root / "results").mkdir(parents=True)

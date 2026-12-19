@@ -2,13 +2,16 @@
 
 import json
 import random
+from collections import Counter
 from pathlib import Path
 
 import pytest
 
 from revenuescope.runner.inputs import load_visible_records
 from revenuescope.runner.records import RAW_VALIDATOR
-from revenuescope.runner.search import STRICT_AND_V1, query_terms, record_tokens
+from revenuescope.diagnostics.attribution import retrieval_metrics
+from revenuescope.diagnostics.worlds import World
+from revenuescope.runner.search import STRICT_AND_V1, STRICT_AND_V2, query_terms, record_tokens
 from revenuescope.runner.tools import (
     RETRIEVAL_BUDGET, SUBMISSION_ATTEMPTS, ToolEnvironment, environment_card, replay_arguments, tool_specs,
     trace_arguments,
@@ -211,3 +214,83 @@ def test_trace_entries_match_the_run_contract_and_replay_form():
     assert trace[1]["arguments"] == {"__invalid_json__": "{oops"} and trace[2]["tool_name"] == "invalid_tool_name"
     assert replay_arguments(trace_arguments("{oops")) == "{oops"
     assert json.loads(replay_arguments(trace_arguments('{"query": "x"}'))) == {"query": "x"}
+
+
+# ---- ADR-0006 accounting at the frozen v0.2 settings (regression tests added by ADR-0007 A8) ---------------------
+# ADR-0006's table and the dispatcher agree: unknown tools and malformed or schema-invalid retrieval calls count
+# against the retrieval budget and are not executed. These tests pin that, plus the cases the table leaves implicit.
+
+V02_DEV = ROOT / "datasets/v0.2/data/dev/dev_corvane_001"
+MIXED = ([("search_crm", {"query": "Corvane"})] * 10 + [("search_crm", "{not json")] * 10
+         + [("search_crm", {"query": "Corvane", "extra": 1})] * 10 + [("browse_everything", {})] * 10
+         + [("get_record", {"app": "crm", "record_id": "crm:nope"})] * 10)
+
+
+def v02_env(cap=50):
+    return ToolEnvironment(load_visible_records(V02_DEV), policy=STRICT_AND_V2, max_retrieval_calls=cap,
+                           record_format="tables-v1")
+
+
+def play(env, calls):
+    return [env.call(name, args if isinstance(args, str) else json.dumps(args)) for name, args in calls]
+
+
+def test_v02_budget_charges_invalid_and_unknown_calls_as_adr_0006_states():
+    env = v02_env()
+    play(env, MIXED)
+    acct = env.accounting()
+    assert acct["retrieval_calls_counted"] == 50 and env.retrieval_exhausted and acct["over_budget_calls"] == 0
+    charged = Counter(c["error"] for c in acct["calls"] if c["counted_against"] == "retrieval")
+    assert charged == {None: 10, "invalid_tool_arguments": 20, "unknown_tool": 10, "record_not_found": 10}
+    assert not any(c["executed"] for c in acct["calls"] if c["error"] in ("invalid_tool_arguments", "unknown_tool"))
+    assert all(c["executed"] for c in acct["calls"] if c["error"] in (None, "record_not_found"))
+
+
+def test_invalid_and_unknown_calls_after_the_budget_are_over_budget_not_counted():
+    """Once the budget is spent the budget check comes first: whatever the tool name or arguments, a non-submit call
+    returns tool_budget_exhausted, is not executed and is not counted (ADR-0007 A8 records this precedence)."""
+    env = v02_env(cap=2)
+    play(env, [("search_crm", {"query": "Corvane"})] * 2)
+    late = play(env, [("browse_everything", {}), ("search_crm", "{bad"), ("search_crm", {"query": "x", "extra": 1}),
+                      ("get_record", {"app": "crm", "record_id": "crm:nope"}), ("search_crm", {"query": "Corvane"})])
+    assert {r["error"] for r in late} == {"tool_budget_exhausted"}
+    acct = env.accounting()
+    assert (acct["retrieval_calls_counted"], acct["over_budget_calls"], acct["total_calls"]) == (2, 5, 7)
+    assert all((c["counted_against"], c["executed"], c["over_budget"]) == (None, False, True) for c in acct["calls"][2:])
+
+
+def test_malformed_submissions_charge_only_submission_attempts():
+    env = v02_env(cap=3)
+    play(env, [("search_crm", {"query": "Corvane"})])
+    bad = play(env, [("submit_answer", "{"), ("submit_answer", {"answer": {**ANSWER, "total_usd_cents": "1"}})])
+    assert [r["error"] for r in bad] == ["invalid_submission_schema"] * 2
+    assert (env.accounting()["retrieval_calls_counted"], env.accounting()["submission_attempts"]) == (1, 2)
+    play(env, [("search_crm", {"query": "Corvane"})] * 2)
+    assert env.retrieval_exhausted
+    assert play(env, [("submit_answer", "{")])[0]["error"] == "invalid_submission_schema"    # not tool_budget_exhausted
+    assert play(env, [("submit_answer", {"answer": ANSWER})])[0]["error"] == "submission_attempts_exhausted"
+    acct = env.accounting()
+    assert (acct["retrieval_calls_counted"], acct["submission_attempts"], acct["over_budget_calls"]) == (3, 3, 0)
+    assert all(c["counted_against"] == "submission" for c in acct["calls"] if c["tool_name"] == "submit_answer"
+               and c["error"] == "invalid_submission_schema")
+
+
+def test_unnamed_or_invalid_tool_names_are_charged_as_unknown_tools():
+    env = v02_env()
+    results = [env.call(None, "{}"), env.call("", "{}"), env.call("x" * 65, "{}"), env.call(7, "{}")]
+    assert {r["error"] for r in results} == {"unknown_tool"}
+    acct = env.accounting()
+    assert acct["retrieval_calls_counted"] == 4 and {c["tool_name"] for c in acct["calls"]} == {"invalid_tool_name"}
+
+
+def test_attribution_counts_the_same_charged_calls_as_the_runtime():
+    env = v02_env()
+    play(env, MIXED + [("browse_everything", {}), ("search_crm", "{bad"), ("submit_answer", "{"),
+                       ("submit_answer", {"answer": ANSWER}), ("search_crm", {"query": "Corvane"})])
+    acct = env.accounting()
+    world = World.load(V02_DEV)
+    metrics = retrieval_metrics({"task_id": sorted(world.keys)[0], "tool_trace": env.trace}, world)
+    assert metrics["retrieval_calls"] == acct["retrieval_calls_counted"] == 50
+    assert metrics["invalid_calls"] == 30                       # 20 malformed + 10 unknown: charged, not executed
+    assert metrics["over_budget_calls"] == acct["over_budget_calls"] == 2
+    assert acct["calls_after_acceptance"] == 1 and acct["submission_attempts"] == 2

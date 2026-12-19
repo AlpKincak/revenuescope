@@ -147,6 +147,33 @@ def test_grader_input_rejects_foreign_or_tampered_rows(tmp_path):
         prepare_matched_grader_input(raw=tampered, manifest=tmp_path / "out/raw/manifest.json", output=tmp_path / "a2")
 
 
+def test_grader_input_enforces_the_reattempt_rule_and_lists_missing_cells(tmp_path):
+    """ADR-0007 A8: attempts are 0 or 1, earlier attempts must be infrastructure, and planned cells without any
+    attempt are listed in the audit."""
+    plan = load_plan(plan_data(conditions=["B"], repetitions=2, task_ids=["dev_atlas_001_t02"]))
+    run_matched_batch(plan, ROOT, batch_id="b5", store_root=tmp_path / "s", client_factory=factory, git_commit="0" * 40)
+    export_batch(tmp_path / "s", plan, "b5", tmp_path / "out")
+    manifest = tmp_path / "out/raw/manifest.json"
+    first, second = [json.loads(line) for line in (tmp_path / "out/raw/raw.jsonl").read_text().splitlines()]
+    variant = tmp_path / "v.jsonl"
+
+    def prepare(rows, name):
+        variant.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        return prepare_matched_grader_input(raw=variant, manifest=manifest, output=tmp_path / name)
+
+    audit = prepare([first], "one")
+    assert audit["planned_cells"] == 2 and audit["missing_planned_cells"] == [second["run_id"]]
+    assert audit["rows"][0]["status"] == "completed"
+    with pytest.raises(ValueError, match="model outcome was re-attempted"):
+        prepare([first, {**first, "attempt_index": 1}], "re")
+    with pytest.raises(ValueError, match="at most one re-attempt"):
+        prepare([{**first, "status": "provider_error", "submission_raw": None, "submission_parsed": None},
+                 {**first, "attempt_index": 2}], "two")
+    only_retry = prepare([{**first, "attempt_index": 1}, second], "retry")
+    assert only_retry["reattempted_without_original_artifact"] == [first["run_id"]]
+    assert only_retry["missing_planned_cells"] == []
+
+
 def test_dry_run_cli_makes_no_calls(tmp_path):
     path = tmp_path / "plan.json"
     path.write_text(json.dumps(plan_data()))

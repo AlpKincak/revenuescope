@@ -43,6 +43,7 @@ CATEGORIES = ("success", "infrastructure_missing", "protocol_or_formatting", "re
 INFRASTRUCTURE = ("provider_error", "harness_error")
 _NOT_RETRIEVAL = ("submit_answer",)
 _NOT_EXECUTED = ("tool_budget_exhausted", "already_submitted")
+_INVALID = ("unknown_tool", "invalid_tool_arguments")   # charged against the budget, never executed (ADR-0006)
 
 
 def environment_path(root: Path, environment_id: str) -> Path:
@@ -52,16 +53,21 @@ def environment_path(root: Path, environment_id: str) -> Path:
 
 
 def retrieval_metrics(row: dict, world: World) -> dict:
-    """Condition A retrieval behaviour from the trace. Whole-world retrieval is valid and simply measured."""
+    """Condition A retrieval behaviour from the trace. Whole-world retrieval is valid and simply measured.
+
+    ``retrieval_calls`` counts the calls charged against the retrieval budget, exactly as the runtime does (ADR-0006):
+    executed searches and lookups plus unknown-tool and malformed calls. ``invalid_calls`` is the part of it that
+    was charged but not executed; ``over_budget_calls`` were neither charged nor executed (ADR-0007 A8)."""
     task_id = row["task_id"]
     classes = world.classify(task_id)
     answer = world.keys[task_id]["included_canonical_ids"]
-    retrieved, known_ids, unreferenced, calls, first_complete = set(), set(), 0, 0, None
+    retrieved, known_ids, unreferenced, calls, invalid, first_complete = set(), set(), 0, 0, 0, None
     relevant = world.relevant_evidence_sets(task_id)
     for entry in row["tool_trace"]:
         if entry["tool_name"] in _NOT_RETRIEVAL or entry["error"] in _NOT_EXECUTED:
             continue
         calls += 1
+        invalid += entry["error"] in _INVALID
         if entry["error"] is not None:
             continue
         if entry["tool_name"] == "get_record" and entry["result_record_ids"][0] not in known_ids:
@@ -75,6 +81,7 @@ def retrieval_metrics(row: dict, world: World) -> dict:
     unrelated = sorted(r for r in retrieved if classes[r] == "unrelated")
     return {
         "retrieval_calls": calls,
+        "invalid_calls": invalid,
         "records_retrieved": len(retrieved),
         "world_fraction_retrieved": len(retrieved) / len(world.records),
         "in_scope_retrieval": (sum(bool(world.aliases(m) & retrieved) for m in answer) / len(answer)) if answer else 1.0,

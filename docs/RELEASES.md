@@ -121,6 +121,17 @@ dataset, gold key, task definition, scoring rule, grader or stated conclusion ch
   - the public-only Stage 1 driver (`revenuescope/runner/qualify.py`) and its plan (`configs/v02-stage1.plan.json`),
     tested against simulated endpoints;
   - no request was sent to any provider; Stage 1 waits for a verified credit balance.
+- **Reporting corrections after the R0 audit (ADR-0007, amendment A8):**
+  - the evidence-complete rate uses the frozen grader's `evidence_complete`. It had read a field attribution never
+    emits and printed 0%. Task-relevant completeness is reported separately;
+  - one eligibility rule for every estimate (infrastructure excluded); calls per exact success uses the registered
+    divisor;
+  - task-weighted section 3 estimates with world-clustered intervals;
+  - reconciliation of every scheduled cell against the batch manifest; the grader input enforces D10 and lists cells
+    without attempts;
+  - tool-call accounting re-checked: ADR-0006 and the runtime agree, and regression tests pin the v0.2 settings;
+  - the classification of tool calls without a function name is open (A8.7);
+  - no dataset, key, protocol, grader or tool behaviour changed, and no stored result was affected.
 - **Valkyrie infrastructure re-attempts (ADR-0006, D10):**
   - `matched_retry.py` plans, bundles and merges one re-attempt for provider and harness failures and missing cells;
     model outcomes are never retried, whether or not they are correct;
