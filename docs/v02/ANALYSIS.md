@@ -88,36 +88,55 @@ They are never used to tune the dataset, search behavior or tool budget against 
 ## 7. Reporting corrections and clarifications (ADR-0007 A8, 2026-12-19)
 
 Made after the Codex R0 audit and before any v0.2 model output. Sections 1-6 above are the registered plan and stay
-as written; this section records how the implementation meets them, and which corrections A8 made. The primary
-analysis of section 2 is unchanged. Investigation, verification and open items:
-[A8_REVIEW.md](A8_REVIEW.md).
+as written. This section records:
+- how the implementation meets the plan;
+- which corrections A8 made;
+- which reporting rules Alp approved.
 
-**Eligibility, everywhere.** Every estimate uses the section 1 rule: infrastructure-missing cells (`provider_error`,
-`harness_error`) are excluded and every other cell counts. Eligibility is read from the frozen grader's score rows.
-Diagnostics are joined to those rows by run and attempt, and an eligible run without exactly one attribution row stops
-the report.
+The primary analysis of section 2 is unchanged. The review package is [A8_REVIEW.md](A8_REVIEW.md).
+
+**Eligibility, everywhere.** Every estimate uses the section 1 rule:
+- infrastructure-missing cells (`provider_error`, `harness_error`) are excluded, and every other cell counts;
+- eligibility is read from the frozen grader's score rows;
+- diagnostics are joined to those rows by run and attempt, and an eligible run without exactly one attribution row
+  stops the report.
 
 **Section 3 as implemented.** Unless stated, a value is a task-weighted mean (a task's value is the mean over its
 eligible runs) with the section 2 world-clustered percentile bootstrap (2,000 resamples, seed 0).
 
-| Section 3 analysis | Estimate | Correction or note |
+| Section 3 analysis | Estimate as reported | Correction or rule |
 |---|---|---|
 | Family and difficulty | exact-scope rate per stratum | unchanged |
 | Exact records against the monetary total | exact-scope, total-correct and right-total-wrong-scope rates | were run-weighted point values; now task-weighted with intervals, so the exact-scope rate equals the primary estimate. Identical under balanced coverage. |
-| Consistency across contrasting objectives | the registered pooled shares: complete world-repetitions with all three objectives exact; objective pairs with different correct sets answered identically | world-bootstrap intervals added; point estimates unchanged |
-| Retrieval efficiency (A) | charged retrieval calls, invalid calls (charged, not executed), over-budget calls, in-scope retrieval, share of the world retrieved | denominator now excludes infrastructure runs; intervals added |
-| Evidence-complete rate (A) | the frozen grader's `evidence_complete` over eligible A runs where the grader defines it | **correction:** the report read a field attribution never emits and printed 0%. Runs where the grader leaves it null are counted and left out; a sensitivity counts them as incomplete |
+| Consistency across contrasting objectives | **all three exact:** pooled share of complete world-repetitions (all three objectives of a world in one repetition, all eligible) in which all three are exact. **Insensitivity:** pooled share of objective pairs whose correct sets differ, within complete world-repetitions, answered with identical sets. | the registered pooled estimands, each reported with numerator, denominator and its clustering (worlds resampled; the pooled ratio of sums recomputed) |
+| Retrieval efficiency (A) | charged retrieval calls, invalid calls (charged, not executed), over-budget calls, in-scope retrieval, share of the world retrieved | denominator excludes infrastructure runs; intervals added |
+| Evidence-complete rate (A) | the frozen grader's `evidence_complete` | **correction:** the report read a field attribution never emits and printed 0%. Reported with: eligible runs; assessable runs (the grader defines the field: a scorable submission); not-assessable runs, counted and never dropped; complete runs; the rate over assessable runs; and the conservative rate counting not-assessable runs as incomplete |
 | Task-relevant completeness (A) | attribution's task-relevant completeness | supplementary diagnostic, reported separately and never as the evidence-complete rate |
-| Calls per exact success (A) | mean charged calls over the mean exact-scope rate, on the same tasks | **correction:** the divisor was strict successes. Calls per strict success is reported separately under that name |
-| Failure attribution | counts per ADR-0006 category, as before; plus each category's task-weighted share of eligible runs | shares and their intervals added |
-| Variability across repetitions | tasks with disagreeing repetitions, mean within-task variance, world ICC | intervals added for the share of disagreeing tasks and the within-task variance; the ICC is a point estimate (planning value, section 4) |
+| Calls per exact success (A) | mean charged calls over the mean exact-scope rate, on the same eligible runs and tasks | **correction:** the divisor was strict successes. Calls per strict success is reported separately. An undefined ratio (no success) is reported as undefined, never 0, with the number of bootstrap replicates that had no value |
+| Failure attribution | counts per ADR-0006 category, as before; each category's task-weighted share of eligible runs | shares and their intervals added |
+| Variability across repetitions | tasks with disagreeing repetitions, mean within-task variance, world ICC | intervals for the disagreeing share and the within-task variance. The ICC is descriptive (one-way ANOVA ICC(1) on task values, unequal world sizes) with its undefined cases named, and no interval |
 
-**Reconciliation.** A report on a matched batch is reconciled against the batch manifest (`--manifest`). Every scheduled
-cell gets one outcome:
-- model outcome: counted;
-- infrastructure after the single D10 re-attempt: excluded and listed;
-- infrastructure not yet re-attempted: listed, batch not final;
-- unrecorded: listed, batch not final.
+**Ambiguous malformed tool calls (A8.7).**
+- **Primary analysis:** a cell whose attempt ended with a malformed tool call is an ambiguous infrastructure failure.
+  It gets the single re-attempt; its terminal attempt then counts as any other.
+- **Reported alongside:**
+  - the number of ambiguous first attempts and re-attempts, per model and condition, with what the re-attempt
+    produced;
+  - a sensitivity analysis that counts every cell whose first attempt was ambiguous as a terminal model failure,
+    disregarding its re-attempt. It covers the three outcome rates and every paired comparison, and flags any
+    comparison whose Holm-adjusted conclusion or direction changes.
+- **Freeze:** the classification is automatic and frozen before held-out execution.
 
-The report's eligible runs per model and condition must equal the model outcomes. Results are labelled evaluation
-results only when the manifest's purpose is `evaluation`. A report without a manifest says it is not reconciled.
+**Completeness and labelling (A8.5, A8.9, A8.10).**
+- **Reconciliation:** a report on a matched batch is reconciled against the batch manifest (`--manifest`). Every
+  scheduled cell gets one outcome:
+  - model outcome: counted;
+  - infrastructure after the single re-attempt: excluded and listed;
+  - infrastructure awaiting its re-attempt: listed, batch not final;
+  - unrecorded: listed, batch not final.
+- **Denominators:** the report's eligible runs must equal the model outcomes.
+- **Spending interruptions:** these leave cells unrecorded until resumed under the same manifest. The grid never
+  shrinks.
+- **Evaluation label:** only with `--evaluation`, which requires the manifest, the grader input audit and a final
+  reconciliation, and checks purpose, split, dataset and protocol hashes, policies, profiles, tasks and grader
+  versions (ADR-0007 A8.10). A report without it is labelled as not evaluation results.

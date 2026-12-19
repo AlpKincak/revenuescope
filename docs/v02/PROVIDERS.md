@@ -221,6 +221,7 @@ Without `--execute` it checks the plan offline.
 - all three cells run without an infrastructure failure;
 - every request reports usage;
 - A's tool calls parse, and A ends in an accepted submission or an honest limit status;
+- no attempt has a structurally malformed tool call (ADR-0007 A8.7, P5). Attempts a re-attempt replaced are checked too;
 - B and C return a parseable ADR-0005 envelope;
 - no output is truncated;
 - every request was served by the pinned provider;

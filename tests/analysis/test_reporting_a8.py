@@ -70,17 +70,20 @@ def test_the_two_evidence_definitions_are_kept_apart():
     diags = [diag(rows[0]), diag(rows[1]), diag(rows[2], complete_at=None), diag(rows[3])]
     eff = inf.retrieval_efficiency(rows, diags, "m", resamples=200)
     assert eff["runs"] == 4
-    assert eff["evidence_complete_rate"]["mean"] == round(1 / 3, 4) and eff["evidence_complete_rate"]["tasks"] == 3
-    assert eff["evidence_complete_undefined_runs"] == 1
-    assert eff["evidence_complete_rate_undefined_as_incomplete"]["mean"] == 0.25        # 1 of 4
-    assert eff["task_relevant_complete_rate"]["mean"] == 0.75                           # 3 of 4
+    ev = eff["evidence_completeness"]          # S1: numerator, assessable denominator, missing, conservative
+    assert (ev["eligible_runs"], ev["assessable_runs"], ev["not_assessable_runs"], ev["complete_runs"]) == (4, 3, 1, 1)
+    assert ev["rate"]["mean"] == round(1 / 3, 4) and ev["rate"]["tasks"] == 3
+    assert ev["conservative_rate"]["mean"] == 0.25                                      # 1 of 4
+    assert "frozen grader" in ev["definition"] and "assessable" in ev["eligibility"]
+    tr = eff["task_relevant_completeness"]
+    assert (tr["complete_runs"], tr["rate"]["mean"]) == (3, 0.75) and "supplementary" in tr["definition"]
 
 
 def test_complete_evidence_is_never_reported_as_zero():
     rows = [score(f"heldout_w{w}_001_t01", rep) for w in range(3) for rep in range(3)]
     eff = inf.retrieval_efficiency(rows, [diag(r) for r in rows], "m", resamples=200)
-    assert eff["evidence_complete_rate"]["mean"] == 1.0 == eff["task_relevant_complete_rate"]["mean"]
-    assert eff["evidence_complete_rate"]["ci"] == [1.0, 1.0]
+    assert eff["evidence_completeness"]["rate"]["mean"] == 1.0 == eff["task_relevant_completeness"]["rate"]["mean"]
+    assert eff["evidence_completeness"]["rate"]["ci"] == [1.0, 1.0]
 
 
 # ---- denominators ------------------------------------------------------------------------------------------------
@@ -91,7 +94,7 @@ def test_infrastructure_runs_leave_every_denominator_consistently():
     diags = [diag(r) for r in rows]
     eff = inf.retrieval_efficiency(rows, diags, "m", resamples=100)
     assert (eff["runs"], eff["excluded_infrastructure_runs"]) == (2, 1)
-    assert eff["mean_retrieval_calls"]["mean"] == 10 and eff["evidence_complete_rate"]["mean"] == 0.5
+    assert eff["mean_retrieval_calls"]["mean"] == 10 and eff["evidence_completeness"]["rate"]["mean"] == 0.5
     assert (eff["mean_invalid_calls"]["mean"], eff["mean_over_budget_calls"]["mean"]) == (1.0, 0.0)
     rep = inf.report(rows, {}, diags, resamples=100)
     cell = rep["cells"]["m|A"]
@@ -241,3 +244,189 @@ def test_report_denominators_agree_with_reconciliation():
     with pytest.raises(ValueError, match="reconciliation has 2"):
         check_denominators(rep["reconciliation"], forged)
     assert "not reconciled" in inf.report(rows, {}, resamples=10)["reconciliation"]["status"]
+
+
+# ---- S2-S4 transparency (A8 review decisions) --------------------------------------------------------------------
+
+def test_zero_success_ratios_are_undefined_never_zero():
+    rows = [score(f"heldout_w{w}_001_t01", exact=False, evidence=False) for w in range(3)]
+    eff = inf.retrieval_efficiency(rows, [diag(r) for r in rows], "m", resamples=100)
+    for key in ("calls_per_exact_success", "calls_per_strict_success"):
+        r = eff[key]
+        assert r["mean"] is None and r["ci"] is None and r["status"] == "undefined: the denominator is zero"
+        assert (r["numerator_task_mean"], r["denominator_task_mean"], r["defined_resamples"]) == (10.0, 0.0, 0)
+        assert "mean over tasks" in r["estimand"]
+
+
+def test_undefined_resamples_and_totals_are_reported_with_the_ratio():
+    # one success, in world 0 of 4: some resamples draw no success and have no value
+    rows = [score(f"heldout_w{w}_001_t01", exact=(w == 0)) for w in range(4)]
+    r = inf.retrieval_efficiency(rows, [diag(x) for x in rows], "m", resamples=300)["calls_per_exact_success"]
+    assert r["mean"] == 40.0 and r["status"] == "ok"                       # 4 x 10 calls / 1 success
+    assert r["undefined_resamples"] > 0 and r["undefined_resamples"] + r["defined_resamples"] == r["resamples"] == 300
+    assert (r["numerator_total"], r["denominator_total"]) == (40.0, 1.0)
+
+
+def test_pooled_consistency_shares_carry_their_estimand_denominator_and_clustering():
+    from tests.analysis.test_inference import synthetic
+    rows, _ = synthetic(worlds=6, seed=5)
+    cc = inf.contrast_consistency(rows, "m/strong", "A", resamples=100)
+    for key, unit in (("all_three_exact", "complete world-repetitions"), ("insensitive_pairs", "eligible objective pairs")):
+        block = cc[key]
+        assert block["denominator"].startswith(unit) and "pooled" in block["estimand"] and "worlds" in block["clustering"]
+    assert cc["all_three_exact"]["denominator_total"] == cc["world_repeats"] == 18
+    assert cc["insensitive_pairs"]["denominator_total"] == cc["contrast_pairs"]
+
+
+def test_icc_is_descriptive_with_its_estimator_and_degenerate_cases():
+    ok = inf.icc_detail({"heldout_a_001_t01": 1.0, "heldout_a_001_t02": 0.8, "heldout_b_001_t01": 0.0,
+                         "heldout_b_001_t02": 0.2})
+    assert ok["status"] == "ok" and ok["value"] > 0.5 and "ICC(1)" in ok["estimator"] and "ci" not in ok
+    assert inf.icc_detail({"heldout_a_001_t01": 1.0, "heldout_a_001_t02": 0.0})["status"].startswith(
+        "undefined: fewer than two worlds")
+    assert inf.icc_detail({"heldout_a_001_t01": 1.0, "heldout_b_001_t01": 0.0})["status"].startswith(
+        "undefined: no world has more than one task")
+    flat = inf.icc_detail({f"heldout_{w}_001_t0{t}": 0.5 for w in "ab" for t in (1, 2)})
+    assert flat["value"] is None and flat["status"].startswith("undefined: degenerate variance")
+    negative = inf.icc_detail({"heldout_a_001_t01": 1.0, "heldout_a_001_t02": 0.0,
+                               "heldout_b_001_t01": 1.0, "heldout_b_001_t02": 0.0})
+    assert negative["status"] == "ok" and negative["value"] < 0                 # reported as computed
+
+
+# ---- ambiguous malformed tool calls: the A8.7 sensitivity analysis ------------------------------------------------
+
+def audit_for(rows_by_attempt, ambiguous_first=(), ambiguous_retry=(), batch="b", manifest_sha="0" * 64):
+    """A grader-input audit for the given attempts; the highest attempt of each run is graded."""
+    terminal = {}
+    for r in rows_by_attempt:
+        terminal[r["run_id"]] = max(terminal.get(r["run_id"], -1), r["attempt_index"])
+    return {"batch_id": batch, "source_manifest_sha256": manifest_sha, "excluded_from_results": False,
+            "rows": [{"run_id": r["run_id"], "attempt_index": r["attempt_index"], "status": r["status"],
+                      "graded": terminal[r["run_id"]] == r["attempt_index"]} for r in rows_by_attempt],
+            "ambiguous_first_attempts": sorted(ambiguous_first), "ambiguous_reattempts": sorted(ambiguous_retry)}
+
+
+def test_ambiguous_first_attempts_count_as_failures_in_the_sensitivity_whatever_the_retry():
+    x0 = score("heldout_w1_001_t01", status="provider_error")                       # ambiguous, retry succeeds
+    x1 = score("heldout_w1_001_t01", attempt=1)
+    y0 = score("heldout_w2_001_t01", status="provider_error")                       # ambiguous, retry fails too
+    y1 = score("heldout_w2_001_t01", status="provider_error", attempt=1)
+    z0 = score("heldout_w3_001_t01", status="harness_error")                        # confirmed infrastructure
+    z1 = score("heldout_w3_001_t01", attempt=1)
+    w0 = score("heldout_w4_001_t01", exact=False)
+    terminal = [x1, y1, z1, w0]
+    audit = audit_for([x0, x1, y0, y1, z0, z1, w0], ambiguous_first=[x0["run_id"], y0["run_id"]])
+    rep = inf.report(terminal, {}, resamples=100, input_audit=audit)
+    assert rep["cells"]["m|A"]["exact_scope"]["mean"] == round(2 / 3, 4)            # primary: y excluded, x and z exact
+    amb = rep["ambiguous_tool_calls"]
+    assert amb["ambiguous_first_attempts"] == 2 and amb["ambiguous_reattempts"] == 0
+    assert amb["by_model_condition"]["m|A"] == {"re-attempt infrastructure": 1, "re-attempt model outcome": 1}
+    sens = amb["sensitivity"]["cells"]["m|A"]
+    assert sens["exact_scope"]["mean"] == 0.25 and sens["exact_scope"]["tasks"] == 4    # x, y failures; z exact; w wrong
+
+
+def test_no_ambiguous_case_leaves_the_sensitivity_identical_and_a_missing_terminal_row_stops_it():
+    rows = [score("heldout_w1_001_t01")]
+    rep = inf.report(rows, {}, resamples=20, input_audit=audit_for(rows))
+    assert rep["ambiguous_tool_calls"]["sensitivity"].startswith("identical")
+    with pytest.raises(ValueError, match="no terminal score row"):
+        inf.ambiguous_tool_calls(rows, {**audit_for(rows), "ambiguous_first_attempts": ["gone"]}, rep, resamples=10)
+    assert "not assessed" in inf.report(rows, {}, resamples=10)["ambiguous_tool_calls"]["status"]
+
+
+def test_a_conclusion_that_depends_on_ambiguous_cases_is_flagged():
+    # 16 worlds: A exact everywhere, but every A cell's first attempt was ambiguous; B wrong everywhere.
+    rows, attempts, ambiguous = [], [], []
+    for w in range(16):
+        task = f"heldout_w{w:02d}_001_t01"
+        first, retry = score(task, status="provider_error"), score(task, attempt=1)
+        b = score(task, condition="B", exact=False)
+        rows += [retry, b]
+        attempts += [first, retry, b]
+        ambiguous.append(first["run_id"])
+    rep = inf.report(rows, {}, resamples=200, input_audit=audit_for(attempts, ambiguous_first=ambiguous))
+    primary = rep["paired_comparisons"][0]
+    assert primary["mean_difference"] == 1.0 and primary["p_holm"] < 0.05
+    changed = rep["ambiguous_tool_calls"]["sensitivity"]["conclusions_changed"]
+    assert len(changed) == 1 and changed[0]["sensitivity"]["mean_difference"] == 0.0
+
+
+def test_the_audit_must_match_the_score_rows():
+    rows = [score("heldout_w1_001_t01"), score("heldout_w2_001_t01")]
+    with pytest.raises(ValueError, match="disagree"):
+        inf.report(rows, {}, resamples=10, input_audit=audit_for(rows[:1]))
+
+
+# ---- evaluation labelling (A8.10, U3) ----------------------------------------------------------------------------
+
+FREEZE = json.loads((ROOT / "datasets/v0.2/freeze.json").read_text())
+
+
+def evaluation_manifest(cells, **changes):
+    from revenuescope.runner.tool_client import TOOL_CALL_POLICY
+    from revenuescope.runner.tools import ACCOUNTING_POLICY_ID
+    data = {**manifest(cells), "split": "heldout", "dataset": "v0.2", "dataset_hash": FREEZE["confidential_dataset_hash"],
+            "dataset_protocol": {"sha256": FREEZE["protocol_sha256"]}, "tool_call_policy": TOOL_CALL_POLICY,
+            "accounting_policy": ACCOUNTING_POLICY_ID, "profiles": {"m": {"sha256": "f" * 64}}, "model_ids": ["m"]}
+    return {**data, **changes}
+
+
+def graded(row):
+    from revenuescope.grading.scorer import GRADER_VERSION, POLICY
+    return {**row, "grader_version": GRADER_VERSION, "policy_id": POLICY["id"]}
+
+
+def evaluate(plan, rows, attempts=None, sha="a" * 64, **kw):
+    audit = audit_for(attempts or rows, manifest_sha=sha, **kw)
+    return inf.report(rows, {}, resamples=20, manifest=plan, input_audit=audit, evaluation=True, manifest_sha256=sha)
+
+
+def test_a_complete_authoritative_evaluation_batch_is_labelled_evaluation_results():
+    plan = evaluation_manifest([("heldout_w1_001_t01", 0), ("heldout_w2_001_t01", 0)])
+    rows = [graded(score("heldout_w1_001_t01")), graded(score("heldout_w2_001_t01", exact=False))]
+    assert evaluate(plan, rows)["label"] == "v0.2 evaluation results"
+    assert inf.report(rows, {}, resamples=10)["label"].startswith("not evaluation results")
+
+
+def test_an_incomplete_grid_or_an_outstanding_reattempt_is_not_evaluation_results():
+    plan = evaluation_manifest([("heldout_w1_001_t01", 0), ("heldout_w2_001_t01", 0)])
+    with pytest.raises(ValueError, match="incomplete: 0 infrastructure cells await their re-attempt and 1 cells"):
+        evaluate(plan, [graded(score("heldout_w1_001_t01"))])          # a spending interruption left one cell
+    pending = [graded(score("heldout_w1_001_t01")), graded(score("heldout_w2_001_t01", status="provider_error"))]
+    with pytest.raises(ValueError, match="1 infrastructure cells await their re-attempt"):
+        evaluate(plan, pending)
+    retried = [graded(score("heldout_w1_001_t01")),
+               graded(score("heldout_w2_001_t01", status="provider_error", attempt=1))]
+    first = graded(score("heldout_w2_001_t01", status="provider_error"))
+    assert evaluate(plan, retried, attempts=[retried[0], first, retried[1]])["label"] == "v0.2 evaluation results"
+
+
+@pytest.mark.parametrize("changes, message", [
+    ({"purpose": "calibration", "excluded_from_results": True, "split": "pilot"}, "not evaluation"),
+    ({"dataset_hash": "0" * 64}, "dataset hash"),
+    ({"dataset_protocol": {"sha256": "0" * 64}}, "dataset protocol"),
+    ({"tool_call_policy": None}, "tool-call policy"),                           # a pre-A8 manifest
+    ({"profiles": {}}, "profiles"),
+])
+def test_incompatible_manifests_are_refused(changes, message):
+    plan = evaluation_manifest([("heldout_w1_001_t01", 0)], **changes)
+    with pytest.raises(ValueError, match=message):
+        evaluate(plan, [graded(score("heldout_w1_001_t01"))])
+
+
+def test_calibration_contamination_and_incompatible_artifacts_are_refused():
+    plan = evaluation_manifest([("heldout_w1_001_t01", 0), ("pilot_w9_001_t01", 0)])
+    rows = [graded(score("heldout_w1_001_t01")), graded(score("pilot_w9_001_t01"))]
+    with pytest.raises(ValueError, match="non-evaluation tasks.*calibration contamination"):
+        evaluate(plan, rows)
+    clean = evaluation_manifest([("heldout_w1_001_t01", 0)])
+    with pytest.raises(ValueError, match="frozen grader"):
+        evaluate(clean, [{**graded(score("heldout_w1_001_t01")), "grader_version": "other"}])
+    row = graded(score("heldout_w1_001_t01"))
+    with pytest.raises(ValueError, match="prepared from another manifest"):
+        inf.report([row], {}, resamples=10, manifest=clean, input_audit=audit_for([row], manifest_sha="b" * 64),
+                   evaluation=True, manifest_sha256="a" * 64)
+    with pytest.raises(ValueError, match="need the batch manifest and the grader input audit"):
+        inf.report([row], {}, resamples=10, manifest=clean, evaluation=True, manifest_sha256="a" * 64)
+    with pytest.raises(ValueError, match="not a planned cell"):
+        evaluate(clean, [row, graded(score("heldout_w7_001_t01"))])     # an unknown cell

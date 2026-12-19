@@ -27,13 +27,15 @@ from .mock_batch_cli import prepare_batch_inputs
 from .records import run_condition_attempt
 from .schedule import ScheduledRun, draft_manifest, schedule_runs
 from .protocols import DatasetProtocol, load_protocol
-from .tool_client import SingleTurnProvider
+from .spend import SpendLimitReached
+from .tool_client import TOOL_CALL_POLICY, SingleTurnProvider
 from .tools import ACCOUNTING_POLICY_ID
 
 PLAN_SCHEMA = "revenuescope-matched-plan-1"
 MODE = "matched-v1"
 INFRASTRUCTURE = ("provider_error", "harness_error")
 MAX_ATTEMPTS = 2  # the original attempt plus one infrastructure re-attempt
+INTERRUPTIONS = "interruptions.jsonl"   # spending-guard interruptions (A8.9): auditable, never outcomes
 PURPOSES = ("verification", "calibration", "evaluation")
 
 
@@ -176,6 +178,7 @@ def protocol(plan: MatchedPlan, prepared: dict) -> dict:
         "purpose": plan.purpose,
         "excluded_from_results": plan.purpose != "evaluation",
         "accounting_policy": ACCOUNTING_POLICY_ID,
+        "tool_call_policy": TOOL_CALL_POLICY,
         "limits": dict(plan.protocol.limits),
         "search_policy": {**plan.protocol.policy.config(), "sha256": plan.protocol.policy.sha256},
         "tool_specs_sha256": plan.protocol.tool_specs_sha256(),
@@ -241,23 +244,35 @@ def run_matched_batch(plan: MatchedPlan, root: Path, *, batch_id: str, store_roo
         profile = plan.profile(run.model_id)
         client = client_factory(profile)
         item, records = prepared[run.task_id, run.condition]
-        if run.condition == "A":
-            row, transcript = run_condition_a(
-                item, records, client, batch_id=batch_id, model_id=run.model_id, profile=profile,
-                limits=LoopLimits.for_profile(profile, max_retrieval_calls=plan.protocol.max_retrieval_calls),
-                repeat_index=run.repeat_index, attempt_index=attempt, protocol=plan.protocol,
-                clock=clock,
-            )
-        else:
-            provider = SingleTurnProvider(client)
-            row = run_condition_attempt(provider, item, batch_id=batch_id, model_id=run.model_id,
-                                        attempt_index=attempt, repeat_index=run.repeat_index)
-            transcript = single_turn_transcript(row, provider, profile, item)
+        try:
+            if run.condition == "A":
+                row, transcript = run_condition_a(
+                    item, records, client, batch_id=batch_id, model_id=run.model_id, profile=profile,
+                    limits=LoopLimits.for_profile(profile, max_retrieval_calls=plan.protocol.max_retrieval_calls),
+                    repeat_index=run.repeat_index, attempt_index=attempt, protocol=plan.protocol,
+                    clock=clock,
+                )
+            else:
+                provider = SingleTurnProvider(client)
+                row = run_condition_attempt(provider, item, batch_id=batch_id, model_id=run.model_id,
+                                            attempt_index=attempt, repeat_index=run.repeat_index)
+                transcript = single_turn_transcript(row, provider, profile, item)
+        except SpendLimitReached as exc:
+            # ADR-0007 A8.9: a spending interruption leaves the batch incomplete. Completed outcomes stay; this cell
+            # gets no row (it has no outcome) and stays outstanding with the same attempt index; the batch stops.
+            # Resuming runs only outstanding cells, under the same stored manifest.
+            interruption = {"run_id": run.run_id, "attempt_index": attempt, "at": datetime.now(timezone.utc).isoformat(),
+                            "reason": "spending_guard", "message": str(exc)[:300]}
+            with (store_root / INTERRUPTIONS).open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(interruption, sort_keys=True) + "\n")
+            return {"batch_id": batch_id, "executed_attempts": executed, "interrupted": interruption,
+                    **export_summary(store_root, plan, batch_id)}
         store.write(row)
         write_immutable(_transcript_path(store_root, run.run_id, attempt),
                         (json.dumps(transcript, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"))
         executed += 1
-    return {"batch_id": batch_id, "executed_attempts": executed, **export_summary(store_root, plan, batch_id)}
+    return {"batch_id": batch_id, "executed_attempts": executed, "interrupted": None,
+            **export_summary(store_root, plan, batch_id)}
 
 
 def export_summary(store_root: Path, plan: MatchedPlan, batch_id: str) -> dict:
@@ -282,9 +297,12 @@ def export_batch(store_root: Path, plan: MatchedPlan, batch_id: str, destination
     write_immutable(raw / "raw.jsonl", b"".join(rows))
     write_immutable(raw / "transcripts.jsonl", b"".join(transcripts))
     write_immutable(raw / "manifest.json", (store_root / "manifest.json").read_bytes())
+    log = store_root / INTERRUPTIONS
+    interruptions = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines() if line.strip()] \
+        if log.is_file() else []
     receipt = {
         "batch_id": batch_id, "mode": MODE, "attempt_rows": len(rows), "missing_cells": missing,
-        "batch_complete": not missing,
+        "batch_complete": not missing, "interruptions": interruptions,
         "sha256": {name: hashlib.sha256((raw / name).read_bytes()).hexdigest()
                    for name in ("raw.jsonl", "transcripts.jsonl", "manifest.json")},
         **export_summary(store_root, plan, batch_id),

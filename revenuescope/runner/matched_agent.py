@@ -22,7 +22,7 @@ from revenuescope.runner.conditions import PreparedCondition, PublicTask
 from revenuescope.runner.inference import InferenceProfile
 from revenuescope.runner.records import RAW_VALIDATOR, run_condition_attempt
 from revenuescope.runner.protocols import protocol_from_config
-from revenuescope.runner.tool_client import ChatCompletionsClient, SingleTurnProvider
+from revenuescope.runner.tool_client import TOOL_CALL_POLICY, ChatCompletionsClient, SingleTurnProvider
 
 CELL_SCHEMA = "revenuescope-matched-cell-1"
 OUTPUT = Path("/logs/revenuescope-matched")
@@ -53,8 +53,10 @@ def harness_error_record(cell: dict, profile: InferenceProfile, attempt: int, ex
         "schema": TRANSCRIPT_SCHEMA, "run_id": row["run_id"], "attempt_index": attempt, "batch_id": row["batch_id"],
         "condition": row["condition"], "task_id": row["task_id"], "model_id": row["model_id"], "status": row["status"],
         "error": row["error"], "provider": profile.provider, "inference_profile": profile.to_dict(),
-        "inference_profile_sha256": profile.sha256, "prompt_sha256": cell["prompt_sha256"], "turns": [], "messages": [],
-        "raw_row_sha256": sha256_text(canonical(row)),
+        "inference_profile_sha256": profile.sha256, "prompt_sha256": cell["prompt_sha256"],
+        "tool_call_policy": TOOL_CALL_POLICY,
+        "failure": {"turn": None, "kind": "harness_error", "error_class": type(exc).__name__, "http_status": None},
+        "turns": [], "messages": [], "raw_row_sha256": sha256_text(canonical(row)),
     }
     return row, transcript
 

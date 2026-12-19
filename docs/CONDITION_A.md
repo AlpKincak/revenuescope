@@ -63,6 +63,12 @@ The five tools are `search_crm`, `search_slack`, `search_finance` (`query`, opti
 - **Submission (3 attempts).** Counted separately and **always available**, including after the retrieval budget is
   spent.
 - **After acceptance.** Every call returns `already_submitted`.
+- **Malformed tool calls (ADR-0007 A8.7, runner change).** A response with a tool call whose function name is
+  missing, null, empty, not a string, or not a valid function name (`[A-Za-z0-9_-]{1,64}`) is not dispatched. No call
+  of that turn runs, and nothing is charged. The attempt ends as `provider_error` with the code `malformed_tool_call`
+  and is re-attempted once (D10), because the response cannot show whether the model or the provider produced it.
+  The malformed entries and response metadata are kept in the transcript only. A well-formed name of a tool that does
+  not exist is still the model's call: it is charged as `unknown_tool` and the run continues.
 - **Other limits:**
   - turns: at most 40;
   - cumulative tokens: per profile;

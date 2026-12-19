@@ -7,9 +7,14 @@ script reports how often the 95% world-clustered percentile interval contains th
 * calls per exact success (A8.3/A8.4: ratio of task-weighted means);
 * the all-three-objectives-exact share (A8.4: the registered pooled share with a world bootstrap).
 
-    python docs/v02/a8_coverage.py            # a few seconds
+Coverage is itself estimated from a finite number of synthetic batches, so the script reports its Monte Carlo
+standard error and a 95% Wilson interval. An observed coverage is evidence about the estimator only within that
+uncertainty, and only for this data-generating process; it is not a guarantee for the real worlds.
+
+    python docs/v02/a8_coverage.py            # about 30 seconds
 """
 
+import math
 import random
 import sys
 from pathlib import Path
@@ -54,7 +59,14 @@ def population(draws: int = 200_000, seed: int = 99) -> dict:
             "all-three-exact share": sum(a3) / draws}
 
 
-def main(sims: int = 300, resamples: int = 400, seed: int = 11) -> None:
+def wilson(hits: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    p = hits / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return centre - half, centre + half
+
+
+def main(sims: int = 1000, resamples: int = 400, seed: int = 11) -> None:
     truth = population()
     rng = random.Random(seed)
     hits = dict.fromkeys(truth, 0)
@@ -68,10 +80,13 @@ def main(sims: int = 300, resamples: int = 400, seed: int = 11) -> None:
         for name, estimate in estimates.items():
             hits[name] += estimate["ci"][0] <= truth[name] <= estimate["ci"][1]
     print(f"{sims} synthetic batches ({WORLDS} worlds x {TASKS} tasks x {REPS} repetitions), {resamples} resamples each")
-    print("| Estimator | Population value | Nominal | Empirical coverage |")
-    print("|---|---:|---:|---:|")
+    print("| Estimator | Population value | Nominal | Observed coverage | Monte Carlo SE | 95% Wilson interval |")
+    print("|---|---:|---:|---:|---:|---|")
     for name in truth:
-        print(f"| {name} | {truth[name]:.4f} | 0.95 | {hits[name] / sims:.3f} |")
+        p = hits[name] / sims
+        lo, hi = wilson(hits[name], sims)
+        print(f"| {name} | {truth[name]:.4f} | 0.95 | {p:.3f} | {math.sqrt(p * (1 - p) / sims):.3f} | "
+              f"{lo:.3f}-{hi:.3f} |")
 
 
 if __name__ == "__main__":

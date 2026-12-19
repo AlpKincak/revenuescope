@@ -4,7 +4,9 @@ One client serves A (tools, many turns) and B/C (no tools, one turn) for a model
 same inference profile. Tests and scripted runs inject a transport and make no network calls.
 """
 
+import hashlib
 import json
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from time import perf_counter
@@ -17,6 +19,64 @@ from .inference import InferenceProfile
 from .mock import ProviderError, ProviderHTTPError, ProviderResponse, ProviderTimeout
 
 Transport = Callable[[dict], dict]
+
+
+# ADR-0007 A8.7: classification of structurally malformed tool calls, frozen before held-out execution.
+TOOL_CALL_POLICY = "a8-tool-call-provenance-1"
+MALFORMED_TOOL_CALL = "malformed_tool_call"          # the fixed error code written to the raw row
+FUNCTION_NAME = re.compile(r"[A-Za-z0-9_-]{1,64}")    # the function-name rule of the chat-completions tool contract
+# Rules that would confirm a malformed call as model-generated, from the response alone. None is adopted: no
+# response field reliably shows who produced a malformed call. A rule may be added only by an approved amendment
+# before held-out execution, never from outcomes.
+MODEL_GENERATED_RULES: tuple = ()
+
+
+def tool_call_defect(raw: object) -> str | None:
+    """The structural defect of one ``tool_calls`` entry, or None when it is well formed. Missing, null, empty,
+    non-string and rule-breaking function names are one class (A8.7). A well-formed name of a tool that does not
+    exist is not a defect: the dispatcher charges it as ``unknown_tool`` (ADR-0006)."""
+    if not isinstance(raw, dict):
+        return "entry_not_object"
+    if "function" not in raw:
+        return "function_missing"
+    function = raw["function"]
+    if not isinstance(function, dict):
+        return "function_not_object"
+    if "name" not in function:
+        return "name_missing"
+    name = function["name"]
+    if name is None:
+        return "name_null"
+    if not isinstance(name, str):
+        return "name_not_string"
+    if name == "":
+        return "name_empty"
+    if not FUNCTION_NAME.fullmatch(name):
+        return "name_invalid"
+    return None
+
+
+class MalformedToolCall(ProviderError):
+    """A response with at least one structurally malformed tool call (ADR-0007 A8.7).
+
+    Its provenance cannot be established from the response, so the attempt ends as an ambiguous infrastructure
+    failure (status ``provider_error``; one D10 re-attempt). The message carries fixed defect codes only; the minimum
+    evidence (the malformed entries and response metadata) is in ``evidence`` and goes to the controlled-access
+    transcript, never to the raw row or to logs."""
+
+    def __init__(self, defects: list[str], evidence: dict):
+        super().__init__(f"{MALFORMED_TOOL_CALL}: {', '.join(sorted(set(defects)))}")
+        self.defects = defects
+        self.evidence = evidence
+
+
+def classify_malformed(evidence: dict) -> str:
+    """``model_generated`` only if a frozen confirmation rule applies; otherwise ``ambiguous_infrastructure``."""
+    return "model_generated" if any(rule(evidence) for rule in MODEL_GENERATED_RULES) else "ambiguous_infrastructure"
+
+
+def _entry_sha256(entry: object) -> str:
+    return hashlib.sha256(json.dumps(entry, sort_keys=True, ensure_ascii=False, default=str).encode("utf-8")).hexdigest()
 
 
 @dataclass(frozen=True)
@@ -143,20 +203,23 @@ class ChatCompletionsClient:
         content = message.get("content")
         if content is not None and not isinstance(content, str):
             raise ProviderError("Provider returned non-text completion content")
+        raw_calls = message.get("tool_calls") or []
+        if not isinstance(raw_calls, list):
+            raise ProviderError("Provider returned an invalid response envelope")
+        reasoning = next((message[key] for key in ("reasoning_content", "reasoning")
+                          if isinstance(message.get(key), str) and message[key]), None)
+        defects = [(index, d) for index, raw in enumerate(raw_calls) if (d := tool_call_defect(raw)) is not None]
+        if defects:
+            raise MalformedToolCall([d for _, d in defects], self._evidence(response, choice, raw_calls, defects,
+                                                                           content, reasoning))
         calls = []
-        for index, raw in enumerate(message.get("tool_calls") or []):
-            try:
-                function = raw["function"]
-                name = function["name"]
-                arguments = function.get("arguments", "")
-            except (TypeError, KeyError):
-                raise ProviderError("Provider returned a malformed tool call") from None
+        for index, raw in enumerate(raw_calls):
+            function = raw["function"]
+            arguments = function.get("arguments", "")
             if not isinstance(arguments, str):
                 arguments = json.dumps(arguments, ensure_ascii=False)
             call_id = raw.get("id") if isinstance(raw.get("id"), str) and raw.get("id") else f"call_{index}"
-            calls.append(ToolCall(call_id, name if isinstance(name, str) else "", arguments))
-        reasoning = next((message[key] for key in ("reasoning_content", "reasoning")
-                          if isinstance(message.get(key), str) and message[key]), None)
+            calls.append(ToolCall(call_id, function["name"], arguments))
         history = {"role": "assistant", "content": content}
         if calls:
             history["tool_calls"] = [
@@ -184,6 +247,40 @@ class ChatCompletionsClient:
         )
 
 
+    @staticmethod
+    def _evidence(response: dict, choice: dict, raw_calls: list, defects: list, content, reasoning) -> dict:
+        """The minimum evidence for investigating a malformed tool call (A8.7, P1): the malformed entries themselves,
+        their hashes, and response metadata. Content and reasoning are recorded by length only."""
+        usage = response.get("usage")
+        evidence = {
+            "policy": TOOL_CALL_POLICY,
+            "defects": [{"index": i, "defect": d, "entry_sha256": _entry_sha256(raw_calls[i]), "entry": raw_calls[i]}
+                        for i, d in defects],
+            "tool_call_count": len(raw_calls),
+            "finish_reason": choice.get("finish_reason") if isinstance(choice.get("finish_reason"), str) else None,
+            "input_tokens": _count(usage, "prompt_tokens"), "output_tokens": _count(usage, "completion_tokens"),
+            "reasoning_tokens": _count(usage.get("completion_tokens_details") if isinstance(usage, dict) else None,
+                                       "reasoning_tokens"),
+            "response_id": generation_id(response),
+            "served_by": _path(response, "provider_metadata", "gateway", "routing", "finalProvider"),
+            "content_chars": len(content) if isinstance(content, str) else 0,
+            "reasoning_chars": len(reasoning) if isinstance(reasoning, str) else 0,
+        }
+        evidence["classification"] = classify_malformed(evidence)
+        return evidence
+
+
+def failure_record(exc: ProviderError, *, turn: int) -> dict:
+    """What the transcript keeps about a turn that failed at the provider (A8.7 P1 and review item U4): fixed codes and
+    metadata, plus the malformed entries for a malformed tool call. Never the request, credentials or other content."""
+    record = {"turn": turn, "error_class": type(exc).__name__, "http_status": getattr(exc, "status", None)}
+    if isinstance(exc, MalformedToolCall):
+        record.update(kind=MALFORMED_TOOL_CALL, **exc.evidence)
+    else:
+        record["kind"] = "provider_error"
+    return record
+
+
 class SingleTurnProvider:
     """Adapts a ChatClient to the B/C ``Provider`` interface used by ``records.run_condition_attempt``."""
 
@@ -191,10 +288,15 @@ class SingleTurnProvider:
         self._client = client
         self.turn: AssistantTurn | None = None
         self.messages: list[dict] = []
+        self.failure: dict | None = None
 
     def run(self, prompt: str) -> ProviderResponse:
         self.messages = [{"role": "user", "content": prompt}]
-        self.turn = self._client.complete(self.messages, None)
+        try:
+            self.turn = self._client.complete(self.messages, None)
+        except ProviderError as exc:
+            self.failure = failure_record(exc, turn=0)
+            raise
         return ProviderResponse(
             self.turn.content or "", input_tokens=self.turn.input_tokens, output_tokens=self.turn.output_tokens,
             elapsed_ms=self.turn.elapsed_ms, cost_usd=self.turn.cost_usd, finish_reason=self.turn.finish_reason,

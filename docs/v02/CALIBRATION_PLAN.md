@@ -125,6 +125,8 @@ o200k.
 2. Stage 1 passes:
    - every request reports usage;
    - tool calls parse and validate;
+   - no attempt, including one later replaced by a re-attempt, has a structurally malformed tool call. Any such call
+     sends the provider route for investigation before evaluation (ADR-0007 A8.7, P5);
    - the A run reaches an accepted submission or an honest limit status;
    - B and C return parseable JSON under the ADR-0005 envelope.
    - A correct answer is not required.
@@ -136,6 +138,8 @@ o200k.
 4. The Stage 2 transcripts replay, collect and grade through the frozen grader without a harness error.
 
 **Stop immediately** (pause the batch, record the reason, ask Alp):
+- a spending-guard refusal. The batch is incomplete: completed outcomes stay, the refused cell is not an attempt, and
+  only outstanding cells resume under the same manifest after a new approval (ADR-0007 A8.9);
 - a provider rejects a request for context length. Fix the profile and re-plan; the affected cells are never excluded
   from results;
 - any harness error, a replay mismatch or a collector verification failure;

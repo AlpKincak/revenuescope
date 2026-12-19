@@ -94,8 +94,13 @@ def test_a_spending_refusal_halts_that_model_without_retries(tmp_path):
     report = stage1(tmp_path, gateway, **{"anthropic/claude-sonnet-5.5": 0.4})   # room for the preflight, not a cell
     sonnet = report["models"][-1]
     assert sonnet["preflight"]["ok"] and "Spending guard" in sonnet["halted"]
-    assert not sonnet["criteria"]["qualified"]
-    assert len([c for c in sonnet["cells"]]) == 1 and sonnet["cells"][0]["status"] == "provider_error"
+    assert not sonnet["criteria"]["qualified"] and sonnet["criteria"]["checks"]["batch_complete"] is False
+    # ADR-0007 A8.9: the refused cell is an interruption, not an attempt: no row, no infrastructure status, and the
+    # cell stays outstanding for a resume under the same manifest
+    assert sonnet["cells"] == []
+    receipt = json.loads((tmp_path / "out/p4-stage1-claude-sonnet-55-anthropic/batch/raw/receipt.json").read_text())
+    assert receipt["batch_complete"] is False and len(receipt["missing_cells"]) == 3
+    assert [i["reason"] for i in receipt["interruptions"]] == ["spending_guard"]
     assert sum(1 for model, _ in gateway.requests if model == "anthropic/claude-sonnet-5.5") == 1   # the preflight only
     assert all(m["criteria"]["qualified"] for m in report["models"][:2])
     assert report["ledger"]["by_scope_usd"]["anthropic/claude-sonnet-5.5"] <= 0.4

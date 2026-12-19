@@ -130,8 +130,12 @@ dataset, gold key, task definition, scoring rule, grader or stated conclusion ch
   - reconciliation of every scheduled cell against the batch manifest; the grader input enforces D10 and lists cells
     without attempts;
   - tool-call accounting re-checked: ADR-0006 and the runtime agree, and regression tests pin the v0.2 settings;
-  - the classification of tool calls without a function name is open (A8.7);
-  - no dataset, key, protocol, grader or tool behaviour changed, and no stored result was affected.
+  - malformed tool calls (missing, null, empty, non-string or invalid function names) are one class, ended as
+    ambiguous infrastructure failures with one re-attempt. Minimum evidence goes to the controlled-access transcript;
+    ambiguous cases are counted, with a sensitivity analysis; the policy is frozen (`a8-tool-call-provenance-1`);
+  - a spending-guard refusal interrupts the batch without creating an attempt; only outstanding cells resume;
+  - evaluation results only from an authoritative, final, audited evaluation batch (`--evaluation`);
+  - transcript schema 2; no dataset, key, protocol, grader or dispatcher change, and no stored result was affected.
 - **Valkyrie infrastructure re-attempts (ADR-0006, D10):**
   - `matched_retry.py` plans, bundles and merges one re-attempt for provider and harness failures and missing cells;
     model outcomes are never retried, whether or not they are correct;

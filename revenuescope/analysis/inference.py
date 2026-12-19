@@ -21,6 +21,7 @@ batch manifest. The primary analysis (section 2) is unchanged.
 """
 
 import argparse
+import hashlib
 import itertools
 import json
 import math
@@ -29,7 +30,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from .reconcile import check_denominators, reconcile
+from .reconcile import check_audit, check_denominators, reconcile, validate_evaluation
 
 INFRASTRUCTURE = {"infrastructure_missing", "provider_error", "harness_error", "missing", "timeout_infrastructure"}
 METRICS = ("exact_scope", "numerical_correct", "strict_success")
@@ -106,8 +107,10 @@ def world_ratio(per_world: dict[str, tuple[float, float]], *, resamples: int = 2
     ``undefined_resamples`` and the interval is taken over the others."""
     keys = sorted(per_world)
     num, den = sum(per_world[k][0] for k in keys), sum(per_world[k][1] for k in keys)
+    totals = {"numerator_total": round(num, 4), "denominator_total": round(den, 4), "resamples": resamples}
     if not keys or den == 0:
-        return {"mean": None, "ci": None, "worlds": len(keys), "undefined_resamples": None}
+        return {"mean": None, "ci": None, "worlds": len(keys), "undefined_resamples": None, "defined_resamples": 0,
+                **totals, "status": "undefined: no units" if not keys else "undefined: the denominator is zero"}
     rng = random.Random(seed)
     stats, undefined = [], 0
     for _ in range(resamples):
@@ -122,7 +125,9 @@ def world_ratio(per_world: dict[str, tuple[float, float]], *, resamples: int = 2
     if stats:
         ci = [round(stats[int((1 - level) / 2 * len(stats))], 4),
               round(stats[min(len(stats) - 1, int((1 + level) / 2 * len(stats)))], 4)]
-    return {"mean": round(num / den, 4), "ci": ci, "worlds": len(keys), "undefined_resamples": undefined}
+    return {"mean": round(num / den, 4), "ci": ci, "worlds": len(keys), "undefined_resamples": undefined,
+            "defined_resamples": len(stats), **totals,
+            "status": "ok" if stats else "undefined interval: every resample had a zero denominator"}
 
 
 def task_weighted_ratio(numerator: dict[str, float], denominator: dict[str, float], **kw) -> dict:
@@ -136,7 +141,12 @@ def task_weighted_ratio(numerator: dict[str, float], denominator: dict[str, floa
         per_world[world_of(t)][0] += numerator[t]
         per_world[world_of(t)][1] += denominator[t]
     result = world_ratio({w: (v[0], v[1]) for w, v in per_world.items()}, **kw)
-    return {**result, "tasks": len(numerator)}
+    n = len(numerator)
+    return {**result, "tasks": n,
+            "numerator_task_mean": round(sum(numerator.values()) / n, 4) if n else None,
+            "denominator_task_mean": round(sum(denominator.values()) / n, 4) if n else None,
+            "estimand": "mean over tasks of the numerator / mean over tasks of the denominator (same eligible runs, "
+                        "same tasks; task value = mean over its runs); world-clustered percentile bootstrap"}
 
 
 def sign_flip_p(world_diffs: list[float], *, seed: int = 0, draws: int = 20000) -> float:
@@ -225,10 +235,20 @@ def contrast_consistency(rows: list[dict], model: str, condition: str, **kw) -> 
             world_pairs[0] += sorted(px) == sorted(py)
     complete = sum(v[1] for v in exact_by_world.values())
     pairs = sum(v[1] for v in pairs_by_world.values())
+    clustering = "worlds resampled with replacement; the pooled ratio of sums recomputed (percentile interval)"
     return {"world_repeats": complete,
-            "all_three_exact": world_ratio({w: tuple(v) for w, v in exact_by_world.items()}, **kw),
+            "all_three_exact": {
+                **world_ratio({w: tuple(v) for w, v in exact_by_world.items()}, **kw),
+                "estimand": "pooled share of complete world-repetitions (all three objectives of a world in one "
+                            "repetition, all eligible) in which all three are exact",
+                "denominator": "complete world-repetitions", "clustering": clustering},
             "contrast_pairs": pairs,
-            "insensitive_pairs": world_ratio({w: tuple(v) for w, v in pairs_by_world.items()}, **kw)}
+            "insensitive_pairs": {
+                **world_ratio({w: tuple(v) for w, v in pairs_by_world.items()}, **kw),
+                "estimand": "pooled share of objective pairs whose correct sets differ, within complete "
+                            "world-repetitions, for which the two predicted sets are identical",
+                "denominator": "eligible objective pairs (correct sets differ, both predictions present)",
+                "clustering": clustering}}
 
 
 def repetition_variability(rows: list[dict], model: str, condition: str, metric: str = "exact_scope", **kw) -> dict:
@@ -245,7 +265,8 @@ def repetition_variability(rows: list[dict], model: str, condition: str, metric:
             "mean_within_task_variance": round(sum(within.values()) / len(within), 4) if within else None,
             "disagreeing_repeats_share": clustered_mean(disagree, **kw),
             "within_task_variance": clustered_mean(within, **kw),
-            "world_icc": icc({t: sum(v) / len(v) for t, v in per.items() if v})}
+            "world_icc": icc({t: sum(v) / len(v) for t, v in per.items() if v}),
+            "world_icc_detail": icc_detail({t: sum(v) / len(v) for t, v in per.items() if v})}
 
 
 def icc(values: dict[str, float]) -> float | None:
@@ -261,6 +282,26 @@ def icc(values: dict[str, float]) -> float | None:
     n0 = (n - sum(len(v) ** 2 for v in worlds) / n) / (k - 1)
     denominator = msb + (n0 - 1) * msw
     return round((msb - msw) / denominator, 4) if denominator > 0 else None
+
+
+ICC_ESTIMATOR = ("one-way random-effects ANOVA ICC(1) of task values (repetition means) within worlds, unequal "
+                 "world sizes (n0 adjustment); descriptive, no interval (A8 S4); can be negative")
+
+
+def icc_detail(values: dict[str, float]) -> dict:
+    """The ICC with its estimator and the reason when it is undefined (descriptive only)."""
+    worlds = [v for v in _by_world(values).values() if v]
+    k, n = len(worlds), sum(len(v) for v in worlds)
+    value = icc(values)
+    if k < 2:
+        status = "undefined: fewer than two worlds"
+    elif n <= k:
+        status = "undefined: no world has more than one task"
+    elif value is None:
+        status = "undefined: degenerate variance (non-positive denominator, e.g. all task values equal)"
+    else:
+        status = "ok"
+    return {"value": value, "estimator": ICC_ESTIMATOR, "worlds": k, "tasks": n, "status": status}
 
 
 def planned_margin(worlds: int, tasks_per_world: int, icc_value: float, p: float = 0.5, z: float = 1.96) -> float:
@@ -312,10 +353,10 @@ def retrieval_efficiency(rows: list[dict], diagnostics: list[dict], model: str, 
       ``mean_invalid_calls`` the charged calls that were unknown tools or malformed, and ``mean_over_budget_calls``
       the calls refused after the budget was spent (neither charged nor executed).
     * Means and rates: task-weighted (a task's value is the mean over its runs) with world-clustered intervals.
-    * ``evidence_complete_rate``: the frozen grader's ``evidence_complete`` (primary, D11). The grader leaves it null
-      for runs without a scorable submission; those runs are counted in ``evidence_complete_undefined_runs`` and
-      left out, and ``evidence_complete_rate_undefined_as_incomplete`` is the sensitivity that counts them as 0.
-    * ``task_relevant_complete_rate``: attribution's task-relevant completeness (supplementary diagnostic).
+    * ``evidence_completeness``: the frozen grader's ``evidence_complete`` (primary, D11): numerator, assessable
+      denominator, not-assessable count, the rate over assessable runs and the conservative rate that counts
+      not-assessable runs as incomplete (A8 S1).
+    * ``task_relevant_completeness``: attribution's task-relevant completeness (supplementary diagnostic).
     * ``calls_per_exact_success``: charged retrieval calls per exact-scope success (the registered endpoint);
       ``calls_per_strict_success`` per strict success (exact scope, correct total and valid evidence)."""
     runs, excluded = attributed_runs(rows, diagnostics, model, "A")
@@ -327,20 +368,33 @@ def retrieval_efficiency(rows: list[dict], diagnostics: list[dict], model: str, 
         return task_means((r["task_id"], get(r, d)) for r, d in runs)
 
     calls = by_task(lambda r, d: d["retrieval"]["retrieval_calls"])
-    undefined = sum(r["evidence_complete"] is None for r, _ in runs)
+    assessable = sum(r["evidence_complete"] is not None for r, _ in runs)
+    out["evidence_completeness"] = {
+        "definition": "the frozen grader's evidence_complete: an annotated sufficient evidence set was retrieved "
+                      "(primary, D11 and A8.1)",
+        "eligibility": "eligible Condition A runs (infrastructure-missing excluded); assessable = the grader "
+                       "defines the field (a scorable submission); not assessable runs are counted, not dropped",
+        "eligible_runs": len(runs), "assessable_runs": assessable, "not_assessable_runs": len(runs) - assessable,
+        "complete_runs": sum(r["evidence_complete"] is True for r, _ in runs),
+        "rate": clustered_mean(by_task(
+            lambda r, d: None if r["evidence_complete"] is None else float(r["evidence_complete"])), **kw),
+        "conservative_rate": clustered_mean(by_task(lambda r, d: float(r["evidence_complete"] is True)), **kw),
+        "conservative_rule": "not assessable runs counted as incomplete",
+    }
+    out["task_relevant_completeness"] = {
+        "definition": "attribution's task-relevant completeness: a sufficient set without its look-alike records was "
+                      "retrieved (supplementary diagnostic, never the evidence-complete rate)",
+        "eligible_runs": len(runs),
+        "complete_runs": sum(d["retrieval"]["task_relevant_complete_at_call"] is not None for _, d in runs),
+        "rate": clustered_mean(by_task(
+            lambda r, d: float(d["retrieval"]["task_relevant_complete_at_call"] is not None)), **kw),
+    }
     out.update(
         mean_retrieval_calls=clustered_mean(calls, **kw),
         mean_invalid_calls=clustered_mean(by_task(lambda r, d: d["retrieval"]["invalid_calls"]), **kw),
         mean_over_budget_calls=clustered_mean(by_task(lambda r, d: d["retrieval"]["over_budget_calls"]), **kw),
         mean_in_scope_retrieval=clustered_mean(by_task(lambda r, d: d["retrieval"]["in_scope_retrieval"]), **kw),
         mean_world_fraction=clustered_mean(by_task(lambda r, d: d["retrieval"]["world_fraction_retrieved"]), **kw),
-        evidence_complete_rate=clustered_mean(by_task(
-            lambda r, d: None if r["evidence_complete"] is None else float(r["evidence_complete"])), **kw),
-        evidence_complete_undefined_runs=undefined,
-        evidence_complete_rate_undefined_as_incomplete=clustered_mean(by_task(
-            lambda r, d: float(r["evidence_complete"] is True)), **kw),
-        task_relevant_complete_rate=clustered_mean(by_task(
-            lambda r, d: float(d["retrieval"]["task_relevant_complete_at_call"] is not None)), **kw),
         calls_per_exact_success=task_weighted_ratio(calls, by_task(lambda r, d: outcome(r, "exact_scope")), **kw),
         calls_per_strict_success=task_weighted_ratio(calls, by_task(lambda r, d: outcome(r, "strict_success")), **kw),
     )
@@ -379,8 +433,81 @@ def task_meta(root: Path) -> dict:
     return meta
 
 
+def paired_comparisons(rows: list[dict], *, resamples: int = 2000, seed: int = 0) -> list[dict]:
+    """The registered comparison families (section 2) with Holm adjustment within each family."""
+    cells = sorted({(r["model_id"], r["condition"]) for r in rows})
+    models = sorted({m for m, _ in cells})
+    comparisons = []
+    for model in models:
+        family = [paired(rows, (model, a), (model, b), "exact_scope", resamples=resamples, seed=seed)
+                  for a, b in (("A", "B"), ("A", "C"), ("B", "C")) if (model, a) in cells and (model, b) in cells]
+        comparisons += [{**c, "family": f"conditions within {model}"} for c in family]
+    for condition in sorted({c for _, c in cells}):
+        present = [m for m in models if (m, condition) in cells]
+        family = [paired(rows, (x, condition), (y, condition), "exact_scope", resamples=resamples, seed=seed)
+                  for x, y in itertools.combinations(present, 2)]
+        comparisons += [{**c, "family": f"models within {condition}"} for c in family]
+    for name in sorted({c["family"] for c in comparisons}):
+        members = [c for c in comparisons if c["family"] == name]
+        for c, adjusted in zip(members, holm([c["p_sign_flip_worlds"] for c in members])):
+            c["p_holm"] = adjusted
+    return comparisons
+
+
+AMBIGUOUS_AS_FAILURE = "ambiguous_first_attempt_as_model_failure"
+
+
+def ambiguous_tool_calls(rows: list[dict], audit: dict, primary: dict, *, resamples: int = 2000, seed: int = 0,
+                         alpha: float = 0.05) -> dict:
+    """ADR-0007 A8.7 (P4): count ambiguous malformed-tool-call attempts, and re-estimate the primary analysis with
+    every cell whose *first* attempt was ambiguous counted as a terminal model failure, whatever its re-attempt
+    produced. The primary analysis keeps them as infrastructure (one re-attempt, then excluded)."""
+    first = set(audit.get("ambiguous_first_attempts", []))
+    by_run = {r["run_id"]: r for r in rows}
+    missing = sorted(first - set(by_run))
+    if missing:
+        raise ValueError(f"{len(missing)} cells with an ambiguous first attempt have no terminal score row")
+    counts: dict[str, Counter] = defaultdict(Counter)
+    for run_id in first:
+        r = by_run[run_id]
+        terminal = ("no re-attempt yet" if r["attempt_index"] == 0 else
+                    "re-attempt infrastructure" if not eligible(r) else "re-attempt model outcome")
+        counts[f"{r['model_id']}|{r['condition']}"][terminal] += 1
+    out = {"policy": "docs/v02/A8_REVIEW.md section 3 (A8.7)",
+           "ambiguous_first_attempts": len(first),
+           "ambiguous_reattempts": len(audit.get("ambiguous_reattempts", [])),
+           "by_model_condition": {k: dict(sorted(v.items())) for k, v in sorted(counts.items())}}
+    if not first:
+        out["sensitivity"] = "identical to the primary analysis: no ambiguous first attempt"
+        return out
+    flipped = [{**r, "status": AMBIGUOUS_AS_FAILURE, "operational_category": "model_attempt", "exact_scope": False,
+                "numerical_correct": False, "strict_success": False} if r["run_id"] in first else r for r in rows]
+    cells = sorted({(r["model_id"], r["condition"]) for r in flipped})
+    out["sensitivity"] = {
+        "rule": "cells whose first attempt was ambiguous count as model failures (exact scope, total and strict "
+                "all false); their re-attempt outcomes are disregarded",
+        "cells": {f"{m}|{c}": {metric: clustered_mean(task_values(flipped, m, c, metric), resamples=resamples, seed=seed)
+                               for metric in METRICS} for m, c in cells},
+        "paired_comparisons": paired_comparisons(flipped, resamples=resamples, seed=seed),
+    }
+
+    def verdict(c):
+        return (c["p_holm"] < alpha, (c["mean_difference"] or 0) > 0, (c["mean_difference"] or 0) < 0)
+    base = {(tuple(c["a"]), tuple(c["b"])): c for c in primary["paired_comparisons"]}
+    out["sensitivity"]["conclusions_changed"] = [
+        {"a": c["a"], "b": c["b"], "primary": {k: base[(tuple(c["a"]), tuple(c["b"]))][k] for k in
+                                                ("mean_difference", "p_holm")},
+         "sensitivity": {k: c[k] for k in ("mean_difference", "p_holm")}}
+        for c in out["sensitivity"]["paired_comparisons"]
+        if (tuple(c["a"]), tuple(c["b"])) in base and verdict(c) != verdict(base[(tuple(c["a"]), tuple(c["b"]))])]
+    return out
+
+
 def report(rows: list[dict], meta: dict, diagnostics: list[dict] | None = None, *, resamples: int = 2000,
-           seed: int = 0, planning_icc: float = 0.3, manifest: dict | None = None) -> dict:
+           seed: int = 0, planning_icc: float = 0.3, manifest: dict | None = None, input_audit: dict | None = None,
+           evaluation: bool = False, manifest_sha256: str | None = None) -> dict:
+    """The full report. ``evaluation=True`` labels it evaluation results, which requires the authoritative
+    manifest, the grader input audit and a final reconciliation (A8.10); otherwise the label says what it is not."""
     cells = sorted({(r["model_id"], r["condition"]) for r in rows})
     models = sorted({m for m, _ in cells})
     out: dict = {"protocol": "docs/v02/ANALYSIS.md", "resamples": resamples, "seed": seed, "cells": {}}
@@ -404,21 +531,7 @@ def report(rows: list[dict], meta: dict, diagnostics: list[dict] | None = None, 
             cell["failure_attribution_shares"] = failure_attribution_shares(rows, diagnostics, model, condition,
                                                                             resamples=resamples, seed=seed)
         out["cells"][f"{model}|{condition}"] = cell
-    comparisons = []
-    for model in models:
-        family = [paired(rows, (model, a), (model, b), "exact_scope", resamples=resamples, seed=seed)
-                  for a, b in (("A", "B"), ("A", "C"), ("B", "C")) if (model, a) in cells and (model, b) in cells]
-        comparisons += [{**c, "family": f"conditions within {model}"} for c in family]
-    for condition in sorted({c for _, c in cells}):
-        present = [m for m in models if (m, condition) in cells]
-        family = [paired(rows, (x, condition), (y, condition), "exact_scope", resamples=resamples, seed=seed)
-                  for x, y in itertools.combinations(present, 2)]
-        comparisons += [{**c, "family": f"models within {condition}"} for c in family]
-    for name in sorted({c["family"] for c in comparisons}):
-        members = [c for c in comparisons if c["family"] == name]
-        for c, adjusted in zip(members, holm([c["p_sign_flip_worlds"] for c in members])):
-            c["p_holm"] = adjusted
-    out["paired_comparisons"] = comparisons
+    out["paired_comparisons"] = paired_comparisons(rows, resamples=resamples, seed=seed)
     if diagnostics:
         out["retrieval_efficiency"] = {m: retrieval_efficiency(rows, diagnostics, m, resamples=resamples, seed=seed)
                                        for m in models if (m, "A") in cells}
@@ -438,6 +551,18 @@ def report(rows: list[dict], meta: dict, diagnostics: list[dict] | None = None, 
         check_denominators(out["reconciliation"], out)
     else:
         out["reconciliation"] = {"status": "not reconciled: no matched manifest supplied (--manifest)"}
+    if input_audit is not None:
+        check_audit(input_audit, rows)
+        out["ambiguous_tool_calls"] = ambiguous_tool_calls(rows, input_audit, out, resamples=resamples, seed=seed)
+    else:
+        out["ambiguous_tool_calls"] = {"status": "not assessed: no grader input audit supplied (--input-audit)"}
+    if evaluation:
+        if manifest is None or input_audit is None or manifest_sha256 is None:
+            raise ValueError("Evaluation results need the batch manifest and the grader input audit")
+        validate_evaluation(manifest, manifest_sha256, input_audit, rows, out["reconciliation"])
+        out["label"] = "v0.2 evaluation results"
+    else:
+        out["label"] = "not evaluation results (no --evaluation validation)"
     return out
 
 
@@ -447,6 +572,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--diagnostics", type=Path)
     parser.add_argument("--manifest", type=Path, help="matched-v1 batch manifest: reconcile every scheduled cell (A8)")
+    parser.add_argument("--input-audit", type=Path, help="the grader input audit (input-audit.json): attempt "
+                        "provenance for the ambiguous-tool-call sensitivity analysis (A8.7)")
+    parser.add_argument("--evaluation", action="store_true", help="label the report as evaluation results; refused "
+                        "unless the manifest, audit and reconciliation pass the A8.10 checks")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--resamples", type=int, default=2000)
     parser.add_argument("--seed", type=int, default=0)
@@ -454,8 +583,15 @@ def main(argv: list[str] | None = None) -> int:
     rows = [json.loads(line) for line in args.scores.read_text().splitlines() if line.strip()]
     diagnostics = [json.loads(line) for line in args.diagnostics.read_text().splitlines() if line.strip()] \
         if args.diagnostics else None
-    manifest = json.loads(args.manifest.read_text(encoding="utf-8")) if args.manifest else None
-    result = report(rows, task_meta(args.root), diagnostics, resamples=args.resamples, seed=args.seed, manifest=manifest)
+    manifest_bytes = args.manifest.read_bytes() if args.manifest else None
+    manifest = json.loads(manifest_bytes) if manifest_bytes is not None else None
+    audit = json.loads(args.input_audit.read_text(encoding="utf-8")) if args.input_audit else None
+    try:
+        result = report(rows, task_meta(args.root), diagnostics, resamples=args.resamples, seed=args.seed,
+                        manifest=manifest, input_audit=audit, evaluation=args.evaluation,
+                        manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest() if manifest_bytes else None)
+    except ValueError as exc:
+        parser.exit(2, f"Report refused: {exc}\n")
     text = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.output:
         args.output.write_text(text, encoding="utf-8")

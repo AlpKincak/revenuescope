@@ -22,6 +22,7 @@ from pathlib import Path
 from .attempt_store import write_immutable
 from .extraction import strict_json_loads, submission_json_text
 from .matched_retry import INFRASTRUCTURE, MAX_ATTEMPTS
+from .tool_client import MALFORMED_TOOL_CALL
 from .records import RAW_VALIDATOR
 from .schedule import logical_run_id
 
@@ -35,6 +36,16 @@ def _object(raw: bytes) -> dict:
 
 def _encoded(value: object) -> bytes:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False).encode("utf-8")
+
+
+def provenance(row: dict) -> str | None:
+    """ADR-0007 A8.7: an infrastructure attempt ended by a malformed tool call is ``ambiguous_malformed_tool_call``;
+    any other infrastructure attempt is ``infrastructure``; model outcomes have none. Read from the fixed error code,
+    never from content or outcomes."""
+    if row["status"] not in INFRASTRUCTURE:
+        return None
+    return "ambiguous_malformed_tool_call" if str(row.get("error") or "").startswith(MALFORMED_TOOL_CALL) \
+        else "infrastructure"
 
 
 def prepare_matched_grader_input(*, raw: Path, manifest: Path, output: Path) -> dict:
@@ -80,7 +91,7 @@ def prepare_matched_grader_input(*, raw: Path, manifest: Path, output: Path) -> 
                 raise ValueError("A failed attempt cannot contain an accepted submission")
         encoded = _encoded(grader_row)
         audit.append({"run_id": row["run_id"], "attempt_index": row["attempt_index"], "condition": row["condition"],
-                      "status": row["status"],
+                      "status": row["status"], "infrastructure_provenance": provenance(row),
                       "extraction": method, "source_row_sha256": hashlib.sha256(line).hexdigest(),
                       "grader_row_sha256": hashlib.sha256(encoded).hexdigest()})
         if row["run_id"] not in terminal or row["attempt_index"] > terminal[row["run_id"]][0]:
@@ -107,6 +118,10 @@ def prepare_matched_grader_input(*, raw: Path, manifest: Path, output: Path) -> 
         "excluded_from_results": expected["excluded_from_results"],
         "planned_cells": len(cells), "missing_planned_cells": missing,
         "reattempted_without_original_artifact": no_original_artifact,
+        "ambiguous_first_attempts": sorted(e["run_id"] for e in audit if e["attempt_index"] == 0
+                                           and e["infrastructure_provenance"] == "ambiguous_malformed_tool_call"),
+        "ambiguous_reattempts": sorted(e["run_id"] for e in audit if e["attempt_index"] > 0
+                                       and e["infrastructure_provenance"] == "ambiguous_malformed_tool_call"),
         "graded_rows": len(graded), "rows": audit,
     }
     write_immutable(output / "grader-input.jsonl", b"".join(graded))

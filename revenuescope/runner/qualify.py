@@ -36,7 +36,7 @@ from .matched import export_batch, load_plan, run_matched_batch
 from .matched_grader_input import prepare_matched_grader_input
 from .replay import replay_trace
 from .spend import GuardedTransport, Prices, SpendLedger, SpendLimitReached, worst_case_usd
-from .tool_client import ChatCompletionsClient, http_transport
+from .tool_client import MALFORMED_TOOL_CALL, ChatCompletionsClient, http_transport
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC_ROOT = ROOT / "datasets" / "v0.2"
@@ -44,10 +44,6 @@ DEFAULT_KEY = Path.home() / ".config" / "revenuescope" / "ai-gateway-key"
 REPORT_SCHEMA = "revenuescope-stage1-report-1"
 PREFLIGHT_PROMPT = "Reply with the single word OK."
 INFRASTRUCTURE = ("provider_error", "harness_error")
-
-
-class StopBatch(RuntimeError):
-    """The spending guard refused a request; the batch halts instead of recording further failures."""
 
 
 def read_key(path: Path) -> str:
@@ -166,7 +162,11 @@ def summarize_cell(row: dict, transcript: dict, generations: dict) -> dict:
     }
 
 
-def criteria(profile: InferenceProfile, pre: dict, cells: list[dict], replay_problems: list[str], graded: bool) -> dict:
+def criteria(profile: InferenceProfile, pre: dict, cells: list[dict], replay_problems: list[str], graded: bool,
+             all_attempts: list[dict] | None = None) -> dict:
+    """Operability checks on the terminal cells. ``all_attempts`` (default: the terminal cells) also covers attempts
+    that a re-attempt replaced, so a malformed tool call is never hidden by a later success."""
+    all_attempts = cells if all_attempts is None else all_attempts
     by = {c["condition"]: c for c in cells}
     a, b, c = by.get("A"), by.get("B"), by.get("C")
     served = {s for cell in cells for s in cell["served_by"] + cell["gateway_providers"]} - {"None"}
@@ -176,6 +176,8 @@ def criteria(profile: InferenceProfile, pre: dict, cells: list[dict], replay_pro
         "usage_on_every_request": all(x["usage_reported_every_turn"] for x in cells),
         "a_tool_calls_parsed_and_ended_honestly": bool(a) and a["status"] in (
             "completed", "budget_exhausted", "invalid_output", "timeout") and a["tool_calls"] > 0,
+        # A8.7 P5: any malformed tool call, on any attempt, sends the route for investigation before evaluation
+        "no_malformed_tool_calls": not any(str(x.get("error")).startswith(MALFORMED_TOOL_CALL) for x in all_attempts),
         "bc_parseable_envelope": all(x and x["status"] == "completed" for x in (b, c)),
         "no_output_truncation": not any("output token limit" in str(x.get("error")) for x in cells),
         "pinned_provider_only": served <= {profile.gateway_route} and bool(served),
@@ -213,29 +215,17 @@ def run(plan_path: Path, root: Path, out: Path, *, ledger: SpendLedger, key: str
             continue
         plan = load_plan(single)
         batch_id = "p4-stage1-" + profile.profile_id
-        stop = {}
 
-        def factory(p, stop=stop):
-            if stop:
-                raise StopBatch(stop["reason"])
-            guarded = GuardedTransport(transport_factory(p), ledger, p)
-
-            def send(body, guarded=guarded):
-                try:
-                    return guarded(body)
-                except SpendLimitReached as exc:
-                    stop["reason"] = str(exc)
-                    raise
-            return ChatCompletionsClient(p, transport=send)
+        def factory(p):
+            return ChatCompletionsClient(p, transport=GuardedTransport(transport_factory(p), ledger, p))
 
         store = out / batch_id / "store"
-        try:
-            run_matched_batch(plan, root, batch_id=batch_id, store_root=store, client_factory=factory,
-                              git_commit=git_commit)
-        except StopBatch as exc:
-            entry["halted"] = str(exc)
-        if stop:     # the model's share or the overall limit; a later model's own reservations decide for it
-            entry["halted"] = stop["reason"]
+        # A refusal interrupts the batch (A8.9): completed cells stay, the refused cell gets no row and stays
+        # outstanding. The model's share or the overall limit decided; a later model's own reservations decide for it.
+        summary = run_matched_batch(plan, root, batch_id=batch_id, store_root=store, client_factory=factory,
+                                    git_commit=git_commit)
+        if summary["interrupted"]:
+            entry["halted"] = summary["interrupted"]["message"]
         batch = out / batch_id / "batch"
         export_batch(store, plan, batch_id, batch)
         rows = [json.loads(l) for l in (batch / "raw/raw.jsonl").read_text().splitlines()]
@@ -263,7 +253,10 @@ def run(plan_path: Path, root: Path, out: Path, *, ledger: SpendLedger, key: str
                 capture_output=True, text=True).returncode == 0 for w in worlds)
         entry["cells"] = [summarize_cell(r, t, gens["found"]) for r, t in zip(rows, transcripts)]
         terminal = {c["condition"]: c for c in sorted(entry["cells"], key=lambda c: c["attempt_index"])}
-        entry["criteria"] = criteria(profile, pre, list(terminal.values()), problems, graded)
+        entry["criteria"] = criteria(profile, pre, list(terminal.values()), problems, graded, entry["cells"])
+        if summary["interrupted"]:
+            entry["criteria"]["checks"]["batch_complete"] = False
+            entry["criteria"]["qualified"] = False
     report["credits_after"] = get(key, "/credits")
     report["ledger"] = ledger.state()
     (out / "stage1-report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")

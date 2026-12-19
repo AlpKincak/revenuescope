@@ -214,8 +214,9 @@ def test_v02_report_on_the_pipeline_reports_complete_evidence_and_reconciles_eve
     for model in ("sim/careful", "sim/sloppy"):
         eff = rep["retrieval_efficiency"][model]
         assert eff["runs"] == 9 and eff["excluded_infrastructure_runs"] == 0
-        assert eff["evidence_complete_rate"]["mean"] == 1.0 == eff["task_relevant_complete_rate"]["mean"]
-        assert eff["evidence_complete_undefined_runs"] == 0
+        ev = eff["evidence_completeness"]
+        assert ev["rate"]["mean"] == 1.0 == eff["task_relevant_completeness"]["rate"]["mean"]
+        assert (ev["assessable_runs"], ev["not_assessable_runs"], ev["complete_runs"]) == (9, 0, 9)
     assert rep["retrieval_efficiency"]["sim/careful"]["calls_per_exact_success"]["mean"] == \
         rep["retrieval_efficiency"]["sim/careful"]["mean_retrieval_calls"]["mean"]       # every careful run is exact
     assert rep["retrieval_efficiency"]["sim/sloppy"]["calls_per_exact_success"]["mean"] is None   # no exact success
