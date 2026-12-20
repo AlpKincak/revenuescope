@@ -18,10 +18,12 @@ an entire world within the 30-call budget; that is valid behavior, measured as s
 ```
 matched plan (JSON) ──► matched.py: validate, seeded schedule, manifest (protocol + hashes)
         │
-        ├─► offline: run_matched_batch(client_factory) ──► immutable attempts + transcripts ──► export_batch
+        ├─► local, the only paid path (ADR-0007 A10): runner.execute (approved plan + bound ledger, one
+        │   exclusive execution) ──► claimed attempts, transcript then row ──► export_batch (receipt)
+        │   unpaid verification plans only: run_matched_batch(client_factory)
         │
         └─► matched_bundle.py ──► Valkyrie bundle (agent + one dataset per model; visible files only)
-                                     │   [paid run on Valkyrie: needs approval]
+                                     │   [simulated profiles only: paid managed execution is disabled (A9.4, A10)]
                                      ▼
                               matched_agent.py (one cell per sandbox)
                                      │   A: agent_loop.py + tools.py + search.py  │  B/C: one request

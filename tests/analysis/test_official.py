@@ -323,3 +323,27 @@ def test_publish_writes_the_only_releasable_official_projection(batch, tmp_path)
     with pytest.raises(FileExistsError):
         official.publish(batch["export"], DEV, batch["plan"], out, ledger_path=batch["ledger"],
                          approvals_path=batch["approvals"], **STAND_IN)
+
+
+def test_confidential_calibration_is_gated_like_evaluation(batch, tmp_path):
+    """A9 audit C1: "Enforce the equivalent gate for confidential calibration." A calibration plan runs only under a
+    calibration approval for the presented ledger; an evaluation approval, a missing approval or the unauthorized
+    runner never sends."""
+    sent = []
+    spy = lambda p: lambda body: sent.append(1)
+    plan = plan_file(tmp_path / "calibration.json", {**PLAN, "purpose": "calibration"})
+    ledger = SpendLedger(tmp_path / "l.jsonl", limit_usd=10.0, authorization=AUTH)
+    with pytest.raises(ValueError, match="only through revenuescope.runner.execute"):
+        run_matched_batch(load_plan({**PLAN, "purpose": "calibration", "task_ids": dev_tasks()}), DEV,
+                          batch_id="c0", store_root=tmp_path / "s0", git_commit="0" * 40, transport_factory=spy)
+    wrong_stage = registry(tmp_path / "w.json", approval(plan, stage="evaluation", authorization=AUTH))
+    with pytest.raises(NotAuthorized):
+        execute(plan, DEV, batch_id="c1", store_root=tmp_path / "s1", ledger=ledger, transport_factory=spy,
+                git_commit="0" * 40, approvals_path=wrong_stage, **STAND_IN)
+    approved = registry(tmp_path / "a.json", approval(plan, stage="calibration", authorization=AUTH))
+    with pytest.raises(NotAuthorized, match="spending authorization"):
+        execute(plan, DEV, batch_id="c2", store_root=tmp_path / "s2", transport_factory=spy, git_commit="0" * 40,
+                ledger=SpendLedger(tmp_path / "other.jsonl", limit_usd=10.0, authorization="unrelated"),
+                approvals_path=approved, **STAND_IN)
+    assert sent == []
+    assert authorize(plan, DEV, ledger=ledger, approvals_path=approved, **STAND_IN).stage == "calibration"

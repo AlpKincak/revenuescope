@@ -95,4 +95,3 @@ The independent review returned NO-GO on A8. A9 remediates it; see `docs/v02/A9_
     A8.7 grammar as final.
   - The statistical reporting rules await independent approval (`docs/v02/STATISTICAL_REVIEW_SUPPLEMENT.md`). The
     paper should state the interval-coverage limitation.
-

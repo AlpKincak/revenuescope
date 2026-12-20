@@ -162,4 +162,3 @@ conditional on the resamples with a non-zero denominator, and says when no boots
 
 Open statistical questions (weighting under missingness, undetermined comparisons, small-cluster intervals, sparse
 outcomes) are not decided here: [STATISTICAL_REVIEW_SUPPLEMENT.md](STATISTICAL_REVIEW_SUPPLEMENT.md).
-

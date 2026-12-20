@@ -137,9 +137,12 @@ o200k.
    - infrastructure failures after the single re-attempt stay at or below 5% of cells.
 4. The Stage 2 transcripts replay, collect and grade through the frozen grader without a harness error.
 
-**Execution (ADR-0007 A9).** Calibration and evaluation run locally through the spending guard, bound to one ledger
-per batch. An evaluation batch starts only under an approved plan (`decisions/evaluation-approvals.json`, via
-`revenuescope.analysis.official.execute_official`), and only that module labels results.
+**Execution (ADR-0007 A9, A10).** Calibration and evaluation run locally, one execution at a time, only through
+`revenuescope.runner.execute`. Each batch starts only under an approval for its stage and plan file
+(`decisions/evaluation-approvals.json`), presented with the ledger that carries the approved spending authorization.
+An attempt that was claimed but not committed, or any partial artifact, halts the batch for audited manual
+reconciliation (`python -m revenuescope.runner.recovery`). Only `revenuescope.analysis.official` labels evaluation
+results, and only its `publish` writes a public file with that label.
 
 **Stop immediately** (pause the batch, record the reason, ask Alp):
 - a spending-guard refusal or billing discrepancy. The batch is incomplete: completed outcomes stay, the refused cell

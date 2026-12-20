@@ -33,7 +33,7 @@ from .tool_client import TOOL_CALL_POLICY
 ROOT = Path(__file__).resolve().parents[2]
 APPROVALS = ROOT / "decisions" / "evaluation-approvals.json"
 FREEZE = ROOT / "datasets" / "v0.2" / "freeze.json"
-REGISTRY_SCHEMA = "revenuescope-evaluation-approvals-1"
+REGISTRY_SCHEMA = "revenuescope-evaluation-approvals-2"   # A10: stage, limit_usd, scope_limits
 REGISTERED_ANALYSIS = {"resamples": 2000, "seed": 0}
 REGISTERED_DESIGN = {"conditions": ["A", "B", "C"], "repetitions": 3}
 STAGES = {

@@ -201,14 +201,19 @@ therefore have five independent layers.
   - 3.5M cumulative input cap;
   - `load_plan` accepts all three profiles.
 
-**Command** (paid, needs the key file):
+**Command** (paid, needs the key file and a Stage 1 approval):
 ```bash
 uv run python -m revenuescope.runner.qualify --plan configs/v02-stage1.plan.json --output <dir> \
   --limit-usd 10 --model-limit deepseek/deepseek-v4.1-flash=1 \
-  --model-limit openai/gpt-6.1-terra=3 --model-limit anthropic/claude-sonnet-5.5=5.5 --execute
+  --model-limit openai/gpt-6.1-terra=3 --model-limit anthropic/claude-sonnet-5.5=5.5 \
+  --authorization <reference> --execute
 ```
 
-Without `--execute` it checks the plan offline.
+Without `--execute` it checks the plan offline. With it (ADR-0007 A10), it first checks the approval: an entry with
+`stage: "stage1"` for the plan file's SHA-256 in `decisions/evaluation-approvals.json`, whose
+`spending_authorization` equals `--authorization` and whose `limit_usd` (and any `scope_limits`) are at least the
+ledger's. Without one it reads no key and contacts nothing. The limits shown are the Phase 4 proposal; the A10 plan
+([BUDGET_AND_MODELS.md](BUDGET_AND_MODELS.md)) recommends $1 / $4 / $7.50.
 
 **What the command does:**
 - It refuses any dataset root other than the repository's public `datasets/v0.2` and any split other than `dev`.
@@ -344,3 +349,8 @@ This is not an absolute guarantee of zero out-of-pocket cost. Provider billing c
 budgets are soft, and credit eligibility must be checked in the provider's dashboard. Managed (Valkyrie) execution
 against a real provider is disabled because a sandbox cannot share the ledger (ADR-0007 A9.4).
 
+**After A10:** a discrepancy and its charge are one ledger event, so no request can be sent between them. Stage 1
+reconciles the gateway's generation records into the ledger before any further paid activity and before it qualifies a
+model; a gateway charge above the settled amount halts the ledger and fails `billing_reconciled`. One execution runs
+at a time (an exclusive lock), every attempt is claimed before its first request, and any claimed-but-uncommitted
+attempt halts for audited reconciliation, so no attempt is paid twice without a record.
