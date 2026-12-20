@@ -34,6 +34,17 @@ ADR-0007 A9 (remediation after the independent A8 review):
 * **Association.** Every reservation and settlement carries the batch, run, attempt and turn it belongs to, so work
   that a later interruption discards stays attributable.
 
+ADR-0007 A11 (invariants I1 and I3):
+
+* **One ledger per spending authorization.** A paid batch never receives a ledger from its caller. ``authority``
+  opens the authorization's one ledger at a canonical path derived from the authorization reference
+  (``ledger_path``), with the approved overall limit and a limit for **every** model of the approved plan
+  (``SpendLedger.for_approval``). A changed approval is recorded as an audited ``amend`` event; every charge stays. A
+  ledger with model limits refuses any reservation for a model without one.
+* **Booking is not escalation.** ``reconcile_charges`` books every known provider charge above what was settled, however
+  small; only a difference above the tolerance also halts. A response the provider reports but the ledger never settled
+  is returned as unmatched, never ignored.
+
 This bounds spending by the provider's *reported* charges and the profile's prices. It is not an absolute guarantee
 of zero out-of-pocket cost: provider billing can differ from reported usage, and gateway budgets are soft.
 
@@ -44,6 +55,7 @@ lock, so concurrent threads and processes share one budget. It stores amounts an
 """
 
 import fcntl
+import hashlib
 import json
 import os
 import threading
@@ -60,7 +72,25 @@ from .tool_client import generation_id
 FORMAT_ALLOWANCE_TOKENS = 2_000       # tool-definition rendering and system framing the provider adds
 PER_MESSAGE_ALLOWANCE_TOKENS = 16     # role and separator tokens per message
 NEVER_BILLED_STATUSES = frozenset({400, 401, 402, 403, 404, 409, 413, 422, 429})
-LEDGER_SCHEMA = "revenuescope-spend-ledger-3"   # 2 (A9): id, raise, resolve; 3 (A10): atomic halts, adjust, attempt
+LEDGER_SCHEMA = "revenuescope-spend-ledger-4"   # 2 (A9): id, raise, resolve; 3 (A10): atomic halts, adjust, attempt;
+#                                                4 (A11): one ledger per authorization, approved limits, amend
+STATE_ENV = "REVENUESCOPE_STATE"
+
+
+def state_dir(*, simulated: bool) -> Path:
+    """The operator's local execution state: the exclusive lock and the spending ledgers (A11, I1). The test override
+    ``REVENUESCOPE_STATE`` applies only to simulated endpoints (``.invalid`` hosts, which no provider can serve); real
+    spending always uses ``~/.revenuescope``, so a changed environment cannot open a second ledger for an authorization."""
+    override = os.environ.get(STATE_ENV)
+    return Path(override) if simulated and override else Path.home() / ".revenuescope"
+
+
+def ledger_path(authorization: str, *, simulated: bool) -> Path:
+    """The one ledger of a spending authorization (A11, I1)."""
+    if not isinstance(authorization, str) or not authorization:
+        raise ValueError("A spending authorization reference is required")
+    digest = hashlib.sha256(authorization.encode("utf-8")).hexdigest()
+    return state_dir(simulated=simulated) / "ledgers" / f"{digest}.jsonl"
 DISCREPANCY_TOLERANCE = 0.05
 
 
@@ -190,8 +220,8 @@ class SpendLedger:
             self.ledger_id, self.authorization = opened[0]["ledger_id"], opened[0]["authorization"]
             current = self._limits(events)
             if (current["limit_usd"], current["scope_limits"]) != (self.limit_usd, self.scope_limits):
-                raise ValueError("This ledger's current limits differ; raise them with an audited raise_limit "
-                                 "event instead of reopening with new values")
+                raise ValueError("This ledger's current limits differ; an authorized ledger's limits change only "
+                                 "through its approval (an audited amend event)")
             if authorization is not None and authorization != self.authorization:
                 raise ValueError("This ledger belongs to a different spending authorization")
 
@@ -206,7 +236,7 @@ class SpendLedger:
     def _limits(events: list[dict]) -> dict:
         current = {}
         for e in events:
-            if e["event"] in ("open", "raise"):
+            if e["event"] in ("open", "raise", "amend"):
                 current = {"limit_usd": float(e["limit_usd"]), "scope_limits": dict(e["scope_limits"])}
         return current
 
@@ -272,23 +302,9 @@ class SpendLedger:
         return sum(settled.get(e["id"], e["usd"]) for e in events
                    if e["event"] == "reserve" and all(e.get(k) == v for k, v in match.items()))
 
-    def raise_limit(self, limit_usd: float, scope_limits: dict[str, float] | None, *, approval: str) -> None:
-        """An audited increase of the approved limits. Every settled charge and open reservation is kept."""
-        scope_limits = dict(scope_limits or {})
-        self._check_limits(limit_usd, scope_limits)
-        if not approval or not isinstance(approval, str):
-            raise ValueError("A limit increase must name its approval")
-        with self._locked() as handle:
-            events = self._events(handle)
-            current = self._limits(events)
-            if limit_usd < current["limit_usd"] or any(scope_limits.get(k, 0) < v
-                                                        for k, v in current["scope_limits"].items()):
-                raise ValueError("raise_limit only increases limits; a lower limit needs a new approval and ledger")
-            self._append(handle, {"event": "raise", "limit_usd": float(limit_usd), "scope_limits": scope_limits,
-                                  "previous": current, "approval": approval, "at": _now()})
-        self.limit_usd, self.scope_limits = float(limit_usd), scope_limits
-
     def resolve_discrepancy(self, *, reviewer: str, note: str) -> None:
+        """Clear a halt after an audited review (A11, I3). Nothing is removed: every settled and adjusted charge stays
+        committed, so resolving never discards historical spending."""
         if not reviewer or not note:
             raise ValueError("Resolving a billing discrepancy needs a reviewer and a note")
         with self._locked() as handle:
@@ -303,6 +319,8 @@ class SpendLedger:
                 raise SpendDiscrepancy("Spending guard: the ledger is halted by a billing discrepancy and needs an "
                                        "audited resolution; nothing was sent")
             limit, scopes = limits["limit_usd"], limits["scope_limits"]
+            if scopes and scope not in scopes:          # A11 (I1): a model without an approved limit never spends
+                raise SpendLimitReached(f"Spending guard: {scope} has no approved limit in this ledger; nothing was sent")
             total = state["committed_usd"] + state["open_usd"] + usd
             scope_total = state["by_scope_usd"].get(scope, 0.0) + usd
             scope_limit = scopes.get(scope)
@@ -323,10 +341,14 @@ class SpendLedger:
         with self._locked() as handle:
             self._append(handle, event)
 
-    def reconcile_charges(self, known: dict[str, float], *, source: str) -> list[dict]:
-        """Book provider-reported charges (by response ID) above what was settled, each as one ``adjust`` event that
-        also halts the ledger. Returns the discrepancies; an empty list means every known charge was covered."""
-        found = []
+    def reconcile_charges(self, known: dict[str, float], *, source: str) -> dict:
+        """Book provider-reported charges (by response ID) above what was settled (A11, I3).
+
+        Every positive difference is booked as an ``adjust`` event, however small (accounting). A difference above the
+        tolerance also carries a discrepancy in the same event, which halts the ledger (escalation). A charge for a
+        response the ledger never settled is returned as ``unmatched`` and must be investigated. Returns
+        ``{"adjustments", "discrepancies", "unmatched"}``."""
+        adjustments, found, unmatched = [], [], []
         with self._locked() as handle:
             events = self._events(handle)
             by_response = {e["response_id"]: e for e in events if e["event"] == "settle" and e.get("response_id")}
@@ -335,17 +357,26 @@ class SpendLedger:
                 if e["event"] == "adjust":
                     adjusted[e["id"]] = adjusted.get(e["id"], 0.0) + e["usd"]
             for response_id, usd in sorted(known.items()):
+                if type(usd) not in (int, float) or usd < 0:
+                    raise ValueError("Known charges must be non-negative amounts; missing charges are not known")
                 settled = by_response.get(response_id)
-                if settled is None or type(usd) not in (int, float):
+                if settled is None:
+                    unmatched.append(response_id)
                     continue
                 booked = settled["usd"] + adjusted.get(settled["id"], 0.0)
-                if usd > booked * (1 + DISCREPANCY_TOLERANCE) + 1e-6:
-                    detail = {"reason": "provider_billing_exceeds_settlement", "booked_usd": booked,
-                              "provider_usd": usd, "source": source}
-                    self._append(handle, {"event": "adjust", "id": settled["id"], "usd": usd - booked,
-                                          "response_id": response_id, "at": _now(), "discrepancy": detail})
-                    found.append({"response_id": response_id, **detail})
-        return found
+                difference = usd - booked
+                if difference <= 1e-12:
+                    continue
+                event = {"event": "adjust", "id": settled["id"], "usd": difference, "response_id": response_id,
+                         "booked_usd": booked, "provider_usd": usd, "source": source, "at": _now()}
+                if difference > booked * DISCREPANCY_TOLERANCE + 1e-6:
+                    event["discrepancy"] = {"reason": "provider_billing_exceeds_settlement", "booked_usd": booked,
+                                            "provider_usd": usd, "source": source}
+                    found.append({"response_id": response_id, **event["discrepancy"]})
+                self._append(handle, event)
+                adjusted[settled["id"]] = adjusted.get(settled["id"], 0.0) + difference
+                adjustments.append({"response_id": response_id, "usd": difference})
+        return {"adjustments": adjustments, "discrepancies": found, "unmatched": unmatched}
 
     def record_attempt(self, **evidence) -> None:
         """Producer evidence (A10): the hashes of a committed attempt's raw row and transcript."""
@@ -360,6 +391,41 @@ class SpendLedger:
         """An audited manual reconciliation of an uncertain attempt state (``runner/recovery.py``)."""
         with self._locked() as handle:
             self._append(handle, {"event": "resolution", "at": _now(), **resolution})
+
+    @classmethod
+    def for_approval(cls, path: Path, *, authorization: str, limit_usd: float, scope_limits: dict[str, float],
+                     approval: dict) -> "SpendLedger":
+        """Open (or create) a spending authorization's one ledger with exactly the approved limits (A11, I1). A limit
+        for every model is required. When the approval's limits differ from the ledger's current ones, an ``amend``
+        event records the change and the approval that made it; every charge and reservation is kept."""
+        scope_limits = {str(k): float(v) for k, v in (scope_limits or {}).items()}
+        if not scope_limits:
+            raise ValueError("An authorized ledger needs an approved limit for every model")
+        cls._check_limits(limit_usd, scope_limits)
+        ledger = cls.__new__(cls)
+        ledger.path, ledger._thread_lock = Path(path), threading.Lock()
+        ledger.path.parent.mkdir(parents=True, exist_ok=True)
+        with ledger._locked() as handle:
+            events = ledger._events(handle)
+            opened = [e for e in events if e["event"] == "open"]
+            if not opened:
+                ledger.ledger_id = uuid4().hex
+                ledger._append(handle, {"event": "open", "schema": LEDGER_SCHEMA, "ledger_id": ledger.ledger_id,
+                                        "authorization": authorization, "limit_usd": float(limit_usd),
+                                        "scope_limits": scope_limits, "approval": approval, "at": _now()})
+            else:
+                if opened[0].get("schema") != LEDGER_SCHEMA:
+                    raise ValueError("This ledger predates A11; an authorization's ledger is created by its approval")
+                if opened[0].get("authorization") != authorization:
+                    raise ValueError("This ledger belongs to a different spending authorization")
+                ledger.ledger_id = opened[0]["ledger_id"]
+                current = cls._limits(events)
+                if (current["limit_usd"], current["scope_limits"]) != (float(limit_usd), scope_limits):
+                    ledger._append(handle, {"event": "amend", "limit_usd": float(limit_usd),
+                                            "scope_limits": scope_limits, "previous": current, "approval": approval,
+                                            "at": _now()})
+        ledger.authorization, ledger.limit_usd, ledger.scope_limits = authorization, float(limit_usd), scope_limits
+        return ledger
 
     @classmethod
     def open_existing(cls, path: Path) -> "SpendLedger":

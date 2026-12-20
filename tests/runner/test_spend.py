@@ -192,20 +192,36 @@ def test_a_reported_charge_above_the_profile_prices_fails_closed(tmp_path):
     GuardedTransport(lambda b: reply(prompt=100, completion=50, cost=computed * 1.04), led, PROFILE)(body())  # tolerance
 
 
-def test_a_ledger_keeps_one_history_and_raises_limits_only_by_audited_event(tmp_path):
+def test_an_authorized_ledger_keeps_one_history_and_changes_limits_only_by_its_approval(tmp_path):
+    """A11 (I1): an authorization's ledger is opened with exactly the approved limits; a changed approval is an audited
+    amend event that keeps every charge; a plain reopen with other limits, or under another authorization, is refused."""
     path = tmp_path / "l.jsonl"
-    first = SpendLedger(path, limit_usd=0.5, authorization="approval-1")
+    approved = {"approved_by": "test", "approved_on": "2026-12-20"}
+    first = SpendLedger.for_approval(path, authorization="approval-1", limit_usd=0.5, scope_limits={PROFILE.model_id: 0.5},
+                                     approval=approved)
     GuardedTransport(lambda b: reply(), first, PROFILE, context={"run_id": "r", "attempt_index": 0})(body())
-    with pytest.raises(ValueError, match="raise_limit"):
+    committed = first.state()["committed_usd"]
+    with pytest.raises(ValueError, match="change only through its approval"):
         SpendLedger(path, limit_usd=1.0)
     with pytest.raises(ValueError, match="different spending authorization"):
-        SpendLedger(path, limit_usd=0.5, authorization="approval-2")
-    with pytest.raises(ValueError, match="only increases"):
-        first.raise_limit(0.1, None, approval="x")
-    first.raise_limit(1.0, None, approval="alp 2026-12-19 raise")
-    again = SpendLedger(path, limit_usd=1.0)
-    assert again.ledger_id == first.ledger_id and again.state()["committed_usd"] == first.state()["committed_usd"] > 0
+        SpendLedger.for_approval(path, authorization="approval-2", limit_usd=0.5,
+                                 scope_limits={PROFILE.model_id: 0.5}, approval=approved)
+    with pytest.raises(ValueError, match="every model"):
+        SpendLedger.for_approval(path, authorization="approval-1", limit_usd=0.5, scope_limits={}, approval=approved)
+    again = SpendLedger.for_approval(path, authorization="approval-1", limit_usd=1.0,
+                                     scope_limits={PROFILE.model_id: 1.0}, approval={**approved, "approved_on": "later"})
+    assert again.ledger_id == first.ledger_id and again.state()["committed_usd"] == committed > 0
     assert again.state()["limit_usd"] == 1.0
+    amends = [json.loads(l) for l in path.read_text().splitlines() if json.loads(l)["event"] == "amend"]
+    assert len(amends) == 1 and amends[0]["previous"]["limit_usd"] == 0.5 and amends[0]["approval"]["approved_on"] == "later"
+
+
+def test_a_ledger_with_model_limits_refuses_a_model_without_one(tmp_path):
+    led = SpendLedger.for_approval(tmp_path / "l.jsonl", authorization="a", limit_usd=1.0,
+                                   scope_limits={"some/other-model": 1.0}, approval={})
+    with pytest.raises(SpendLimitReached, match="no approved limit"):
+        GuardedTransport(lambda b: reply(), led, PROFILE)(body())
+    assert led.state()["requests"] == 0
 
 
 def test_every_charge_is_associated_with_its_run_attempt_and_turn(tmp_path):

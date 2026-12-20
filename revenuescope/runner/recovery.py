@@ -10,10 +10,19 @@ the store, and records one decision, which is written to the ledger (who, why, w
   between the commit and the ledger write). The reviewer confirms the artifacts are intact; the record is written
   with the reviewer's name.
 
-Nothing else is automated: an uncertain state never resolves itself.
+A Stage 1 preflight is reconciled the same way (A11, I2): its run is ``<batch>/preflight`` with attempt 0, and only
+``discard`` applies (it has no row or transcript).
 
-    python -m revenuescope.runner.recovery --store S --ledger L --batch B --run R --attempt N \\
+A billing discrepancy (A11, I3) halts the authorization's ledger. After checking the provider's billing records, a
+person records a ``resolve`` event; nothing is removed, so every settled and adjusted charge stays committed.
+
+Nothing else is automated: an uncertain state never resolves itself. The ledger is found from the spending
+authorization reference (``spend.ledger_path``), never from a path the operator types.
+
+    python -m revenuescope.runner.recovery attempt --authorization REF --store S --batch B --run R --attempt N \\
         --decision discard --reviewer alp --note "provider dashboard shows 2 requests, both booked"
+    python -m revenuescope.runner.recovery discrepancy --authorization REF --reviewer alp \\
+        --note "gateway invoice confirms $0.104; adjustment booked"
 """
 
 import argparse
@@ -23,7 +32,7 @@ from pathlib import Path
 
 from .attempt_store import AttemptStore
 from .matched import _transcript_path, close_claim, open_claims, row_bytes
-from .spend import SpendLedger
+from .spend import SpendLedger, ledger_path
 
 
 def resolve(store_root: Path, ledger: SpendLedger, *, batch_id: str, run_id: str, attempt: int, decision: str,
@@ -65,15 +74,32 @@ def resolve(store_root: Path, ledger: SpendLedger, *, batch_id: str, run_id: str
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    for flag in ("--store", "--ledger"):
-        parser.add_argument(flag, type=Path, required=True)
-    for flag in ("--batch", "--run", "--reviewer", "--note"):
-        parser.add_argument(flag, required=True)
-    parser.add_argument("--attempt", type=int, required=True)
-    parser.add_argument("--decision", choices=("discard", "record"), required=True)
+    commands = parser.add_subparsers(dest="command", required=True)
+    attempt = commands.add_parser("attempt", help="reconcile an uncertain attempt or preflight")
+    discrepancy = commands.add_parser("discrepancy", help="resolve a billing discrepancy halt")
+    for sub in (attempt, discrepancy):
+        sub.add_argument("--authorization", required=True, help="the spending authorization reference")
+        sub.add_argument("--reviewer", required=True)
+        sub.add_argument("--note", required=True)
+    attempt.add_argument("--store", type=Path, required=True)
+    for flag in ("--batch", "--run"):
+        attempt.add_argument(flag, required=True)
+    attempt.add_argument("--attempt", type=int, required=True)
+    attempt.add_argument("--decision", choices=("discard", "record"), required=True)
     args = parser.parse_args(argv)
-    result = resolve(args.store, SpendLedger.open_existing(args.ledger), batch_id=args.batch, run_id=args.run,
-                     attempt=args.attempt, decision=args.decision, reviewer=args.reviewer, note=args.note)
+    path = ledger_path(args.authorization, simulated=False)
+    if not path.is_file():
+        parser.exit(2, "No ledger exists for this spending authorization.\n")
+    ledger = SpendLedger.open_existing(path)
+    if args.command == "discrepancy":
+        before = ledger.state()
+        if not before["halted"]:
+            parser.exit(2, "The ledger is not halted; nothing to resolve.\n")
+        ledger.resolve_discrepancy(reviewer=args.reviewer, note=args.note)
+        result = {"resolved": before["halted"], "committed_usd": ledger.state()["committed_usd"]}
+    else:
+        result = resolve(args.store, ledger, batch_id=args.batch, run_id=args.run, attempt=args.attempt,
+                         decision=args.decision, reviewer=args.reviewer, note=args.note)
     print(json.dumps(result))
     return 0
 

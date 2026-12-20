@@ -4,7 +4,7 @@ The only way to obtain a report labelled "v0.2 evaluation results". Nothing a ba
 
 1. **Authority.** ``runner.authority.authorize`` — the same check execution uses (A10) — validates the approved plan
    bytes for the ``evaluation`` stage, the runner identities, tool-call policy, grader identity, registered analysis
-   settings, frozen dataset and the batch's ledger authorization and cap.
+   settings, spending terms and frozen dataset; the ledger is the approval's own (A11), never a path the caller gives.
 2. **Dataset and grid.** The dataset root's index must hash to the frozen commitment, and its dataset hash and the
    protocol hash must equal the freeze record. The plan must name ``"task_ids": "all"`` and the registered
    conditions and repetitions; the complete model x task x condition x repetition grid is generated from it.
@@ -16,15 +16,17 @@ The only way to obtain a report labelled "v0.2 evaluation results". Nothing a ba
 5. **Trusted grading.** Grader input is derived from the verified attempts and the frozen grader is re-executed in
    process; if a scores file is supplied, it must be byte-identical to the re-executed scores.
 6. **Diagnostics and ambiguity** are recomputed from the verified rows and transcripts, never read from a sidecar.
-7. **Completeness and producer evidence (A10).** The receipt must be complete and consistent (every checksum, no
-   pending cell), the spending binding must name the approved plan, stage and ledger, and every attempt in the snapshot
-   must match exactly one producer record (row and transcript hashes) written to the ledger when it was committed.
-8. **Publication.** ``publish`` writes the restricted report and lineage and the public projection; only it can give
-   the projection the official label, and only after this verification.
+7. **Completeness and producer evidence (A10, A11).** Every artifact is parsed strictly (no duplicate keys). The
+   receipt's checksums must match, and every count and state it claims must equal the counts the shared derivation
+   (``matched.receipt_counts``) computes from the exported attempts and the regenerated schedule. The spending binding
+   must name the approved plan, stage and ledger, and every attempt in the snapshot must match exactly one producer
+   record (row and transcript hashes) written to the ledger when it was committed.
+8. **Publication is disabled (A11, I5)** until the publication milestone. Verification writes only restricted outputs
+   (report and lineage); no supported path writes a public file with the official label.
 
 The result carries a lineage sidecar: per terminal cell, the hashes of its raw row, transcript, grader input and score,
 its profile hash and the runner identity, plus batch-level hashes. It is restricted material (it names runs); the
-public projection is ``release.public_report``.
+public projection is ``release.public_report``, which never carries the official label while publication is disabled.
 
     python -m revenuescope.analysis.official --batch EXPORT --root CONFIDENTIAL_ROOT --plan PLAN --output DIR
 """
@@ -42,21 +44,21 @@ from revenuescope.diagnostics.worlds import World
 from revenuescope.grading.context import load_environment
 from revenuescope.grading.io import grade_rows, write_jsonl
 from revenuescope.runner.authority import (
-    APPROVAL_FIELDS, APPROVALS, REGISTERED_ANALYSIS, NotAuthorized, authorize, grader_identity,
+    APPROVAL_FIELDS, APPROVALS, REGISTERED_ANALYSIS, NotAuthorized, authorize, existing_ledger, grader_identity,
 )
 from revenuescope.runner.inputs import load_visible_records
 from revenuescope.runner.lineage import transcript_bytes, verify_attempt_pair
-from revenuescope.runner.matched import matched_manifest, prepare_inputs
+from revenuescope.runner.matched import matched_manifest, prepare_inputs, receipt_counts, schedule
 from revenuescope.runner.matched_grader_input import build_grader_input
 from revenuescope.runner.protocols import protocol_from_config
 from revenuescope.runner.records import RAW_VALIDATOR
 from revenuescope.runner.replay import replay_trace
 from revenuescope.runner.schedule import logical_run_id
-from revenuescope.runner.spend import SpendLedger
 from revenuescope.runner.tool_client import MALFORMED_TOOL_CALL
 
 from . import inference as inf
 from . import release
+from .release import strict_loads
 
 ROOT = Path(__file__).resolve().parents[2]
 INFRASTRUCTURE = ("provider_error", "harness_error")
@@ -83,15 +85,14 @@ def _ambiguity(rows: list[dict], transcripts: dict, manifest: dict) -> dict:
     return {"ambiguous_first_attempts": sorted(first), "ambiguous_reattempts": sorted(again), "routes": routes}
 
 
-def verify_official(batch: Path, root: Path, plan_path: Path, *, ledger_path: Path,
-                    approvals_path: Path = APPROVALS, freeze: dict | None = None, split: str | None = None,
-                    scores_path: Path | None = None) -> dict:
+def verify_official(batch: Path, root: Path, plan_path: Path, *, approvals_path: Path = APPROVALS,
+                    freeze: dict | None = None, split: str | None = None, scores_path: Path | None = None) -> dict:
     """Verify a local matched batch export (``<batch>/raw/``) end to end and return its verified rows, scores,
     diagnostics, ambiguity and lineage. Raises ``NotOfficial`` listing every problem. ``freeze`` and ``split`` are
     test-only stand-ins for the frozen held-out split (``authority.authorize``)."""
-    ledger = SpendLedger.open_existing(ledger_path)
     try:
-        auth = authorize(plan_path, root, ledger=ledger, approvals_path=approvals_path, freeze=freeze, split=split)
+        auth = authorize(plan_path, root, approvals_path=approvals_path, freeze=freeze, split=split)
+        ledger = existing_ledger(auth)
     except NotAuthorized as exc:
         raise NotOfficial(str(exc)) from None
     if auth.stage != "evaluation":
@@ -101,16 +102,15 @@ def verify_official(batch: Path, root: Path, plan_path: Path, *, ledger_path: Pa
     problems = []
     raw = batch / "raw"
     manifest_bytes = (raw / "manifest.json").read_bytes()
-    manifest = json.loads(manifest_bytes)
+    manifest = strict_loads(manifest_bytes)
     expected = matched_manifest(plan, prepare_inputs(plan, root), batch_id=manifest.get("batch_id"), root=root,
                                 git_commit=manifest.get("git_commit"), created_at=manifest.get("created_at"))
     if manifest != expected:
         differing = sorted(k for k in set(manifest) | set(expected) if manifest.get(k) != expected.get(k))
         problems.append(f"the manifest differs from the one the approved plan generates: {differing[:8]}")
-    receipt = json.loads((raw / "receipt.json").read_text(encoding="utf-8"))
-    problems += receipt_problems(receipt, raw, manifest)
-    binding = json.loads((raw / "spend-binding.json").read_text(encoding="utf-8")) \
-        if (raw / "spend-binding.json").is_file() else {}
+    receipt = strict_loads((raw / "receipt.json").read_bytes())
+    problems += receipt_problems(receipt, raw, manifest, plan)
+    binding = strict_loads((raw / "spend-binding.json").read_bytes()) if (raw / "spend-binding.json").is_file() else {}
     if (binding.get("ledger_id"), binding.get("authorization"), binding.get("stage"), binding.get("plan_sha256"),
             binding.get("model")) != (ledger.ledger_id, approval["spending_authorization"], "evaluation",
                                       auth.plan_sha256, None):
@@ -119,11 +119,11 @@ def verify_official(batch: Path, root: Path, plan_path: Path, *, ledger_path: Pa
         raise NotOfficial("; ".join(problems))
 
     raw_bytes = (raw / "raw.jsonl").read_bytes()
-    rows = [json.loads(line) for line in raw_bytes.splitlines() if line.strip()]
+    rows = [strict_loads(line) for line in raw_bytes.splitlines() if line.strip()]
     transcripts = {}
     for line in (raw / "transcripts.jsonl").read_bytes().splitlines():
         if line.strip():
-            t = json.loads(line)
+            t = strict_loads(line)
             key = (t.get("run_id"), t.get("attempt_index"))
             if key in transcripts:
                 problems.append(f"two transcripts for {key}")
@@ -196,7 +196,7 @@ def verify_official(batch: Path, root: Path, plan_path: Path, *, ledger_path: Pa
             world_cache[env] = World.load(root / "data" / split / env)
         diagnostics.append(attribute(row, score, world_cache[env]))
     by_key = {(r["run_id"], r["attempt_index"]): r for r in rows}
-    line_of = {(json.loads(line)["run_id"], json.loads(line)["attempt_index"]): line
+    line_of = {(strict_loads(line)["run_id"], strict_loads(line)["attempt_index"]): line
                for line in raw_bytes.splitlines() if line.strip()}
     lineage = {
         "approval": {k: approval[k] for k in APPROVAL_FIELDS},
@@ -217,13 +217,13 @@ def verify_official(batch: Path, root: Path, plan_path: Path, *, ledger_path: Pa
             "receipt": receipt, "lineage": lineage}
 
 
-FINAL_STATES = ("model_outcome", "infrastructure_after_reattempt")
 RECEIPT_FILES = {"raw.jsonl", "transcripts.jsonl", "manifest.json", "spend-binding.json"}
 
 
-def receipt_problems(receipt: dict, raw: Path, manifest: dict) -> list[str]:
-    """A10: a complete, consistent export receipt: every checksum present and matching, no pending, missing or
-    uncertain cell, and counts that agree with the files."""
+def receipt_problems(receipt: dict, raw: Path, manifest: dict, plan) -> list[str]:
+    """A complete, consistent export receipt (A10, A11 I4): every checksum present and matching, and every count and
+    state equal to what the shared derivation computes from the exported attempts and the schedule regenerated from the
+    approved plan. A complete batch is required."""
     problems = []
     digests = receipt.get("sha256")
     if not isinstance(digests, dict) or set(digests) != RECEIPT_FILES:
@@ -234,16 +234,17 @@ def receipt_problems(receipt: dict, raw: Path, manifest: dict) -> list[str]:
                 problems.append(f"{name} does not match its receipt hash")
     if receipt.get("batch_id") != manifest.get("batch_id"):
         problems.append("the receipt belongs to another batch")
-    if receipt.get("batch_complete") is not True or receipt.get("pending_cells") != [] \
-            or receipt.get("missing_cells") != []:
-        problems.append("the receipt records pending or missing cells")
-    states = receipt.get("cell_states")
-    if not isinstance(states, dict) or set(states) - set(FINAL_STATES) or \
-            sum(states.values()) != len(manifest.get("planned_cells", [])):
-        problems.append("the receipt's cell states are not final for every scheduled cell")
     lines = [x for x in (raw / "raw.jsonl").read_bytes().splitlines() if x.strip()] if (raw / "raw.jsonl").is_file() else []
-    if receipt.get("attempt_rows") != len(lines):
-        problems.append("the receipt's attempt count differs from the exported rows")
+    attempts: dict[str, list[dict]] = defaultdict(list)
+    for row in sorted((strict_loads(x) for x in lines), key=lambda r: (r.get("run_id"), r.get("attempt_index"))):
+        attempts[row.get("run_id")].append(row)
+    interruptions = receipt.get("interruptions") if isinstance(receipt.get("interruptions"), list) else []
+    derived = receipt_counts([r.run_id for r in schedule(plan, manifest.get("batch_id"))], attempts, interruptions)
+    differing = sorted(k for k, v in derived.items() if receipt.get(k) != v)
+    if differing:
+        problems.append(f"the receipt's {differing} differ from the counts derived from the exported attempts")
+    if not derived["batch_complete"]:
+        problems.append("the batch has pending or missing cells")
     return problems
 
 
@@ -263,20 +264,24 @@ def official_report(batch: Path, root: Path, plan_path: Path, **kw) -> tuple[dic
     return report, verified["lineage"]
 
 
-def publish(batch: Path, root: Path, plan_path: Path, output: Path, **kw) -> dict:
-    """Verify, then write the restricted report and lineage and the public projection with its release receipt. The
-    official label in a public file comes only from here (A10)."""
+class PublicationDisabled(RuntimeError):
+    """Official publication is disabled until the publication milestone (ADR-0007 A11, I5)."""
+
+
+def publish(*args, **kwargs):
+    """Disabled (A11, I5). A public file with the official label will be written only at the publication milestone,
+    by a release path that re-verifies the source snapshot itself; until then no supported path can produce one."""
+    raise PublicationDisabled("Official publication is disabled until the publication milestone (ADR-0007 A11); "
+                              "use official_report for restricted verification")
+
+
+def write_restricted(batch: Path, root: Path, plan_path: Path, output: Path, **kw) -> dict:
+    """Verify, then write the restricted report and lineage (never a public file)."""
     report, lineage = official_report(batch, root, plan_path, **kw)
     output.mkdir(parents=False, exist_ok=False)
     (output / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     (output / "lineage.json").write_text(json.dumps(lineage, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    public = release.public_report(report, official=report["official"])
-    public_bytes = (json.dumps(public, indent=2, sort_keys=True) + "\n").encode("utf-8")
-    (output / "public.json").write_bytes(public_bytes)
-    receipt = {"schema": release.RELEASE_RECEIPT_SCHEMA, "public_sha256": _sha(public_bytes),
-               "official": report["official"]}
-    (output / "release-receipt.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    return receipt
+    return {"report": "report.json", "lineage": "lineage.json"}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -284,16 +289,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--batch", type=Path, required=True, help="a local matched batch export (contains raw/)")
     parser.add_argument("--root", type=Path, required=True, help="the confidential v0.2 dataset root")
     parser.add_argument("--plan", type=Path, required=True, help="the approved evaluation plan")
-    parser.add_argument("--ledger", type=Path, required=True, help="the batch's bound spending ledger")
     parser.add_argument("--scores", type=Path, help="optional scores to check against the re-executed grader")
     parser.add_argument("--output", type=Path, required=True, help="a new directory for the outputs")
     args = parser.parse_args(argv)
     try:
-        publish(args.batch, args.root, args.plan, args.output, ledger_path=args.ledger, scores_path=args.scores)
+        write_restricted(args.batch, args.root, args.plan, args.output, scores_path=args.scores)
     except (NotOfficial, ValueError) as exc:
         parser.exit(2, f"Not evaluation results: {exc}\n")
-    print(f"Verified. Restricted report and lineage, public projection and release receipt in {args.output}. Run the "
-          "release check on public.json before any release.")
+    print(f"Verified. Restricted report and lineage in {args.output}. Official publication is disabled until the "
+          "publication milestone (ADR-0007 A11).")
     return 0
 
 

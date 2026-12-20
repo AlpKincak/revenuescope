@@ -1,4 +1,4 @@
-"""Shared fixtures for ADR-0007 A10 tests: approvals, priced simulated profiles and public stand-in freezes."""
+"""Shared fixtures for ADR-0007 A10/A11 tests: approvals, priced simulated profiles and public stand-in freezes."""
 
 import hashlib
 import json
@@ -34,11 +34,21 @@ def dev_tasks() -> list[str]:
 
 
 def approval(plan_path: Path, *, stage: str, authorization: str, limit_usd: float = 10.0, **changes) -> dict:
+    """An approval of the plan file. Unless given, every model of the plan gets a cap equal to the aggregate (A11: a cap
+    for every model is required)."""
+    models = [p["model_id"] for p in json.loads(Path(plan_path).read_text()).get("profiles", [])]
     return {"stage": stage, "plan_sha256": sha(plan_path), "plan_path": Path(plan_path).name, "approved_by": "test",
             "approved_on": "2026-12-19", "runner_source_sha256": runner_identity(),
             "batch_runner_sha256": runner_identity(BATCH_ENTRY), "tool_call_policy": TOOL_CALL_POLICY,
             "grader_source_sha256": grader_identity(), "analysis": {"resamples": 2000, "seed": 0},
-            "spending_authorization": authorization, "limit_usd": limit_usd, **changes}
+            "spending_authorization": authorization, "limit_usd": limit_usd,
+            "scope_limits": {m: limit_usd for m in models}, **changes}
+
+
+def ledger_of(authorization: str, *, simulated: bool = True):
+    """The ledger an approval's reference names (A11: located by the authorization, never chosen by the caller)."""
+    from revenuescope.runner.spend import SpendLedger, ledger_path
+    return SpendLedger.open_existing(ledger_path(authorization, simulated=simulated))
 
 
 def registry(path: Path, *entries: dict) -> Path:

@@ -7,27 +7,31 @@ A public artifact is built only by a projection that is **strictly typed** (A10)
 when they have the right type; keys are copied only when they match a fixed pattern (model and condition keys,
 family labels, difficulty levels, attribution categories, outcome names); strings are never copied from the input —
 every string value in a projection is a constant owned by this module (labels, statuses, the provenance disclosure,
-the review status) or a validated identifier pattern. The official label is set only by ``analysis.official.publish``,
-after verification, and a file carrying it is releasable only with the matching release receipt.
+the review status) or a validated identifier pattern.
 
-``check_release`` runs on the exact file: it parses it, re-projects it (the projection must be a fixed point), and
-walks every *decoded* key and string for restricted markers and identifier patterns, so JSON escapes cannot hide one.
+ADR-0007 A11 (invariant I5), fail closed:
+
+* **Official publication is disabled** until the publication milestone. No projection carries the official label or a
+  lineage, and ``check_release`` refuses any file that does. (At the milestone, the label will be granted only by a
+  release path that re-verifies the source snapshot itself, never by caller-supplied lineage or receipts.)
+* **Strict parsing.** Duplicate keys, ``NaN`` and ``Infinity`` are refused before anything is discarded (``strict_loads``).
+* **The exact file.** A releasable file must be byte-identical to the canonical serialization of its own projection
+  (``public_bytes``), so no escape, duplicate, whitespace or ordering variant of an allowed file passes. Every raw and
+  every decoded key and string is still scanned for restricted markers and identifier patterns.
 
     python -m revenuescope.analysis.release --report report.json --output public.json [--markers markers.txt]
-    python -m revenuescope.analysis.release --check public.json [--receipt release-receipt.json] [--markers M]
+    python -m revenuescope.analysis.release --check public.json [--markers M]
 """
 
 import argparse
-import hashlib
 import json
 import math
 import re
 import sys
 from pathlib import Path
 
-PUBLIC_SCHEMA = "revenuescope-public-report-2"
-STAGE1_PUBLIC_SCHEMA = "revenuescope-stage1-public-2"
-RELEASE_RECEIPT_SCHEMA = "revenuescope-release-receipt-1"
+PUBLIC_SCHEMA = "revenuescope-public-report-3"           # A11: no official label, no lineage
+STAGE1_PUBLIC_SCHEMA = "revenuescope-stage1-public-3"     # A11: canonical bytes
 OFFICIAL_LABEL = "v0.2 evaluation results"
 NOT_OFFICIAL_LABEL = "not evaluation results"
 REVIEW_STATUS = "AI-authored hand answers; human practitioner review pending (docs/v02/REVIEW.md)"
@@ -39,8 +43,6 @@ ROUTE_KEY = re.compile(rf"{MODEL}\|[ABC](?:\|[A-Za-z0-9][A-Za-z0-9._-]{{0,39}})?
 MODEL_KEY = re.compile(MODEL)
 FAMILY = re.compile(r"F[1-5]|unknown")
 DIFFICULTY = re.compile(r"[1-4]|unknown")
-HEX64 = re.compile(r"[0-9a-f]{64}")
-HEX32 = re.compile(r"[0-9a-f]{32}")
 CATEGORIES = ("success", "infrastructure_missing", "protocol_or_formatting", "retrieval", "entity_relationship_reasoning",
               "task_dependent_scope", "arithmetic", "indeterminate_or_multiple")
 OUTCOMES = ("model_outcome", "infrastructure_after_reattempt", "infrastructure_not_reattempted", "unrecorded")
@@ -51,8 +53,6 @@ STATUSES = ("ok", "undefined: no units", "undefined: the denominator is zero",
 BOOTSTRAP = ("run", "not run: the point estimate is undefined")
 ICC_STATUSES = ("ok", "undefined: fewer than two worlds", "undefined: no world has more than one task",
                 "undefined: degenerate variance (non-positive denominator, e.g. all task values equal)")
-LINEAGE_HASHES = ("plan_sha256", "manifest_sha256", "scores_sha256", "grader_source_sha256", "runner_source_sha256",
-                  "batch_runner_sha256")
 STAGE1_CHECKS = ("preflight", "all_cells_ran", "usage_on_every_request", "a_tool_calls_parsed_and_ended_honestly",
                  "no_malformed_tool_calls", "bc_parseable_envelope", "no_output_truncation", "pinned_provider_only",
                  "replay_identical", "graded_by_frozen_grader", "batch_complete", "billing_reconciled")
@@ -131,18 +131,9 @@ def _comparison(c) -> dict | None:
             "a_better_tasks": _int(c.get("a_better_tasks")), "b_better_tasks": _int(c.get("b_better_tasks"))}
 
 
-def _lineage(official) -> dict:
-    if not isinstance(official, dict):
-        return {}
-    out = {k: official[k] for k in LINEAGE_HASHES if isinstance(official.get(k), str) and HEX64.fullmatch(official[k])}
-    if isinstance(official.get("ledger_id"), str) and HEX32.fullmatch(official["ledger_id"]):
-        out["ledger_id"] = official["ledger_id"]
-    return out
-
-
-def public_report(report: dict, *, official: dict | None = None) -> dict:
-    """The strictly typed public projection of a report. ``official`` (the verified lineage summary) is passed only
-    by ``analysis.official.publish``; without it the label is always "not evaluation results"."""
+def public_report(report: dict) -> dict:
+    """The strictly typed public projection of a report. Its label is always "not evaluation results": official
+    publication is disabled until the publication milestone (A11, I5)."""
     cells = {}
     for key in _keys(report.get("cells"), CELL_KEY):
         cell = report["cells"][key]
@@ -213,13 +204,12 @@ def public_report(report: dict, *, official: dict | None = None) -> dict:
                       for k in _keys(sens.get("cells"), CELL_KEY) if isinstance(sens["cells"][k], dict)},
             "paired_comparisons": [c for c in map(_comparison, sens.get("paired_comparisons") or []) if c],
             "conclusions_changed": len(changed) if isinstance(changed, list) else _int(changed)}
-    lineage = _lineage(official)
     freeze = json.loads(FREEZE.read_text(encoding="utf-8"))
     return {
         "schema": PUBLIC_SCHEMA,
-        "label": OFFICIAL_LABEL if lineage and set(LINEAGE_HASHES) <= set(lineage) else NOT_OFFICIAL_LABEL,
+        "label": NOT_OFFICIAL_LABEL,
         "resamples": _int(report.get("resamples")), "seed": _int(report.get("seed")),
-        "provenance": freeze["provenance"], "review_status": REVIEW_STATUS, "lineage": lineage,
+        "provenance": freeze["provenance"], "review_status": REVIEW_STATUS,
         "cells": cells, "paired_comparisons": [c for c in map(_comparison, report.get("paired_comparisons") or []) if c],
         "retrieval_efficiency": retrieval, "reconciliation": reconciliation, "ambiguous_tool_calls": ambiguity,
     }
@@ -279,31 +269,53 @@ def _decoded_strings(value, out: list) -> list:
     return out
 
 
-def check_release(path: Path, *, markers: tuple[str, ...] = (), kind: str = "report",
-                  receipt_path: Path | None = None) -> dict:
-    """Refuse a release artifact unless it is a fixed point of its projection, carries the official label only with a
-    matching release receipt, and contains no restricted marker or identifier in any decoded key or string."""
+def _no_duplicates(pairs: list) -> dict:
+    keys = [k for k, _ in pairs]
+    if len(keys) != len(set(keys)):
+        raise ValueError(f"duplicate JSON key {sorted(k for k in set(keys) if keys.count(k) > 1)[:3]!r}")
+    return dict(pairs)
+
+
+def _no_constant(name: str):
+    raise ValueError(f"non-standard JSON constant {name}")
+
+
+def strict_loads(data: bytes | str):
+    """Parse JSON refusing duplicate keys (which a parser would otherwise silently discard), ``NaN`` and ``Infinity``
+    (A11, I5). Used for every release artifact and every artifact official verification reads."""
+    return json.loads(data, object_pairs_hook=_no_duplicates, parse_constant=_no_constant)
+
+
+def public_bytes(projection: dict) -> bytes:
+    """The one canonical serialization of a public artifact (A11, I5)."""
+    return (json.dumps(projection, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False) + "\n").encode("ascii")
+
+
+def check_release(path: Path, *, markers: tuple[str, ...] = (), kind: str = "report") -> dict:
+    """Refuse a release artifact unless it parses strictly, is byte-identical to the canonical serialization of its own
+    projection, carries no official label or lineage (publication is disabled), and contains no restricted marker or
+    identifier in its raw text or in any decoded key or string (A11, I5)."""
     data = Path(path).read_bytes()
-    artifact = json.loads(data)
+    try:
+        artifact = strict_loads(data)
+    except ValueError as exc:
+        raise ValueError(f"Release refused: the file is not strict JSON ({exc})") from None
     problems = []
-    if kind == "report":
-        if artifact.get("schema") != PUBLIC_SCHEMA:
-            problems.append("not a public projection")
-        elif public_report(artifact, official=artifact.get("lineage")) != artifact:
-            problems.append("the artifact carries fields or values outside the strict public projection")
-        if artifact.get("label") == OFFICIAL_LABEL:
-            receipt = json.loads(Path(receipt_path).read_text(encoding="utf-8")) if receipt_path else {}
-            if receipt.get("schema") != RELEASE_RECEIPT_SCHEMA or \
-                    receipt.get("public_sha256") != hashlib.sha256(data).hexdigest() or \
-                    _lineage(receipt.get("official")) != artifact.get("lineage"):
-                problems.append("the official label needs the matching release receipt from analysis.official.publish")
+    if not isinstance(artifact, dict):
+        raise ValueError("Release refused: not a public projection")
+    expected_schema, project = (PUBLIC_SCHEMA, public_report) if kind == "report" else (STAGE1_PUBLIC_SCHEMA, public_stage1)
+    if artifact.get("schema") != expected_schema:
+        problems.append("not a public projection")
     else:
-        if artifact.get("schema") != STAGE1_PUBLIC_SCHEMA:
-            problems.append("not a public projection")
-        elif public_stage1(artifact) != artifact:
+        projected = project(artifact)
+        if projected != artifact:
             problems.append("the artifact carries fields or values outside the strict public projection")
+        elif public_bytes(projected) != data:
+            problems.append("the file is not the canonical serialization of its projection")
+    if artifact.get("label") == OFFICIAL_LABEL or "lineage" in artifact:
+        problems.append("official publication is disabled until the publication milestone (ADR-0007 A11)")
     strings = _decoded_strings(artifact, [])
-    text = data.decode("utf-8")
+    text = data.decode("utf-8", errors="replace")
     if any(m and (m in text or any(m in s for s in strings)) for m in markers):
         problems.append("restricted markers occur in the artifact")
     if IDENTIFIER.search(text) or any(IDENTIFIER.search(s) for s in strings):
@@ -335,7 +347,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--stage1", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--check", type=Path)
-    parser.add_argument("--receipt", type=Path, help="the release receipt of an official projection")
     parser.add_argument("--markers", type=Path, help="restricted markers, one per line")
     parser.add_argument("--root", type=Path, help="a dataset root whose identifiers are restricted markers")
     args = parser.parse_args(argv)
@@ -344,14 +355,14 @@ def main(argv: list[str] | None = None) -> int:
         markers += restricted_markers(args.root)
     try:
         if args.check:
-            kind = "stage1" if json.loads(args.check.read_text()).get("schema") == STAGE1_PUBLIC_SCHEMA else "report"
-            print(json.dumps(check_release(args.check, markers=markers, kind=kind, receipt_path=args.receipt)))
+            kind = "stage1" if b'"' + STAGE1_PUBLIC_SCHEMA.encode() + b'"' in args.check.read_bytes() else "report"
+            print(json.dumps(check_release(args.check, markers=markers, kind=kind)))
             return 0
-        source = json.loads((args.report or args.stage1).read_text())
+        source = strict_loads((args.report or args.stage1).read_bytes())
         projected = public_report(source) if args.report else public_stage1(source)
         if args.output.exists():
             raise ValueError("The output exists; projections are never overwritten")
-        args.output.write_text(json.dumps(projected, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        args.output.write_bytes(public_bytes(projected))
         check_release(args.output, markers=markers, kind="report" if args.report else "stage1")
     except (ValueError, KeyError) as exc:
         if args.output and args.output.exists() and not args.check:

@@ -12,12 +12,17 @@ An approval names:
 * ``plan_sha256``, ``approved_by``, ``approved_on``;
 * ``runner_source_sha256`` and ``batch_runner_sha256`` (the runner identities), ``tool_call_policy``,
   ``grader_source_sha256`` and ``analysis`` (the registered 2,000 resamples, seed 0);
-* ``spending_authorization`` (the ledger's authorization reference) and ``limit_usd`` (the permitted cap), with
-  optional per-model ``scope_limits``.
+* ``spending_authorization`` (a reference that names this approval's one ledger), ``limit_usd`` (the aggregate cap)
+  and ``scope_limits`` (a cap for **every** model of the plan, required).
 
-Every field must match the running code, the frozen dataset and the presented ledger; the ledger's current limits
-may not exceed the approved cap. Calibration and evaluation plans must name ``"task_ids": "all"`` and the registered
-design (A, B, C; three repetitions).
+Every field must match the running code and the frozen dataset. Calibration and evaluation plans must name
+``"task_ids": "all"`` and the registered design (A, B, C; three repetitions).
+
+ADR-0007 A11 (invariant I1): the approval, not the caller, determines the ledger. A spending authorization reference
+appears in exactly one approval; ``open_ledger`` opens that authorization's one ledger at its canonical path
+(``spend.ledger_path``) with exactly the approved aggregate and per-model limits, recording any change of the approval
+as an audited ``amend`` event. No supported path accepts a ledger, a ledger path or a limit from its caller, so an
+omitted option, a new output directory or a restart cannot remove or reset a limit.
 """
 
 import hashlib
@@ -25,15 +30,17 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from .inference import InferenceProfile
 from .matched import MatchedPlan, load_plan
 from .package import BATCH_ENTRY, runner_identity
 from .protocols import load_protocol
+from .spend import SpendLedger, ledger_path
 from .tool_client import TOOL_CALL_POLICY
 
 ROOT = Path(__file__).resolve().parents[2]
 APPROVALS = ROOT / "decisions" / "evaluation-approvals.json"
 FREEZE = ROOT / "datasets" / "v0.2" / "freeze.json"
-REGISTRY_SCHEMA = "revenuescope-evaluation-approvals-2"   # A10: stage, limit_usd, scope_limits
+REGISTRY_SCHEMA = "revenuescope-evaluation-approvals-3"   # A10: stage, limits; A11: scope_limits required, unique refs
 REGISTERED_ANALYSIS = {"resamples": 2000, "seed": 0}
 REGISTERED_DESIGN = {"conditions": ["A", "B", "C"], "repetitions": 3}
 STAGES = {
@@ -43,7 +50,7 @@ STAGES = {
 }
 APPROVAL_FIELDS = ("stage", "plan_sha256", "approved_by", "approved_on", "runner_source_sha256",
                    "batch_runner_sha256", "tool_call_policy", "grader_source_sha256", "analysis",
-                   "spending_authorization", "limit_usd")
+                   "spending_authorization", "limit_usd", "scope_limits")
 
 
 class NotAuthorized(ValueError):
@@ -72,17 +79,40 @@ def stage_freeze(stage: str) -> dict:
             "protocol_sha256": record["protocol_sha256"]}
 
 
+def _amount(value) -> bool:
+    return type(value) in (int, float) and 0 < value < 1e6
+
+
 def approval_for(plan_bytes: bytes, approvals_path: Path = APPROVALS) -> dict:
+    """The one approval of this plan file, with its spending terms validated (A11, I1): a positive aggregate cap; a
+    cap for exactly the plan's models, each positive and within the aggregate; and a spending authorization reference
+    that no other approval names (one reference, one ledger, one cap)."""
     registry = json.loads(Path(approvals_path).read_text(encoding="utf-8"))
     if registry.get("schema") != REGISTRY_SCHEMA:
         raise NotAuthorized("Unknown approvals registry")
-    matches = [a for a in registry.get("approvals", []) if a.get("plan_sha256") == _sha(plan_bytes)]
+    approvals = registry.get("approvals", [])
+    matches = [a for a in approvals if a.get("plan_sha256") == _sha(plan_bytes)]
     if len(matches) != 1:
         raise NotAuthorized(f"The plan {_sha(plan_bytes)[:12]} has no (or more than one) approval")
-    missing = [k for k in APPROVAL_FIELDS if matches[0].get(k) in (None, "", {})]
+    approval = matches[0]
+    missing = [k for k in APPROVAL_FIELDS if approval.get(k) in (None, "", {})]
     if missing:
         raise NotAuthorized(f"The approval lacks {missing}")
-    return matches[0]
+    problems = []
+    reference = approval["spending_authorization"]
+    if not isinstance(reference, str) or sum(1 for a in approvals if a.get("spending_authorization") == reference) != 1:
+        problems.append("the spending authorization reference must be a string named by exactly one approval")
+    if not _amount(approval["limit_usd"]):
+        problems.append("the approved aggregate cap must be a positive amount")
+    models = {p.get("model_id") for p in json.loads(plan_bytes).get("profiles", [])}
+    scopes = approval["scope_limits"]
+    if not isinstance(scopes, dict) or set(scopes) != models:
+        problems.append(f"the approval must set a cap for exactly the plan's models {sorted(models)}")
+    elif any(not _amount(v) or (_amount(approval["limit_usd"]) and v > approval["limit_usd"]) for v in scopes.values()):
+        problems.append("every per-model cap must be a positive amount within the aggregate cap")
+    if problems:
+        raise NotAuthorized("; ".join(problems))
+    return approval
 
 
 def check_dataset(root: Path, freeze: dict, split: str) -> list[dict]:
@@ -123,17 +153,53 @@ class Authorization:
     plan: MatchedPlan
     plan_data: dict
     plan_sha256: str
+    simulated: bool = False          # every profile of the approved plan is a simulated (.invalid) endpoint
     issued_by: object = None
 
     def valid_for(self, plan: MatchedPlan) -> bool:
         return self.issued_by is _ISSUED and self.plan is plan
 
+    @property
+    def reference(self) -> str:
+        return self.approval["spending_authorization"]
 
-def authorize(plan_path: Path, root: Path, *, ledger, approvals_path: Path = APPROVALS, freeze: dict | None = None,
+    @property
+    def ledger_path(self) -> Path:
+        return ledger_path(self.reference, simulated=self.simulated)
+
+
+def _approval_record(auth: Authorization) -> dict:
+    return {"stage": auth.stage, "plan_sha256": auth.plan_sha256, "approved_by": auth.approval["approved_by"],
+            "approved_on": auth.approval["approved_on"],
+            "entry_sha256": _sha(json.dumps(auth.approval, sort_keys=True).encode("utf-8"))}
+
+
+def open_ledger(auth: Authorization) -> SpendLedger:
+    """The authorization's one ledger, with exactly the approved limits (A11, I1). Called only by the execution paths,
+    under the exclusive execution lock."""
+    if auth.issued_by is not _ISSUED:
+        raise NotAuthorized("only an authorization issued by authorize() opens a ledger")
+    return SpendLedger.for_approval(auth.ledger_path, authorization=auth.reference,
+                                    limit_usd=auth.approval["limit_usd"], scope_limits=auth.approval["scope_limits"],
+                                    approval=_approval_record(auth))
+
+
+def existing_ledger(auth: Authorization) -> SpendLedger:
+    """The authorization's ledger for verification; never creates one."""
+    if not auth.ledger_path.is_file():
+        raise NotAuthorized("no ledger exists for this spending authorization")
+    ledger = SpendLedger.open_existing(auth.ledger_path)
+    if ledger.authorization != auth.reference:
+        raise NotAuthorized("the ledger at the authorization's path belongs to another authorization")
+    return ledger
+
+
+def authorize(plan_path: Path, root: Path, *, approvals_path: Path = APPROVALS, freeze: dict | None = None,
               split: str | None = None, model: str | None = None) -> Authorization:
-    """Validate the approved plan, stage, runner, policies, grader, analysis, dataset and ledger; return the plan to
-    execute. ``model`` selects one model's sub-plan, derived deterministically from the approved bytes (Stage 1 runs
-    one batch per model). ``freeze`` and ``split`` override the stage's frozen split only in tests (public stand-ins)."""
+    """Validate the approved plan, stage, runner, policies, grader, analysis, spending terms and dataset; return the
+    plan to execute. ``model`` selects one model's sub-plan, derived deterministically from the approved bytes (Stage 1
+    runs one batch per model). ``freeze`` and ``split`` override the stage's frozen split only in tests (public
+    stand-ins). The ledger is not the caller's: ``open_ledger`` derives it from the approval."""
     plan_bytes = Path(plan_path).read_bytes()
     approval = approval_for(plan_bytes, approvals_path)
     stage = approval["stage"]
@@ -152,16 +218,6 @@ def authorize(plan_path: Path, root: Path, *, ledger, approvals_path: Path = APP
         problems.append("the grader source differs from the approved frozen grader")
     if approval["analysis"] != REGISTERED_ANALYSIS:
         problems.append(f"the approval's analysis settings {approval['analysis']} are not the registered ones")
-    if ledger is None or ledger.authorization != approval["spending_authorization"]:
-        problems.append("the ledger's spending authorization is not the approved one")
-    else:
-        state = ledger.state()
-        if state["limit_usd"] > float(approval["limit_usd"]) + 1e-9:
-            problems.append(f"the ledger's limit ${state['limit_usd']} exceeds the approved cap ${approval['limit_usd']}")
-        caps = approval.get("scope_limits") or {}
-        for scope, limit in (state["scope_limits"] or {}).items():
-            if limit > float(caps.get(scope, approval["limit_usd"])) + 1e-9:
-                problems.append(f"the ledger's limit for {scope} exceeds the approved cap")
     if data.get("purpose") not in rules["purposes"] or data.get("split") != split:
         problems.append(f"the plan is not a {stage} plan on the {split} split")
     if load_protocol(data.get("dataset", "")).sha256 != freeze["protocol_sha256"]:
@@ -182,10 +238,70 @@ def authorize(plan_path: Path, root: Path, *, ledger, approvals_path: Path = APP
         data = {**data, "task_ids": tasks}
     elif not set(data["task_ids"]) <= set(tasks):
         raise NotAuthorized("the plan names tasks outside the frozen split")
+    simulated = all(InferenceProfile.from_dict(p).simulated for p in data["profiles"])
     if model is not None:
         profiles = [p for p in data["profiles"] if p["model_id"] == model]
         if len(profiles) != 1:
             raise NotAuthorized(f"the approved plan has no single profile for {model}")
         data = {**data, "profiles": profiles}
     return Authorization(approval=approval, stage=stage, split=split, plan=load_plan(data), plan_data=data,
-                         plan_sha256=_sha(plan_bytes), issued_by=_ISSUED)
+                         plan_sha256=_sha(plan_bytes), simulated=simulated, issued_by=_ISSUED)
+
+
+def template(plan_path: Path, *, stage: str, authorization: str, approved_by: str, approved_on: str,
+             limit_usd: float, scope_limits: dict[str, float]) -> dict:
+    """An approval entry for this plan file and the running code (never written; added to the registry only by an
+    approved change). It is validated as ``approval_for`` would validate it."""
+    plan_bytes = Path(plan_path).read_bytes()
+    entry = {"stage": stage, "plan_path": str(plan_path), "plan_sha256": _sha(plan_bytes), "approved_by": approved_by,
+             "approved_on": approved_on, "runner_source_sha256": runner_identity(),
+             "batch_runner_sha256": runner_identity(BATCH_ENTRY), "tool_call_policy": TOOL_CALL_POLICY,
+             "grader_source_sha256": grader_identity(), "analysis": dict(REGISTERED_ANALYSIS),
+             "spending_authorization": authorization, "limit_usd": limit_usd, "scope_limits": scope_limits}
+    if stage not in STAGES:
+        raise NotAuthorized(f"Unknown stage {stage!r}")
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        probe = Path(tmp) / "registry.json"
+        probe.write_text(json.dumps({"schema": REGISTRY_SCHEMA, "approvals": [entry]}), encoding="utf-8")
+        approval_for(plan_bytes, probe)
+    return entry
+
+
+def main(argv: list[str] | None = None) -> int:
+    """``template`` prints an approval entry to add by an approved change; ``status`` shows a plan's approval and the
+    state of its ledger (read-only; nothing is created or sent)."""
+    import argparse
+    parser = argparse.ArgumentParser(description=main.__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    tpl = commands.add_parser("template")
+    tpl.add_argument("--plan", type=Path, required=True)
+    tpl.add_argument("--stage", choices=sorted(STAGES), required=True)
+    tpl.add_argument("--authorization", required=True)
+    tpl.add_argument("--approved-by", required=True)
+    tpl.add_argument("--approved-on", required=True)
+    tpl.add_argument("--limit-usd", type=float, required=True)
+    tpl.add_argument("--scope", action="append", default=[], metavar="MODEL=USD", required=True)
+    status = commands.add_parser("status")
+    status.add_argument("--plan", type=Path, required=True)
+    status.add_argument("--root", type=Path, default=ROOT / "datasets" / "v0.2")
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "template":
+            scopes = {k: float(v) for k, v in (item.split("=", 1) for item in args.scope)}
+            print(json.dumps(template(args.plan, stage=args.stage, authorization=args.authorization,
+                                      approved_by=args.approved_by, approved_on=args.approved_on,
+                                      limit_usd=args.limit_usd, scope_limits=scopes), indent=2, sort_keys=True))
+        else:
+            auth = authorize(args.plan, args.root)
+            state = existing_ledger(auth).state() if auth.ledger_path.is_file() else None
+            print(json.dumps({"stage": auth.stage, "spending_authorization": auth.reference,
+                              "limit_usd": auth.approval["limit_usd"], "scope_limits": auth.approval["scope_limits"],
+                              "ledger": str(auth.ledger_path), "ledger_state": state}, indent=2, sort_keys=True))
+    except (NotAuthorized, ValueError) as exc:
+        parser.exit(2, f"{exc}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

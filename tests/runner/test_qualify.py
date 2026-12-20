@@ -9,7 +9,7 @@ import pytest
 from revenuescope.runner.inputs import load_visible_records
 from revenuescope.runner.qualify import PUBLIC_ROOT, model_plans, read_key, require_public, run
 from tests.support import approval, registry
-from revenuescope.runner.spend import Prices, usage_cost_usd, SpendLedger
+from revenuescope.runner.spend import Prices, usage_cost_usd
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAN = ROOT / "configs" / "v02-stage1.plan.json"
@@ -64,17 +64,24 @@ class Gateway:
         return {"data": self.generations.get(path.split("=", 1)[1])} if path.split("=", 1)[1] in self.generations else {"error": "HTTP 404"}
 
 
-def stage1_approvals(tmp_path, **changes):
-    """A10: Stage 1 runs only under an approval of the plan file, for a ledger with the approved authorization."""
-    return registry(tmp_path / "approvals.json", approval(PLAN, stage="stage1", authorization="stage1-test",
-                                                          limit_usd=10.0, **changes))
+MODELS = [p["model_id"] for p in json.loads(PLAN.read_text())["profiles"]]
 
 
-def stage1(tmp_path, gateway, **scopes):
-    ledger = SpendLedger(tmp_path / "ledger.jsonl", limit_usd=10.0, scope_limits=scopes or None,
-                         authorization="stage1-test")
-    return run(PLAN, PUBLIC_ROOT, tmp_path / "out", ledger=ledger, key="sim-key", transport_factory=gateway.transport,
-               get=gateway.get, git_commit="0" * 40, lookup_wait=0, approvals_path=stage1_approvals(tmp_path))
+def reference(tmp_path) -> str:
+    return f"stage1-{tmp_path.name}"          # one spending authorization (and so one ledger) per test
+
+
+def stage1_approvals(tmp_path, scopes: dict | None = None, limit_usd: float = 10.0, **changes):
+    """Stage 1 runs only under an approval of the plan file; A11: with a cap for every model, whose spending
+    authorization names the one ledger every Stage 1 request spends from."""
+    caps = {m: limit_usd for m in MODELS} | dict(scopes or {})
+    return registry(tmp_path / "approvals.json", approval(PLAN, stage="stage1", authorization=reference(tmp_path),
+                                                          limit_usd=limit_usd, scope_limits=caps, **changes))
+
+
+def stage1(tmp_path, gateway, out: str = "out", **scopes):
+    return run(PLAN, PUBLIC_ROOT, tmp_path / out, key="sim-key", transport_factory=gateway.transport, get=gateway.get,
+               git_commit="0" * 40, lookup_wait=0, approvals_path=stage1_approvals(tmp_path, scopes))
 
 
 def test_stage1_qualifies_operable_models_and_reconciles_billing(tmp_path):
@@ -155,13 +162,19 @@ def test_qualification_reconciles_known_gateway_charges_before_qualifying(tmp_pa
     assert all("skipped" in m or not m["criteria"]["qualified"] for m in report["models"][1:])   # nothing further
 
 
-def test_stage1_needs_an_approval_for_the_ledger_it_spends_from(tmp_path):
+@pytest.mark.parametrize("changes, message", [
+    ({"scope_limits": {"deepseek/deepseek-v4.1-flash": 1.0}}, "a cap for exactly the plan's models"),
+    ({"limit_usd": 0}, "positive amount"),
+    ({"scope_limits": {m: 20.0 for m in MODELS}}, "within the aggregate"),
+])
+def test_stage1_needs_complete_spending_terms_in_its_approval(tmp_path, changes, message):
     from revenuescope.runner.authority import NotAuthorized
     gateway = Gateway()
-    ledger = SpendLedger(tmp_path / "ledger.jsonl", limit_usd=10.0, authorization="some-other-reference")
-    with pytest.raises(NotAuthorized, match="spending authorization"):
-        run(PLAN, PUBLIC_ROOT, tmp_path / "out", ledger=ledger, key="sim-key", transport_factory=gateway.transport,
-            get=gateway.get, git_commit="0" * 40, lookup_wait=0, approvals_path=stage1_approvals(tmp_path))
+    approvals = registry(tmp_path / "a.json", approval(PLAN, stage="stage1", authorization=reference(tmp_path),
+                                                       **changes))
+    with pytest.raises(NotAuthorized, match=message):
+        run(PLAN, PUBLIC_ROOT, tmp_path / "out", key="sim-key", transport_factory=gateway.transport, get=gateway.get,
+            git_commit="0" * 40, lookup_wait=0, approvals_path=approvals)
     assert gateway.requests == []
 
 

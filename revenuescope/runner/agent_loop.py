@@ -88,9 +88,14 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def _sum(values: list[int | None]) -> int | None:
+def usage_total(values: list[int | None]) -> int | None:
+    """A run's usage total (A11, I4: the one convention producer and verifier share): the sum of the turns that reported
+    usage, or None only if no turn reported it. A turn without usage never turns a known total into None."""
     known = [value for value in values if value is not None]
     return sum(known) if known else None
+
+
+_sum = usage_total
 
 
 def run_condition_a(

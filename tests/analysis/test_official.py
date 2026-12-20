@@ -13,10 +13,10 @@ import pytest
 from revenuescope.analysis import official
 from revenuescope.analysis.official import NotOfficial, official_report
 from revenuescope.runner.agent_loop import canonical, sha256_text
-from revenuescope.runner.authority import NotAuthorized, authorize, grader_identity
+from revenuescope.runner.authority import NotAuthorized, authorize, existing_ledger, grader_identity
 from revenuescope.runner.execute import execute
 from revenuescope.runner.matched import _run_batch, export_batch, load_plan, run_matched_batch, snapshot_destination
-from revenuescope.runner.spend import SpendLedger, SpendLimitReached
+from revenuescope.runner.spend import SpendLimitReached
 from tests.runner.test_matched import ANSWER
 from tests.support import DEV, SIM_PROFILE, approval, dev_freeze, dev_tasks, plan_file, registry, sha
 
@@ -51,9 +51,9 @@ def endpoint(fail_after: int | None = None):
     return transport
 
 
-def run(tmp, plan_path, approvals, ledger, name="official-sim", transport=None):
+def run(tmp, plan_path, approvals, name="official-sim", transport=None):
     store = tmp / f"store-{name}"
-    execute(plan_path, DEV, batch_id=name, store_root=store, ledger=ledger, transport_factory=lambda p: transport or endpoint(),
+    execute(plan_path, DEV, batch_id=name, store_root=store, transport_factory=lambda p: transport or endpoint(),
             git_commit="0" * 40, approvals_path=approvals, created_at="2026-12-19T00:00:00+00:00", **STAND_IN)
     export = snapshot_destination(tmp / f"exports-{name}")
     export_batch(store, load_plan({**PLAN, "task_ids": dev_tasks()}), name, export)
@@ -65,14 +65,13 @@ def batch(tmp_path_factory):
     tmp = tmp_path_factory.mktemp("official")
     plan_path = plan_file(tmp / "plan.json", PLAN)
     approvals = registry(tmp / "approvals.json", approval(plan_path, stage="evaluation", authorization=AUTH))
-    ledger = SpendLedger(tmp / "ledger.jsonl", limit_usd=10.0, authorization=AUTH)
-    export = run(tmp, plan_path, approvals, ledger)
-    return {"tmp": tmp, "plan": plan_path, "export": export, "approvals": approvals, "ledger": tmp / "ledger.jsonl"}
+    export = run(tmp, plan_path, approvals)
+    return {"tmp": tmp, "plan": plan_path, "export": export, "approvals": approvals}
 
 
 def report(b, export=None, plan=None, approvals=None, **kw):
-    return official_report(export or b["export"], DEV, plan or b["plan"], ledger_path=b["ledger"],
-                           approvals_path=approvals or b["approvals"], **STAND_IN, **kw)
+    return official_report(export or b["export"], DEV, plan or b["plan"], approvals_path=approvals or b["approvals"],
+                           **STAND_IN, **kw)
 
 
 def copy_export(b, name):
@@ -116,11 +115,11 @@ def test_an_unapproved_plan_or_a_borrowed_approval_cannot_execute(batch, tmp_pat
         return endpoint()(body)
     other = plan_file(tmp_path / "other.json", {**PLAN, "task_ids": dev_tasks()[:1], "conditions": ["B"],
                                                 "repetitions": 1})
-    ledger = SpendLedger(tmp_path / "l.jsonl", limit_usd=10.0, authorization=AUTH)
     with pytest.raises(NotAuthorized, match="no \\(or more than one\\) approval"):
-        execute(other, DEV, batch_id="borrow", store_root=tmp_path / "s1", ledger=ledger, transport_factory=lambda p: spy,
+        execute(other, DEV, batch_id="borrow", store_root=tmp_path / "s1", transport_factory=lambda p: spy,
                 git_commit="0" * 40, approvals_path=batch["approvals"], **STAND_IN)
-    approved = authorize(batch["plan"], DEV, ledger=ledger, approvals_path=batch["approvals"], **STAND_IN)
+    approved = authorize(batch["plan"], DEV, approvals_path=batch["approvals"], **STAND_IN)
+    ledger = existing_ledger(approved)
     different = load_plan({**PLAN, "task_ids": dev_tasks()[:1], "conditions": ["B"], "repetitions": 1})
     with pytest.raises(ValueError, match="only through revenuescope.runner.execute"):
         _run_batch(different, DEV, batch_id="borrow", store_root=tmp_path / "s2", git_commit="0" * 40, ledger=ledger,
@@ -131,22 +130,25 @@ def test_an_unapproved_plan_or_a_borrowed_approval_cannot_execute(batch, tmp_pat
     assert sent == []
 
 
-@pytest.mark.parametrize("changes, authorization, message", [
-    ({"analysis": {"resamples": 1, "seed": 99}}, AUTH, "analysis settings"),
-    ({"grader_source_sha256": "0" * 64}, AUTH, "grader source differs"),
-    ({"tool_call_policy": "retired-policy"}, AUTH, "another tool-call policy"),
-    ({"runner_source_sha256": "0" * 64}, AUTH, "approved runner differs"),
-    ({"batch_runner_sha256": "0" * 64}, AUTH, "approved runner differs"),
-    ({}, "different-reference", "spending authorization"),
-    ({"limit_usd": 1.0}, AUTH, "exceeds the approved cap"),
+@pytest.mark.parametrize("changes, message", [
+    ({"analysis": {"resamples": 1, "seed": 99}}, "analysis settings"),
+    ({"grader_source_sha256": "0" * 64}, "grader source differs"),
+    ({"tool_call_policy": "retired-policy"}, "another tool-call policy"),
+    ({"runner_source_sha256": "0" * 64}, "approved runner differs"),
+    ({"batch_runner_sha256": "0" * 64}, "approved runner differs"),
+    ({"scope_limits": {}}, "lacks"),
+    ({"scope_limits": {"sim/other": 1.0}}, "exactly the plan's models"),
+    ({"scope_limits": {"sim/priced": 99.0}}, "within the aggregate"),
+    ({"limit_usd": -1}, "positive amount"),
 ])
-def test_a_mismatched_approval_or_ledger_refuses_before_any_request(batch, tmp_path, changes, authorization, message):
-    """A9 audit: execution sent with a wrong spending authorization, a stale grader and policy, unregistered statistics."""
+def test_a_mismatched_approval_refuses_before_any_request(batch, tmp_path, changes, message):
+    """A9 audit: execution sent with a stale grader and policy and unregistered statistics. A11 (I1): incomplete,
+    incompatible or substituted spending terms are refused the same way."""
     sent = []
-    approvals = registry(tmp_path / "a.json", approval(batch["plan"], stage="evaluation", authorization=AUTH, **changes))
-    ledger = SpendLedger(tmp_path / "l.jsonl", limit_usd=10.0, authorization=authorization)
+    approvals = registry(tmp_path / "a.json", approval(batch["plan"], stage="evaluation",
+                                                       authorization=f"mismatch-{tmp_path.name}", **changes))
     with pytest.raises(NotAuthorized, match=message):
-        execute(batch["plan"], DEV, batch_id="x", store_root=tmp_path / "s", ledger=ledger,
+        execute(batch["plan"], DEV, batch_id="x", store_root=tmp_path / "s",
                 transport_factory=lambda p: lambda body: sent.append(1), git_commit="0" * 40, approvals_path=approvals,
                 **STAND_IN)
     assert sent == [] and not (tmp_path / "s").exists()
@@ -178,8 +180,8 @@ def test_a_substituted_profile_or_altered_manifest_is_refused(batch):
 # ---- C2: complete receipts, recorded content, classifications, producer evidence --------------------------------
 
 def test_altered_scores_are_refused_by_trusted_re_execution(batch, tmp_path):
-    verified = official.verify_official(batch["export"], DEV, batch["plan"], ledger_path=batch["ledger"],
-                                        approvals_path=batch["approvals"], **STAND_IN)
+    verified = official.verify_official(batch["export"], DEV, batch["plan"], approvals_path=batch["approvals"],
+                                        **STAND_IN)
     scores = tmp_path / "scores.jsonl"
     scores.write_bytes(verified["score_bytes"])
     report(batch, scores_path=scores)
@@ -197,7 +199,7 @@ def test_an_incomplete_receipt_is_refused(batch):
     receipt.pop("sha256")
     receipt.update(batch_complete=False, pending_cells=["synthetic outstanding"])
     (export / "raw/receipt.json").write_text(json.dumps(receipt))
-    with pytest.raises(NotOfficial, match="checksum of every exported file.*pending or missing cells"):
+    with pytest.raises(NotOfficial, match="checksum of every exported file.*differ from the counts derived"):
         report(batch, export=export)
 
 
@@ -243,7 +245,8 @@ def test_an_altered_raw_row_or_a_stale_receipt_is_refused(batch):
     with pytest.raises(NotOfficial, match="does not match its receipt hash"):
         report(batch, export=export)
     reseal(export)
-    with pytest.raises(NotOfficial, match="not linked to its raw row"):
+    # A11 (I4): the receipt's counts are re-derived from the exported rows, so the edited status is caught there
+    with pytest.raises(NotOfficial, match="statuses.*differ from the counts derived"):
         report(batch, export=export)
 
 
@@ -262,9 +265,8 @@ def test_a_reattempt_without_a_verified_original_is_refused(batch):
 def test_an_edited_classification_cannot_change_the_ambiguity_result(tmp_path):
     """A9 audit C2: changing a malformed attempt's classification to model_generated reduced ambiguous first attempts
     from one to zero. The classification must follow from the evidence and the frozen policy."""
-    plan_path = plan_file(tmp_path / "plan.json", PLAN)
-    approvals = registry(tmp_path / "a.json", approval(plan_path, stage="evaluation", authorization=AUTH))
-    ledger = SpendLedger(tmp_path / "ledger.jsonl", limit_usd=10.0, authorization=AUTH)
+    plan_path = plan_file(tmp_path / "plan.json", {**PLAN, "schedule_seed": 7})
+    approvals = registry(tmp_path / "a.json", approval(plan_path, stage="evaluation", authorization=f"amb-{tmp_path.name}"))
     first = [True]
     base = endpoint()
 
@@ -277,11 +279,11 @@ def test_an_edited_classification_cannot_change_the_ambiguity_result(tmp_path):
         return base(body)
     store = tmp_path / "store"
     for _ in range(2):          # the second pass runs the single re-attempt
-        execute(plan_path, DEV, batch_id="amb", store_root=store, ledger=ledger, transport_factory=lambda p: malformed_once,
+        execute(plan_path, DEV, batch_id="amb", store_root=store, transport_factory=lambda p: malformed_once,
                 git_commit="0" * 40, approvals_path=approvals, **STAND_IN)
     export = snapshot_destination(tmp_path / "exports")
-    export_batch(store, load_plan({**PLAN, "task_ids": dev_tasks()}), "amb", export)
-    b = {"tmp": tmp_path, "plan": plan_path, "export": export, "approvals": approvals, "ledger": tmp_path / "ledger.jsonl"}
+    export_batch(store, load_plan({**PLAN, "schedule_seed": 7, "task_ids": dev_tasks()}), "amb", export)
+    b = {"tmp": tmp_path, "plan": plan_path, "export": export, "approvals": approvals}
     rep, _ = report(b)
     assert rep["ambiguous_tool_calls"]["ambiguous_first_attempts"] == 1
     edited = mutate_transcript(b, "classified", lambda t: {**t, "failure": {**t["failure"],
@@ -292,11 +294,9 @@ def test_an_edited_classification_cannot_change_the_ambiguity_result(tmp_path):
 
 
 def test_an_incomplete_batch_is_never_official(batch, tmp_path):
-    ledger = SpendLedger(tmp_path / "ledger.jsonl", limit_usd=10.0, authorization=AUTH)
-    export = run(tmp_path, batch["plan"], batch["approvals"], ledger, name="partial", transport=endpoint(fail_after=5))
-    b = {**batch, "ledger": tmp_path / "ledger.jsonl"}
+    export = run(tmp_path, batch["plan"], batch["approvals"], name="partial", transport=endpoint(fail_after=5))
     with pytest.raises(NotOfficial, match="pending or missing cells"):
-        report(b, export=export)
+        report(batch, export=export)
 
 
 def test_the_committed_registry_approves_nothing_yet():
@@ -304,25 +304,25 @@ def test_the_committed_registry_approves_nothing_yet():
     assert registry_data["approvals"] == []
 
 
-def test_publish_writes_the_only_releasable_official_projection(batch, tmp_path):
-    """H4/C1: the official label in a public file comes only from analysis.official.publish, with its release
-    receipt; the same file without (or with another) receipt is refused."""
-    from revenuescope.analysis.release import check_release, restricted_markers
-    out = tmp_path / "published"
-    official.publish(batch["export"], DEV, batch["plan"], out, ledger_path=batch["ledger"],
-                     approvals_path=batch["approvals"], **STAND_IN)
-    public = json.loads((out / "public.json").read_text())
-    assert public["label"] == "v0.2 evaluation results" and public["lineage"]["ledger_id"]
-    check_release(out / "public.json", markers=restricted_markers(DEV), receipt_path=out / "release-receipt.json")
-    with pytest.raises(ValueError, match="matching release receipt"):
-        check_release(out / "public.json")
-    receipt = json.loads((out / "release-receipt.json").read_text())
-    (tmp_path / "other-receipt.json").write_text(json.dumps({**receipt, "public_sha256": "0" * 64}))
-    with pytest.raises(ValueError, match="matching release receipt"):
-        check_release(out / "public.json", receipt_path=tmp_path / "other-receipt.json")
-    with pytest.raises(FileExistsError):
-        official.publish(batch["export"], DEV, batch["plan"], out, ledger_path=batch["ledger"],
-                         approvals_path=batch["approvals"], **STAND_IN)
+def test_official_publication_is_disabled_until_the_publication_milestone(batch, tmp_path):
+    """A10 audit P0.2 / A11 (I5): a caller-written receipt and invented lineage passed as official. Official
+    publication is now disabled: verification writes only restricted outputs, and no projection or released file can
+    carry the official label."""
+    from revenuescope.analysis.release import check_release, public_bytes, public_report
+    with pytest.raises(official.PublicationDisabled):
+        official.publish(batch["export"], DEV, batch["plan"], tmp_path / "pub", approvals_path=batch["approvals"],
+                         **STAND_IN)
+    assert not (tmp_path / "pub").exists()
+    out = tmp_path / "restricted"
+    official.write_restricted(batch["export"], DEV, batch["plan"], out, approvals_path=batch["approvals"], **STAND_IN)
+    assert sorted(p.name for p in out.iterdir()) == ["lineage.json", "report.json"]
+    rep, _ = report(batch)
+    public = public_report(rep)
+    assert public["label"] == "not evaluation results" and "lineage" not in public
+    forged = tmp_path / "forged.json"
+    forged.write_bytes(public_bytes({**public, "label": "v0.2 evaluation results"}))
+    with pytest.raises(ValueError, match="official publication is disabled"):
+        check_release(forged)
 
 
 def test_confidential_calibration_is_gated_like_evaluation(batch, tmp_path):
@@ -332,18 +332,18 @@ def test_confidential_calibration_is_gated_like_evaluation(batch, tmp_path):
     sent = []
     spy = lambda p: lambda body: sent.append(1)
     plan = plan_file(tmp_path / "calibration.json", {**PLAN, "purpose": "calibration"})
-    ledger = SpendLedger(tmp_path / "l.jsonl", limit_usd=10.0, authorization=AUTH)
     with pytest.raises(ValueError, match="only through revenuescope.runner.execute"):
         run_matched_batch(load_plan({**PLAN, "purpose": "calibration", "task_ids": dev_tasks()}), DEV,
                           batch_id="c0", store_root=tmp_path / "s0", git_commit="0" * 40, transport_factory=spy)
-    wrong_stage = registry(tmp_path / "w.json", approval(plan, stage="evaluation", authorization=AUTH))
+    wrong_stage = registry(tmp_path / "w.json", approval(plan, stage="evaluation", authorization="cal-wrong"))
     with pytest.raises(NotAuthorized):
-        execute(plan, DEV, batch_id="c1", store_root=tmp_path / "s1", ledger=ledger, transport_factory=spy,
+        execute(plan, DEV, batch_id="c1", store_root=tmp_path / "s1", transport_factory=spy,
                 git_commit="0" * 40, approvals_path=wrong_stage, **STAND_IN)
-    approved = registry(tmp_path / "a.json", approval(plan, stage="calibration", authorization=AUTH))
-    with pytest.raises(NotAuthorized, match="spending authorization"):
+    shared = registry(tmp_path / "s.json", approval(plan, stage="calibration", authorization="cal-shared"),
+                      approval(batch["plan"], stage="evaluation", authorization="cal-shared"))
+    with pytest.raises(NotAuthorized, match="named by exactly one approval"):
         execute(plan, DEV, batch_id="c2", store_root=tmp_path / "s2", transport_factory=spy, git_commit="0" * 40,
-                ledger=SpendLedger(tmp_path / "other.jsonl", limit_usd=10.0, authorization="unrelated"),
-                approvals_path=approved, **STAND_IN)
+                approvals_path=shared, **STAND_IN)
     assert sent == []
-    assert authorize(plan, DEV, ledger=ledger, approvals_path=approved, **STAND_IN).stage == "calibration"
+    approved = registry(tmp_path / "a.json", approval(plan, stage="calibration", authorization="cal-own"))
+    assert authorize(plan, DEV, approvals_path=approved, **STAND_IN).stage == "calibration"

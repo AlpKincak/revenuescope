@@ -149,7 +149,9 @@ def print_estimates() -> None:
         cells = tasks * reps
         exp = cells * sum(requests_per_cell(30).values()) + (1 if key == "stage1" else 0)
         full = cells * sum(requests_per_cell(50).values()) + (1 if key == "stage1" else 0)
-        print(f"| {label} | {tasks} | {reps} | {cells} | {3 * cells} | {exp:,} | {full:,} | {2 * full:,} |")
+        preflight = 1 if key == "stage1" else 0          # the preflight is never re-attempted (A11 review, P2)
+        print(f"| {label} | {tasks} | {reps} | {cells} | {3 * cells} | {exp:,} | {full:,} | "
+              f"{2 * (full - preflight) + preflight:,} |")
     print("\nStage 1 adds one preflight request per model.\n")
 
     print("## Tokens per cell and condition (input / output, reasoning included)\n")

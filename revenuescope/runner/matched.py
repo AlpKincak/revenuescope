@@ -13,7 +13,7 @@ import argparse
 import fcntl
 import hashlib
 import json
-import os
+import threading
 from contextlib import contextmanager
 from collections import Counter
 from dataclasses import dataclass
@@ -32,7 +32,7 @@ from .schedule import ScheduledRun, draft_manifest, schedule_runs
 from .protocols import DatasetProtocol, load_protocol
 from .lineage import transcript_bytes
 from .package import BATCH_ENTRY, runner_identity
-from .spend import GuardedTransport, SpendDiscrepancy, SpendLedger, SpendLimitReached
+from .spend import GuardedTransport, SpendDiscrepancy, SpendLedger, SpendLimitReached, state_dir
 from .tool_client import TOOL_CALL_POLICY, ChatCompletionsClient, SingleTurnProvider
 from .tools import ACCOUNTING_POLICY_ID
 
@@ -44,7 +44,7 @@ INTERRUPTIONS = "interruptions.jsonl"   # spending-guard interruptions (A8.9): a
 SPEND_BINDING = "spend-binding.json"     # the one ledger a batch may spend from (A9)
 FINAL_STATES = ("model_outcome", "infrastructure_after_reattempt")
 CLAIMS = "claims"                        # an attempt is claimed before its first request (A10)
-EXECUTION_LOCK_ENV = "REVENUESCOPE_EXECUTION_LOCK"
+_LOCK_HOLDER = threading.local()         # re-entry by the thread that holds the execution lock (A11, I2)
 
 
 class ExecutionBusy(RuntimeError):
@@ -57,18 +57,29 @@ class UncertainState(RuntimeError):
 
 
 @contextmanager
-def exclusive_execution():
-    """Hold the machine-wide execution lock for the duration of one batch execution or export."""
-    path = Path(os.environ.get(EXECUTION_LOCK_ENV) or Path.home() / ".revenuescope" / "execution.lock")
+def exclusive_execution(*, simulated: bool):
+    """Hold the machine-wide execution lock (``<state>/execution.lock``) for one execution: a batch, or a whole Stage 1
+    run including its preflights (A11, I2). The holding thread may re-enter (Stage 1 runs its batches inside its own
+    hold); any other thread or process gets ``ExecutionBusy``."""
+    if getattr(_LOCK_HOLDER, "depth", 0):
+        _LOCK_HOLDER.depth += 1
+        try:
+            yield
+        finally:
+            _LOCK_HOLDER.depth -= 1
+        return
+    path = state_dir(simulated=simulated) / "execution.lock"
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a+", encoding="utf-8") as handle:
         try:
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise ExecutionBusy("Another execution is active (exclusive execution lock held); refusing to start") from None
+        _LOCK_HOLDER.depth = 1
         try:
             yield
         finally:
+            _LOCK_HOLDER.depth = 0
             fcntl.flock(handle, fcntl.LOCK_UN)
 PURPOSES = ("verification", "calibration", "evaluation")
 
@@ -384,10 +395,12 @@ def _run_batch(plan: MatchedPlan, root: Path, *, batch_id: str, store_root: Path
     paid = any(is_paid(p) for p in plan.profiles)
     if paid or plan.purpose != "verification":
         if authorization is None or not authorization.valid_for(plan) or \
-                (paid and (ledger is None or client_factory is not None)):
+                (paid and (ledger is None or client_factory is not None
+                           or ledger.authorization != authorization.reference
+                           or Path(ledger.path).resolve() != authorization.ledger_path.resolve())):
             raise ValueError("Paid, calibration and evaluation batches run only through revenuescope.runner.execute, "
-                             "with an authorization issued for the approved plan and, when paid, its ledger")
-    with exclusive_execution():
+                             "with an authorization issued for the approved plan and, when paid, its own ledger")
+    with exclusive_execution(simulated=all(p.simulated for p in plan.profiles)):
         prepared = prepare_batch(plan, root, batch_id=batch_id, store_root=store_root, git_commit=git_commit,
                                  ledger=ledger, created_at=created_at, binding=binding)
         check_store(store_root, plan, batch_id, ledger)
@@ -460,30 +473,54 @@ def _interruptions(store_root: Path) -> list[dict]:
         if log.is_file() else []
 
 
-def cell_states(store_root: Path, plan: MatchedPlan, batch_id: str) -> dict[str, str]:
-    """One state per scheduled cell, in the vocabulary reconciliation uses (A9):
+def cell_state(attempts: list[dict], *, claimed: bool = False, interrupted: bool = False) -> str:
+    """One scheduled cell's state, in the vocabulary reconciliation uses (A9):
 
-    ``model_outcome`` and ``infrastructure_after_reattempt`` are final; ``infrastructure_pending_reattempt`` (an
-    infrastructure attempt 0 whose single re-attempt has not run), ``interrupted_pending`` (a spending interruption
-    left the next attempt outstanding) and ``not_started`` are pending."""
+    ``model_outcome`` and ``infrastructure_after_reattempt`` are final; ``uncertain_claimed`` (halts execution and
+    export until reconciled), ``interrupted_pending`` (a spending interruption left the next attempt outstanding),
+    ``infrastructure_pending_reattempt`` (an infrastructure attempt 0 whose single re-attempt has not run) and
+    ``not_started`` are pending."""
+    if attempts and attempts[-1]["status"] not in INFRASTRUCTURE:
+        return "model_outcome"
+    if len(attempts) >= MAX_ATTEMPTS:
+        return "infrastructure_after_reattempt"
+    if claimed:
+        return "uncertain_claimed"
+    if interrupted:
+        return "interrupted_pending"
+    return "infrastructure_pending_reattempt" if attempts else "not_started"
+
+
+def receipt_counts(run_ids: list[str], attempts: dict[str, list[dict]], interruptions: list[dict],
+                   claimed: frozenset = frozenset()) -> dict:
+    """The derived fields of an export receipt, from the attempts alone (A11, I4). The exporter writes exactly these,
+    and official verification recomputes them from the exported rows and the regenerated schedule; every field must
+    be equal, so a receipt cannot claim counts or states its attempts do not show."""
+    outstanding = {(i.get("run_id"), i.get("attempt_index")) for i in interruptions if isinstance(i, dict)}
+    states = {r: cell_state(attempts.get(r, []), claimed=r in claimed,
+                            interrupted=(r, len(attempts.get(r, []))) in outstanding) for r in run_ids}
+    terminal = [attempts[r][-1] for r in run_ids if attempts.get(r)]
+    pending = sorted(r for r, state in states.items() if state not in FINAL_STATES)
+    return {"planned_cells": len(run_ids), "attempt_rows": sum(len(attempts.get(r, [])) for r in run_ids),
+            "terminal_cells": len(terminal), "statuses": dict(sorted(Counter(t["status"] for t in terminal).items())),
+            "missing_cells": sorted(r for r in run_ids if not attempts.get(r)), "pending_cells": pending,
+            "batch_complete": not pending, "cell_states": dict(sorted(Counter(states.values()).items()))}
+
+
+def _store_attempts(store_root: Path, plan: MatchedPlan, batch_id: str) -> tuple[list[str], dict, frozenset]:
     store = AttemptStore(store_root / "attempts")
+    runs = schedule(plan, batch_id)
+    attempts = {run.run_id: store.attempts(run.run_id) for run in runs}
+    claimed = frozenset(r for r, a in attempts.items() if open_claims(store_root, r, len(a)))
+    return [run.run_id for run in runs], attempts, claimed
+
+
+def cell_states(store_root: Path, plan: MatchedPlan, batch_id: str) -> dict[str, str]:
+    """One state per scheduled cell (``cell_state``)."""
+    run_ids, attempts, claimed = _store_attempts(store_root, plan, batch_id)
     outstanding = {(i["run_id"], i["attempt_index"]) for i in _interruptions(store_root)}
-    states = {}
-    for run in schedule(plan, batch_id):
-        attempts = store.attempts(run.run_id)
-        if attempts and attempts[-1]["status"] not in INFRASTRUCTURE:
-            states[run.run_id] = "model_outcome"
-        elif len(attempts) >= MAX_ATTEMPTS:
-            states[run.run_id] = "infrastructure_after_reattempt"
-        elif open_claims(store_root, run.run_id, len(attempts)):
-            states[run.run_id] = "uncertain_claimed"            # halts execution and export until reconciled
-        elif (run.run_id, len(attempts)) in outstanding:
-            states[run.run_id] = "interrupted_pending"
-        elif attempts:
-            states[run.run_id] = "infrastructure_pending_reattempt"
-        else:
-            states[run.run_id] = "not_started"
-    return states
+    return {r: cell_state(attempts[r], claimed=r in claimed, interrupted=(r, len(attempts[r])) in outstanding)
+            for r in run_ids}
 
 
 def snapshot_destination(base: Path) -> Path:
@@ -495,10 +532,9 @@ def snapshot_destination(base: Path) -> Path:
 
 
 def export_summary(store_root: Path, plan: MatchedPlan, batch_id: str) -> dict:
-    store = AttemptStore(store_root / "attempts")
-    terminal = [a[-1] for run in schedule(plan, batch_id) if (a := store.attempts(run.run_id))]
-    return {"planned_cells": len(schedule(plan, batch_id)), "terminal_cells": len(terminal),
-            "statuses": dict(sorted(Counter(r["status"] for r in terminal).items()))}
+    run_ids, attempts, claimed = _store_attempts(store_root, plan, batch_id)
+    counts = receipt_counts(run_ids, attempts, _interruptions(store_root), claimed)
+    return {k: counts[k] for k in ("planned_cells", "terminal_cells", "statuses")}
 
 
 def export_batch(store_root: Path, plan: MatchedPlan, batch_id: str, destination: Path) -> dict:
@@ -508,12 +544,9 @@ def export_batch(store_root: Path, plan: MatchedPlan, batch_id: str, destination
     ledger = SpendLedger.open_existing(Path(binding["ledger_path"])) if binding.get("ledger_path") else None
     check_store(store_root, plan, batch_id, ledger)
     store = AttemptStore(store_root / "attempts")
-    rows, transcripts, missing = [], [], []
+    rows, transcripts = [], []
     for run in sorted(schedule(plan, batch_id), key=lambda r: r.run_id):
-        attempts = store.attempts(run.run_id)
-        if not attempts:
-            missing.append(run.run_id)
-        for row in attempts:
+        for row in store.attempts(run.run_id):
             rows.append((json.dumps(row, sort_keys=True, allow_nan=False) + "\n").encode("utf-8"))
             transcripts.append(_transcript_path(store_root, run.run_id, row["attempt_index"]).read_bytes())
     raw = destination / "raw"
@@ -521,15 +554,13 @@ def export_batch(store_root: Path, plan: MatchedPlan, batch_id: str, destination
     write_immutable(raw / "transcripts.jsonl", b"".join(transcripts))
     write_immutable(raw / "manifest.json", (store_root / "manifest.json").read_bytes())
     write_immutable(raw / SPEND_BINDING, (store_root / SPEND_BINDING).read_bytes())
-    states = cell_states(store_root, plan, batch_id)
-    pending = sorted(run_id for run_id, state in states.items() if state not in FINAL_STATES)
+    run_ids, attempts, claimed = _store_attempts(store_root, plan, batch_id)
+    interruptions = _interruptions(store_root)
     receipt = {
-        "batch_id": batch_id, "mode": MODE, "attempt_rows": len(rows), "missing_cells": missing,
-        "pending_cells": pending, "batch_complete": not pending, "interruptions": _interruptions(store_root),
-        "cell_states": {state: sum(1 for v in states.values() if v == state) for state in sorted(set(states.values()))},
+        "batch_id": batch_id, "mode": MODE, "interruptions": interruptions,
         "sha256": {name: hashlib.sha256((raw / name).read_bytes()).hexdigest()
                    for name in ("raw.jsonl", "transcripts.jsonl", "manifest.json", SPEND_BINDING)},
-        **export_summary(store_root, plan, batch_id),
+        **receipt_counts(run_ids, attempts, interruptions, claimed),
     }
     write_immutable(raw / "receipt.json", (json.dumps(receipt, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     return receipt

@@ -4,14 +4,21 @@ A raw row and its transcript are one attempt only if every field they share agre
 contract (schema, tool-call policy, runner identity), the embedded inference profile *body* hashes to the manifest's
 profile hash (not just a copied hash string), and the prompt is the manifest's rendered prompt. A failure record must
 agree with the row's sanitized error code. These checks never read model outcomes.
+
+A11 (I4): legitimate failure records are checked against the producer's own conventions, never a re-implementation:
+a null completion is recorded as the empty answer (``tool_client.answer_text``), and a run's usage total is the sum of
+the turns that reported usage, None only if none did (``agent_loop.usage_total``). A harness error before any request
+records no content.
 """
 
 import hashlib
 import json
 
-from .agent_loop import TRANSCRIPT_SCHEMA, canonical, sha256_text
+from .agent_loop import TRANSCRIPT_SCHEMA, canonical, sha256_text, usage_total
 from .inference import InferenceProfile
-from .tool_client import MALFORMED_TOOL_CALL, TOOL_CALL_POLICY, classify_malformed, tool_call_defect
+from .tool_client import (
+    MALFORMED_TOOL_CALL, TOOL_CALL_POLICY, answer_text, classify_malformed, tool_call_defect,
+)
 from .tools import trace_arguments
 
 SHARED_FIELDS = ("run_id", "attempt_index", "batch_id", "condition", "task_id", "model_id", "status", "error")
@@ -97,9 +104,7 @@ def content_problems(row: dict, transcript: dict) -> list[str]:
     turns = transcript.get("turns") or []
     usage = row.get("usage") or {}
     for key in ("input_tokens", "output_tokens"):
-        values = [t.get(key) for t in turns]
-        total = sum(values) if values and all(v is not None for v in values) else None
-        if turns and usage.get(key) != total:
+        if turns and usage.get(key) != usage_total([t.get(key) for t in turns]):    # the producer's convention
             problems.append(f"the row's {key} differ from the transcript turns")
     if row.get("condition") == "A":
         calls = [(c.get("function") or {}) for m in messages if m.get("role") == "assistant"
@@ -110,7 +115,7 @@ def content_problems(row: dict, transcript: dict) -> list[str]:
             problems.append("the recorded assistant tool calls differ from the tool trace")
     elif row.get("submission_raw") is not None:
         answers = [m.get("content") for m in messages if m.get("role") == "assistant"]
-        if not answers or answers[-1] != row["submission_raw"]:
+        if not answers or answer_text(answers[-1]) != row["submission_raw"]:       # the producer's convention
             problems.append("the recorded answer is not the raw row's submission")
     return problems
 

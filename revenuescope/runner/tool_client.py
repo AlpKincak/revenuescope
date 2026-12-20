@@ -320,6 +320,12 @@ def failure_record(exc: ProviderError, *, turn: int) -> dict:
     return record
 
 
+def answer_text(content: str | None) -> str:
+    """The raw answer a B/C row records for a completion's content (A11, I4: the one convention producer and verifier
+    share). A null completion is recorded as the empty string, an eligible terminal model outcome, never dropped."""
+    return content if isinstance(content, str) else ""
+
+
 class SingleTurnProvider:
     """Adapts a ChatClient to the B/C ``Provider`` interface used by ``records.run_condition_attempt``."""
 
@@ -337,6 +343,6 @@ class SingleTurnProvider:
             self.failure = failure_record(exc, turn=0)
             raise
         return ProviderResponse(
-            self.turn.content or "", input_tokens=self.turn.input_tokens, output_tokens=self.turn.output_tokens,
+            answer_text(self.turn.content), input_tokens=self.turn.input_tokens, output_tokens=self.turn.output_tokens,
             elapsed_ms=self.turn.elapsed_ms, cost_usd=self.turn.cost_usd, finish_reason=self.turn.finish_reason,
         )
