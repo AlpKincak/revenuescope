@@ -101,8 +101,10 @@ caching-fails figure. Each is rounded up ($0.50 below $10, $5 below $100, $10 ab
 | Preferred (5) | $20 | $162 | $790 | $972 | $532 |
 | Optional, all 13 | $98.50 | $764 | $3,720 | $4,582.50 | $2,616 |
 
-How limits are enforced: each stage's approval entry carries `limit_usd` and per-model `scope_limits`; the ledger may
-not exceed them; the guard reserves before every request; the gateway key's budget is a soft second layer. This bounds
+How limits are enforced (ADR-0007 A11): each stage's approval entry carries `limit_usd` and a required cap for every
+model (`scope_limits`). The approval's one ledger takes exactly those caps; no option, output directory or restart can
+change them, and a changed approval is an audited amendment. The guard reserves before every request, and the gateway
+key's budget is a soft second layer. This bounds
 spending by reported charges and list prices; it is not an absolute guarantee of zero out-of-pocket cost (provider
 billing can differ from reported usage, and gateway budgets are soft).
 
@@ -136,7 +138,7 @@ with complete grids are always preferred to more models with partial ones.
    is at least 50%, otherwise caching fails), and computes a factor per condition: the gateway-billed cost of the
    terminal Stage 1 cell divided by the cost predicted for the same cell on the same development prompts. The factors
    absorb the model's actual call count, output and reasoning length, tokenizer and caching.
-3. Calibration forecast = Σ over conditions of (predicted frozen-world cell cost × factor) × 108 cells per condition
+3. Calibration forecast = Σ over conditions of (predicted frozen-world cell cost × factor) × 36 cells per condition (108 per model)
    × (1 + re-attempt rate). Calibration limit = the larger of 1.5 × the forecast and the expected estimate, plus two
    reservations, rounded up. A model with a missing measured cost keeps the a-priori estimate.
 4. Review before approving: any factor above 2 (the model uses far more tokens than assumed, for example long
@@ -157,7 +159,7 @@ ledger only; no outcomes are read) × 180 cells per condition × (1 + the larger
 
 | Stage | Tasks | Repetitions | Cells (A/B/C each) | Cells | Requests, expected (30 A calls) | Requests, full allowance (50) | With every cell re-attempted once |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Stage 1 (public qualification) | 1 | 1 | 1 | 3 | 36 | 56 | 112 |
+| Stage 1 (public qualification) | 1 | 1 | 1 | 3 | 36 | 56 | 111 |
 | Calibration | 12 | 3 | 36 | 108 | 1,260 | 1,980 | 3,960 |
 | Held-out evaluation | 60 | 3 | 180 | 540 | 6,300 | 9,900 | 19,800 |
 

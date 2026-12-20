@@ -123,3 +123,22 @@ def test_a_refused_preflight_sends_nothing_and_runs_once_after_an_approved_amend
     assert not open_claims(first_store(tmp_path), preflight_run_id(FIRST), 0)   # closed as an interruption
     report = stage1(tmp_path, gateway.transport, gateway)                        # caps amended upward
     assert preflights(gateway) == len(MODELS) and all(m["criteria"]["qualified"] for m in report["models"])
+
+
+def test_an_export_cannot_run_during_an_execution(tmp_path):
+    """The lock admits one execution or export at a time (A10.5, enforced in A11)."""
+    from revenuescope.runner.matched import exclusive_execution, export_batch, load_plan, snapshot_destination
+    from tests.support import v02_plan
+    holder_ready, release = threading.Event(), threading.Event()
+
+    def hold():
+        with exclusive_execution(simulated=True):
+            holder_ready.set()
+            assert release.wait(10)
+    worker = threading.Thread(target=hold)
+    worker.start()
+    assert holder_ready.wait(10)
+    with pytest.raises(ExecutionBusy):
+        export_batch(tmp_path / "store", load_plan(v02_plan()), "b", snapshot_destination(tmp_path / "exports"))
+    release.set()
+    worker.join(10)

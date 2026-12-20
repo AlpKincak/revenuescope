@@ -539,7 +539,13 @@ def export_summary(store_root: Path, plan: MatchedPlan, batch_id: str) -> dict:
 
 def export_batch(store_root: Path, plan: MatchedPlan, batch_id: str, destination: Path) -> dict:
     """Write raw/raw.jsonl (every attempt), raw/manifest.json, raw/transcripts.jsonl, raw/spend-binding.json and a
-    receipt with their hashes. Refuses (A10) while any attempt or artifact state is uncertain."""
+    receipt with their hashes. Refuses (A10) while any attempt or artifact state is uncertain, and (A11) while another
+    thread or process holds the execution lock."""
+    with exclusive_execution(simulated=all(p.simulated for p in plan.profiles)):
+        return _export_batch(store_root, plan, batch_id, destination)
+
+
+def _export_batch(store_root: Path, plan: MatchedPlan, batch_id: str, destination: Path) -> dict:
     binding = json.loads((store_root / SPEND_BINDING).read_text(encoding="utf-8"))
     ledger = SpendLedger.open_existing(Path(binding["ledger_path"])) if binding.get("ledger_path") else None
     check_store(store_root, plan, batch_id, ledger)

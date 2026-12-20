@@ -139,10 +139,11 @@ o200k.
 
 **Execution (ADR-0007 A9, A10).** Calibration and evaluation run locally, one execution at a time, only through
 `revenuescope.runner.execute`. Each batch starts only under an approval for its stage and plan file
-(`decisions/evaluation-approvals.json`), presented with the ledger that carries the approved spending authorization.
+(`decisions/evaluation-approvals.json`), and spends from that approval's one ledger with its aggregate and per-model
+caps (ADR-0007 A11).
 An attempt that was claimed but not committed, or any partial artifact, halts the batch for audited manual
 reconciliation (`python -m revenuescope.runner.recovery`). Only `revenuescope.analysis.official` labels evaluation
-results, and only its `publish` writes a public file with that label.
+results; official publication is disabled until the publication milestone (A11).
 
 **Stop immediately** (pause the batch, record the reason, ask Alp):
 - a spending-guard refusal or billing discrepancy. The batch is incomplete: completed outcomes stay, the refused cell
