@@ -1,7 +1,10 @@
 # A13 report: closure of the four A12 findings
 
-**For:** a targeted confirmation of these four fixes and directly related paths. Branch `alp/v02-reporting-a8` (local);
-reviewed A12 head `1e42e8b`; the A13 commit follows it. Decision record:
+**Status: confirmed on 2026-12-23** at commit `9aed3ba` by an independent Claude session (`a13-audit.md`): all four
+findings fixed, no P0 or P1, five P2 items. That is the same model family as the author, so the owner reviews remain the
+fully independent check. Later commits on the branch change documentation only.
+
+Branch `alp/v02-reporting-a8`; reviewed A12 head `1e42e8b`. Decision record:
 [ADR-0007 amendment A13](../../decisions/ADR-0007.md). Findings: the A12 confirmation report, `a12-audit.md`.
 
 Nothing was pushed, merged or published; no credential was read; no paid inference ran.
@@ -24,6 +27,10 @@ operator also records that request's charge; and the three-file loss is still un
 
 **One operational cost:** a single timeout or 5xx now stops Stage 1 until an operator records a decision, because no
 provider record can be looked up for it.
+
+The confirmation's P2 items: torn journal line, activation message, disk error during a preflight, recovery order and
+truncated chunked responses. All five are covered by the runbook (section 6) rather than by code, so the confirmed code
+stays unchanged.
 
 Verification results are in the commit message. Deferred P2 items are listed in the ADR; two of them (checks between
 requests, and automatic charge lookup outside Stage 1) must be closed before calibration.

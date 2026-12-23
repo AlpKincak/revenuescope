@@ -1,6 +1,7 @@
 # Stage 1 runbook: public qualification (ADR-0007 A11)
 
-**Status:** ready to use after the targeted independent confirmation of A13, and only with the approvals in step 1.
+**Status:** the A13 code was independently confirmed on 2026-12-23 (commit `9aed3ba`). Use this only with the approvals
+in step 1, and with someone available: a single timeout or server error stops the run until a person records a decision.
 Nothing here is approved expenditure. The $12.50 lineup limit below is a **planning assumption**.
 
 Stage 1 sends only the **public** development world `dev_corvane_001` (task `t01`, conditions A, B and C once) to three
@@ -148,6 +149,18 @@ report is `<output>/stage1-report.json` (restricted: it names runs).
 refuses while an execution is active ("An execution is active"; nothing is changed). It also refuses a store that is
 not bound to the named authorization's ledger.
 
+**Which step first?** Rerun the same command and do what its message names, then rerun again. More than one step can be
+needed, in either order. After a crash in model 2, for example, model 1 may stop first on the unresolved charge (6f), and
+the uncertain attempt (6a) comes up on the next rerun.
+
+| What you see | Step |
+|---|---|
+| "manual reconciliation required", or the run ended with a traceback (for example `IncompleteRead`, a response cut off part-way) | 6a, then 6f for the reservations it prints |
+| "no verified provider charge" | 6d if the record may only be late, otherwise 6f |
+| "halted by a billing discrepancy" | 6b |
+| "history is missing or inconsistent", or `JSONDecodeError` | 6e |
+| A preflight failed with a local disk error (`OSError`) | Free disk space and rerun; if its request had been sent, the rerun asks for 6f. That model stays failed in this output directory. Testing it again needs a new one, which repeats every model under the same cap |
+
 **a. Uncertain attempt or preflight.** The error names the run, for example `p4-stage1-…/preflight` or
 `p4-stage1-…/dev_corvane_001_t01/…/A/0`, and the attempt number. Check the gateway's records for that request, then:
 
@@ -177,9 +190,11 @@ run, and nothing is resent.
 **d. Delayed provider records.** Rerun the same command later, whichever model the record belongs to. The run looks up
 every unresolved charge first; complete batches send nothing.
 
-**e. Missing or inconsistent ledger (A12).** A crash or a full disk does not cause this; it means files were lost,
-replaced or rolled back. Stop, and do not activate again (activation is refused while any ledger file survives; if all
-of them are gone it cannot be refused, so this step is yours to respect). Restore `~/.revenuescope/` and the output
+**e. Missing, inconsistent or unreadable ledger (A12).** A crash or a full disk does not cause this. It means files were
+lost, replaced or rolled back, or that power failed in the middle of a write (`JSONDecodeError`). Stop. Do not edit the
+ledger by hand, and **do not activate again once Stage 1 has ever run under this authorization, even if a message says
+activation "stopped before its last step, with nothing spent"**: with an empty journal and the other files lost, the
+code cannot know that. Activation is refused in most of these cases, but not when all the files are gone or empty. Restore `~/.revenuescope/` and the output
 directory together from the same backup, then rerun. If the journal cannot be recovered, the authorization stays
 blocked: obtain a new approval with a new spending authorization reference, whose cap accounts for the spending the
 gateway dashboard shows under the old one.
