@@ -31,29 +31,33 @@ def private_dir(path: Path) -> Path:
     return path
 
 
-def write_private(destination: Path, payload: bytes) -> Path:
-    """Atomically replace ``destination`` with owner-only bytes (the temporary file is created 0600)."""
+def _publish(destination: Path, payload: bytes, publish) -> Path:
+    """Write a complete, durable, owner-only temporary file (created 0600), then publish it in one step. A failure
+    leaves no partial destination and no temporary file."""
     destination = Path(destination)
     private_dir(destination.parent)
-    with NamedTemporaryFile(dir=destination.parent, delete=False) as stream:
-        temporary = Path(stream.name)
-        stream.write(payload)
-        stream.flush()
-        os.fsync(stream.fileno())
-    os.replace(temporary, destination)
+    temporary = None
+    try:
+        with NamedTemporaryFile(dir=destination.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        publish(temporary, destination)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
     return destination
+
+
+def write_private(destination: Path, payload: bytes) -> Path:
+    """Atomically replace ``destination`` with owner-only bytes."""
+    return _publish(destination, payload, os.replace)
 
 
 def create_private(destination: Path, payload: bytes) -> Path:
-    """Create ``destination`` once, owner-only; refuse if it exists (``FileExistsError``)."""
-    destination = Path(destination)
-    private_dir(destination.parent)
-    descriptor = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL, FILE_MODE)
-    with os.fdopen(descriptor, "wb") as stream:
-        stream.write(payload)
-        stream.flush()
-        os.fsync(stream.fileno())
-    return destination
+    """Create ``destination`` once, complete and owner-only; refuse if it exists (``FileExistsError``)."""
+    return _publish(destination, payload, os.link)
 
 
 def open_private(path: Path, mode: str = "a+"):

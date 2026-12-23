@@ -224,26 +224,27 @@ def claimed_preflight(store: Path, batch_id: str, profile: InferenceProfile, tra
     return pre
 
 
-def reconcile_billing(ledger: SpendLedger, key: str, batch_id: str, *, get=gateway_get, wait: float = 3.0,
-                      everything: bool = False) -> dict:
-    """A11 (I3), A12: book the gateway's known charges for this batch's paid responses into the ledger.
+def reconcile_billing(ledger: SpendLedger, key: str, batch_id: str | None = None, *, get=gateway_get,
+                      wait: float = 3.0, everything: bool = False) -> dict:
+    """A11 (I3), A12: book the gateway's known charges into the ledger, for one batch or (``batch_id`` None) for the
+    whole authorization.
 
-    The responses come from the **ledger**, not from transcripts: every settled response of the batch, including a
-    failed preflight, a response that failed before a completed turn, and work a re-attempt or an interruption
-    discarded. By default only responses still lacking billing evidence are looked up; ``everything`` looks up all of
-    them (for the report). Known positive differences are booked however small; only those above the tolerance halt.
-    A record that cannot be found, a record without a numeric charge and a response without a generation ID leave the
-    response **unverified**: never zero, never reconciled, and blocking further paid requests and qualification."""
-    settles = [e for e in _ledger_events(ledger) if e.get("event") == "settle" and e.get("outcome") == "response"
-               and e.get("batch_id") == batch_id]
-    pending = {u["reservation"] for u in ledger.unverified_responses(batch_id)}
+    The requests come from the **ledger**, not from transcripts: every settled response, including a failed preflight,
+    a response that failed before a completed turn, and work a re-attempt or an interruption discarded. By default only
+    those still lacking billing evidence are looked up; ``everything`` looks up all of them (for the report). Known
+    positive differences are booked however small; only those above the tolerance halt. A record that cannot be found, a
+    record without a numeric charge and a request without a generation ID (a timeout, a server error, a crash) stay
+    **unresolved**: never zero, never reconciled, and blocking further paid requests and qualification."""
+    settles = [e for e in _ledger_events(ledger) if e.get("event") == "settle"
+               and (batch_id is None or e.get("batch_id") == batch_id)]
+    pending = {u["reservation"] for u in ledger.unresolved_billing(batch_id)}
     ids = sorted({e["response_id"] for e in settles if e.get("response_id") and (everything or e["id"] in pending)})
     gens = lookup_generations(key, ids, get=get, wait=wait)
     known = {gid: g["total_cost"] for gid, g in gens["found"].items()
              if type(g.get("total_cost")) in (int, float) and g["total_cost"] >= 0}
     booked = ledger.reconcile_charges(known, source="gateway generation records")
     return {"found": gens["found"], "adjustments": booked["adjustments"], "discrepancies": booked["discrepancies"],
-            "unverified": ledger.unverified_responses(batch_id)}
+            "unresolved": ledger.unresolved_billing(batch_id)}
 
 
 def run(plan_path: Path, root: Path, out: Path, *, key: str, transport_factory=None, get=gateway_get,
@@ -266,6 +267,12 @@ def run(plan_path: Path, root: Path, out: Path, *, key: str, transport_factory=N
                   "dataset": "v0.2", "split": "dev", "limit_usd": auth.approval["limit_usd"],
                   "scope_limits": auth.approval["scope_limits"], "ledger_id": ledger.ledger_id,
                   "credits_before": credits(get(key, "/credits")), "models": []}
+        # A13: the billing check before a request covers the whole authorization, so what earlier runs left unresolved
+        # is looked up for the whole authorization too, before the first model
+        earlier = reconcile_billing(ledger, key, get=get, wait=lookup_wait)
+        report["billing_at_start"] = {"adjustments": len(earlier["adjustments"]),
+                                      "discrepancies": len(earlier["discrepancies"]),
+                                      "unresolved": len(earlier["unresolved"])}
         halted = None
         for single in model_plans(plan_data):
             profile = InferenceProfile.from_dict(single["profiles"][0])
@@ -288,8 +295,8 @@ def run(plan_path: Path, root: Path, out: Path, *, key: str, transport_factory=N
                 result = reconcile_billing(l, key, batch_id, get=get, wait=lookup_wait, everything=everything)
                 discrepancies.extend(result["discrepancies"])
                 return result
-            settle_billing()                                     # A12: this batch's earlier paid responses first
-            if not (store / PREFLIGHT_RECORD).is_file():
+            # A new preflight needs resolved billing. An open claim is not gated: claimed_preflight halts on it (I2)
+            if not (store / PREFLIGHT_RECORD).is_file() and not open_claims(store, preflight_run_id(batch_id), 0):
                 try:
                     require_billing_resolved(ledger)             # A12: nothing new while any billing is unresolved
                 except LedgerHalted as exc:
@@ -305,7 +312,7 @@ def run(plan_path: Path, root: Path, out: Path, *, key: str, transport_factory=N
             if not pre["ok"]:
                 entry["skipped"] = "preflight failed; no benchmark cell sent"
                 entry["cell_states"] = export_summary_states(store, plan, batch_id)
-                entry["billing_missing"] = len(ledger.unverified_responses(batch_id))
+                entry["billing_missing"] = len(ledger.unresolved_billing(batch_id))
                 entry["billing_discrepancies"] = len(discrepancies)
                 if pre.get("spend_limit"):
                     halted = "spending limit reached or ledger halted"
@@ -330,7 +337,7 @@ def run(plan_path: Path, root: Path, out: Path, *, key: str, transport_factory=N
             rows = [json.loads(l) for l in (batch / "raw/raw.jsonl").read_text().splitlines()]
             transcripts = [json.loads(l) for l in (batch / "raw/transcripts.jsonl").read_text().splitlines()]
             billing = settle_billing(everything=True)           # every paid response of the batch, from the ledger
-            entry["billing_missing"] = len(billing["unverified"])
+            entry["billing_missing"] = len(billing["unresolved"])
             entry["billing_adjustments_usd"] = round(sum(e["usd"] for e in _ledger_events(ledger)
                                                          if e.get("event") == "adjust" and e.get("id") in
                                                          {x["id"] for x in _ledger_events(ledger)
@@ -354,12 +361,12 @@ def run(plan_path: Path, root: Path, out: Path, *, key: str, transport_factory=N
                 graded = all(subprocess.run(
                     [sys.executable, "-m", "revenuescope.grading", "--runs", str(batch / "adapted/grader-input.jsonl"),
                      "--environment", str(root / "data" / "dev" / w), "--output", str(batch / f"scores-{w}.jsonl")],
-                    capture_output=True, text=True).returncode == 0 for w in worlds)
+                    capture_output=True, text=True, umask=0o077).returncode == 0 for w in worlds)
             entry["cells"] = [summarize_cell(r, t, billing["found"]) for r, t in zip(rows, transcripts)]
             terminal = {c["condition"]: c for c in sorted(entry["cells"], key=lambda c: c["attempt_index"])}
             entry["criteria"] = criteria(profile, pre, list(terminal.values()), problems, graded, entry["cells"])
             entry["criteria"]["checks"]["batch_complete"] = receipt["batch_complete"]
-            # A11 (I3), A12: every paid response of the batch has billing evidence, and no discrepancy is unresolved
+            # A11 (I3), A13: every request of the batch that may have been billed is evidenced, no halt is unresolved
             entry["criteria"]["checks"]["billing_reconciled"] = (
                 not entry["billing_missing"] and not entry["billing_discrepancies"] and not ledger.state()["halted"])
             entry["criteria"]["qualified"] = all(entry["criteria"]["checks"].values())

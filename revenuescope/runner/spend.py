@@ -54,10 +54,15 @@ ADR-0007 A12 (closure of the A11 findings):
   shorter than or differs from the history the mark records (for example an incomplete or stale restore). The mark is
   rewritten after every append. A complete, consistent loss of all three files cannot be detected locally (ADR-0007
   A12); the gateway key's API-key budget remains a soft second layer.
-* **Every paid response needs billing evidence.** Each settled response (``outcome: response``, failed or not) stays
-  *unverified* until a known provider charge is reconciled against it (a ``verify`` event, with an ``adjust`` for any
-  positive difference) or an audited operator decision records one (``confirm_billing``). Unverified responses block
-  further paid activity (``BillingUnresolved``) and qualification; they are never read as zero.
+* **Every request that may have been billed needs evidence.** The rule is by exclusion (A13): every reservation is
+  *unresolved* unless the gateway refused it with a status that is never billed, or a ``verify`` event evidences its
+  charge. That covers successful and failed responses, timeouts, dropped connections, server errors, truncated bodies,
+  and requests a crash left without a settlement. A ``verify`` event comes from a reconciled provider record (with an
+  ``adjust`` for any positive difference) or from an audited operator decision (``confirm_billing``). Unresolved
+  requests block further paid activity (``BillingUnresolved``) and qualification; they are never read as zero.
+* **Crash-safe writes (A13).** A journal append that fails is rolled back, so it never leaves a partial line. The mark
+  is recounted from the journal after checking the line it vouches for, so a crash between the two writes only leaves
+  it behind until the next append. A mark never moves over history it does not vouch for.
 * **Owner-only files.** The journal, the mark and the activation record are created 0600 in a 0700 directory.
 
 This bounds spending by the provider's *reported* charges and the profile's prices. It is not an absolute guarantee
@@ -72,6 +77,7 @@ lock, so concurrent threads and processes share one budget. It stores amounts an
 import fcntl
 import hashlib
 import json
+import math
 import os
 import threading
 from contextlib import contextmanager
@@ -88,6 +94,7 @@ from .tool_client import generation_id
 FORMAT_ALLOWANCE_TOKENS = 2_000       # tool-definition rendering and system framing the provider adds
 PER_MESSAGE_ALLOWANCE_TOKENS = 16     # role and separator tokens per message
 NEVER_BILLED_STATUSES = frozenset({400, 401, 402, 403, 404, 409, 413, 422, 429})
+NEVER_BILLED_OUTCOMES = frozenset(f"http_{status}" for status in NEVER_BILLED_STATUSES)
 LEDGER_SCHEMA = "revenuescope-spend-ledger-5"   # 2 (A9): id, raise, resolve; 3 (A10): atomic halts, adjust, attempt;
 #                       4 (A11): one ledger per authorization, approved limits, amend; 5 (A12): activation, mark, verify
 ACTIVATION_SCHEMA = "revenuescope-ledger-activation-1"
@@ -150,33 +157,63 @@ def _journal_lines(data: bytes) -> list[bytes]:
     return [line for line in data.split(b"\n") if line.strip()]
 
 
+def _read_mark(journal: Path) -> dict | None:
+    """The journal's high-water mark; None if there is none, ``{}`` if it cannot be read."""
+    mark = mark_path(journal)
+    if not mark.is_file():
+        return None
+    try:
+        recorded = json.loads(mark.read_text(encoding="utf-8"))
+    except ValueError:
+        return {}
+    return recorded if isinstance(recorded, dict) else {}
+
+
+def _vouched(lines: list[bytes], mark: dict) -> bool:
+    """Whether the journal still holds the history its mark records (it may hold more, after a crash between the two
+    writes)."""
+    events = mark.get("events")
+    return type(events) is int and 1 <= events <= len(lines) and \
+        hashlib.sha256(lines[events - 1]).hexdigest() == mark.get("last_sha256")
+
+
+def _interrupted_activation(lines: list[bytes], mark: dict | None) -> bool:
+    """Whether the files are exactly what ``activate`` leaves if it stops before its last write: an empty journal
+    without a mark, or a journal holding only its open event, with no mark or the mark of that one event."""
+    if not lines:
+        return mark is None
+    return len(lines) == 1 and json.loads(lines[0]).get("event") == "open" and \
+        (mark is None or (mark.get("events") == 1 and _vouched(lines, mark)))
+
+
 def history_problems(journal: Path) -> list[str]:
-    """Why an activated ledger's history cannot be trusted (empty if it can). Raises ``NotActivated`` when neither an
-    activation record nor a journal exists."""
-    journal, activation, mark = Path(journal), activation_path(journal), mark_path(journal)
+    """Why an activated ledger's history cannot be trusted (empty if it can). Raises ``NotActivated`` when no activation
+    record, journal or mark exists."""
+    journal, activation, mark = Path(journal), activation_path(journal), _read_mark(journal)
+    lines = _journal_lines(journal.read_bytes()) if journal.is_file() else None
     if not activation.is_file():
-        if journal.exists() or mark.exists():
-            return ["the journal exists without its activation record (an interrupted activation is completed by "
-                    "running activate again; anything else needs reconciliation)"]
-        raise NotActivated("this spending authorization has not been activated on this machine")
+        if lines is None and mark is None:
+            raise NotActivated("this spending authorization has not been activated on this machine")
+        if lines is None:
+            return [f"the journal and the activation record are missing, but a high-water mark records "
+                    f"{mark.get('events')} events: this authorization was activated and may have spent. Do not activate "
+                    "it again"]
+        if _interrupted_activation(lines, mark):
+            return ["activation stopped before its last step, with nothing spent; run activate again to complete it"]
+        return ["the activation record is missing, but the journal has history. Do not activate it again"]
     record = json.loads(activation.read_text(encoding="utf-8"))
-    if not journal.is_file():
+    if lines is None:
         return [f"the journal of ledger {record.get('ledger_id')} (activated {record.get('at')}) is missing"]
-    lines = _journal_lines(journal.read_bytes())
     first = json.loads(lines[0]) if lines else {}
     problems = []
     if first.get("event") != "open" or first.get("ledger_id") != record.get("ledger_id") or \
             first.get("authorization") != record.get("authorization"):
         problems.append("the journal is not the activated ledger")
-    if not mark.is_file():
+    if mark is None:
         problems.append("the ledger's high-water mark is missing")
-    else:
-        recorded = json.loads(mark.read_text(encoding="utf-8"))
-        events = recorded.get("events")
-        if recorded.get("ledger_id") != record.get("ledger_id") or type(events) is not int or events < 1 or \
-                len(lines) < events or hashlib.sha256(lines[events - 1]).hexdigest() != recorded.get("last_sha256"):
-            problems.append(f"the journal is shorter than, or differs from, its recorded history "
-                            f"({len(lines)} events found, {events} recorded)")
+    elif mark.get("ledger_id") != record.get("ledger_id") or not _vouched(lines, mark):
+        problems.append(f"the journal is shorter than, or differs from, its recorded history "
+                        f"({len(lines)} events found, {mark.get('events')} recorded)")
     return problems
 
 
@@ -317,42 +354,65 @@ class SpendLedger:
     def _locked(self):
         with self._thread_lock, open_private(self.path, "a+") as handle:
             fcntl.flock(handle, fcntl.LOCK_EX)
-            handle.seek(0, os.SEEK_END)
-            size = handle.tell()
+            size = os.fstat(handle.fileno()).st_size
             try:
                 yield handle
             finally:
-                handle.seek(0, os.SEEK_END)
-                if handle.tell() != size:
-                    self._update_mark(size)
+                if os.fstat(handle.fileno()).st_size != size:
+                    self._update_mark()
                 fcntl.flock(handle, fcntl.LOCK_UN)
 
-    def _update_mark(self, size: int) -> None:
-        """Advance the journal's high-water mark (A12) over the lines appended after byte ``size``, while the ledger
-        lock is held. Only activated ledgers have a mark."""
-        mark = mark_path(self.path)
-        if not mark.exists():
+    def _update_mark(self) -> None:
+        """Bring the high-water mark (A12) up to the journal's end after an append, while the ledger lock is held. The
+        count comes from the journal itself, and only once the line the mark vouches for is confirmed (A13): a mark
+        left behind by a crash catches up here, and a truncated or replaced journal keeps its old mark, so the next
+        open still halts. Only activated ledgers have a mark."""
+        recorded = _read_mark(self.path)
+        if recorded is None:
             return
-        recorded = json.loads(mark.read_text(encoding="utf-8"))
-        with open(self.path, "rb") as journal:
-            journal.seek(size)
-            appended = _journal_lines(journal.read())
-        if appended:
-            write_private(mark, (json.dumps({**recorded, "events": recorded["events"] + len(appended),
-                                             "last_sha256": hashlib.sha256(appended[-1]).hexdigest()}, sort_keys=True)
-                                 + "\n").encode("utf-8"))
+        lines = _journal_lines(self.path.read_bytes())
+        if _vouched(lines, recorded):
+            write_private(mark_path(self.path), (json.dumps(
+                {**recorded, "events": len(lines), "last_sha256": hashlib.sha256(lines[-1]).hexdigest()},
+                sort_keys=True) + "\n").encode("utf-8"))
 
     @staticmethod
     def _events(handle) -> list[dict]:
-        handle.seek(0)
-        return [json.loads(line) for line in handle.read().splitlines() if line.strip()]
+        with open(handle.fileno(), "rb", closefd=False) as journal:
+            journal.seek(0)
+            return [json.loads(line) for line in _journal_lines(journal.read())]
 
     @staticmethod
     def _append(handle, event: dict) -> None:
-        handle.seek(0, os.SEEK_END)
-        handle.write(json.dumps(event, sort_keys=True) + "\n")
-        handle.flush()
-        os.fsync(handle.fileno())
+        """Append one event durably, or not at all: a failed write (for example a full disk) is rolled back (A13)."""
+        data = memoryview((json.dumps(event, sort_keys=True) + "\n").encode("utf-8"))
+        descriptor = handle.fileno()
+        size = os.fstat(descriptor).st_size
+        try:
+            while data:
+                data = data[os.write(descriptor, data):]
+            os.fsync(descriptor)
+        except BaseException:
+            os.ftruncate(descriptor, size)
+            raise
+
+    @staticmethod
+    def _unresolved(events: list[dict]) -> list[dict]:
+        """Every request that may have been billed and has no billing evidence (A13: by exclusion, see the module
+        notes). A reservation without a settlement is a request a crash interrupted."""
+        settled = {e["id"]: e for e in events if e["event"] == "settle"}
+        verified = {e["id"] for e in events if e["event"] == "verify"}
+        out = []
+        for r in events:
+            if r["event"] != "reserve" or r["id"] in verified:
+                continue
+            settle = settled.get(r["id"])
+            outcome = settle.get("outcome") if settle else "unsettled"
+            if outcome not in NEVER_BILLED_OUTCOMES:
+                out.append({"reservation": r["id"], "outcome": outcome, "response_id": (settle or {}).get("response_id"),
+                            "batch_id": r.get("batch_id"), "run_id": r.get("run_id"),
+                            "attempt_index": r.get("attempt_index"), "booked_usd": (settle or r)["usd"]})
+        return out
 
     @staticmethod
     def _state(events: list[dict]) -> dict:
@@ -377,10 +437,8 @@ class SpendLedger:
             else:
                 open_ += amount
             scopes[r["scope"]] = scopes.get(r["scope"], 0.0) + amount
-        verified = {e["id"] for e in events if e["event"] == "verify"}
-        unverified = sum(1 for e in events if e["event"] == "settle" and e.get("outcome") == "response"
-                         and e["id"] not in verified)
-        return {"committed_usd": committed, "open_usd": open_, "by_scope_usd": scopes, "unverified_responses": unverified,
+        return {"committed_usd": committed, "open_usd": open_, "by_scope_usd": scopes,
+                "unresolved_billing": len(SpendLedger._unresolved(events)),
                 "requests": len(reserved), "unsettled": len(reserved) - len(settled.keys() & reserved.keys()),
                 "halted": None if halted is None else {"reason": halted["discrepancy"]["reason"], "id": halted["id"],
                                                        "at": halted["at"]}}
@@ -483,48 +541,46 @@ class SpendLedger:
                     verified.add(settled["id"])
         return {"adjustments": adjustments, "discrepancies": found, "unmatched": unmatched}
 
-    def unverified_responses(self, batch_id: str | None = None) -> list[dict]:
-        """Paid responses (failed or not) whose provider charge is not yet evidenced (A12)."""
+    def unresolved_billing(self, batch_id: str | None = None) -> list[dict]:
+        """Requests that may have been billed and whose provider charge is not yet evidenced (A12, A13): of one batch,
+        or of the whole authorization."""
         with self._locked() as handle:
-            events = self._events(handle)
-        verified = {e["id"] for e in events if e["event"] == "verify"}
-        return [{"reservation": e["id"], "response_id": e.get("response_id"), "batch_id": e.get("batch_id"),
-                 "run_id": e.get("run_id"), "booked_usd": e["usd"]}
-                for e in events if e["event"] == "settle" and e.get("outcome") == "response"
-                and e["id"] not in verified and (batch_id is None or e.get("batch_id") == batch_id)]
+            pending = self._unresolved(self._events(handle))
+        return [u for u in pending if batch_id is None or u["batch_id"] == batch_id]
 
     def confirm_billing(self, reservation: str, *, provider_usd: float | None, reviewer: str, note: str) -> dict:
-        """An audited operator decision on one unverified paid response (A12): the provider's charge from its own
-        records (booked like a known charge, halting if far above the settlement), or ``None`` to accept the booked
-        amount when no provider record can be obtained. Nothing already booked is removed."""
+        """An audited operator decision on one unresolved request (A12): the provider's charge from its own records
+        (booked like a known charge, halting if far above the booked amount), or ``None`` to accept the booked amount
+        when no provider record can be obtained. A request a crash left unsettled is settled at its full reservation
+        first (A13). Nothing already booked is removed."""
         if not reviewer or not note:
             raise ValueError("A billing confirmation needs a reviewer and a note")
-        pending = {u["reservation"]: u for u in self.unverified_responses()}
-        if reservation not in pending:
-            raise ValueError("No unverified paid response has this reservation ID")
+        if provider_usd is not None and (type(provider_usd) not in (int, float) or not 0 <= provider_usd < math.inf):
+            raise ValueError("The provider charge must be a non-negative amount")
         source = f"operator {reviewer}: {note}"
-        if provider_usd is not None:
-            if type(provider_usd) not in (int, float) or provider_usd < 0:
-                raise ValueError("The provider charge must be a non-negative amount")
-            with self._locked() as handle:
-                events = self._events(handle)
-                settled = next(e for e in events if e["event"] == "settle" and e["id"] == reservation)
-                booked = settled["usd"] + sum(e["usd"] for e in events if e["event"] == "adjust"
-                                              and e["id"] == reservation)
-                difference = provider_usd - booked
-                if difference > 1e-12:
-                    event = {"event": "adjust", "id": reservation, "usd": difference, "booked_usd": booked,
-                             "provider_usd": provider_usd, "source": source, "at": _now()}
-                    if difference > booked * DISCREPANCY_TOLERANCE + 1e-6:
-                        event["discrepancy"] = {"reason": "provider_billing_exceeds_settlement", "booked_usd": booked,
-                                                "provider_usd": provider_usd, "source": source}
-                    self._append(handle, event)
-                self._append(handle, {"event": "verify", "id": reservation, "provider_usd": provider_usd,
-                                      "booked_usd": booked, "source": source, "at": _now()})
-        else:
-            with self._locked() as handle:
-                self._append(handle, {"event": "verify", "id": reservation, "provider_usd": None,
-                                      "accepted_booked": True, "source": source, "at": _now()})
+        with self._locked() as handle:
+            events = self._events(handle)
+            pending = next((u for u in self._unresolved(events) if u["reservation"] == reservation), None)
+            if pending is None:
+                raise ValueError("No request with unresolved billing has this reservation ID")
+            if pending["outcome"] == "unsettled":
+                self._append(handle, {"event": "settle", "id": reservation, "usd": pending["booked_usd"],
+                                      "outcome": "crashed", "batch_id": pending["batch_id"],
+                                      "run_id": pending["run_id"], "attempt_index": pending["attempt_index"],
+                                      "source": source, "at": _now()})
+            booked = pending["booked_usd"] + sum(e["usd"] for e in events if e["event"] == "adjust"
+                                                 and e["id"] == reservation)
+            difference = 0.0 if provider_usd is None else provider_usd - booked
+            if difference > 1e-12:
+                event = {"event": "adjust", "id": reservation, "usd": difference, "booked_usd": booked,
+                         "provider_usd": provider_usd, "source": source, "at": _now()}
+                if difference > booked * DISCREPANCY_TOLERANCE + 1e-6:
+                    event["discrepancy"] = {"reason": "provider_billing_exceeds_settlement", "booked_usd": booked,
+                                            "provider_usd": provider_usd, "source": source}
+                self._append(handle, event)
+            self._append(handle, {"event": "verify", "id": reservation, "provider_usd": provider_usd,
+                                  "accepted_booked": provider_usd is None, "booked_usd": booked, "source": source,
+                                  "at": _now()})
         return {"reservation": reservation, "provider_usd": provider_usd, "halted": self.state()["halted"]}
 
     def record_attempt(self, **evidence) -> None:
@@ -547,7 +603,8 @@ class SpendLedger:
         """The one-time activation of a spending authorization's ledger (A12): an explicit, audited step that creates
         the journal (open event), its high-water mark and, last, the immutable activation record. Refused if the
         authorization was already activated here. An activation interrupted before its record (a journal holding only
-        its open event) is completed; any other existing journal needs reconciliation."""
+        its open event) is completed; any other surviving journal or mark proves earlier activity and is refused
+        (A13)."""
         if not activated_by or not note:
             raise ValueError("An activation needs the operator's name and a note")
         scope_limits = {str(k): float(v) for k, v in (scope_limits or {}).items()}
@@ -561,14 +618,17 @@ class SpendLedger:
         ledger = cls.__new__(cls)
         ledger.path, ledger._thread_lock = path, threading.Lock()
         private_dir(path.parent)
-        if path.exists():
-            lines = _journal_lines(path.read_bytes())
-            first = json.loads(lines[0]) if lines else {}
-            if len(lines) != 1 or first.get("event") != "open" or first.get("authorization") != authorization:
-                raise LedgerHistoryMissing("A journal with history exists for this authorization without an activation "
-                                           "record; reconcile it (ADR-0007 A12) instead of activating")
-            ledger.ledger_id = first["ledger_id"]
+        if path.exists() or mark_path(path).exists():
+            lines = _journal_lines(path.read_bytes()) if path.exists() else []
+            if not _interrupted_activation(lines, _read_mark(path)) or \
+                    (lines and json.loads(lines[0]).get("authorization") != authorization):
+                raise LedgerHistoryMissing("This authorization cannot be activated: " + "; ".join(history_problems(path))
+                                           + " (restore the state directory with its outputs, or obtain a new approval; "
+                                           "ADR-0007 A12)")
+            ledger.ledger_id = json.loads(lines[0])["ledger_id"] if lines else None
         else:
+            ledger.ledger_id = None
+        if ledger.ledger_id is None:
             ledger.ledger_id = uuid4().hex
             with ledger._locked() as handle:
                 ledger._append(handle, {"event": "open", "schema": LEDGER_SCHEMA, "ledger_id": ledger.ledger_id,

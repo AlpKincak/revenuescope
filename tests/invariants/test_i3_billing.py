@@ -57,7 +57,7 @@ def test_a_record_without_a_numeric_charge_is_missing_evidence_not_zero(tmp_path
     blocked_after_first(report)
     assert {m for m, _ in gateway.requests} == {report["models"][0]["model_id"]}
     assert report["ledger"]["committed_usd"] > 0 and not any(e["event"] == "adjust" for e in events(tmp_path))
-    assert report["ledger"]["unverified_responses"] == report["models"][0]["billing_missing"]
+    assert report["ledger"]["unresolved_billing"] == report["models"][0]["billing_missing"]
 
 
 def test_a_small_positive_difference_is_booked_without_halting(tmp_path):
@@ -104,7 +104,7 @@ def test_delayed_records_block_until_they_arrive(tmp_path):
     preflights = [b for m, b in gateway.requests if m == model and b["messages"][0]["content"] == PREFLIGHT_PROMPT]
     assert len(preflights) == 1                          # never resent
     assert all(m["criteria"]["qualified"] for m in second["models"])
-    assert second["ledger"]["unverified_responses"] == 0
+    assert second["ledger"]["unresolved_billing"] == 0
 
 
 def test_resolving_a_discrepancy_keeps_every_charge_and_requalifies_only_with_reconciled_billing(tmp_path):

@@ -71,9 +71,9 @@ def test_a_journal_without_its_activation_record_halts(tmp_path):
     plan, reg, ref = approved(tmp_path, limit=1.0)
     go(plan, reg, tmp_path / "s0", costed(), "b0")
     activation_path(ledger_of(ref).path).unlink()
-    with pytest.raises(LedgerHistoryMissing, match="without its activation record"):
+    with pytest.raises(LedgerHistoryMissing, match="activation record is missing, but the journal has history"):
         go(plan, reg, tmp_path / "s1", costed(), "b1")
-    with pytest.raises(LedgerHistoryMissing, match="with history exists"):
+    with pytest.raises(LedgerHistoryMissing, match="cannot be activated"):
         activate(plan, DEV, activated_by="alp", note="re-activate", approvals_path=reg)
 
 
@@ -291,13 +291,13 @@ def test_an_operator_can_resolve_billing_that_never_arrives_without_losing_charg
     gateway = Scripted("route", delayed=True)
     stage1(tmp_path, gateway)
     ledger = ledger_of(reference(tmp_path), simulated=False)
-    pending = ledger.unverified_responses()
+    pending = ledger.unresolved_billing()
     committed = ledger.state()["committed_usd"]
     assert len(pending) == 1
     choice = ["--accept-booked"] if decision == "--accept-booked" else ["--usd", repr(pending[0]["booked_usd"] * 1.01)]
     assert recovery.main(["billing", "--authorization", reference(tmp_path), "--reservation", pending[0]["reservation"],
                           *choice, "--reviewer", "alp", "--note", "gateway dashboard shows the charge"]) == 0
-    assert ledger.unverified_responses() == [] and ledger.state()["committed_usd"] >= committed
+    assert ledger.unresolved_billing() == [] and ledger.state()["committed_usd"] >= committed
     report = stage1(tmp_path, gateway)
     assert all(m["criteria"]["qualified"] for m in report["models"][1:])
 
@@ -325,7 +325,7 @@ def test_stage1_stores_exports_reports_and_ledgers_are_owner_only(tmp_path, perm
         for path, mode in modes(root):
             if path.is_dir():
                 assert mode == 0o700, (path, oct(mode))
-            elif not path.name.startswith("scores-"):            # the frozen grader's own output, in a 0700 directory
+            else:                                    # A13: including the frozen grader's score files
                 assert mode == 0o600, (path, oct(mode))
     assert stat.S_IMODE((state / "execution.lock").stat().st_mode) == 0o600
 

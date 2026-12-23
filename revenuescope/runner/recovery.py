@@ -16,9 +16,11 @@ A Stage 1 preflight is reconciled the same way (A11, I2): its run is ``<batch>/p
 A billing discrepancy (A11, I3) halts the authorization's ledger. After checking the provider's billing records, a
 person records a ``resolve`` event; nothing is removed, so every settled and adjusted charge stays committed.
 
-A paid response without billing evidence (A12) blocks further paid requests. When the provider's record cannot be
-obtained automatically, a person records its charge from the provider's own records (``--usd``), or accepts the booked
-amount (``--accept-booked``); either is a ``verify`` event with the reviewer and note.
+A request that may have been billed and has no billing evidence (A12, A13) blocks further paid requests. That includes
+timeouts, dropped connections, server errors and requests a crash interrupted, which have no generation record to look
+up. A person records the charge from the provider's own records (``--usd``), or accepts the booked amount
+(``--accept-booked``); either is a ``verify`` event with the reviewer and note. After a crash, ``attempt`` lists the
+reservations of that attempt that still need this.
 
 A12: every recovery operation holds the same exclusive execution lock as paid execution, so it refuses while an
 execution is active (``ExecutionBusy``), and an attempt reconciliation refuses a store bound to another ledger.
@@ -98,7 +100,8 @@ def _resolve(store_root: Path, ledger: SpendLedger, *, batch_id: str, run_id: st
         raise ValueError("decision must be discard or record")
     ledger.record_resolution(batch_id=batch_id, run_id=run_id, attempt_index=attempt, reviewer=reviewer, note=note,
                              **entry)
-    return entry
+    return {**entry, "unresolved_billing": [u["reservation"] for u in ledger.unresolved_billing(batch_id)
+                                            if u["run_id"] == run_id]}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -106,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     attempt = commands.add_parser("attempt", help="reconcile an uncertain attempt or preflight")
     discrepancy = commands.add_parser("discrepancy", help="resolve a billing discrepancy halt")
-    billing = commands.add_parser("billing", help="record the charge of a paid response without billing evidence")
+    billing = commands.add_parser("billing", help="record the charge of a request without billing evidence")
     billing.add_argument("--reservation", required=True, help="its reservation ID (authority status lists them)")
     charge = billing.add_mutually_exclusive_group(required=True)
     charge.add_argument("--usd", type=float, help="the charge from the provider's own records")

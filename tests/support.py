@@ -85,6 +85,6 @@ def activate(plan_path: Path, approvals_path: Path, *, root: Path = DEV, **kw):
 def confirm_booked(ledger) -> None:
     """A12: a simulated provider whose billing record equals each booked charge, recorded as an operator
     confirmation so later executions are not blocked (billing tests use real reconciliation instead)."""
-    for pending in ledger.unverified_responses():
+    for pending in ledger.unresolved_billing():
         ledger.confirm_billing(pending["reservation"], provider_usd=pending["booked_usd"], reviewer="simulated provider",
                                note="test: the provider record equals the booked charge")

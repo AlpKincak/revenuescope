@@ -229,7 +229,7 @@ def ledger_status(auth: Authorization) -> dict:
         return {"activated": True, "ledger": str(auth.ledger_path), "history_problems": problems}
     ledger = SpendLedger.open_existing(auth.ledger_path)
     return {"activated": True, "ledger": str(auth.ledger_path), "state": ledger.state(),
-            "unverified_responses": ledger.unverified_responses()}
+            "unresolved_billing": ledger.unresolved_billing()}
 
 
 def authorize(plan_path: Path, root: Path, *, approvals_path: Path = APPROVALS, freeze: dict | None = None,

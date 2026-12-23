@@ -1,6 +1,6 @@
 # Stage 1 runbook: public qualification (ADR-0007 A11)
 
-**Status:** ready to use after the targeted independent confirmation of A12, and only with the approvals in step 1.
+**Status:** ready to use after the targeted independent confirmation of A13, and only with the approvals in step 1.
 Nothing here is approved expenditure. The $12.50 lineup limit below is a **planning assumption**.
 
 Stage 1 sends only the **public** development world `dev_corvane_001` (task `t01`, conditions A, B and C once) to three
@@ -20,9 +20,12 @@ repository's `datasets/v0.2` and any split other than `dev`.
 - **Activation once (A12).** The ledger is created only by the explicit `activate` step (section 3). Every run
   resumes it, and halts before sending anything if its journal is missing, shorter than its recorded history, or not
   the activated ledger.
-- **Billing evidence for every paid response (A12).** Every paid response, including a failed preflight and a failed
-  attempt before a re-attempt, needs a matching provider charge. Until it has one, nothing further is sent and the
-  model cannot qualify.
+- **Billing evidence for every request that may have been billed (A12, A13).** That includes failed preflights, failed
+  attempts before a re-attempt, timeouts, dropped connections, server errors and requests a crash interrupted. Only
+  refusals the gateway never bills (HTTP 400, 401, 402, 403, 404, 409, 413, 422, 429) are exempt. Until every such
+  request has a provider charge or your recorded decision, the model cannot qualify, and no later model and no rerun
+  sends anything. The check runs before each preflight and each model's three cells, not between the cells, so a model
+  that is already running finishes its cells.
 - **Fail closed (I2, I3).** An uncertain request, a billing discrepancy or missing billing evidence stops the run or
   prevents qualification until a person reconciles it (section 6).
 - **Clean tree.** The run refuses uncommitted changes, so it records an exact code version.
@@ -90,7 +93,7 @@ missing or inconsistent ledger, follow section 6e.
 restore them together, never one without the other.
 
 **Which commit runs.** Recommended: the merged main after the technical merge gate (confirmation, owner reviews, CI).
-At minimum: the confirmed A12 commit with only the approval entry committed on top.
+At minimum: the confirmed A13 commit with only the approval entry committed on top.
 
 ## 4. Offline checks (no request sent)
 
@@ -110,13 +113,14 @@ uv run python -m revenuescope.runner.qualify --plan configs/v02-stage1.plan.json
 ```
 
 **Sequence per model**, cheapest first (DeepSeek, Terra, Sonnet):
-1. persist the schedule, and reconcile the billing of this model's earlier paid responses;
-2. stop if any paid response under the authorization still lacks billing evidence;
+1. persist the schedule (before the first model, the run also looks up every charge that earlier runs left unresolved,
+   for any model);
+2. stop if any request under the authorization still lacks billing evidence;
 3. claim and send the preflight, then reconcile its billing, whether it passed or failed;
 4. run A, B and C (after the same billing check);
 5. export an immutable snapshot;
 6. replay A and grade with the frozen grader (pipeline check only);
-7. reconcile the billing of every paid response of the batch, failed ones included;
+7. reconcile the billing of every request of the batch, failed ones included;
 8. evaluate the criteria.
 
 The command prints the credits before and after, the ledger state and the qualification per model. The full local
@@ -134,7 +138,8 @@ report is `<output>/stage1-report.json` (restricted: it names runs).
 | A provider charge above the reservation or the profile's prices, or a gateway charge more than 5% above the settled amount | Booked and halted in one ledger event; nothing more is sent | Section 6b |
 | An uncertain request: claimed but with no durable result, for example after a crash or Ctrl-C during a request | The run stops; the next run refuses to continue (an interruption between requests simply resumes) | Section 6a |
 | A preflight fails for a non-spending reason (route, ZDR, key) | Its charge is reconciled; that model is skipped, and the next model runs only if that billing is evidenced | Investigate the route |
-| A paid response (successful or failed) has no generation record, or one without a charge | The model does not qualify (`billing_reconciled` false), and nothing further is sent | Section 6d, then 6f if the record never arrives |
+| A response has no generation record, or one without a charge | The model does not qualify (`billing_reconciled` false); no later model and no rerun sends anything | Section 6d, then 6f if the record never arrives |
+| A request times out, loses its connection, gets a server error (5xx) or a truncated body | Booked at its worst case. No generation record can be looked up, so it blocks like the row above | Section 6f, then rerun |
 | The ledger's journal is missing, shorter than its recorded history, or not the activated ledger | Halts before anything is sent | Section 6e |
 
 ## 6. Manual reconciliation (always audited: reviewer and note go into the ledger)
@@ -153,7 +158,8 @@ uv run python -m revenuescope.runner.recovery attempt --authorization stage1-202
 ```
 
 `discard` keeps every booked charge and lets the attempt run once more. `record` applies only when the attempt's row
-and transcript are intact but its producer record is missing.
+and transcript are intact but its producer record is missing. The command prints `unresolved_billing`: the reservation
+IDs of that attempt that still need a charge. Resolve each with section 6f before rerunning.
 
 **b. Billing discrepancy.** Compare with the gateway's invoice or generation records, then:
 
@@ -168,17 +174,20 @@ Nothing is removed: every settled and adjusted charge stays committed.
 entry (an approved change), then rerun the same command. The ledger records an `amend` event; only outstanding cells
 run, and nothing is resent.
 
-**d. Delayed provider records.** Rerun the same command later. Each model reconciles its earlier responses first;
-complete batches send nothing.
+**d. Delayed provider records.** Rerun the same command later, whichever model the record belongs to. The run looks up
+every unresolved charge first; complete batches send nothing.
 
-**e. Missing or inconsistent ledger (A12).** Stop, and do not activate again. Restore `~/.revenuescope/` and the output
+**e. Missing or inconsistent ledger (A12).** A crash or a full disk does not cause this; it means files were lost,
+replaced or rolled back. Stop, and do not activate again (activation is refused while any ledger file survives; if all
+of them are gone it cannot be refused, so this step is yours to respect). Restore `~/.revenuescope/` and the output
 directory together from the same backup, then rerun. If the journal cannot be recovered, the authorization stays
 blocked: obtain a new approval with a new spending authorization reference, whose cap accounts for the spending the
 gateway dashboard shows under the old one.
 
-**f. A provider record that never arrives.** `authority status` lists the responses still lacking billing evidence,
-with their reservation IDs. Take the charge from the gateway dashboard and record it, or accept the booked amount if
-no record exists:
+**f. A charge that cannot be looked up.** This covers a provider record that never arrives, and every timeout, dropped
+connection, 5xx or crashed request. `authority status` lists the requests still lacking billing evidence, with their
+reservation IDs and what happened. Take the charge from the gateway dashboard and record it, or accept the booked amount
+(for a failed request, its worst case) if no record exists:
 
 ```bash
 uv run python -m revenuescope.runner.recovery billing --authorization stage1-2026-12-alp \
