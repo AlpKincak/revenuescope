@@ -121,6 +121,31 @@ dataset, gold key, task definition, scoring rule, grader or stated conclusion ch
   - the public-only Stage 1 driver (`revenuescope/runner/qualify.py`) and its plan (`configs/v02-stage1.plan.json`),
     tested against simulated endpoints;
   - no request was sent to any provider; Stage 1 waits for a verified credit balance.
+- **Reporting corrections after the R0 audit (ADR-0007, amendment A8):**
+  - the evidence-complete rate uses the frozen grader's `evidence_complete`. It had read a field attribution never
+    emits and printed 0%. Task-relevant completeness is reported separately;
+  - one eligibility rule for every estimate (infrastructure excluded); calls per exact success uses the registered
+    divisor;
+  - task-weighted section 3 estimates with world-clustered intervals;
+  - reconciliation of every scheduled cell against the batch manifest; the grader input enforces D10 and lists cells
+    without attempts;
+  - tool-call accounting re-checked: ADR-0006 and the runtime agree, and regression tests pin the v0.2 settings;
+  - malformed tool calls (missing, null, empty, non-string or invalid function names) are one class, ended as
+    ambiguous infrastructure failures with one re-attempt. Minimum evidence goes to the controlled-access transcript;
+    ambiguous cases are counted, with a sensitivity analysis; the policy is frozen (`a8-tool-call-provenance-1`);
+  - a spending-guard refusal interrupts the batch without creating an attempt; only outstanding cells resume;
+  - evaluation results only from an authoritative, final, audited evaluation batch (`--evaluation`);
+  - transcript schema 2; no dataset, key, protocol, grader or dispatcher change, and no stored result was affected.
+- **Remediation after the independent A8 review (ADR-0007, amendment A9; not merged):**
+  - official evaluation results only from an approved plan with a complete grid. The lineage is verified from plan to
+    attempts to grader input, and the frozen grader is re-executed (`revenuescope.analysis.official`). The approvals
+    registry is empty;
+  - one durable spending ledger per batch, with audited raises, fail-closed billing discrepancies and per-turn
+    attribution. Paid managed execution is disabled; spending is bounded by reported charges, not guaranteed zero;
+  - the runner bundle is packaged from its computed import closure and tested in an isolated environment;
+  - sanitized error codes, release projections and a release check on the exact artifact;
+  - diagnostic completeness checks; snapshot exports; explicit pending states;
+  - a malformed-response policy and statistical reporting rules are proposed for approval, not implemented.
 - **Valkyrie infrastructure re-attempts (ADR-0006, D10):**
   - `matched_retry.py` plans, bundles and merges one re-attempt for provider and harness failures and missing cells;
     model outcomes are never retried, whether or not they are correct;

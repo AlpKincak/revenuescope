@@ -125,6 +125,8 @@ o200k.
 2. Stage 1 passes:
    - every request reports usage;
    - tool calls parse and validate;
+   - no attempt, including one later replaced by a re-attempt, has a structurally malformed tool call. Any such call
+     sends the provider route for investigation before evaluation (ADR-0007 A8.7, P5);
    - the A run reaches an accepted submission or an honest limit status;
    - B and C return parseable JSON under the ADR-0005 envelope.
    - A correct answer is not required.
@@ -135,7 +137,18 @@ o200k.
    - infrastructure failures after the single re-attempt stay at or below 5% of cells.
 4. The Stage 2 transcripts replay, collect and grade through the frozen grader without a harness error.
 
+**Execution (ADR-0007 A9, A10).** Calibration and evaluation run locally, one execution at a time, only through
+`revenuescope.runner.execute`. Each batch starts only under an approval for its stage and plan file
+(`decisions/evaluation-approvals.json`), and spends from that approval's one ledger with its aggregate and per-model
+caps (ADR-0007 A11).
+An attempt that was claimed but not committed, or any partial artifact, halts the batch for audited manual
+reconciliation (`python -m revenuescope.runner.recovery`). Only `revenuescope.analysis.official` labels evaluation
+results; official publication is disabled until the publication milestone (A11).
+
 **Stop immediately** (pause the batch, record the reason, ask Alp):
+- a spending-guard refusal or billing discrepancy. The batch is incomplete: completed outcomes stay, the refused cell
+  is not an attempt, and only outstanding cells resume under the same manifest and the same ledger after an audited
+  limit raise or discrepancy resolution (ADR-0007 A8.9, A9.3);
 - a provider rejects a request for context length. Fix the profile and re-plan; the affected cells are never excluded
   from results;
 - any harness error, a replay mismatch or a collector verification failure;

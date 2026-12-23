@@ -1,0 +1,5 @@
+{
+  "schema": "revenuescope-evaluation-approvals-3",
+  "note": "ADR-0007 A9-A11. Paid execution (Stage 1, calibration, evaluation) runs only through revenuescope.runner.execute (Stage 1: revenuescope.runner.qualify), for a plan file whose SHA-256 is approved here for its stage. Each approval names: stage (stage1, calibration or evaluation), plan_sha256, plan_path, approved_by, approved_on, runner_source_sha256, batch_runner_sha256, tool_call_policy, grader_source_sha256, analysis {resamples: 2000, seed: 0}, spending_authorization (a reference that names this approval's one ledger; no other approval may name it), limit_usd (the aggregate cap) and scope_limits (a cap for every model of the plan, required, each within the aggregate). The ledger is opened from the approval at ~/.revenuescope/ledgers/<sha256(reference)>.jsonl; changing a cap here is recorded in it as an audited amend event. Print a template with python -m revenuescope.runner.authority template. Entries are added only by an approved change; no plan is approved yet.",
+  "approvals": []
+}

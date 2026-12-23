@@ -56,6 +56,7 @@ def test_hosted_bundle_uses_one_managed_request_per_condition(tmp_path, monkeypa
             )
 
     monkeypatch.setattr(managed_agent, "ChatCompletionsProvider", FakeProvider)
+    monkeypatch.setattr(managed_agent, "HISTORICAL_EXECUTION_ENABLED", True)   # legacy re-check only (A10)
     rows = []
     for path in paths:
         cell = json.loads(path.read_text(encoding="utf-8"))
@@ -121,6 +122,7 @@ def test_calibration_bundle_only_uses_helix_and_excludes_both_rows(tmp_path, mon
             )
 
     monkeypatch.setattr(managed_agent, "ChatCompletionsProvider", FakeProvider)
+    monkeypatch.setattr(managed_agent, "HISTORICAL_EXECUTION_ENABLED", True)   # legacy re-check only (A10)
     for candidate in paths:
         cell = json.loads(candidate.read_text(encoding="utf-8"))
         managed_agent.run_cell(

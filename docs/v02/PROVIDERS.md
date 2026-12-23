@@ -201,14 +201,18 @@ therefore have five independent layers.
   - 3.5M cumulative input cap;
   - `load_plan` accepts all three profiles.
 
-**Command** (paid, needs the key file):
+**Command** (paid; needs the key file and a committed Stage 1 approval). Exact procedure:
+[STAGE1_RUNBOOK.md](STAGE1_RUNBOOK.md).
 ```bash
 uv run python -m revenuescope.runner.qualify --plan configs/v02-stage1.plan.json --output <dir> \
-  --limit-usd 10 --model-limit deepseek/deepseek-v4.1-flash=1 \
-  --model-limit openai/gpt-6.1-terra=3 --model-limit anthropic/claude-sonnet-5.5=5.5 --execute
+  --authorization <reference> --execute
 ```
 
-Without `--execute` it checks the plan offline.
+Without `--execute` it checks the plan offline and shows the approval's caps and ledger. ADR-0007 A11: the command
+takes no limits. The aggregate cap and every per-model cap come from the plan's `stage1` approval, and every request,
+including the preflights, spends from that approval's one ledger. `--authorization` must equal the approval's
+reference. Without an approval it reads no key and contacts nothing. Planning assumption (not approved): $12.50, with
+$1 / $4 / $7.50 per model ([BUDGET_AND_MODELS.md](BUDGET_AND_MODELS.md)).
 
 **What the command does:**
 - It refuses any dataset root other than the repository's public `datasets/v0.2` and any split other than `dev`.
@@ -221,6 +225,9 @@ Without `--execute` it checks the plan offline.
 - all three cells run without an infrastructure failure;
 - every request reports usage;
 - A's tool calls parse, and A ends in an accepted submission or an honest limit status;
+- no attempt has a structurally malformed tool call (ADR-0007 A8.7, P5). Attempts a re-attempt replaced are checked too;
+- the batch is complete: no pending re-attempt or interruption (A9). A resumed Stage 1 exports to a new snapshot and
+  reuses its recorded preflight.
 - B and C return a parseable ADR-0005 envelope;
 - no output is truncated;
 - every request was served by the pinned provider;
@@ -328,3 +335,28 @@ and billed cost against the ledger.
    - human practitioner review, and optional AI blind review, each with its own approval;
    - external backup copies and an offline copy of the backup key;
    - licensing clearance.
+
+## Spending bound after A9
+
+The safeguards bound spending by the charges a provider *reports* and by the profile's prices:
+- every request reserves its worst case first;
+- a reported charge always counts;
+- a charge above its reservation, or above the profile's prices, halts the ledger until an audited resolution;
+- each batch is bound to one ledger.
+
+This is not an absolute guarantee of zero out-of-pocket cost. Provider billing can differ from reported usage, gateway
+budgets are soft, and credit eligibility must be checked in the provider's dashboard. Managed (Valkyrie) execution
+against a real provider is disabled because a sandbox cannot share the ledger (ADR-0007 A9.4).
+
+**After A10:** a discrepancy and its charge are one ledger event, so no request can be sent between them. Stage 1
+reconciles the gateway's generation records into the ledger before any further paid activity and before it qualifies a
+model; a gateway charge above the settled amount halts the ledger and fails `billing_reconciled`. One execution runs
+at a time (an exclusive lock), every attempt is claimed before its first request, and any claimed-but-uncommitted
+attempt halts for audited reconciliation, so no attempt is paid twice without a record.
+
+**After A11:**
+- One spending authorization governs all of its spending. The ledger is the approval's own, with its aggregate and
+  per-model caps, whatever the output directory, restart or interruption.
+- The preflight is claimed and locked like every other paid request.
+- Every known positive gateway difference is booked; only a large one halts.
+- Missing billing evidence prevents qualification and is never read as zero.

@@ -11,7 +11,13 @@ Statuses follow the grader's missingness policy:
   without a tool call);
 * ``budget_exhausted``: the turn limit, a cumulative token cap or (v0.2) the context window was reached first;
 * ``timeout``: the run's wall-clock limit was exceeded;
-* ``provider_error``: the provider failed or a request timed out (infrastructure, excluded from results).
+* ``provider_error``: the provider failed or a request timed out (infrastructure, excluded from results). Since
+  ADR-0007 A8.7 this includes a response with a structurally malformed tool call (missing, null, empty, non-string or
+  rule-breaking function name): its provenance is ambiguous, so the attempt ends as an ambiguous infrastructure failure
+  with the fixed error code ``malformed_tool_call`` and the minimum evidence in the transcript's ``failure``.
+
+A spending-guard refusal (A7.3) is not an attempt: nothing was sent for that request. It propagates to the batch
+runner, which records an interruption and leaves the cell outstanding (A8.9); no raw row is written.
 
 A retrieval budget that runs out does not end the run: the agent can still submit (D7).
 
@@ -33,15 +39,17 @@ from .conditions import PreparedCondition
 from .encoding import render_tool_content
 from .inference import InferenceProfile
 from .mock import ProviderError, ProviderTimeout
+from .package import runner_identity
+from .spend import SpendLimitReached
 from .records import RAW_VALIDATOR
 from .schedule import logical_run_id
 from .search import STRICT_AND_V1, SearchPolicy
-from .tool_client import AssistantTurn, ChatClient, SingleTurnProvider
+from .tool_client import TOOL_CALL_POLICY, AssistantTurn, ChatClient, SingleTurnProvider, failure_record, sanitized_error
 from .tools import (
     RETRIEVAL_BUDGET, SUBMISSION_ATTEMPTS, ToolEnvironment, tool_specs, tool_specs_sha256,
 )
 
-TRANSCRIPT_SCHEMA = "revenuescope-transcript-1"
+TRANSCRIPT_SCHEMA = "revenuescope-transcript-3"   # 2 (A8): tool_call_policy, failure; 3 (A9): runner_source_sha256
 REMINDER = "Call submit_answer with your final JSON object."
 
 
@@ -80,9 +88,14 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def _sum(values: list[int | None]) -> int | None:
+def usage_total(values: list[int | None]) -> int | None:
+    """A run's usage total (A11, I4: the one convention producer and verifier share): the sum of the turns that reported
+    usage, or None only if no turn reported it. A turn without usage never turns a known total into None."""
     known = [value for value in values if value is not None]
     return sum(known) if known else None
+
+
+_sum = usage_total
 
 
 def run_condition_a(
@@ -120,7 +133,7 @@ def run_condition_a(
     turns: list[dict] = []
     started_at, started = _now(), clock()
     reminders = 0
-    status, error, last_finish = None, None, None
+    status, error, last_finish, failure = None, None, None, None
     request_chars: list[int] = []
     specs_chars = len(canonical(specs))
 
@@ -143,11 +156,11 @@ def run_condition_a(
         request_chars.append(chars)
         try:
             turn: AssistantTurn = client.complete([dict(m) for m in messages], specs)
-        except ProviderTimeout as exc:
-            status, error = "provider_error", str(exc)
-            break
-        except ProviderError as exc:
-            status, error = "provider_error", str(exc)
+        except SpendLimitReached:
+            raise                                   # an interruption, not an attempt outcome (A8.9)
+        except ProviderError as exc:                # includes timeouts and malformed tool calls (A8.7)
+            status, error = "provider_error", sanitized_error(exc)
+            failure = failure_record(exc, turn=len(turns))
             break
         last_finish = turn.finish_reason
         first_call = len(env.trace)
@@ -226,6 +239,8 @@ def run_condition_a(
         "limits": asdict(limits),
         "accounting": {**env.accounting(), "reminders": reminders, "turns": len(turns)},
         "usage_complete": all(t["input_tokens"] is not None and t["output_tokens"] is not None for t in turns),
+        "tool_call_policy": TOOL_CALL_POLICY, "runner_source_sha256": runner_identity(),
+        "failure": failure,
         "turns": turns,
         "messages": messages,
         "raw_row_sha256": sha256_text(canonical(row)),
@@ -243,6 +258,7 @@ def single_turn_transcript(row: dict, provider: SingleTurnProvider, profile: Inf
         "model_id": row["model_id"], "status": row["status"], "error": row["error"], "provider": profile.provider,
         "inference_profile": profile.to_dict(), "inference_profile_sha256": profile.sha256,
         "prompt_sha256": sha256_text(prepared.prompt),
+        "tool_call_policy": TOOL_CALL_POLICY, "runner_source_sha256": runner_identity(), "failure": provider.failure,
         "turns": [] if turn is None else [{
             "index": 0, "input_tokens": turn.input_tokens, "output_tokens": turn.output_tokens,
             "elapsed_ms": turn.elapsed_ms, "cost_usd": turn.cost_usd, "finish_reason": turn.finish_reason,

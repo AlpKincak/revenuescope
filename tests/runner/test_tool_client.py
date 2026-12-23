@@ -1,10 +1,15 @@
 """Inference profiles and the tool-calling Chat Completions client, with an injected transport (no network)."""
 
+import json
+
 import pytest
 
 from revenuescope.runner.inference import VERCEL_GATEWAY_URL, InferenceProfile
 from revenuescope.runner.mock import ProviderError
-from revenuescope.runner.tool_client import ChatCompletionsClient, SingleTurnProvider
+from revenuescope.runner.tool_client import (
+    MODEL_GENERATED_RULES, TOOL_CALL_POLICY, ChatCompletionsClient, MalformedToolCall, SingleTurnProvider,
+    classify_malformed, tool_call_defect,
+)
 
 BASE = dict(profile_id="p1", model_id="vendor/model-x", provider="openai-compatible",
             base_url="https://models.example/v1/", max_output_tokens=4096)
@@ -72,6 +77,50 @@ def test_malformed_envelopes_are_provider_errors():
                 {"choices": [{"message": {"content": None, "tool_calls": [{"function": None}]}}]}):
         with pytest.raises(ProviderError):
             client(lambda body, bad=bad: bad).complete([], None)
+
+
+MALFORMED = {
+    "entry_not_object": "call",
+    "function_missing": {"id": "c1", "type": "function"},
+    "function_not_object": {"id": "c1", "type": "function", "function": "search_crm"},
+    "name_missing": {"id": "c1", "type": "function", "function": {"arguments": "{}"}},
+    "name_null": {"id": "c1", "type": "function", "function": {"name": None, "arguments": "{}"}},
+    "name_not_string": {"id": "c1", "type": "function", "function": {"name": 7, "arguments": "{}"}},
+    "name_empty": {"id": "c1", "type": "function", "function": {"name": "", "arguments": "{}"}},
+    "name_invalid": {"id": "c1", "type": "function", "function": {"name": "functions.search_crm", "arguments": "{}"}},
+}
+
+
+@pytest.mark.parametrize("defect", sorted(MALFORMED))
+def test_every_malformed_function_name_shape_is_one_ambiguous_class(defect):
+    """ADR-0007 A8.7: missing, null, empty, non-string and rule-breaking names are treated alike. The error carries
+    fixed codes only; the minimum evidence travels on the exception for the controlled-access transcript."""
+    good = {"id": "ok", "type": "function", "function": {"name": "search_crm", "arguments": '{"query": "secret"}'}}
+    message = {"role": "assistant", "content": "visible text", "reasoning_content": "private plan",
+               "tool_calls": [good, MALFORMED[defect]]}
+    usage = {"prompt_tokens": 9, "completion_tokens": 4, "completion_tokens_details": {"reasoning_tokens": 2}}
+    with pytest.raises(MalformedToolCall) as caught:
+        client(lambda body: {**response(message, "tool_calls", usage), "id": "gen_1"}).complete([], [])
+    exc = caught.value
+    assert str(exc) == f"malformed_tool_call: {defect}" and "secret" not in str(exc)
+    ev = exc.evidence
+    assert ev["policy"] == TOOL_CALL_POLICY and ev["classification"] == "ambiguous_infrastructure"
+    assert [(d["index"], d["defect"]) for d in ev["defects"]] == [(1, defect)]
+    assert ev["defects"][0]["entry"] == MALFORMED[defect] and len(ev["defects"][0]["entry_sha256"]) == 64
+    assert (ev["tool_call_count"], ev["finish_reason"], ev["input_tokens"], ev["reasoning_tokens"]) == (2, "tool_calls", 9, 2)
+    assert (ev["content_chars"], ev["reasoning_chars"], ev["response_id"]) == (12, 12, "gen_1")
+    assert "visible text" not in json.dumps(ev) and "private plan" not in json.dumps(ev)   # lengths only
+    assert classify_malformed(ev) == "ambiguous_infrastructure" and MODEL_GENERATED_RULES == ()
+
+
+def test_well_formed_unknown_names_still_reach_the_dispatcher():
+    """A well-formed name of a tool that does not exist is the model's choice: charged as unknown_tool (ADR-0006)."""
+    message = {"role": "assistant", "content": None,
+               "tool_calls": [{"id": "c1", "type": "function", "function": {"name": "browse_everything", "arguments": "{}"}}]}
+    turn = client(lambda body: response(message, "tool_calls")).complete([], [])
+    assert [(c.call_id, c.name) for c in turn.tool_calls] == [("c1", "browse_everything")]
+    assert tool_call_defect({"function": {"name": "x" * 64}}) is None
+    assert tool_call_defect({"function": {"name": "x" * 65}}) == "name_invalid"
 
 
 def test_single_turn_adapter_for_b_and_c():

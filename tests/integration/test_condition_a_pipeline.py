@@ -4,7 +4,7 @@ Two simulated models answer at the HTTP-response level (the OpenAI-compatible wi
 
 * ``sim/careful`` (OpenAI-compatible profile): in A it follows a derivable targeted route, paging with cursors, then
   submits the answer; in B and C it answers directly;
-* ``sim/sloppy`` (Vercel Gateway profile): in A it fetches all 35 records in one parallel turn (5 over budget), then
+* ``sim/sloppy`` (a second simulated profile; A10 builds managed bundles only for simulated endpoints): in A it fetches all 35 records in one parallel turn (5 over budget), then
   submits an answer that includes the look-alike decoy Helix Health Partners; in B and C it includes the decoy too.
 
 The pipeline runs: plan → Valkyrie bundle → every cell through the bundled agent → verifying collector (with A trace
@@ -27,7 +27,6 @@ from revenuescope.data import artifacts
 from revenuescope.diagnostics.attribution import attribute_batch
 from revenuescope.diagnostics.reachability import find_route
 from revenuescope.diagnostics.worlds import World
-from revenuescope.runner.inference import VERCEL_GATEWAY_URL
 from revenuescope.runner.matched import load_plan
 from revenuescope.runner.matched_agent import run_cell
 from revenuescope.runner.matched_bundle import build_matched_bundle
@@ -46,8 +45,10 @@ PLAN = {
     "profiles": [
         {"profile_id": "careful-1", "model_id": "sim/careful", "provider": "openai-compatible",
          "base_url": "https://sim.invalid/v1", "max_output_tokens": 2048, "temperature": 0},
-        {"profile_id": "sloppy-1", "model_id": "sim/sloppy", "provider": "vercel-gateway", "base_url": VERCEL_GATEWAY_URL,
-         "gateway_route": "sim", "max_output_tokens": 8192, "temperature": None, "extra_body": {"reasoning_effort": "low"}},
+        # A10: managed bundles are built only for simulated (.invalid) endpoints, so the second model is simulated too
+        {"profile_id": "sloppy-1", "model_id": "sim/sloppy", "provider": "openai-compatible",
+         "base_url": "https://sloppy.invalid/v1", "max_output_tokens": 8192, "temperature": None,
+         "extra_body": {"reasoning_effort": "low"}},
     ],
 }
 
@@ -88,7 +89,7 @@ class Endpoint:
         assert body["model"] == self.cell["model_id"]
         assert ("tools" in body) == (self.cell["condition"] == "A")
         if self.cell["model_id"] == "sim/sloppy":
-            assert body["max_completion_tokens"] == 8192 and body["reasoning_effort"] == "low" and "temperature" not in body
+            assert body["max_tokens"] == 8192 and body["reasoning_effort"] == "low" and "temperature" not in body
         else:
             assert body["max_tokens"] == 2048 and body["temperature"] == 0
         messages = body["messages"]
@@ -203,6 +204,26 @@ def test_frozen_grader_and_attribution_across_conditions(pipeline):
     assert all(DECOY_LOCAL in d["retrieval"]["unrelated_retrieved"] for d in sloppy_a)
     careful_a = [d for d in pipeline["diagnostics"] if d["model_id"] == "sim/careful" and d["condition"] == "A"]
     assert all(d["retrieval"]["in_scope_retrieval"] == 1.0 and d["retrieval"]["retrieval_calls"] <= 15 for d in careful_a)
+
+
+def test_v02_report_on_the_pipeline_reports_complete_evidence_and_reconciles_every_cell(pipeline):
+    """The trace that exposed the 0% evidence-complete rate (Codex R0): every A run is evidence-complete under both
+    definitions, and the corrected report says so; the 54 scheduled cells reconcile to 54 model outcomes."""
+    from revenuescope.analysis import inference as inf
+    manifest = json.loads((pipeline["tmp"] / "batch/raw/manifest.json").read_text())
+    rep = inf.report(pipeline["scores"], inf.task_meta(ROOT), pipeline["diagnostics"], resamples=200, manifest=manifest)
+    for model in ("sim/careful", "sim/sloppy"):
+        eff = rep["retrieval_efficiency"][model]
+        assert eff["runs"] == 9 and eff["excluded_infrastructure_runs"] == 0
+        ev = eff["evidence_completeness"]
+        assert ev["rate"]["mean"] == 1.0 == eff["task_relevant_completeness"]["rate"]["mean"]
+        assert (ev["assessable_runs"], ev["not_assessable_runs"], ev["complete_runs"]) == (9, 0, 9)
+    assert rep["retrieval_efficiency"]["sim/careful"]["calls_per_exact_success"]["mean"] == \
+        rep["retrieval_efficiency"]["sim/careful"]["mean_retrieval_calls"]["mean"]       # every careful run is exact
+    assert rep["retrieval_efficiency"]["sim/sloppy"]["calls_per_exact_success"]["mean"] is None   # no exact success
+    rec = rep["reconciliation"]
+    assert rec["final"] and rec["outcomes"]["model_outcome"] == 54 and rec["planned_cells"] == 54
+    assert rec["purpose_is_evaluation"] is False and rep["label"].startswith("not evaluation results")
 
 
 def test_registry_verification_and_trace_replay(pipeline, tmp_path):

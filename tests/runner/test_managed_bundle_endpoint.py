@@ -92,6 +92,7 @@ def test_bundle_records_the_configured_endpoint_and_continuations_must_match_it(
             )
 
     monkeypatch.setattr(managed_agent, "ChatCompletionsProvider", FakeProvider)
+    monkeypatch.setattr(managed_agent, "HISTORICAL_EXECUTION_ENABLED", True)   # legacy re-check only (A10)
     for path in cells:
         cell = json.loads(path.read_text(encoding="utf-8"))
         managed_agent.run_cell(cell, model_id=plan["model_ids"][0], api_key="fake", output=tmp_path / cell["condition"])
