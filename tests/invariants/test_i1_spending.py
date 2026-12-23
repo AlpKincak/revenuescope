@@ -15,7 +15,7 @@ from revenuescope.runner.execute import execute
 from revenuescope.runner.matched import ExecutionBusy
 from revenuescope.runner.qualify import PUBLIC_ROOT, run
 from tests.runner.test_qualify import MODELS, PLAN, Gateway, reference, stage1_approvals
-from tests.support import DEV, SIM_PROFILE, approval, ledger_of, plan_file, registry, v02_plan
+from tests.support import DEV, SIM_PROFILE, activate, approval, confirm_booked, ledger_of, plan_file, registry, v02_plan
 
 REAL_STATE_DIR = spend.state_dir          # captured before the test configuration replaces it
 ANSWER = {"included_record_ids": [], "total_usd_cents": 0, "evidence_record_ids": [], "task_relevant_relationships": []}
@@ -51,12 +51,13 @@ def approved(tmp_path, *, limit, scope=None, conditions=("B",), repetitions=3, n
     ref = f"i1-{tmp_path.name}-{name}"
     reg = registry(tmp_path / f"reg-{name}.json", approval(plan, stage="stage1", authorization=ref, limit_usd=limit,
                                                            scope_limits={"sim/priced": scope or limit}))
+    activate(plan, reg)
     return plan, reg, ref
 
 
 def go(plan, reg, store, transport, batch):
     return execute(plan, DEV, batch_id=batch, store_root=store, transport_factory=lambda p: transport,
-                   git_commit="0" * 40, approvals_path=reg)
+                   git_commit="0" * 40, approvals_path=reg, reconcile=confirm_booked)
 
 
 def test_new_stores_under_one_approval_share_one_cumulative_cap(tmp_path):

@@ -16,6 +16,13 @@ A Stage 1 preflight is reconciled the same way (A11, I2): its run is ``<batch>/p
 A billing discrepancy (A11, I3) halts the authorization's ledger. After checking the provider's billing records, a
 person records a ``resolve`` event; nothing is removed, so every settled and adjusted charge stays committed.
 
+A paid response without billing evidence (A12) blocks further paid requests. When the provider's record cannot be
+obtained automatically, a person records its charge from the provider's own records (``--usd``), or accepts the booked
+amount (``--accept-booked``); either is a ``verify`` event with the reviewer and note.
+
+A12: every recovery operation holds the same exclusive execution lock as paid execution, so it refuses while an
+execution is active (``ExecutionBusy``), and an attempt reconciliation refuses a store bound to another ledger.
+
 Nothing else is automated: an uncertain state never resolves itself. The ledger is found from the spending
 authorization reference (``spend.ledger_path``), never from a path the operator types.
 
@@ -23,6 +30,8 @@ authorization reference (``spend.ledger_path``), never from a path the operator 
         --decision discard --reviewer alp --note "provider dashboard shows 2 requests, both booked"
     python -m revenuescope.runner.recovery discrepancy --authorization REF --reviewer alp \\
         --note "gateway invoice confirms $0.104; adjustment booked"
+    python -m revenuescope.runner.recovery billing --authorization REF --reservation RID --usd 0.0042 \\
+        --reviewer alp --note "gateway dashboard generation record"
 """
 
 import argparse
@@ -31,14 +40,34 @@ import json
 from pathlib import Path
 
 from .attempt_store import AttemptStore
-from .matched import _transcript_path, close_claim, open_claims, row_bytes
+from .matched import (
+    SPEND_BINDING, ExecutionBusy, _transcript_path, close_claim, exclusive_execution, open_claims, row_bytes,
+)
+from .private import private_dir
 from .spend import SpendLedger, ledger_path
+
+
+def _held(ledger: SpendLedger):
+    """The execution lock of the state directory that holds this ledger (``<state>/ledgers/<x>.jsonl``)."""
+    return exclusive_execution(state=Path(ledger.path).resolve().parent.parent)
 
 
 def resolve(store_root: Path, ledger: SpendLedger, *, batch_id: str, run_id: str, attempt: int, decision: str,
             reviewer: str, note: str) -> dict:
+    """Reconcile one uncertain attempt or preflight, holding the execution lock (A12)."""
     if not reviewer or not note:
         raise ValueError("A reconciliation needs a reviewer and a note")
+    with _held(ledger):
+        binding_path = Path(store_root) / SPEND_BINDING
+        binding = json.loads(binding_path.read_text(encoding="utf-8")) if binding_path.is_file() else {}
+        if binding.get("ledger_id") != ledger.ledger_id or binding.get("authorization") != ledger.authorization:
+            raise ValueError("This store is not bound to this spending authorization's ledger; nothing was changed")
+        return _resolve(store_root, ledger, batch_id=batch_id, run_id=run_id, attempt=attempt, decision=decision,
+                        reviewer=reviewer, note=note)
+
+
+def _resolve(store_root: Path, ledger: SpendLedger, *, batch_id: str, run_id: str, attempt: int, decision: str,
+             reviewer: str, note: str) -> dict:
     rows = {r["attempt_index"]: r for r in AttemptStore(store_root / "attempts").attempts(run_id)}
     if decision == "discard":
         claims = open_claims(store_root, run_id, attempt)
@@ -48,7 +77,7 @@ def resolve(store_root: Path, ledger: SpendLedger, *, batch_id: str, run_id: str
         moved = None
         if partial.exists():
             moved = store_root / "quarantine" / f"{hashlib.sha256(run_id.encode()).hexdigest()}-{attempt}-{claims[-1]}.json"
-            moved.parent.mkdir(parents=True, exist_ok=True)
+            private_dir(moved.parent)
             partial.rename(moved)
         for n in claims:
             close_claim(store_root, run_id, attempt, n, "resolved: discard", reviewer=reviewer, note=note)
@@ -77,7 +106,12 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     attempt = commands.add_parser("attempt", help="reconcile an uncertain attempt or preflight")
     discrepancy = commands.add_parser("discrepancy", help="resolve a billing discrepancy halt")
-    for sub in (attempt, discrepancy):
+    billing = commands.add_parser("billing", help="record the charge of a paid response without billing evidence")
+    billing.add_argument("--reservation", required=True, help="its reservation ID (authority status lists them)")
+    charge = billing.add_mutually_exclusive_group(required=True)
+    charge.add_argument("--usd", type=float, help="the charge from the provider's own records")
+    charge.add_argument("--accept-booked", action="store_true", help="no provider record exists; keep the booked amount")
+    for sub in (attempt, discrepancy, billing):
         sub.add_argument("--authorization", required=True, help="the spending authorization reference")
         sub.add_argument("--reviewer", required=True)
         sub.add_argument("--note", required=True)
@@ -91,15 +125,26 @@ def main(argv: list[str] | None = None) -> int:
     if not path.is_file():
         parser.exit(2, "No ledger exists for this spending authorization.\n")
     ledger = SpendLedger.open_existing(path)
-    if args.command == "discrepancy":
-        before = ledger.state()
-        if not before["halted"]:
-            parser.exit(2, "The ledger is not halted; nothing to resolve.\n")
-        ledger.resolve_discrepancy(reviewer=args.reviewer, note=args.note)
-        result = {"resolved": before["halted"], "committed_usd": ledger.state()["committed_usd"]}
-    else:
-        result = resolve(args.store, ledger, batch_id=args.batch, run_id=args.run, attempt=args.attempt,
-                         decision=args.decision, reviewer=args.reviewer, note=args.note)
+    try:
+        if args.command == "attempt":
+            result = resolve(args.store, ledger, batch_id=args.batch, run_id=args.run, attempt=args.attempt,
+                             decision=args.decision, reviewer=args.reviewer, note=args.note)
+        else:
+            with _held(ledger):
+                if args.command == "discrepancy":
+                    before = ledger.state()
+                    if not before["halted"]:
+                        parser.exit(2, "The ledger is not halted; nothing to resolve.\n")
+                    ledger.resolve_discrepancy(reviewer=args.reviewer, note=args.note)
+                    result = {"resolved": before["halted"], "committed_usd": ledger.state()["committed_usd"]}
+                else:
+                    result = ledger.confirm_billing(args.reservation, provider_usd=None if args.accept_booked
+                                                    else args.usd, reviewer=args.reviewer, note=args.note)
+    except ExecutionBusy:
+        parser.exit(2, "An execution is active (the exclusive execution lock is held); wait for it to exit. Nothing "
+                       "was changed.\n")
+    except ValueError as exc:
+        parser.exit(2, f"{exc}\n")
     print(json.dumps(result))
     return 0
 

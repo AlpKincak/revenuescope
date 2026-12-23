@@ -50,6 +50,7 @@ from revenuescope.runner.inputs import load_visible_records
 from revenuescope.runner.lineage import transcript_bytes, verify_attempt_pair
 from revenuescope.runner.matched import matched_manifest, prepare_inputs, receipt_counts, schedule
 from revenuescope.runner.matched_grader_input import build_grader_input
+from revenuescope.runner.private import create_private, private_dir
 from revenuescope.runner.protocols import protocol_from_config
 from revenuescope.runner.records import RAW_VALIDATOR
 from revenuescope.runner.replay import replay_trace
@@ -278,9 +279,11 @@ def publish(*args, **kwargs):
 def write_restricted(batch: Path, root: Path, plan_path: Path, output: Path, **kw) -> dict:
     """Verify, then write the restricted report and lineage (never a public file)."""
     report, lineage = official_report(batch, root, plan_path, **kw)
-    output.mkdir(parents=False, exist_ok=False)
-    (output / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    (output / "lineage.json").write_text(json.dumps(lineage, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    if output.exists():
+        raise FileExistsError(f"{output} exists; restricted outputs are never overwritten")
+    private_dir(output)                          # A12: owner-only from the moment of creation, whatever the umask
+    create_private(output / "report.json", (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+    create_private(output / "lineage.json", (json.dumps(lineage, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     return {"report": "report.json", "lineage": "lineage.json"}
 
 

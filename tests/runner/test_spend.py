@@ -197,8 +197,8 @@ def test_an_authorized_ledger_keeps_one_history_and_changes_limits_only_by_its_a
     amend event that keeps every charge; a plain reopen with other limits, or under another authorization, is refused."""
     path = tmp_path / "l.jsonl"
     approved = {"approved_by": "test", "approved_on": "2026-12-20"}
-    first = SpendLedger.for_approval(path, authorization="approval-1", limit_usd=0.5, scope_limits={PROFILE.model_id: 0.5},
-                                     approval=approved)
+    first = SpendLedger.activate(path, authorization="approval-1", limit_usd=0.5, scope_limits={PROFILE.model_id: 0.5},
+                                 approval=approved, activated_by="test", note="first activation")
     GuardedTransport(lambda b: reply(), first, PROFILE, context={"run_id": "r", "attempt_index": 0})(body())
     committed = first.state()["committed_usd"]
     with pytest.raises(ValueError, match="change only through its approval"):
@@ -217,8 +217,8 @@ def test_an_authorized_ledger_keeps_one_history_and_changes_limits_only_by_its_a
 
 
 def test_a_ledger_with_model_limits_refuses_a_model_without_one(tmp_path):
-    led = SpendLedger.for_approval(tmp_path / "l.jsonl", authorization="a", limit_usd=1.0,
-                                   scope_limits={"some/other-model": 1.0}, approval={})
+    led = SpendLedger.activate(tmp_path / "l.jsonl", authorization="a", limit_usd=1.0,
+                               scope_limits={"some/other-model": 1.0}, approval={}, activated_by="test", note="t")
     with pytest.raises(SpendLimitReached, match="no approved limit"):
         GuardedTransport(lambda b: reply(), led, PROFILE)(body())
     assert led.state()["requests"] == 0

@@ -45,6 +45,21 @@ ADR-0007 A11 (invariants I1 and I3):
   small; only a difference above the tolerance also halts. A response the provider reports but the ledger never settled
   is returned as unmatched, never ignored.
 
+ADR-0007 A12 (closure of the A11 findings):
+
+* **Activation is explicit and once.** A spending authorization's ledger is created only by ``SpendLedger.activate``
+  (``authority activate``), which writes the journal's open event, a high-water mark and, last, an immutable
+  activation record next to it. Every later open (``for_approval``) is a resumption: it never creates a journal, and it
+  halts with ``LedgerHistoryMissing`` if the activation record, the journal or the mark is missing, or if the journal is
+  shorter than or differs from the history the mark records (for example an incomplete or stale restore). The mark is
+  rewritten after every append. A complete, consistent loss of all three files cannot be detected locally (ADR-0007
+  A12); the gateway key's API-key budget remains a soft second layer.
+* **Every paid response needs billing evidence.** Each settled response (``outcome: response``, failed or not) stays
+  *unverified* until a known provider charge is reconciled against it (a ``verify`` event, with an ``adjust`` for any
+  positive difference) or an audited operator decision records one (``confirm_billing``). Unverified responses block
+  further paid activity (``BillingUnresolved``) and qualification; they are never read as zero.
+* **Owner-only files.** The journal, the mark and the activation record are created 0600 in a 0700 directory.
+
 This bounds spending by the provider's *reported* charges and the profile's prices. It is not an absolute guarantee
 of zero out-of-pocket cost: provider billing can differ from reported usage, and gateway budgets are soft.
 
@@ -67,13 +82,15 @@ from uuid import uuid4
 
 from .inference import InferenceProfile
 from .mock import ProviderError, ProviderHTTPError
+from .private import create_private, open_private, private_dir, write_private
 from .tool_client import generation_id
 
 FORMAT_ALLOWANCE_TOKENS = 2_000       # tool-definition rendering and system framing the provider adds
 PER_MESSAGE_ALLOWANCE_TOKENS = 16     # role and separator tokens per message
 NEVER_BILLED_STATUSES = frozenset({400, 401, 402, 403, 404, 409, 413, 422, 429})
-LEDGER_SCHEMA = "revenuescope-spend-ledger-4"   # 2 (A9): id, raise, resolve; 3 (A10): atomic halts, adjust, attempt;
-#                                                4 (A11): one ledger per authorization, approved limits, amend
+LEDGER_SCHEMA = "revenuescope-spend-ledger-5"   # 2 (A9): id, raise, resolve; 3 (A10): atomic halts, adjust, attempt;
+#                       4 (A11): one ledger per authorization, approved limits, amend; 5 (A12): activation, mark, verify
+ACTIVATION_SCHEMA = "revenuescope-ledger-activation-1"
 STATE_ENV = "REVENUESCOPE_STATE"
 
 
@@ -105,6 +122,62 @@ class SpendDiscrepancy(SpendLimitReached):
 
 class LedgerHalted(RuntimeError):
     """The ledger is halted by a recorded discrepancy; no paid activity until an audited resolution (A10)."""
+
+
+class LedgerHistoryMissing(RuntimeError):
+    """An activated spending authorization's journal is missing, or inconsistent with its activation record or
+    high-water mark (A12). Execution halts: restore the journal from a backup taken with the state directory, or
+    reconcile the loss through a new approval (ADR-0007 A12)."""
+
+
+class NotActivated(ValueError):
+    """The spending authorization has never been activated on this machine (A12)."""
+
+
+class BillingUnresolved(LedgerHalted):
+    """Paid responses have no verified provider charge (A12): no further paid request until they are reconciled."""
+
+
+def activation_path(journal: Path) -> Path:
+    return Path(journal).with_name(Path(journal).stem + ".activation.json")
+
+
+def mark_path(journal: Path) -> Path:
+    return Path(journal).with_name(Path(journal).stem + ".mark.json")
+
+
+def _journal_lines(data: bytes) -> list[bytes]:
+    return [line for line in data.split(b"\n") if line.strip()]
+
+
+def history_problems(journal: Path) -> list[str]:
+    """Why an activated ledger's history cannot be trusted (empty if it can). Raises ``NotActivated`` when neither an
+    activation record nor a journal exists."""
+    journal, activation, mark = Path(journal), activation_path(journal), mark_path(journal)
+    if not activation.is_file():
+        if journal.exists() or mark.exists():
+            return ["the journal exists without its activation record (an interrupted activation is completed by "
+                    "running activate again; anything else needs reconciliation)"]
+        raise NotActivated("this spending authorization has not been activated on this machine")
+    record = json.loads(activation.read_text(encoding="utf-8"))
+    if not journal.is_file():
+        return [f"the journal of ledger {record.get('ledger_id')} (activated {record.get('at')}) is missing"]
+    lines = _journal_lines(journal.read_bytes())
+    first = json.loads(lines[0]) if lines else {}
+    problems = []
+    if first.get("event") != "open" or first.get("ledger_id") != record.get("ledger_id") or \
+            first.get("authorization") != record.get("authorization"):
+        problems.append("the journal is not the activated ledger")
+    if not mark.is_file():
+        problems.append("the ledger's high-water mark is missing")
+    else:
+        recorded = json.loads(mark.read_text(encoding="utf-8"))
+        events = recorded.get("events")
+        if recorded.get("ledger_id") != record.get("ledger_id") or type(events) is not int or events < 1 or \
+                len(lines) < events or hashlib.sha256(lines[events - 1]).hexdigest() != recorded.get("last_sha256"):
+            problems.append(f"the journal is shorter than, or differs from, its recorded history "
+                            f"({len(lines)} events found, {events} recorded)")
+    return problems
 
 
 @dataclass(frozen=True)
@@ -204,7 +277,7 @@ class SpendLedger:
         self._check_limits(limit_usd, scope_limits or {})
         self.path, self.limit_usd, self.scope_limits = Path(path), float(limit_usd), dict(scope_limits or {})
         self._thread_lock = threading.Lock()
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        private_dir(self.path.parent)
         with self._locked() as handle:
             events = self._events(handle)
             opened = [e for e in events if e["event"] == "open"]
@@ -242,12 +315,32 @@ class SpendLedger:
 
     @contextmanager
     def _locked(self):
-        with self._thread_lock, self.path.open("a+", encoding="utf-8") as handle:
+        with self._thread_lock, open_private(self.path, "a+") as handle:
             fcntl.flock(handle, fcntl.LOCK_EX)
+            handle.seek(0, os.SEEK_END)
+            size = handle.tell()
             try:
                 yield handle
             finally:
+                handle.seek(0, os.SEEK_END)
+                if handle.tell() != size:
+                    self._update_mark(size)
                 fcntl.flock(handle, fcntl.LOCK_UN)
+
+    def _update_mark(self, size: int) -> None:
+        """Advance the journal's high-water mark (A12) over the lines appended after byte ``size``, while the ledger
+        lock is held. Only activated ledgers have a mark."""
+        mark = mark_path(self.path)
+        if not mark.exists():
+            return
+        recorded = json.loads(mark.read_text(encoding="utf-8"))
+        with open(self.path, "rb") as journal:
+            journal.seek(size)
+            appended = _journal_lines(journal.read())
+        if appended:
+            write_private(mark, (json.dumps({**recorded, "events": recorded["events"] + len(appended),
+                                             "last_sha256": hashlib.sha256(appended[-1]).hexdigest()}, sort_keys=True)
+                                 + "\n").encode("utf-8"))
 
     @staticmethod
     def _events(handle) -> list[dict]:
@@ -284,7 +377,10 @@ class SpendLedger:
             else:
                 open_ += amount
             scopes[r["scope"]] = scopes.get(r["scope"], 0.0) + amount
-        return {"committed_usd": committed, "open_usd": open_, "by_scope_usd": scopes,
+        verified = {e["id"] for e in events if e["event"] == "verify"}
+        unverified = sum(1 for e in events if e["event"] == "settle" and e.get("outcome") == "response"
+                         and e["id"] not in verified)
+        return {"committed_usd": committed, "open_usd": open_, "by_scope_usd": scopes, "unverified_responses": unverified,
                 "requests": len(reserved), "unsettled": len(reserved) - len(settled.keys() & reserved.keys()),
                 "halted": None if halted is None else {"reason": halted["discrepancy"]["reason"], "id": halted["id"],
                                                        "at": halted["at"]}}
@@ -346,12 +442,17 @@ class SpendLedger:
 
         Every positive difference is booked as an ``adjust`` event, however small (accounting). A difference above the
         tolerance also carries a discrepancy in the same event, which halts the ledger (escalation). A charge for a
-        response the ledger never settled is returned as ``unmatched`` and must be investigated. Returns
-        ``{"adjustments", "discrepancies", "unmatched"}``."""
+        response the ledger never settled, or settled more than once, is returned as ``unmatched`` and stays
+        unverified. A12: every matched known charge also writes a ``verify`` event (once per settlement), which is what
+        makes a paid response's billing evidenced. Returns ``{"adjustments", "discrepancies", "unmatched"}``."""
         adjustments, found, unmatched = [], [], []
         with self._locked() as handle:
             events = self._events(handle)
-            by_response = {e["response_id"]: e for e in events if e["event"] == "settle" and e.get("response_id")}
+            by_response: dict[str, list] = {}
+            for e in events:
+                if e["event"] == "settle" and e.get("response_id"):
+                    by_response.setdefault(e["response_id"], []).append(e)
+            verified = {e["id"] for e in events if e["event"] == "verify"}
             adjusted = {}
             for e in events:
                 if e["event"] == "adjust":
@@ -359,24 +460,72 @@ class SpendLedger:
             for response_id, usd in sorted(known.items()):
                 if type(usd) not in (int, float) or usd < 0:
                     raise ValueError("Known charges must be non-negative amounts; missing charges are not known")
-                settled = by_response.get(response_id)
-                if settled is None:
+                settles = by_response.get(response_id, [])
+                if len(settles) != 1:
                     unmatched.append(response_id)
                     continue
+                settled = settles[0]
                 booked = settled["usd"] + adjusted.get(settled["id"], 0.0)
                 difference = usd - booked
-                if difference <= 1e-12:
-                    continue
-                event = {"event": "adjust", "id": settled["id"], "usd": difference, "response_id": response_id,
-                         "booked_usd": booked, "provider_usd": usd, "source": source, "at": _now()}
-                if difference > booked * DISCREPANCY_TOLERANCE + 1e-6:
-                    event["discrepancy"] = {"reason": "provider_billing_exceeds_settlement", "booked_usd": booked,
-                                            "provider_usd": usd, "source": source}
-                    found.append({"response_id": response_id, **event["discrepancy"]})
-                self._append(handle, event)
-                adjusted[settled["id"]] = adjusted.get(settled["id"], 0.0) + difference
-                adjustments.append({"response_id": response_id, "usd": difference})
+                if difference > 1e-12:
+                    event = {"event": "adjust", "id": settled["id"], "usd": difference, "response_id": response_id,
+                             "booked_usd": booked, "provider_usd": usd, "source": source, "at": _now()}
+                    if difference > booked * DISCREPANCY_TOLERANCE + 1e-6:
+                        event["discrepancy"] = {"reason": "provider_billing_exceeds_settlement", "booked_usd": booked,
+                                                "provider_usd": usd, "source": source}
+                        found.append({"response_id": response_id, **event["discrepancy"]})
+                    self._append(handle, event)
+                    adjusted[settled["id"]] = adjusted.get(settled["id"], 0.0) + difference
+                    adjustments.append({"response_id": response_id, "usd": difference})
+                if settled["id"] not in verified:
+                    self._append(handle, {"event": "verify", "id": settled["id"], "response_id": response_id,
+                                          "provider_usd": usd, "booked_usd": booked, "source": source, "at": _now()})
+                    verified.add(settled["id"])
         return {"adjustments": adjustments, "discrepancies": found, "unmatched": unmatched}
+
+    def unverified_responses(self, batch_id: str | None = None) -> list[dict]:
+        """Paid responses (failed or not) whose provider charge is not yet evidenced (A12)."""
+        with self._locked() as handle:
+            events = self._events(handle)
+        verified = {e["id"] for e in events if e["event"] == "verify"}
+        return [{"reservation": e["id"], "response_id": e.get("response_id"), "batch_id": e.get("batch_id"),
+                 "run_id": e.get("run_id"), "booked_usd": e["usd"]}
+                for e in events if e["event"] == "settle" and e.get("outcome") == "response"
+                and e["id"] not in verified and (batch_id is None or e.get("batch_id") == batch_id)]
+
+    def confirm_billing(self, reservation: str, *, provider_usd: float | None, reviewer: str, note: str) -> dict:
+        """An audited operator decision on one unverified paid response (A12): the provider's charge from its own
+        records (booked like a known charge, halting if far above the settlement), or ``None`` to accept the booked
+        amount when no provider record can be obtained. Nothing already booked is removed."""
+        if not reviewer or not note:
+            raise ValueError("A billing confirmation needs a reviewer and a note")
+        pending = {u["reservation"]: u for u in self.unverified_responses()}
+        if reservation not in pending:
+            raise ValueError("No unverified paid response has this reservation ID")
+        source = f"operator {reviewer}: {note}"
+        if provider_usd is not None:
+            if type(provider_usd) not in (int, float) or provider_usd < 0:
+                raise ValueError("The provider charge must be a non-negative amount")
+            with self._locked() as handle:
+                events = self._events(handle)
+                settled = next(e for e in events if e["event"] == "settle" and e["id"] == reservation)
+                booked = settled["usd"] + sum(e["usd"] for e in events if e["event"] == "adjust"
+                                              and e["id"] == reservation)
+                difference = provider_usd - booked
+                if difference > 1e-12:
+                    event = {"event": "adjust", "id": reservation, "usd": difference, "booked_usd": booked,
+                             "provider_usd": provider_usd, "source": source, "at": _now()}
+                    if difference > booked * DISCREPANCY_TOLERANCE + 1e-6:
+                        event["discrepancy"] = {"reason": "provider_billing_exceeds_settlement", "booked_usd": booked,
+                                                "provider_usd": provider_usd, "source": source}
+                    self._append(handle, event)
+                self._append(handle, {"event": "verify", "id": reservation, "provider_usd": provider_usd,
+                                      "booked_usd": booked, "source": source, "at": _now()})
+        else:
+            with self._locked() as handle:
+                self._append(handle, {"event": "verify", "id": reservation, "provider_usd": None,
+                                      "accepted_booked": True, "source": source, "at": _now()})
+        return {"reservation": reservation, "provider_usd": provider_usd, "halted": self.state()["halted"]}
 
     def record_attempt(self, **evidence) -> None:
         """Producer evidence (A10): the hashes of a committed attempt's raw row and transcript."""
@@ -393,37 +542,80 @@ class SpendLedger:
             self._append(handle, {"event": "resolution", "at": _now(), **resolution})
 
     @classmethod
-    def for_approval(cls, path: Path, *, authorization: str, limit_usd: float, scope_limits: dict[str, float],
-                     approval: dict) -> "SpendLedger":
-        """Open (or create) a spending authorization's one ledger with exactly the approved limits (A11, I1). A limit
-        for every model is required. When the approval's limits differ from the ledger's current ones, an ``amend``
-        event records the change and the approval that made it; every charge and reservation is kept."""
+    def activate(cls, path: Path, *, authorization: str, limit_usd: float, scope_limits: dict[str, float],
+                 approval: dict, activated_by: str, note: str) -> "SpendLedger":
+        """The one-time activation of a spending authorization's ledger (A12): an explicit, audited step that creates
+        the journal (open event), its high-water mark and, last, the immutable activation record. Refused if the
+        authorization was already activated here. An activation interrupted before its record (a journal holding only
+        its open event) is completed; any other existing journal needs reconciliation."""
+        if not activated_by or not note:
+            raise ValueError("An activation needs the operator's name and a note")
         scope_limits = {str(k): float(v) for k, v in (scope_limits or {}).items()}
         if not scope_limits:
             raise ValueError("An authorized ledger needs an approved limit for every model")
         cls._check_limits(limit_usd, scope_limits)
+        path = Path(path)
+        if activation_path(path).exists():
+            raise ValueError("This spending authorization is already activated; it resumes, never re-activates (if "
+                             "its journal is missing, restore it or reconcile the loss with a new approval)")
         ledger = cls.__new__(cls)
-        ledger.path, ledger._thread_lock = Path(path), threading.Lock()
-        ledger.path.parent.mkdir(parents=True, exist_ok=True)
-        with ledger._locked() as handle:
-            events = ledger._events(handle)
-            opened = [e for e in events if e["event"] == "open"]
-            if not opened:
-                ledger.ledger_id = uuid4().hex
+        ledger.path, ledger._thread_lock = path, threading.Lock()
+        private_dir(path.parent)
+        if path.exists():
+            lines = _journal_lines(path.read_bytes())
+            first = json.loads(lines[0]) if lines else {}
+            if len(lines) != 1 or first.get("event") != "open" or first.get("authorization") != authorization:
+                raise LedgerHistoryMissing("A journal with history exists for this authorization without an activation "
+                                           "record; reconcile it (ADR-0007 A12) instead of activating")
+            ledger.ledger_id = first["ledger_id"]
+        else:
+            ledger.ledger_id = uuid4().hex
+            with ledger._locked() as handle:
                 ledger._append(handle, {"event": "open", "schema": LEDGER_SCHEMA, "ledger_id": ledger.ledger_id,
                                         "authorization": authorization, "limit_usd": float(limit_usd),
                                         "scope_limits": scope_limits, "approval": approval, "at": _now()})
-            else:
-                if opened[0].get("schema") != LEDGER_SCHEMA:
-                    raise ValueError("This ledger predates A11; an authorization's ledger is created by its approval")
-                if opened[0].get("authorization") != authorization:
-                    raise ValueError("This ledger belongs to a different spending authorization")
-                ledger.ledger_id = opened[0]["ledger_id"]
-                current = cls._limits(events)
-                if (current["limit_usd"], current["scope_limits"]) != (float(limit_usd), scope_limits):
-                    ledger._append(handle, {"event": "amend", "limit_usd": float(limit_usd),
-                                            "scope_limits": scope_limits, "previous": current, "approval": approval,
-                                            "at": _now()})
+        line = _journal_lines(path.read_bytes())[0]
+        write_private(mark_path(path), (json.dumps({"ledger_id": ledger.ledger_id, "events": 1,
+                                                    "last_sha256": hashlib.sha256(line).hexdigest()}, sort_keys=True)
+                                        + "\n").encode("utf-8"))
+        create_private(activation_path(path), (json.dumps({
+            "schema": ACTIVATION_SCHEMA, "authorization": authorization, "ledger_id": ledger.ledger_id,
+            "approval": approval, "activated_by": activated_by, "note": note, "at": _now()},
+            indent=2, sort_keys=True) + "\n").encode("utf-8"))
+        return cls.for_approval(path, authorization=authorization, limit_usd=limit_usd, scope_limits=scope_limits,
+                                approval=approval)
+
+    @classmethod
+    def for_approval(cls, path: Path, *, authorization: str, limit_usd: float, scope_limits: dict[str, float],
+                     approval: dict) -> "SpendLedger":
+        """Resume a spending authorization's activated ledger with exactly the approved limits (A11, A12). Never
+        creates a journal: ``NotActivated`` if it was never activated, ``LedgerHistoryMissing`` if its history is
+        missing or inconsistent. A limit for every model is required. When the approval's limits differ from the
+        ledger's current ones, an ``amend`` event records the change and the approval that made it."""
+        scope_limits = {str(k): float(v) for k, v in (scope_limits or {}).items()}
+        if not scope_limits:
+            raise ValueError("An authorized ledger needs an approved limit for every model")
+        cls._check_limits(limit_usd, scope_limits)
+        path = Path(path)
+        problems = history_problems(path)
+        if problems:
+            raise LedgerHistoryMissing("Execution halted; the spending ledger's history is missing or inconsistent: "
+                                       + "; ".join(problems) + " (restore it from a backup taken with the state "
+                                       "directory, or reconcile the loss with a new approval; ADR-0007 A12)")
+        ledger = cls.__new__(cls)
+        ledger.path, ledger._thread_lock = path, threading.Lock()
+        with ledger._locked() as handle:
+            events = ledger._events(handle)
+            opened = events[0]
+            if opened.get("schema") != LEDGER_SCHEMA:
+                raise ValueError("This ledger predates A12; an authorization's ledger is created by its activation")
+            if opened.get("authorization") != authorization:
+                raise ValueError("This ledger belongs to a different spending authorization")
+            ledger.ledger_id = opened["ledger_id"]
+            current = cls._limits(events)
+            if (current["limit_usd"], current["scope_limits"]) != (float(limit_usd), scope_limits):
+                ledger._append(handle, {"event": "amend", "limit_usd": float(limit_usd), "scope_limits": scope_limits,
+                                        "previous": current, "approval": approval, "at": _now()})
         ledger.authorization, ledger.limit_usd, ledger.scope_limits = authorization, float(limit_usd), scope_limits
         return ledger
 

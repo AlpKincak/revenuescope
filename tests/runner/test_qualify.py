@@ -8,7 +8,7 @@ import pytest
 
 from revenuescope.runner.inputs import load_visible_records
 from revenuescope.runner.qualify import PUBLIC_ROOT, model_plans, read_key, require_public, run
-from tests.support import approval, registry
+from tests.support import activate, approval, registry
 from revenuescope.runner.spend import Prices, usage_cost_usd
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -75,8 +75,10 @@ def stage1_approvals(tmp_path, scopes: dict | None = None, limit_usd: float = 10
     """Stage 1 runs only under an approval of the plan file; A11: with a cap for every model, whose spending
     authorization names the one ledger every Stage 1 request spends from."""
     caps = {m: limit_usd for m in MODELS} | dict(scopes or {})
-    return registry(tmp_path / "approvals.json", approval(PLAN, stage="stage1", authorization=reference(tmp_path),
+    path = registry(tmp_path / "approvals.json", approval(PLAN, stage="stage1", authorization=reference(tmp_path),
                                                           limit_usd=limit_usd, scope_limits=caps, **changes))
+    activate(PLAN, path, root=PUBLIC_ROOT)          # A12: the approval's ledger is activated once
+    return path
 
 
 def stage1(tmp_path, gateway, out: str = "out", **scopes):

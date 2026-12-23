@@ -19,7 +19,7 @@ from revenuescope.runner.mock import ProviderHTTPError
 from revenuescope.runner.spend import SpendLimitReached
 from tests.analysis.test_official import AUTH, PLAN, STAND_IN, reseal, rewrite, rows
 from tests.runner.test_matched import ANSWER
-from tests.support import DEV, approval, dev_tasks, plan_file, registry
+from tests.support import DEV, activate, approval, confirm_booked, dev_tasks, plan_file, registry
 
 SEED = {**PLAN, "schedule_seed": 4242}
 
@@ -64,11 +64,12 @@ def legit(tmp_path_factory):
     approvals = registry(tmp / "approvals.json", approval(plan_path, stage="evaluation", authorization=f"{AUTH}-i4"))
     state = {"n": 0, "bc": 0, "a": 0, "submit": 0, "interrupt_at": 12}
     store, plan = tmp / "store", load_plan({**SEED, "task_ids": dev_tasks()})
+    activate(plan_path, approvals, **STAND_IN)
     summaries = []
     for _ in range(4):                       # interrupted pass, resume, then the single re-attempts
         summaries.append(execute(plan_path, DEV, batch_id="legit", store_root=store,
                                  transport_factory=lambda p: scripted(state), git_commit="0" * 40,
-                                 approvals_path=approvals, **STAND_IN))
+                                 approvals_path=approvals, reconcile=confirm_booked, **STAND_IN))
         if set(cell_states(store, plan, "legit").values()) <= set(FINAL_STATES):
             break
     export = snapshot_destination(tmp / "exports")

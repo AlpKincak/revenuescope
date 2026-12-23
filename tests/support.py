@@ -68,3 +68,23 @@ def v02_plan(**changes) -> dict:
             "purpose": "verification", "condition_a": {"search_policy": "strict-and-v2", "max_retrieval_calls": 50,
                                                        "max_submissions": 3},
             "prompt": {"submission_policy": "adr-0005", "prompt_v2": True}, "profiles": [SIM_PROFILE], **changes}
+
+
+def activate(plan_path: Path, approvals_path: Path, *, root: Path = DEV, **kw):
+    """A12: an approval's ledger exists only after its one explicit activation (idempotent here, for test helpers that
+    re-register amended approvals)."""
+    from revenuescope.runner import authority
+    from revenuescope.runner.spend import activation_path
+    auth = authority.authorize(plan_path, root, approvals_path=approvals_path, **kw)
+    if not activation_path(auth.ledger_path).exists():
+        authority.activate(plan_path, root, activated_by="test", note="test activation", approvals_path=approvals_path,
+                           **kw)
+    return auth
+
+
+def confirm_booked(ledger) -> None:
+    """A12: a simulated provider whose billing record equals each booked charge, recorded as an operator
+    confirmation so later executions are not blocked (billing tests use real reconciliation instead)."""
+    for pending in ledger.unverified_responses():
+        ledger.confirm_billing(pending["reservation"], provider_usd=pending["booked_usd"], reviewer="simulated provider",
+                               note="test: the provider record equals the booked charge")

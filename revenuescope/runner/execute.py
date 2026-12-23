@@ -8,8 +8,10 @@
 * **The approval's ledger (A11, I1).** Under the exclusive execution lock, ``authority.open_ledger`` opens the spending
   authorization's one ledger with exactly the approved aggregate and per-model limits. No caller supplies a ledger, a
   ledger path or a limit, so every batch, output directory and restart under one approval spends against one cap.
-* **Billing before activity (I3).** ``reconcile`` (optional) books provider-reported charges into the ledger before any
-  new request; a discrepancy halts the ledger and therefore this execution.
+* **Billing before activity (I3, A12).** ``reconcile`` (optional) books provider-reported charges into the ledger
+  before any new request; a discrepancy halts the ledger and therefore this execution. Every earlier paid response
+  under the authorization, failed or not, must then have billing evidence; otherwise ``BillingUnresolved`` and nothing
+  is sent.
 * **One loop (I2).** The batch then runs through the single execution loop (``matched._run_batch``): a persisted
   schedule and ledger binding, claims before requests, transcript before row, producer evidence in the ledger, and a
   halt on any uncertain state.
@@ -21,7 +23,19 @@ from pathlib import Path
 
 from .authority import APPROVALS, Authorization, authorize, open_ledger
 from .matched import _run_batch, exclusive_execution, prepare_batch
-from .spend import LedgerHalted, SpendLedger
+from .spend import BillingUnresolved, LedgerHalted, SpendLedger
+
+
+def require_billing_resolved(ledger: SpendLedger) -> None:
+    """No further paid request while the ledger is halted or any paid response lacks billing evidence (A12)."""
+    if ledger.state()["halted"]:
+        raise LedgerHalted("The spending ledger is halted by a billing discrepancy; resolve it before any paid activity")
+    pending = ledger.unverified_responses()
+    if pending:
+        raise BillingUnresolved(f"{len(pending)} paid response(s) have no verified provider charge (reservations "
+                                f"{[u['reservation'][:8] for u in pending[:5]]}); reconcile them from provider records "
+                                "or record an audited decision (python -m revenuescope.runner.recovery billing) "
+                                "before any further paid request")
 
 
 def binding_for(auth: Authorization, model: str | None) -> dict:
@@ -37,9 +51,7 @@ def execute(plan_path: Path, root: Path, *, batch_id: str, store_root: Path, tra
         ledger = open_ledger(auth)
         if reconcile is not None:
             reconcile(ledger)
-        if ledger.state()["halted"]:
-            raise LedgerHalted("The spending ledger is halted by a billing discrepancy; resolve it before any paid "
-                               "activity")
+        require_billing_resolved(ledger)
         return _run_batch(auth.plan, root, batch_id=batch_id, store_root=store_root, git_commit=git_commit,
                           ledger=ledger, transport_factory=transport_factory, created_at=created_at,
                           binding=binding_for(auth, model), authorization=auth)

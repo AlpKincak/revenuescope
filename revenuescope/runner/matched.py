@@ -32,6 +32,7 @@ from .schedule import ScheduledRun, draft_manifest, schedule_runs
 from .protocols import DatasetProtocol, load_protocol
 from .lineage import transcript_bytes
 from .package import BATCH_ENTRY, runner_identity
+from .private import open_private, private_dir
 from .spend import GuardedTransport, SpendDiscrepancy, SpendLedger, SpendLimitReached, state_dir
 from .tool_client import TOOL_CALL_POLICY, ChatCompletionsClient, SingleTurnProvider
 from .tools import ACCOUNTING_POLICY_ID
@@ -57,10 +58,11 @@ class UncertainState(RuntimeError):
 
 
 @contextmanager
-def exclusive_execution(*, simulated: bool):
-    """Hold the machine-wide execution lock (``<state>/execution.lock``) for one execution: a batch, or a whole Stage 1
-    run including its preflights (A11, I2). The holding thread may re-enter (Stage 1 runs its batches inside its own
-    hold); any other thread or process gets ``ExecutionBusy``."""
+def exclusive_execution(*, simulated: bool = False, state: Path | None = None):
+    """Hold the machine-wide execution lock (``<state>/execution.lock``) for one execution: a batch, a whole Stage 1
+    run including its preflights (A11, I2), an export, or a recovery (A12). The holding thread may re-enter (Stage 1
+    runs its batches inside its own hold); any other thread or process gets ``ExecutionBusy``. ``state`` names the
+    state directory explicitly (recovery derives it from the ledger's location)."""
     if getattr(_LOCK_HOLDER, "depth", 0):
         _LOCK_HOLDER.depth += 1
         try:
@@ -68,9 +70,8 @@ def exclusive_execution(*, simulated: bool):
         finally:
             _LOCK_HOLDER.depth -= 1
         return
-    path = state_dir(simulated=simulated) / "execution.lock"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a+", encoding="utf-8") as handle:
+    path = Path(state or state_dir(simulated=simulated)) / "execution.lock"
+    with open_private(path, "a+") as handle:
         try:
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
@@ -450,7 +451,7 @@ def _run_batch(plan: MatchedPlan, root: Path, *, batch_id: str, store_root: Path
                     "spend_before_interruption_usd": None if ledger is None else round(
                         ledger.spent_by(batch_id=batch_id, run_id=run.run_id, attempt_index=attempt), 8),
                 }
-                with (store_root / INTERRUPTIONS).open("a", encoding="utf-8") as fh:
+                with open_private(store_root / INTERRUPTIONS, "a") as fh:
                     fh.write(json.dumps(interruption, sort_keys=True) + "\n")
                 close_claim(store_root, run.run_id, attempt, claim, "interrupted", reason_code=interruption["reason"])
                 return {"batch_id": batch_id, "executed_attempts": executed, "interrupted": interruption,
@@ -526,7 +527,7 @@ def cell_states(store_root: Path, plan: MatchedPlan, batch_id: str) -> dict[str,
 def snapshot_destination(base: Path) -> Path:
     """A new, never-used export directory under ``base`` (``snapshot-001``, ``snapshot-002``, ...). Exports are
     immutable, so a resumed batch exports to a new snapshot instead of colliding with an earlier one (A9)."""
-    base.mkdir(parents=True, exist_ok=True)
+    private_dir(base)
     taken = sorted(int(p.name.split("-")[1]) for p in base.glob("snapshot-[0-9][0-9][0-9]") if p.is_dir())
     return base / f"snapshot-{(taken[-1] if taken else 0) + 1:03d}"
 
@@ -547,7 +548,12 @@ def export_batch(store_root: Path, plan: MatchedPlan, batch_id: str, destination
 
 def _export_batch(store_root: Path, plan: MatchedPlan, batch_id: str, destination: Path) -> dict:
     binding = json.loads((store_root / SPEND_BINDING).read_text(encoding="utf-8"))
+    if binding.get("ledger_path") and not Path(binding["ledger_path"]).is_file():
+        raise UncertainState(f"The batch's bound ledger {binding['ledger_id']} is missing; restore it before export")
     ledger = SpendLedger.open_existing(Path(binding["ledger_path"])) if binding.get("ledger_path") else None
+    if ledger is not None and ledger.ledger_id != binding["ledger_id"]:          # A12: a replaced journal
+        raise UncertainState(f"The batch is bound to ledger {binding['ledger_id']}, but its journal now holds ledger "
+                             f"{ledger.ledger_id}; manual reconciliation required")
     check_store(store_root, plan, batch_id, ledger)
     store = AttemptStore(store_root / "attempts")
     rows, transcripts = [], []

@@ -18,7 +18,7 @@ from revenuescope.runner.execute import execute
 from revenuescope.runner.matched import _run_batch, export_batch, load_plan, run_matched_batch, snapshot_destination
 from revenuescope.runner.spend import SpendLimitReached
 from tests.runner.test_matched import ANSWER
-from tests.support import DEV, SIM_PROFILE, approval, dev_freeze, dev_tasks, plan_file, registry, sha
+from tests.support import DEV, SIM_PROFILE, activate, approval, confirm_booked, dev_freeze, dev_tasks, plan_file, registry, sha
 
 PLAN = {"schema": "revenuescope-matched-plan-1", "dataset": "v0.2", "split": "dev", "task_ids": "all",
         "conditions": ["A", "B", "C"], "repetitions": 3, "schedule_seed": 20261219, "purpose": "evaluation",
@@ -53,8 +53,10 @@ def endpoint(fail_after: int | None = None):
 
 def run(tmp, plan_path, approvals, name="official-sim", transport=None):
     store = tmp / f"store-{name}"
+    activate(plan_path, approvals, **STAND_IN)
     execute(plan_path, DEV, batch_id=name, store_root=store, transport_factory=lambda p: transport or endpoint(),
-            git_commit="0" * 40, approvals_path=approvals, created_at="2026-12-19T00:00:00+00:00", **STAND_IN)
+            git_commit="0" * 40, approvals_path=approvals, created_at="2026-12-19T00:00:00+00:00",
+            reconcile=confirm_booked, **STAND_IN)
     export = snapshot_destination(tmp / f"exports-{name}")
     export_batch(store, load_plan({**PLAN, "task_ids": dev_tasks()}), name, export)
     return export
@@ -278,9 +280,10 @@ def test_an_edited_classification_cannot_change_the_ambiguity_result(tmp_path):
                 "usage": {"prompt_tokens": 1000, "completion_tokens": 10}}
         return base(body)
     store = tmp_path / "store"
+    activate(plan_path, approvals, **STAND_IN)
     for _ in range(2):          # the second pass runs the single re-attempt
         execute(plan_path, DEV, batch_id="amb", store_root=store, transport_factory=lambda p: malformed_once,
-                git_commit="0" * 40, approvals_path=approvals, **STAND_IN)
+                git_commit="0" * 40, approvals_path=approvals, reconcile=confirm_booked, **STAND_IN)
     export = snapshot_destination(tmp_path / "exports")
     export_batch(store, load_plan({**PLAN, "schedule_seed": 7, "task_ids": dev_tasks()}), "amb", export)
     b = {"tmp": tmp_path, "plan": plan_path, "export": export, "approvals": approvals}

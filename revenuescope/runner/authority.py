@@ -23,6 +23,9 @@ appears in exactly one approval; ``open_ledger`` opens that authorization's one 
 (``spend.ledger_path``) with exactly the approved aggregate and per-model limits, recording any change of the approval
 as an audited ``amend`` event. No supported path accepts a ledger, a ledger path or a limit from its caller, so an
 omitted option, a new output directory or a restart cannot remove or reset a limit.
+
+ADR-0007 A12: the ledger is created only by an explicit, audited, one-time ``activate``; every execution resumes it,
+and halts if its history is missing or inconsistent (``spend.LedgerHistoryMissing``).
 """
 
 import hashlib
@@ -34,7 +37,7 @@ from .inference import InferenceProfile
 from .matched import MatchedPlan, load_plan
 from .package import BATCH_ENTRY, runner_identity
 from .protocols import load_protocol
-from .spend import SpendLedger, ledger_path
+from .spend import LedgerHistoryMissing, NotActivated, SpendLedger, history_problems, ledger_path
 from .tool_client import TOOL_CALL_POLICY
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -174,24 +177,59 @@ def _approval_record(auth: Authorization) -> dict:
             "entry_sha256": _sha(json.dumps(auth.approval, sort_keys=True).encode("utf-8"))}
 
 
+ACTIVATE_HINT = "activate it once with: python -m revenuescope.runner.authority activate --plan PLAN"
+
+
 def open_ledger(auth: Authorization) -> SpendLedger:
-    """The authorization's one ledger, with exactly the approved limits (A11, I1). Called only by the execution paths,
-    under the exclusive execution lock."""
+    """Resume the authorization's one activated ledger, with exactly the approved limits (A11, A12). Called only by the
+    execution paths, under the exclusive execution lock. Never creates a ledger."""
     if auth.issued_by is not _ISSUED:
         raise NotAuthorized("only an authorization issued by authorize() opens a ledger")
-    return SpendLedger.for_approval(auth.ledger_path, authorization=auth.reference,
+    try:
+        return SpendLedger.for_approval(auth.ledger_path, authorization=auth.reference,
+                                        limit_usd=auth.approval["limit_usd"],
+                                        scope_limits=auth.approval["scope_limits"], approval=_approval_record(auth))
+    except NotActivated:
+        raise NotAuthorized(f"the spending authorization {auth.reference!r} is not activated; {ACTIVATE_HINT}") from None
+
+
+def activate(plan_path: Path, root: Path, *, activated_by: str, note: str, approvals_path: Path = APPROVALS,
+             freeze: dict | None = None, split: str | None = None) -> SpendLedger:
+    """The explicit, audited, one-time activation of an approval's ledger (A12), under the exclusive execution lock."""
+    from .matched import exclusive_execution
+    auth = authorize(plan_path, root, approvals_path=approvals_path, freeze=freeze, split=split)
+    with exclusive_execution(simulated=auth.simulated):
+        return SpendLedger.activate(auth.ledger_path, authorization=auth.reference,
                                     limit_usd=auth.approval["limit_usd"], scope_limits=auth.approval["scope_limits"],
-                                    approval=_approval_record(auth))
+                                    approval=_approval_record(auth), activated_by=activated_by, note=note)
 
 
 def existing_ledger(auth: Authorization) -> SpendLedger:
-    """The authorization's ledger for verification; never creates one."""
-    if not auth.ledger_path.is_file():
-        raise NotAuthorized("no ledger exists for this spending authorization")
+    """The authorization's ledger for verification; never creates one, and refuses a missing or inconsistent history
+    (A12)."""
+    try:
+        problems = history_problems(auth.ledger_path)
+    except NotActivated:
+        raise NotAuthorized(f"the spending authorization {auth.reference!r} is not activated") from None
+    if problems:
+        raise LedgerHistoryMissing("the spending ledger's history is missing or inconsistent: " + "; ".join(problems))
     ledger = SpendLedger.open_existing(auth.ledger_path)
     if ledger.authorization != auth.reference:
         raise NotAuthorized("the ledger at the authorization's path belongs to another authorization")
     return ledger
+
+
+def ledger_status(auth: Authorization) -> dict:
+    """Read-only: activation, history and state of the approval's ledger (for ``status`` and the Stage 1 CLI)."""
+    try:
+        problems = history_problems(auth.ledger_path)
+    except NotActivated:
+        return {"activated": False, "ledger": str(auth.ledger_path)}
+    if problems:
+        return {"activated": True, "ledger": str(auth.ledger_path), "history_problems": problems}
+    ledger = SpendLedger.open_existing(auth.ledger_path)
+    return {"activated": True, "ledger": str(auth.ledger_path), "state": ledger.state(),
+            "unverified_responses": ledger.unverified_responses()}
 
 
 def authorize(plan_path: Path, root: Path, *, approvals_path: Path = APPROVALS, freeze: dict | None = None,
@@ -269,8 +307,8 @@ def template(plan_path: Path, *, stage: str, authorization: str, approved_by: st
 
 
 def main(argv: list[str] | None = None) -> int:
-    """``template`` prints an approval entry to add by an approved change; ``status`` shows a plan's approval and the
-    state of its ledger (read-only; nothing is created or sent)."""
+    """``template`` prints an approval entry to add by an approved change; ``activate`` creates the approval's ledger
+    once (A12); ``status`` shows a plan's approval and the state of its ledger (read-only; nothing is sent)."""
     import argparse
     parser = argparse.ArgumentParser(description=main.__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -285,6 +323,11 @@ def main(argv: list[str] | None = None) -> int:
     status = commands.add_parser("status")
     status.add_argument("--plan", type=Path, required=True)
     status.add_argument("--root", type=Path, default=ROOT / "datasets" / "v0.2")
+    act = commands.add_parser("activate")
+    act.add_argument("--plan", type=Path, required=True)
+    act.add_argument("--root", type=Path, default=ROOT / "datasets" / "v0.2")
+    act.add_argument("--operator", required=True)
+    act.add_argument("--note", required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "template":
@@ -292,13 +335,16 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(template(args.plan, stage=args.stage, authorization=args.authorization,
                                       approved_by=args.approved_by, approved_on=args.approved_on,
                                       limit_usd=args.limit_usd, scope_limits=scopes), indent=2, sort_keys=True))
+        elif args.command == "activate":
+            ledger = activate(args.plan, args.root, activated_by=args.operator, note=args.note)
+            print(json.dumps({"activated": True, "ledger": str(ledger.path), "ledger_id": ledger.ledger_id},
+                             indent=2, sort_keys=True))
         else:
             auth = authorize(args.plan, args.root)
-            state = existing_ledger(auth).state() if auth.ledger_path.is_file() else None
             print(json.dumps({"stage": auth.stage, "spending_authorization": auth.reference,
                               "limit_usd": auth.approval["limit_usd"], "scope_limits": auth.approval["scope_limits"],
-                              "ledger": str(auth.ledger_path), "ledger_state": state}, indent=2, sort_keys=True))
-    except (NotAuthorized, ValueError) as exc:
+                              **ledger_status(auth)}, indent=2, sort_keys=True))
+    except (NotAuthorized, ValueError, LedgerHistoryMissing) as exc:
         parser.exit(2, f"{exc}\n")
     return 0
 

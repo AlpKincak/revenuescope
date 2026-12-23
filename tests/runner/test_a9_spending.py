@@ -26,7 +26,7 @@ from revenuescope.runner.spend import GuardedTransport, LedgerHalted, SpendDiscr
 from tests.runner.test_a8_runtime import MALFORMED, SEARCH, SUBMIT
 from tests.runner.test_matched import ROOT, plan_data
 from tests.runner.test_qualify import MODELS, PLAN, Gateway, reference, stage1_approvals
-from tests.support import DEV, approval, ledger_of, plan_file, registry, v02_plan
+from tests.support import DEV, activate, approval, confirm_booked, ledger_of, plan_file, registry, v02_plan
 
 ANSWER = {"included_record_ids": [], "total_usd_cents": 0, "evidence_record_ids": [], "task_relevant_relationships": []}
 
@@ -63,10 +63,11 @@ class Approved:
         """An approved change of the caps (recorded in the ledger as an audited amend event at the next open)."""
         registry(self.registry_path, approval(self.plan, stage="stage1", authorization=self.reference, limit_usd=limit,
                                               scope_limits={"sim/priced": limit if scope is None else scope}))
+        activate(self.plan, self.registry_path)
 
     def go(self, transport, store, batch="b"):
         return execute(self.plan, DEV, batch_id=batch, store_root=store, transport_factory=lambda p: transport,
-                       git_commit="0" * 40, approvals_path=self.registry_path)
+                       git_commit="0" * 40, approvals_path=self.registry_path, reconcile=confirm_booked)
 
     @property
     def ledger(self) -> SpendLedger:
@@ -126,8 +127,8 @@ def test_a_billing_discrepancy_halts_the_batch_until_an_audited_resolution(tmp_p
 
 def test_a_discrepancy_and_its_charge_are_one_atomic_ledger_event(tmp_path):
     """A9 audit C3: settlement and halt were two locked appends; a second reservation and send fit between them."""
-    ledger = SpendLedger.for_approval(tmp_path / "l.jsonl", authorization="atomic", limit_usd=5.0,
-                                      scope_limits={"sim/priced": 5.0}, approval={})
+    ledger = SpendLedger.activate(tmp_path / "l.jsonl", authorization="atomic", limit_usd=5.0,
+                                  scope_limits={"sim/priced": 5.0}, approval={}, activated_by="test", note="t")
     profile = load_plan(v02_plan()).profiles[0]
     with pytest.raises(SpendDiscrepancy):
         GuardedTransport(lambda b: {"usage": {"cost": 0.9}}, ledger, profile)(

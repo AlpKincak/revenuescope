@@ -6,12 +6,14 @@ import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from .private import private_dir
 from .records import RAW_VALIDATOR
 
 
 def write_immutable(destination: Path, payload: bytes) -> Path:
-    """Publish bytes atomically, accepting an identical existing file."""
-    destination.parent.mkdir(parents=True, exist_ok=True)
+    """Publish bytes atomically, accepting an identical existing file. The file is created 0600 and any directory it
+    needs 0700, whatever the umask (A12): stores and exports are restricted from the moment they exist."""
+    private_dir(destination.parent)
     temporary = None
     try:
         with NamedTemporaryFile(dir=destination.parent, delete=False) as stream:

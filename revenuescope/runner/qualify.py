@@ -34,8 +34,9 @@ from urllib.request import Request, urlopen
 from .inference import VERCEL_GATEWAY_URL, InferenceProfile
 from .inputs import load_visible_records
 from .attempt_store import write_immutable
-from .authority import APPROVALS, NotAuthorized, authorize, existing_ledger, open_ledger
-from .execute import execute, prepare
+from .private import private_dir, write_private
+from .authority import APPROVALS, NotAuthorized, authorize, ledger_status, open_ledger
+from .execute import execute, prepare, require_billing_resolved
 from .matched import (
     UncertainState, _claim, close_claim, exclusive_execution, export_batch, load_plan, open_claims, snapshot_destination,
 )
@@ -223,22 +224,26 @@ def claimed_preflight(store: Path, batch_id: str, profile: InferenceProfile, tra
     return pre
 
 
-def reconcile_billing(ledger: SpendLedger, key: str, response_ids, *, get=gateway_get, wait: float = 3.0) -> dict:
-    """A11 (I3): book every known gateway charge into the ledger before further paid activity or qualification.
+def reconcile_billing(ledger: SpendLedger, key: str, batch_id: str, *, get=gateway_get, wait: float = 3.0,
+                      everything: bool = False) -> dict:
+    """A11 (I3), A12: book the gateway's known charges for this batch's paid responses into the ledger.
 
-    Known positive differences are booked however small; only those above the tolerance halt. A generation record that
-    cannot be found, a record without a numeric charge, a charge for a response the ledger never settled and a response
-    without a generation ID are all **missing evidence**: never zero, never reconciled. The settled amount (computed
-    from reported usage at the pinned prices, or the full reservation) stays booked for them."""
-    response_ids = list(response_ids)
-    unidentified = sum(1 for i in response_ids if not i)
-    gens = lookup_generations(key, sorted({i for i in response_ids if i}), get=get, wait=wait)
+    The responses come from the **ledger**, not from transcripts: every settled response of the batch, including a
+    failed preflight, a response that failed before a completed turn, and work a re-attempt or an interruption
+    discarded. By default only responses still lacking billing evidence are looked up; ``everything`` looks up all of
+    them (for the report). Known positive differences are booked however small; only those above the tolerance halt.
+    A record that cannot be found, a record without a numeric charge and a response without a generation ID leave the
+    response **unverified**: never zero, never reconciled, and blocking further paid requests and qualification."""
+    settles = [e for e in _ledger_events(ledger) if e.get("event") == "settle" and e.get("outcome") == "response"
+               and e.get("batch_id") == batch_id]
+    pending = {u["reservation"] for u in ledger.unverified_responses(batch_id)}
+    ids = sorted({e["response_id"] for e in settles if e.get("response_id") and (everything or e["id"] in pending)})
+    gens = lookup_generations(key, ids, get=get, wait=wait)
     known = {gid: g["total_cost"] for gid, g in gens["found"].items()
              if type(g.get("total_cost")) in (int, float) and g["total_cost"] >= 0}
     booked = ledger.reconcile_charges(known, source="gateway generation records")
-    missing = sorted(set(gens["missing"]) | (set(gens["found"]) - set(known)) | set(booked["unmatched"]))
-    return {"found": gens["found"], "missing": missing, "unidentified": unidentified,
-            "adjustments": booked["adjustments"], "discrepancies": booked["discrepancies"]}
+    return {"found": gens["found"], "adjustments": booked["adjustments"], "discrepancies": booked["discrepancies"],
+            "unverified": ledger.unverified_responses(batch_id)}
 
 
 def run(plan_path: Path, root: Path, out: Path, *, key: str, transport_factory=None, get=gateway_get,
@@ -251,7 +256,7 @@ def run(plan_path: Path, root: Path, out: Path, *, key: str, transport_factory=N
     plan_data = json.loads(plan_path.read_text(encoding="utf-8"))
     require_public(plan_data, root)
     auth = authorize(plan_path, root, approvals_path=approvals_path, freeze=freeze)
-    out.mkdir(parents=True, exist_ok=True)
+    private_dir(out)                                      # A12: restricted outputs are owner-only
     if transport_factory is None:
         def transport_factory(profile):
             return http_transport(profile.base_url + "/chat/completions", key, profile.request_timeout_seconds)
@@ -277,38 +282,45 @@ def run(plan_path: Path, root: Path, out: Path, *, key: str, transport_factory=N
                           freeze=freeze, model=profile.model_id)
             model_auth, ledger = prepare(plan_path, root, **common)    # the schedule exists before the preflight
             plan = model_auth.plan
-            if ledger.state()["halted"] and not (store / PREFLIGHT_RECORD).is_file():
-                pre = {"ok": False, "error": "the ledger is halted by a billing discrepancy", "spend_limit": True}
-            else:
-                pre = claimed_preflight(store, batch_id, profile, GuardedTransport(
-                    transport_factory(profile), ledger, profile,
-                    context={"batch_id": batch_id, "run_id": preflight_run_id(batch_id)}))
+            discrepancies = []
+
+            def settle_billing(l=ledger, batch_id=batch_id, discrepancies=discrepancies, everything=False):
+                result = reconcile_billing(l, key, batch_id, get=get, wait=lookup_wait, everything=everything)
+                discrepancies.extend(result["discrepancies"])
+                return result
+            settle_billing()                                     # A12: this batch's earlier paid responses first
+            if not (store / PREFLIGHT_RECORD).is_file():
+                try:
+                    require_billing_resolved(ledger)             # A12: nothing new while any billing is unresolved
+                except LedgerHalted as exc:
+                    entry["skipped"] = f"not run: {exc}"
+                    entry["cell_states"] = export_summary_states(store, plan, batch_id)
+                    halted = "billing unresolved or ledger halted"
+                    continue
+            pre = claimed_preflight(store, batch_id, profile, GuardedTransport(
+                transport_factory(profile), ledger, profile,
+                context={"batch_id": batch_id, "run_id": preflight_run_id(batch_id)}))
+            settle_billing()                                     # A12: the preflight's charge, whether it passed or not
             entry["preflight"] = pre
             if not pre["ok"]:
                 entry["skipped"] = "preflight failed; no benchmark cell sent"
                 entry["cell_states"] = export_summary_states(store, plan, batch_id)
+                entry["billing_missing"] = len(ledger.unverified_responses(batch_id))
+                entry["billing_discrepancies"] = len(discrepancies)
                 if pre.get("spend_limit"):
                     halted = "spending limit reached or ledger halted"
                 continue
 
-            before = []
-
-            def known_charges(l, store=store, before=before, batch_id=batch_id):
-                recorded = store / PREFLIGHT_RECORD
-                ids = [json.loads(recorded.read_text()).get("response_id")] if recorded.is_file() else []
-                ids += [e.get("response_id") for e in _ledger_events(l) if e.get("event") == "settle"
-                        and e.get("batch_id") == batch_id and e.get("response_id")]
-                result = reconcile_billing(l, key, ids, get=get, wait=lookup_wait)
-                before.extend(result["discrepancies"])
-                return result
+            def known_charges(l, settle_billing=settle_billing):
+                return settle_billing(l)
             # A refusal interrupts the batch (A8.9): completed cells stay, the refused cell gets no row and stays
             # outstanding. An uncertain state, a busy lock or a refused authorization propagates and stops Stage 1.
             try:
                 summary = execute(plan_path, root, transport_factory=transport_factory, reconcile=known_charges,
                                   **common)
-            except LedgerHalted as exc:
+            except LedgerHalted as exc:                         # a halted ledger or unresolved billing (A12)
                 summary = {"interrupted": {"message": str(exc)}}
-                halted = "the ledger is halted by a billing discrepancy"
+                halted = "billing unresolved or ledger halted"
             if summary["interrupted"]:
                 entry["halted"] = summary["interrupted"]["message"]
             batch = snapshot_destination(out / batch_id / "exports")       # immutable, never overwritten (A9)
@@ -317,11 +329,14 @@ def run(plan_path: Path, root: Path, out: Path, *, key: str, transport_factory=N
             entry["cell_states"] = receipt["cell_states"]
             rows = [json.loads(l) for l in (batch / "raw/raw.jsonl").read_text().splitlines()]
             transcripts = [json.loads(l) for l in (batch / "raw/transcripts.jsonl").read_text().splitlines()]
-            ids = [t.get("response_id") for tr in transcripts for t in tr.get("turns", [])]
-            billing = reconcile_billing(ledger, key, ids + [pre.get("response_id")], get=get, wait=lookup_wait)
-            entry["billing_missing"] = len(billing["missing"]) + billing["unidentified"]
-            entry["billing_adjustments_usd"] = round(sum(a["usd"] for a in billing["adjustments"]), 9)
-            entry["billing_discrepancies"] = len(billing["discrepancies"]) + len(before)
+            billing = settle_billing(everything=True)           # every paid response of the batch, from the ledger
+            entry["billing_missing"] = len(billing["unverified"])
+            entry["billing_adjustments_usd"] = round(sum(e["usd"] for e in _ledger_events(ledger)
+                                                         if e.get("event") == "adjust" and e.get("id") in
+                                                         {x["id"] for x in _ledger_events(ledger)
+                                                          if x.get("event") == "settle"
+                                                          and x.get("batch_id") == batch_id}), 9)
+            entry["billing_discrepancies"] = len(discrepancies)
             problems = []
             for row in rows:
                 if row["condition"] == "A":
@@ -344,13 +359,13 @@ def run(plan_path: Path, root: Path, out: Path, *, key: str, transport_factory=N
             terminal = {c["condition"]: c for c in sorted(entry["cells"], key=lambda c: c["attempt_index"])}
             entry["criteria"] = criteria(profile, pre, list(terminal.values()), problems, graded, entry["cells"])
             entry["criteria"]["checks"]["batch_complete"] = receipt["batch_complete"]
-            # A11 (I3): every response's billing is evidenced and booked, and no discrepancy is unresolved
+            # A11 (I3), A12: every paid response of the batch has billing evidence, and no discrepancy is unresolved
             entry["criteria"]["checks"]["billing_reconciled"] = (
                 not entry["billing_missing"] and not entry["billing_discrepancies"] and not ledger.state()["halted"])
             entry["criteria"]["qualified"] = all(entry["criteria"]["checks"].values())
         report["credits_after"] = credits(get(key, "/credits"))
         report["ledger"] = ledger.state()
-        (out / "stage1-report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        write_private(out / "stage1-report.json", (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     return report
 
 
@@ -402,10 +417,10 @@ def main() -> None:
     summary = {"plan": str(args.plan), "largest_reservations": worst_cases(plan_data)}
     try:                                   # A11 (I1): the limits and the ledger come from the approval, never flags
         auth = authorize(args.plan, PUBLIC_ROOT)
-        state = existing_ledger(auth).state() if auth.ledger_path.is_file() else None
+        status = ledger_status(auth)
         summary["approval"] = {"stage": auth.stage, "spending_authorization": auth.reference,
                                "limit_usd": auth.approval["limit_usd"], "scope_limits": auth.approval["scope_limits"],
-                               "ledger": str(auth.ledger_path), "ledger_state": state}
+                               **status}
     except NotAuthorized as exc:
         auth, summary["approval"] = None, f"not approved: {exc}"
     if not args.execute:
@@ -416,7 +431,13 @@ def main() -> None:
     if args.authorization != auth.reference:
         parser.exit(2, "--authorization must equal the approval's spending authorization reference; nothing was read "
                        "or sent.\n")
-    state = summary["approval"]["ledger_state"] or {"committed_usd": 0.0, "open_usd": 0.0}
+    if not status["activated"]:                            # A12: first activation is explicit, never implicit
+        parser.exit(2, "The spending authorization is not activated; nothing was read or sent. Activate it once with "
+                       "python -m revenuescope.runner.authority activate (STAGE1_RUNBOOK.md, step 3).\n")
+    if status.get("history_problems"):
+        parser.exit(2, "The spending ledger's history is missing or inconsistent; nothing was read or sent: "
+                       + "; ".join(status["history_problems"]) + " (STAGE1_RUNBOOK.md, section 6e).\n")
+    state = status["state"]
     remaining = float(auth.approval["limit_usd"]) - state["committed_usd"] - state["open_usd"]
     key = read_key(args.key_file)
     credits_now = gateway_get(key, "/credits")

@@ -7,7 +7,7 @@ import json
 
 import pytest
 
-from revenuescope.runner.qualify import PUBLIC_ROOT, run
+from revenuescope.runner.qualify import PREFLIGHT_PROMPT, PUBLIC_ROOT, run
 from revenuescope.runner.spend import SpendLedger
 from tests.runner.test_qualify import PLAN, Gateway, reference, stage1_approvals
 from tests.support import ledger_of
@@ -42,13 +42,22 @@ class Delayed(Gateway):
         return super().get(key, path)
 
 
+def blocked_after_first(report) -> None:
+    """A12: the first model's paid responses lack billing evidence, so it cannot qualify and no later model sends."""
+    first, *rest = report["models"]
+    assert first["billing_missing"] > 0 and first["criteria"]["checks"]["billing_reconciled"] is False
+    assert not first["criteria"]["qualified"]
+    assert all(m.get("skipped", "").startswith("not run") and "preflight" not in m for m in rest)
+
+
 def test_a_record_without_a_numeric_charge_is_missing_evidence_not_zero(tmp_path):
     """A10 audit P1.2 regression: generation records with no total_cost qualified as billing_reconciled."""
-    report = stage1(tmp_path, NoCharge())
-    for model in report["models"]:
-        assert model["billing_missing"] > 0 and model["criteria"]["checks"]["billing_reconciled"] is False
-        assert not model["criteria"]["qualified"]
+    gateway = NoCharge()
+    report = stage1(tmp_path, gateway)
+    blocked_after_first(report)
+    assert {m for m, _ in gateway.requests} == {report["models"][0]["model_id"]}
     assert report["ledger"]["committed_usd"] > 0 and not any(e["event"] == "adjust" for e in events(tmp_path))
+    assert report["ledger"]["unverified_responses"] == report["models"][0]["billing_missing"]
 
 
 def test_a_small_positive_difference_is_booked_without_halting(tmp_path):
@@ -81,18 +90,21 @@ def test_a_response_without_a_generation_id_is_missing_evidence(tmp_path):
                 len(body["messages"][0]["content"]) > 50 else reply
         return strip
     report = stage1(tmp_path, gateway, anonymous)
-    assert all(m["billing_missing"] > 0 and not m["criteria"]["qualified"] for m in report["models"])
+    blocked_after_first(report)
 
 
-def test_delayed_records_prevent_qualification_until_they_arrive(tmp_path):
+def test_delayed_records_block_until_they_arrive(tmp_path):
     gateway = Delayed()
     first = stage1(tmp_path, gateway)
-    assert all(m["billing_missing"] > 0 and not m["criteria"]["qualified"] for m in first["models"])
-    sent = len(gateway.requests)
+    blocked_after_first(first)
+    model = first["models"][0]["model_id"]
+    assert [m for m, _ in gateway.requests] == [model]   # the preflight only: its own batch waited for its billing
     gateway.available = True
-    second = stage1(tmp_path, gateway)                   # a resume: nothing is resent, billing is reconciled again
-    assert len(gateway.requests) == sent
+    second = stage1(tmp_path, gateway)                   # a resume: the records are reconciled first
+    preflights = [b for m, b in gateway.requests if m == model and b["messages"][0]["content"] == PREFLIGHT_PROMPT]
+    assert len(preflights) == 1                          # never resent
     assert all(m["criteria"]["qualified"] for m in second["models"])
+    assert second["ledger"]["unverified_responses"] == 0
 
 
 def test_resolving_a_discrepancy_keeps_every_charge_and_requalifies_only_with_reconciled_billing(tmp_path):
@@ -112,8 +124,8 @@ def test_resolving_a_discrepancy_keeps_every_charge_and_requalifies_only_with_re
 
 
 def test_a_charge_for_a_response_the_ledger_never_settled_is_unmatched(tmp_path):
-    ledger = SpendLedger.for_approval(tmp_path / "l.jsonl", authorization="u", limit_usd=1.0,
-                                      scope_limits={"m": 1.0}, approval={})
+    ledger = SpendLedger.activate(tmp_path / "l.jsonl", authorization="u", limit_usd=1.0,
+                                  scope_limits={"m": 1.0}, approval={}, activated_by="test", note="t")
     result = ledger.reconcile_charges({"gen-never-settled": 0.5}, source="test")
     assert result == {"adjustments": [], "discrepancies": [], "unmatched": ["gen-never-settled"]}
     with pytest.raises(ValueError, match="missing charges are not known"):
